@@ -1,0 +1,283 @@
+# POD target architecture
+
+## Architecture decision summary
+
+For the sponsor demo, use one **Next.js App Router application** at the repository root with React, TypeScript, Tailwind CSS, centralized design tokens, and framework-independent domain modules. Internal `src/` boundaries replace workspace packages.
+
+The demo uses deterministic synthetic data and browser persistence behind a replaceable port. PostgreSQL, Prisma, real authentication, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred. See ADR-0001 and ADR-0002.
+
+## Context
+
+```text
+Mobile / tablet / desktop browser
+        |
+        | HTTPS, accessible responsive UI
+        v
+Next.js modular monolith
+  - mobile-first web shell + locale routes
+  - synthetic content/configuration
+  - pure deterministic evaluation/progression
+  - ProgressStore port
+        |
+        +--> BrowserProgressStore (demo, synthetic only)
+        +--> ServerProgressStore (future pilot adapter)
+```
+
+The browser is the deliberate demo persistence boundary, not a production security boundary. It stores only versioned synthetic state and can be reset. A real multi-user pilot replaces this adapter with authenticated server persistence and server-authoritative attempts/progress while reusing the domain contracts.
+
+## Proposed repository shape
+
+```text
+src/
+  app/[locale]/        Next.js routes and composition
+  config/              validated flags and constants
+  content/             synthetic versioned map/lesson data
+  domain/              pure evaluation and progression rules
+  features/            vertical product slices
+  i18n/                HU/RO dictionaries and locale helpers
+  scenarios/           versioned conversation schemas and scripted content
+  media/               stable asset manifest contracts and URL resolution
+  progression/         worlds, regions, XP, bridge and achievements
+  rewards/             collectibles, cosmetics and idempotent grants
+  storage/             ProgressStore port + browser adapter
+  ui/                  tokens, primitives, icons, shells, map/lesson UI
+public/                 approved fonts, icons, manifest and optimized assets
+tests/                  Playwright journeys and fixtures
+```
+
+Enforce internal dependency direction with ESLint/import rules. Do not create `apps/`, `packages/`, `infra/`, `prisma/`, or `pnpm-workspace.yaml` for the demo.
+
+## Module boundaries
+
+| Module | Responsibility | Must not own |
+| --- | --- | --- |
+| Demo shell/preferences | Locale, synthetic persona selection, reset | Authentication or personal data |
+| Content | Tracks, levels, lessons, exercise definitions, translations, media metadata, versions | Per-user progress |
+| Learning | Sessions, attempts, evaluation, lesson completion, review scheduling | Authentication or presentation |
+| Conversation | Scenario state machine, branching, typed-answer rules, assistance/explanations, character cues | Generative AI calls, speech APIs, or rendering |
+| Podi outfit | Pure contextual layer selection from age/track/profession/activity | Character drawing or manual wardrobe UI |
+| Audio | Stable content IDs, recording metadata, rights/review state, delivery-asset resolution | AI speech, voice cloning, speech recognition, or raw filename coupling |
+| Avatar | Validated appearance, equipped/owned cosmetics and cross-world persistence | Learning correctness or Podi outfit rules |
+| Worlds/regions | World definitions, prerequisites and deterministic region projections | Weather, animation or navigation state |
+| Rewards/achievements | Idempotent XP, bridge, collectible, cosmetic, achievement and event ledgers | Toasts, cinematics, confetti or rendering |
+| Weather/presentation | Atmospheric snapshots and preferences | Learning, XP, completion or unlock decisions |
+| Progress | Deterministic demo projection and `ProgressStore` port | Production security claims or unapproved mechanics |
+| Opportunities | Approved camp/opportunity information and later eligibility | Unapproved fairness policy |
+| Reporting | Aggregated, disclosure-controlled impact views | Raw learner exports to sponsors |
+| Notifications | Template/preferences/delivery adapters | Learning-state decisions |
+
+Domain modules expose typed functions/use cases. UI and storage adapters depend on those contracts, never the reverse. UI components receive view models, not storage records. Route handlers are added only when the demo has a real server-side need.
+
+## Frontend architecture
+
+### Shared composition
+
+- Small/standard/large mobile (320–375, 375–430, and 430–480 px): safe-area bottom navigation, compact header, single-column prioritized content, immersive lessons, and controls with at least 44 × 44 CSS px interaction areas.
+- Tablet (768–1024 px): responsive split compositions where they improve the task, with portrait/landscape handling.
+- Desktop (1280–1920 px): sidebar, expanded map, progress/statistics panels, bounded content columns.
+
+Routes and domain use cases remain the same. Layout variants are composed from shared primitives and design tokens, not separate mobile/desktop applications.
+
+### State
+
+- `/hu/...` and `/ro/...` URL segments own shareable locale/navigation state; the proposed first visit honors a supported browser language and otherwise falls back to HU pending D-020 approval.
+- Static synthetic content is imported through content schemas, not fetched as pretend production data.
+- Local component state represents ephemeral interaction.
+- A lesson-session state machine manages the active exercise, feedback, and retry flow and calls deterministic domain evaluation.
+- A conversation-session state machine interprets versioned scenario steps and emits render-neutral turns, available actions, assistance, explanations, and expression/gesture cues.
+- The selected locale and progress are persisted through the demo storage adapter; no identity/session token exists.
+
+### Learning map
+
+Use a vertically scrolling orthographic top-down map. Lightweight SVG/optimized tiles provide terrain; real semantic buttons provide 5–7 lesson stops plus a level podium. Keep node data (`id`, coordinates, state, content reference) separate from geometry and render a list alternative from the same model. Provide auto-scroll/jump-to-current. Do not implement free pan, zoom, canvas, WebGL, or heavy 3D for the demo.
+
+### Viewport and input
+
+Use mobile-first styles, dynamic viewport units with fallbacks, safe-area insets, scroll-padding for sticky regions, and resilient input placement. Never infer touch from viewport alone; support coarse/fine pointer, keyboard, and touch concurrently. No capability depends on hover.
+
+## Modular conversation engine
+
+The audited `reference/podi_chat.html` is a product/interaction study, not reusable production code. Preserve its useful content dimensions without copying its inline-script architecture:
+
+- `ScenarioDefinition`: stable ID/version, audience band (`child`, `teen`, `adult`), optional profession/track, supported locales, learning objectives, and ordered/branched steps.
+- `ScenarioStep`: localized Podi/human turn, choice, typed response, vocabulary/grammar explanation, assistance, or completion; optional expression/gesture cue is presentation metadata.
+- `ConversationSession`: current step, deterministic attempt count, selected choices, normalized typed answers, and completion outcome. It contains no HTML and invokes no network model.
+- `ScenarioEvaluator`: reuses explicit normalization and accepted-answer rules from the lesson domain. Match whole normalized answers/tokens or declared patterns; never use unchecked substring matching.
+- `ConversationRenderer`: mobile-first dialogue/lesson UI with semantic buttons/fields, keyboard-safe layout, accessible status announcements, and static reduced-motion character states.
+
+Audience and profession variations are content/configuration, not separate applications or forks. Hungarian help is a localized assistance field, not machine translation. For the sponsor demo, an approved scenario is fully scripted and synthetic; choice and typed-answer transitions are deterministic. Browser speech recognition, speech synthesis, external AI, voice cloning, and microphone capture are excluded. Optional human-recorded playback resolves through the stable media manifest and always has a text alternative.
+
+## Podi outfit and recorded-audio contracts
+
+`PodiOutfitSelector` is a pure function of approved context (`ageGroup`, `trackId`, optional `professionId`, `activityId`) plus a versioned outfit catalogue. Precedence is activity override → profession → track → age group → default. It returns layer/accessory IDs, never SVG markup, and always has a reviewed fallback. Manual cosmetics may later provide an explicit override, but contextual automatic selection remains the default behavior.
+
+Human-recorded audio is addressed through stable IDs such as `audio_example_greeting_ro_001`. Lesson, vocabulary, exercise, and conversation content store only `audio_asset_id`. A versioned manifest resolves that ID to locale, script, speaker/voice-talent reference, rights/release status, pronunciation and technical review status, source master, delivery filename, format, duration, and checksum. Missing/unapproved audio degrades to visible text; playback never gates progress. The architecture excludes AI speech generation, voice cloning, speech recognition, microphone capture, and pronunciation scoring.
+
+## Core progression contracts
+
+These are framework-independent domain contracts. Exact XP, bridge, threshold, and reward values remain versioned configuration rather than component constants.
+
+```ts
+type WorldId = 'ro_zero' | 'school' | 'job'
+type Locale = 'ro' | 'hu'
+
+interface AvatarProfile {
+  version: number
+  appearance: Record<string, string>
+  equippedCosmeticIds: string[]
+}
+
+interface WorldProgress {
+  completedLessonIds: string[]
+  xp: number
+  bridgeContributionIds: string[]
+}
+
+interface RewardGrant {
+  grantKey: string
+  sourceEventId: string
+  kind: 'xp' | 'bridge' | 'collectible' | 'cosmetic' | 'region'
+  targetId: string
+  amount?: number
+}
+
+interface ProgressState {
+  schemaVersion: number
+  contentVersion: string
+  locale: Locale
+  avatar: AvatarProfile
+  worlds: Partial<Record<WorldId, WorldProgress>>
+  rewardLedger: Record<string, RewardGrant>
+  achievementIds: string[]
+  consumedCinematicEventIds: string[]
+  collectedItemIds: string[]
+}
+```
+
+### Avatar customization and persistence
+
+- Validate appearance/cosmetic keys against a versioned catalogue; unknown or withdrawn values fall back without corrupting progress.
+- Persist one avatar at profile scope so all worlds share it. Weather gear is derived presentation and is not saved as ownership/equipment.
+- Equipping requires ownership unless the item is in the approved starter catalogue. Unlocking and equipping are separate commands.
+
+### Lesson completion and XP
+
+- `completeLesson({ operationId, worldId, lessonId, contentVersion, result })` is a pure transition over prior state plus versioned rules.
+- A stable completion/event key makes retrying the same operation safe. Replays may update explicitly approved best-attempt fields but cannot repeat first-completion XP, bridge, unlock, collectible, cosmetic, achievement, or cinematic grants.
+- Correctness and completion are calculated before presentation. XP configuration consumes domain results; animation, weather, local time, and render state are never inputs.
+
+### Worlds, regions, and bridge
+
+- `WorldDefinition` owns ordered regions and lesson references. Each `RegionDefinition` declares deterministic prerequisites such as completed lesson/test IDs or bridge stage—not UI coordinates.
+- Region state (`locked`, `available`, `current`, `complete`) is projected from progress and content. Maps render that projection and cannot directly unlock regions.
+- Bridge construction is a projection of unique `bridge` grants. Each plank/contribution has a stable ID and source; counts cannot exceed the configured stage and do not depend on animation completion.
+
+### Rewards, collectibles, achievements, and cinematics
+
+- Every grant has a stable `grantKey`, for example `lesson:first_complete:ro_zero:lesson_001:v1`. The reward reducer ignores an existing key.
+- Achievement rules are pure predicates over the new domain state and triggering event. A recorded achievement ID prevents repeated triggers.
+- Discoverable surprise collection is a command with a stable item/source key and region-availability check. Cosmetic ownership is a set; duplicates are no-ops.
+- A rare achievement may emit a `CinematicEvent` with a stable event ID. The UI records it as consumed before or atomically with acknowledgement; played, skipped, failed, reduced-motion, and static-summary paths consume the same event without changing the achievement.
+
+### WeatherProvider
+
+```ts
+interface WeatherProvider {
+  readonly id: string
+  getSnapshot(input: { cityId: string; now: Date }): Promise<WeatherSnapshot>
+}
+```
+
+Start with a seeded `SimulatedWeatherProvider` and neutral fallback. A future live provider is enabled only by explicit opt-in and policy approval, uses coarse city choice rather than GPS by default, is cached/time-bounded, and never writes learning progress. Day/night and season are presentation snapshots that render independently of provider availability.
+
+### Bilingual content and audio loading
+
+- `ContentRepository.loadWorld(worldId, contentVersion)` returns schema-validated locale-neutral records with RO/HU fields; `LocalizedContentView` selects a locale and reports missing keys instead of silently accepting gaps in approved content.
+- IDs remain stable across translations. Locale switching changes presentation only and does not create attempts or rewards.
+- `AudioAssetResolver.resolve(audioAssetId, locale)` returns only approved manifest entries and an optional delivery URL. Playback failure returns text/transcript and never blocks completion.
+
+### Versioned persistence and idempotency
+
+`ProgressStore` persists a validated envelope and serializes writes. Migrations are ordered pure functions by `schemaVersion`; incompatible/corrupt synthetic demo state can be backed up for diagnostics and reset visibly. Store domain ledgers and user choices, not derived region states, bridge percentages, weather snapshots, animation queues, or asset URLs.
+
+All state-changing domain commands accept an operation/event ID. Apply a transition once, save the resulting state, then render effects from emitted events. Unit tests replay every command/event at least twice and assert identical state after the first application.
+
+## Demo persistence and deterministic integrity
+
+`ProgressStore` is an asynchronous interface so callers do not depend on Web Storage:
+
+```ts
+interface ProgressStore {
+  load(): Promise<DemoProgress>
+  save(next: DemoProgress): Promise<void>
+  reset(): Promise<void>
+}
+```
+
+`BrowserProgressStore` uses a namespaced/versioned key, validates reads, migrates or resets incompatible state, handles unavailable/quota-failed storage, and serializes writes. It stores locale, content version, completed demo lesson IDs, current lesson, and approved demo-only progress fields—never secrets, email, names, audio, analytics identifiers, or real learner data.
+
+Exercise and scripted-conversation evaluation are pure deterministic functions of versioned content, normalized answer, and explicit rules. Randomized option order uses a seeded presentation helper and does not change correctness. Vitest fixtures cover accepted/rejected answers, diacritic normalization, conversation branches/retries, completion, corrupted storage, migration, and reset.
+
+For a real pilot, add authenticated server use cases that select/validate exercises, record idempotent attempts, complete lessons transactionally, and derive valuable state. Implement `ServerProgressStore` against the approved database/auth stack; browser callers and domain rules retain their contracts.
+
+## PWA evolution seams
+
+M1 may include manifest metadata, icons, theme colors, standalone-safe layouts, and an installability check. Do not cache authenticated HTML or progress writes casually.
+
+Future offline learning requires:
+
+- versioned downloadable lesson bundles with integrity/expiry metadata;
+- a device-local queue with unique operation/idempotency IDs;
+- server conflict and revocation rules;
+- clear offline/unsynced UI and storage controls;
+- privacy analysis for shared devices and minors;
+- tests for retries, ordering, duplicate submission, logout, and content withdrawal.
+
+Push notifications remain behind capability detection, user/guardian preference, consent, and provider review.
+
+## Performance architecture
+
+- Minimize client components and ship server-rendered/static content where interaction does not require JavaScript.
+- Route-split lesson, map, sponsor panels, and later media/voice features.
+- Prefer CSS/SVG motion; tree-shake icons; self-host/subset fonts when licensing permits.
+- Serve responsive AVIF/WebP, reserve media space, lazy-load below-fold media, and avoid autoplay.
+- Establish per-route JavaScript and image budgets in M1 based on a measured baseline; investigate any material regression.
+- Target stable Core Web Vitals and mobile Lighthouse 90+ where practical, with real-device verification.
+
+## Security and privacy architecture
+
+The sponsor demo has no authentication or personal data. The following session, authorization, and vendor controls are migration requirements for a real pilot/production system; demo-specific controls are synthetic-data separation, safe browser-storage validation/reset, CSP-compatible code, headers, dependency/secret scanning, and access-controlled preview where appropriate.
+
+- Secure HTTP-only, same-site cookies; CSRF defense for state changes; strict input/output validation.
+- Resource-level authorization and least privilege; staff MFA before production.
+- CSP compatible with no inline event handlers/scripts, security headers, dependency/secret scanning, rate limits, and structured redacted logs.
+- Separate synthetic demo mode from production configuration and databases.
+- Pseudonymous public/peer views; minimum aggregation thresholds for sponsor reporting.
+- Voice/audio passes through a bounded server adapter and is deleted after processing by default.
+
+See `docs/SECURITY_PRIVACY.md` for the fuller control plan.
+
+## Testing architecture
+
+### Unit and integration
+
+Vitest covers deterministic normalization/evaluation, lesson and conversation schemas, every scripted branch, RO/HU parity, avatar catalogue validation, contextual Podi outfits, world/region projections, XP/bridge/reward idempotency, achievement/cinematic replay, weather independence, audio resolution, and storage validation/migration/reset. Production authorization, transaction, and idempotency integration tests begin with the pilot backend, not the synthetic demo.
+
+### Playwright projects
+
+The future Playwright configuration should define at least:
+
+- `mobile-webkit-small`: WebKit, 320 × 568 and an iPhone preset for Safari behavior.
+- `mobile-webkit-standard`: representative iPhone portrait plus landscape.
+- `mobile-chromium-android`: Chromium with touch and a mid-range Android viewport/profile.
+- `tablet-webkit` and/or `tablet-chromium`: 768/1024 portrait and landscape.
+- `desktop-chromium`, `desktop-firefox`, `desktop-edge`: 1280+; Edge uses its channel where available.
+- A reduced-motion variant and locale projects/data for RO and HU.
+
+Core journeys: onboarding, language switch, bottom/sidebar navigation, map vertical scroll/selection/jump/list fallback, full lesson, typing with keyboard-visible layout, deterministic completion/resume/reset, storage-unavailable recovery, focus order, reduced motion, and no horizontal overflow. If a conversation enters approved demo scope, add all choice/typed branches, Hungarian assistance, age/profession variants included in the script, and static reduced-motion character cues. Apply the per-change, milestone, and release tiers in `AGENTS.md`.
+
+## Deployment evolution
+
+Phase/demo: one web deployment with static synthetic content and client-side demo persistence. No database, authentication, user accounts, or production analytics. A preview must be access-controlled as appropriate and must not imply production security.
+
+Pilot/production adds approved identity, database persistence, environment separation, backups/restore tests, observability, incident response, and vendor agreements. Introduce Prisma/PostgreSQL, Redis, queues, or NestJS only through new decisions backed by real requirements.

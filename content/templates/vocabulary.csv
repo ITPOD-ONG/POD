@@ -1,0 +1,3 @@
+vocabulary_id,content_version,lesson_id,sequence_no,term_ro,term_hu,part_of_speech,gender_ro,plural_ro,example_ro,example_hu,image_asset_id,audio_asset_id,review_status,reviewer_ro,reviewer_hu,is_example,notes
+example_vocab_buna_ziua_001,1.0.0,example_lesson_greetings_001,1,Bună ziua,Jó napot,expression,,,Bună ziua! Mă numesc Ana.,Jó napot! Ana vagyok.,,example_audio_buna_ziua_ro_001,draft,,,true,EXEMPLU ILUSTRATIV — înregistrarea nu există încă.
+example_vocab_multumesc_002,1.0.0,example_lesson_greetings_001,2,Mulțumesc,Köszönöm,expression,,,Mulțumesc pentru ajutor.,Köszönöm a segítséget.,,example_audio_multumesc_ro_002,draft,,,true,EXEMPLU ILUSTRATIV — verificați pronunția și contextul.

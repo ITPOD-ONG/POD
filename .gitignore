@@ -1,0 +1,56 @@
+# Confidential and local reference material
+/reference/
+
+# Dependencies and package-manager state
+node_modules/
+.pnpm-store/
+
+# Framework/build/test output
+.next/
+out/
+dist/
+build/
+coverage/
+.vitest/
+test-results/
+playwright-report/
+blob-report/
+.turbo/
+.vercel/
+
+# Environment and secrets (keep documented examples only)
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases, logs, caches, and temporary files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.temp
+.cache/
+tmp/
+temp/
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+
+# Local editor settings not shared by the project
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

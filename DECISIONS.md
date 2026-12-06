@@ -1,0 +1,168 @@
+# POD decision log
+
+Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisions guide planning but require owner approval before implementation if they materially affect scope, cost, data, or external systems.
+
+## Accepted for Phase 0
+
+### D-001 — Mobile-first is a release gate
+
+- Status: Accepted by explicit requirement on 2026-12-06.
+- Decision: Mobile is the primary UX. Every UI feature is evaluated at mobile widths before desktop, and mobile usability is mandatory acceptance criteria.
+- Consequence: Backlog order, component APIs, layout tokens, tests, performance budgets, and review evidence begin with mobile. Desktop cannot waive mobile defects.
+
+### D-001A — Phase 0 is documentation only
+
+- Status: Accepted by the Phase 0 brief.
+- Decision: Do not install dependencies, initialize application frameworks, implement functionality, push, or deploy during Phase 0.
+- Consequence: Testing and PWA work in this phase are executable strategies and acceptance criteria, not application code.
+
+## Accepted architecture and delivery decisions
+
+### D-002 — TypeScript modular monolith
+
+- Status: Accepted by explicit Phase 0.1 direction on 2026-12-06. See `docs/adr/0001-single-nextjs-application.md`.
+- Decision: Use one Next.js App Router application at the repository root with React, TypeScript, Tailwind CSS, and internal `src/` modules. Do not create a monorepo or workspace packages.
+- Rationale: One application/runtime minimizes solo-developer overhead while preserving domain boundaries and future adapter replacement.
+- Revisit when: independent clients need a public API, background workloads dominate, teams split ownership, or measured scaling requires separate services.
+
+### D-003 — Workspace package layout
+
+- Status: Superseded by D-002 on 2026-12-06.
+- Previous proposal: pnpm workspace with separate packages.
+- Replacement: a single root package with import-boundary rules between `src/domain`, `src/content`, `src/config`, `src/i18n`, `src/storage`, `src/ui`, and `src/features`.
+
+### D-004 — Styling and motion
+
+- Status: Accepted by explicit Phase 0.1 direction; final token values and visual execution remain Design Lab decisions.
+- Decision: Use semantic HTML, centralized CSS custom-property tokens, and Tailwind utilities. Use CSS/Web Animations for subtle effects; no general animation or 3D library by default.
+
+### D-005 — Demo data mode
+
+- Status: Accepted by explicit Phase 0.1 direction. See `docs/adr/0002-browser-demo-persistence.md`.
+- Decision: Use deterministic synthetic data only. Store progress in browser storage behind a versioned, replaceable `ProgressStore` interface with reset/export-for-debug behavior and no personal data or secrets.
+- Production boundary: PostgreSQL, Prisma, real authentication, server authority, NestJS, Redis, queues, and production infrastructure are deferred to an approved pilot phase.
+
+### D-006 — Sponsor demo scope
+
+- Status: Open; owner: product owner/sponsor; needed by 2026-12-18.
+- Proposal: accept the vertical slice in `docs/DEMO_SCOPE.md`; defer production auth, real ranking, voice/STT, CMS, and offline sync. Present mobile first on a real or mirrored phone, then show the desktop composition. This remains unapproved scope.
+
+### D-007 — Hosting and EU data region
+
+- Status: Open; owner: product owner/technical owner/DPO; needed before hosted preview.
+- Questions: budget, provider, EU region, domain, retention, access control, and sponsor access.
+
+### D-008 — Content and visual approval
+
+- Status: Open; owner: product/design/content owner; needed before M2.
+- Confirmed: official palette is teal `#127370`, yellow `#FFC83D`, midnight navy `#1E2A3B`, and warm cream `#FBF8F3`; `design/assets/brand/pod_logo_icon.svg` and the official full logo `design/assets/brand/pod_logo.png` were supplied by the owner. No WebP logo is required at this stage.
+- Open questions: ownership/licensing/provenance and final-use approval for supplied logos, original Podi/human/map art, presenter/voice/model releases, lesson content, teacher review, native Hungarian review, and sensitive-domain review still require records.
+
+## Product/legal decisions retained as open
+
+### D-009 — Audience, account age, and guardian consent
+
+- Status: Open; owners: product owner, legal counsel, DPO.
+- Do not encode the reference guide's suggested age threshold without jurisdiction-specific confirmation.
+
+### D-010 — XP, streak, test, and review constants
+
+- Status: Open; owners: product and pedagogy.
+- Planning defaults may come from the prototype, but all values remain configurable and are not approved behavior.
+
+### D-011 — Camp eligibility and fairness
+
+- Status: Open; owners: sponsor/product/legal.
+- Real ranking, cutoff, tie-breaking, anti-abuse, regional/age fairness, appeals, and publication dates require an explicit policy before implementation. The prototype's 60 XP daily cap makes committed learners converge on the same score, so an undefined tie-breaker would become the effective selection rule; no ranking work starts until this is resolved.
+
+### D-012 — Human-recorded learning audio
+
+- Status: Human-recorded direction accepted by the owner on 2026-12-06; recording workflow, performers, releases, pronunciation approval, formats, and demo inclusion remain Open.
+- Decision: Learning and character playback audio uses original human recordings referenced by stable content IDs through a versioned audio manifest. File names and delivery formats may change without changing lesson/conversation records.
+- Excluded: AI-generated or robotic speech, voice cloning, speech recognition, pronunciation scoring, and microphone capture. Every audio activity has a written alternative; no sponsor-demo flow depends on audio.
+
+### D-013 — Offline demand and synchronization
+
+- Status: Open; owner: product/technical owner; revisit after user research.
+- Phase 0 prepares manifest/installability boundaries only. Complex offline content and progress synchronization are deferred.
+
+### D-014 — Browser/device support floor
+
+- Status: Open; owner: product/technical owner; needed before public pilot.
+- The test strategy includes current Playwright engines plus real mid-range Android and an older supported iPhone; exact OS/browser minimums require audience analytics or field research.
+
+## Accepted Design Lab constraints
+
+### D-015 — Official palette and visual direction
+
+- Status: Official palette accepted from the owner on 2026-12-06; remaining visual execution stays Open under D-008.
+- Decision: Use primary teal `#127370`, accent yellow `#FFC83D`, midnight navy `#1E2A3B`, and warm cream `#FBF8F3`. These values supersede the Phase 0.1 forest/chartreuse candidates. Design Lab validates semantic usage, typography, radius, elevation, icon, and motion tokens without changing the official palette.
+- Contrast: white on teal is 5.66:1; teal on cream is 5.34:1; navy on cream is 13.68:1; navy on yellow is 9.37:1. Yellow is not a text color on white/cream and needs navy text or a non-color boundary.
+- Guardrails: no generic AI-generated appearance, childish overload, excessive emoji, or Duolingo imitation.
+
+### D-016 — Learning-map interaction model
+
+- Status: Accepted for the sponsor demo.
+- Decision: Use a vertically scrolling, illustrated orthographic top-down map on mobile, widening the same composition on desktop. Provide auto-scroll/jump-to-current, touch/keyboard selection, and a list alternative. No free pan or zoom.
+- Content model: show roughly 5–7 stops plus a level podium; only the approved first 1–2 stops need to be playable.
+
+### D-017 — Checkpoint exploration
+
+- Status: Accepted as a Design Lab exploration, not final visual approval.
+- Decision: Compare raised podium lesson/test checkpoints with attached pill labels. `locked`, `current`, and `complete/replayable` are the demo states; do not imply peer rank. Tapping opens a bottom sheet on mobile and a side panel on desktop.
+
+### D-018 — Podi dinosaur direction, original asset sourcing, and rights
+
+- Status: Dinosaur direction confirmed by the owner; individual artwork and rights remain unapproved under D-008.
+- Direction: Podi is a friendly, cute, original green dinosaur. Use a rounded recognizable silhouette, minimal facial detail, simple 2D vector construction, and restrained official teal/yellow accents. Podi adds personality without changing the application's mature, clean, premium tone.
+- Modular system: one layered SVG base supports interchangeable expression, head, neck, torso, hand/back, and medal/accessory layers. Unlockable variants reuse the base rather than duplicate complete character files. Support subtle blink, breathe, wave, walk, and celebrate states with reduced-motion fallbacks.
+- Primary behavior: a deterministic `PodiOutfitSelector` chooses approved layers from age group, learning track, profession, and current activity, with activity-specific overrides followed by profession, track, age, and default fallbacks. Manual cosmetic customization may be added later and must not replace the contextual default.
+- Contexts: Podi may appear on the map, in lessons, dialogues, onboarding, and achievement screens. Presence and animation intensity follow the Standard/Calm rules in `DESIGN_SYSTEM.md`.
+- Rights: Podi and human characters must be original owner-supplied or commissioned work with written ownership/license, source files, creator, permitted uses, attribution, model/presenter releases where applicable, and approval recorded before shipping.
+- AI boundary: AI agents may produce UI geometry and implement/optimize approved assets. AI-generated character art is not shipped as final identity without explicit owner approval and documented commercial rights/provenance.
+- Design Lab proof: show the default dinosaur plus at least three interchangeable accessories spanning different attachment slots. This validates modularity but does not approve final art.
+
+### D-019 — Deterministic exercise evaluation
+
+- Status: Accepted for the demo.
+- Decision: Evaluation is a pure, deterministic function of versioned exercise content, normalized answer, and explicit rules. No network AI or random correctness decision is used. Vitest fixtures cover accepted/rejected answers and Romanian diacritics.
+- Migration: the same domain evaluator moves behind authenticated server use cases for a real pilot.
+
+### D-020 — Locale routes and first-run language
+
+- Status: Proposed; owner: product owner; route structure may be implemented without deciding final default.
+- Proposal: use `/hu/...` and `/ro/...` path segments. First visit honors a supported browser preference; otherwise default to Hungarian for the target audience, with Romanian one tap away. Persist only the selected locale in the demo preference store.
+
+### D-021 — Modular scripted conversation engine
+
+- Status: Architecture accepted; sponsor-demo inclusion and scenario content remain Open under D-006/D-008.
+- Decision: Represent age-adapted and profession-specific conversations as versioned scenario data interpreted by a deterministic state machine. A scenario declares audience band, profession/track, localized turns, choice branches, typed-answer evaluation rules, Hungarian assistance, vocabulary/grammar explanations, expression/gesture cues, and explicit completion outcomes.
+- Demo boundary: no generative AI, external speech recognition, speech synthesis, or network correctness service. If a conversation is approved for the demo, it is scripted, resettable, synthetic, and evaluated with the same pure rules as other exercises. Voice remains future work under D-012.
+- UI boundary: renderers consume scenario state and character cues; content does not inject HTML or inline event handlers. Podi and human-character animation remains optional, lightweight, and reduced-motion safe.
+
+### D-022 — Stable content IDs and CSV authoring exchange
+
+- Status: Accepted for content-team preparation.
+- Decision: Lessons, vocabulary, exercises, accepted answers, conversations, conversation steps, and human-recorded audio use stable lowercase identifiers and explicit content versions. The content team authors/imports UTF-8 CSV using the templates under `content/templates/`; application ingestion later validates relationships, enums, locale completeness, review status, and asset references before generating runtime content.
+- Boundary: CSV is an authoring/interchange format, not a runtime database. Illustrative rows are marked `is_example=true` and cannot ship until replaced or explicitly approved.
+
+### D-023 — Concept A Evolution, three worlds, and character roles
+
+- Status: Product direction accepted on 2026-12-07; final Soft 3D artwork and detailed interaction polish remain Open.
+- Decision: Concept A Evolution is the preferred UI foundation. POD contains three separate learning worlds—`ro_zero` (Română de la 0), `school` (Școală), and `job` (Job)—that reuse the same domain, avatar, Podi, localization, persistence, reward, media, and accessibility systems. Implement `ro_zero` first; the other worlds remain defined but unavailable until approved content exists.
+- Character roles: the customizable learner avatar is the main character and persists across worlds. Podi is a friendly dinosaur companion whose contextual outfit resolves automatically under D-018.
+- Prototype boundary: the Design Lab remains disposable implementation evidence. Production uses React/TypeScript components and pure domain contracts; it does not port global mutable state, generated `innerHTML`, document-wide event delegation, or prototype constants as approved business rules.
+
+### D-024 — World evolution, rewards, weather, and cinematics
+
+- Status: Product direction accepted; quantities, XP values, unlock thresholds, collectible catalogue, art, and final motion remain Open.
+- Decision: learning can construct a bridge progressively, unlock/evolve regions, reveal discoverable surprises, and grant approved collectibles/cosmetics. Day/night, seasons, and weather alter atmosphere only; they never change correctness, XP, lesson access, or reward eligibility.
+- Integrity: lesson completion, XP/reward grants, achievement triggers, bridge contributions, unlocks, and cinematic triggers are idempotent and recorded with stable unique keys. Replay cannot duplicate a one-time grant or event.
+- Weather: use a `WeatherProvider` abstraction with deterministic simulation first. Future real-world weather is explicit opt-in, city-level rather than GPS by default, privacy/licensing reviewed, cached, failure-tolerant, and always falls back to simulation.
+- Cinematics: rare milestones may enqueue a skippable 2.5D scene. The scene consumes a recorded domain event; animation completion never owns or mutates learning progress. Reduced motion receives a static summary.
+
+### D-025 — Soft 3D/clay visual refinement
+
+- Status: Experimental Design Lab direction under active Claude refinement; not final art approval.
+- Direction: evaluate pre-rendered/lightweight soft 3D or clay assets layered over accessible semantic controls, with flat/vector fallbacks where needed. Avoid runtime-heavy 3D, WebGL dependency, large sprite payloads, and presentation logic coupled to domain state.
+- Gate: accept only after mobile asset budgets, contrast, reduced motion, responsive clarity, ownership/licensing, and older-device performance are measured.
