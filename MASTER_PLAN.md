@@ -49,7 +49,7 @@ The Design Lab selector remains a comparison/review harness and is never bundled
 | P1 | Cinematic event controller | Only rare approved event IDs enqueue; play/skip/failure/static paths consume once; no progress mutation | Trigger replay, refresh recovery, reduced motion, lazy-load failure |
 | P1 | Simulated weather/day/season | Provider-independent snapshot, simulated deterministic default, neutral fallback; toggling/failure never changes learning state | Provider contract, seeded snapshots, failure/offline and state-independence tests |
 | P1 | Human-recorded audio playback | Stable ID resolution, approved-manifest gate, transcript/text fallback, non-blocking lazy playback | Missing/failed/unsupported audio, locale match, keyboard controls, a11y |
-| P2 | Soft 3D/clay asset integration | Approved assets meet route budgets and remain clear at 320 px; flat/static fallback exists | Visual regression, Lighthouse/bundle checks, older Android/iPhone profiling |
+| P2 | Approved flat Concept A visual integration | Original approved assets meet route budgets and remain clear at 320 px; interaction does not copy the Santa Tracker reference | Visual regression, Lighthouse/bundle checks, older Android/iPhone profiling |
 | Future | Opt-in live weather | Separate provider behind explicit consent/setting and policy approval; city-level input; cached/fallback; removable without domain changes | Mocked API, timeout/cache/revocation/privacy and zero-progress-diff tests |
 
 ## Milestones to 2027-03-31

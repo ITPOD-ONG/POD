@@ -64,12 +64,14 @@ Across the Design Lab selector, demonstrate Podi's default dinosaur form and at 
 - Podi has a reduced supporting role; human characters and learning outcomes lead, making this direction suitable for older students and job tracks.
 - Lesson screens prioritize content, typography, and calm feedback over game-like decoration.
 
-### Concept A Evolution and Soft 3D status
+### Concept A Evolution and visual-reference status
 
 - Implement `Română de la 0` first; show Școală and Job only as honest unavailable/future worlds until reviewed content exists.
 - Use one shared avatar/Podi/system architecture across all worlds while allowing distinct maps, landmarks, content, and tonal intensity.
 - The avatar leads map travel, achievement framing, and cosmetic rewards. Podi accompanies, guides, reacts, and changes contextually.
-- Soft 3D/clay is being refined as an asset style, not a runtime 3D engine. Prefer optimized pre-rendered layers or restrained SVG shading and retain semantic HTML controls.
+- The original flat Concept A Evolution is preferred over Soft 3D v2 Plush. Soft 3D work remains research evidence, not the selected production treatment.
+- Google Santa Tracker is an experience reference for a cohesive, explorable illustrated world, clear activity entry points, mobile responsiveness, and lightweight playful feedback. It is not a template: do not copy its code, assets, brand, characters, layouts, scene composition, or distinctive interaction details.
+- Final POD artwork remains unapproved. Keep semantic HTML controls and all learning/progression logic independent from the renderer so Claude's visual research can change without rewriting business behavior.
 - Rare 2.5D milestone scenes are skippable, non-blocking, and replaced by an immediate static result under reduced motion.
 - Dynamic weather, seasons, and day/night are atmospheric. Learning remains fully usable with effects disabled or assets unavailable.
 

@@ -4,7 +4,7 @@ Last updated: 2026-12-07
 
 ## Status
 
-Phase 1.1 engineering setup and product synchronization are complete at the foundation level. No application framework, application dependency, remote, push, deployment, or product functionality has been created. Claude's concurrent untracked `design/mockups/` files remain excluded and unmodified.
+Phase 2 application foundation is implemented locally. The repository now has a single root Next.js App Router application with strict TypeScript, Tailwind CSS, deterministic domain logic, validated illustrative CSV content, versioned browser persistence, Vitest coverage, and mobile Chromium/WebKit smoke tests. Nothing has been pushed or deployed. Claude's untracked `design/mockups/` files remain excluded and unmodified.
 
 ## Completed
 
@@ -26,24 +26,33 @@ Phase 1.1 engineering setup and product synchronization are complete at the foun
 - Audited Windows tooling, project configuration, Codex/Claude MCP state, Git status/ignore rules, reference hashes, brand hashes, and likely credential patterns.
 - Configured Codex Playwright, Context7 and Chrome DevTools MCP entries; configured Claude Context7 and Chrome DevTools without duplicating its existing Playwright entry. Context7 OAuth completed in both clients, and Claude reports all three requested servers connected.
 - Added and relationship-validated seven spreadsheet-compatible content templates for lessons, vocabulary, exercises, accepted answers, conversations, conversation steps and human-recorded audio.
+- Initialized Next.js 16.5, React 19.3, strict TypeScript 6.0, Tailwind CSS 4.3, pnpm, ESLint, Vitest and Playwright at the repository root.
+- Implemented reusable worlds, learner/avatar schemas, bilingual lessons/exercises, deterministic evaluation, contextual Podi outfits, human-audio metadata gating and deterministic simulated weather.
+- Implemented idempotent lesson completion, XP, bridge contribution, region unlocks, achievements, cosmetics, collectibles and cinematic eligibility; replay cannot duplicate grants.
+- Implemented a versioned browser `ProgressStore` with runtime validation, migration, corrupted-state recovery and reset, separating learning from presentation state.
+- Implemented a typed importer for all seven CSV templates with prerequisite-cycle, accepted-answer, conversation-branch/reachability, bilingual choice, review and audio-rights validation.
+- Added a temporary HU/RO mobile-first engineering screen for lesson completion, XP/unlocks, reload persistence and local-profile reset.
+- Verified lint, strict type checking, 11 Vitest tests, optimized production build, and four Playwright tests across 390 px Chromium and WebKit, including persistence/reset and automated accessibility checks.
+- Live-invoked Context7 and verified Playwright through the installed runner. Playwright and Chrome DevTools MCP namespaces were not hot-loaded into this already-running session.
+- Recorded the original flat Concept A Evolution as preferred over Soft 3D v2 Plush. Google Santa Tracker is an experience reference only; no external code/assets were imported and final artwork remains unapproved.
 
 ## Awaiting approval
 
 - Proposed sponsor-demo scope and narrative.
 - Hosting/deployment direction and sponsor access.
 - Target audience/age band and legal/DPO decisions for minors.
-- Supplied-logo ownership/licensing/provenance record; final Concept A Evolution visual treatment and Soft 3D/clay approval; approved dinosaur Podi construction sheet/accessories; original avatar/human/map art and rights; voice-talent releases and reviewed recordings if audio enters scope.
+- Supplied-logo ownership/licensing/provenance record; final flat Concept A Evolution treatment; approved dinosaur Podi construction sheet/accessories; original avatar/human/map art and rights; voice-talent releases and reviewed recordings if audio enters scope.
 - Exact bilingual lesson content and named pedagogical/Hungarian reviewers.
 - Proposed sponsor-demo scope and approved presentation script remain open even though synthetic browser data is now fixed technically.
 
 ## Next actions
 
-1. Preserve the local engineering foundation commit as the common baseline; keep active Design Lab work, original references and brand binaries outside it until their handoff and rights are approved.
-2. Review and accept or amend `docs/DEMO_SCOPE.md`, D-020 locale default, and whether any scripted conversation replaces comparable demo breadth.
-3. Finish the Concept A Evolution visual refinement and explicitly approve or reject the experimental Soft 3D/clay treatment.
-4. Complete the asset register and obtain reviewed RO/HU content, approved original visual assets, and any required human-voice releases/recordings.
-5. Grant explicit framework/dependency approval and follow the exact root-application sequence in `README.md`; begin at 360/390 px with deterministic Vitest fixtures and Playwright smoke projects.
+1. Review the Phase 2 engineering screen and domain contracts without treating its temporary UI as final design.
+2. Merge approved Concept A visual components onto the stable domain/store interfaces; keep Design Lab code disposable.
+3. Replace illustrative CSV rows with reviewed curriculum through the validator.
+4. Expand Playwright to the full required viewport/browser matrix and profile mobile performance after real visual assets arrive.
+5. Add CI, a remote and deployment only after separate authorization.
 
 ## Blockers
 
-Application initialization is blocked on DL0 exit (or explicit waiver) and explicit permission. Sponsor scope, content, asset rights, typography, checkpoint execution, conversation inclusion, and recording/release details remain unapproved. GitHub MCP is intentionally deferred. Legal statements in the reference guide are not legal advice.
+Core foundation implementation is not blocked. Sponsor-facing UI and curriculum remain blocked on final design, content and asset-rights approval. Audio playback is blocked on recordings and releases. GitHub MCP, CI, remote creation, push and deployment remain intentionally deferred. Legal statements in the reference guide are not legal advice.

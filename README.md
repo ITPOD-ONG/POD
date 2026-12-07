@@ -2,7 +2,7 @@
 
 POD (Program pentru Oportunități și Dezvoltare) is a proposed bilingual Romanian–Hungarian learning platform for the Hungarian-speaking community in Romania. It combines interactive lessons, practical language tracks, progress mechanics, and real-world opportunities.
 
-The repository has completed foundation reconciliation and is in Phase 1 engineering-readiness review. It contains architecture, requirements, planning, security, design, review, and workflow documentation plus owner-supplied brand assets and concurrent Design Lab prototypes. Application code and dependencies have intentionally not been initialized.
+The repository is in Phase 2 and contains a working single-root Next.js application, deterministic domain modules, versioned browser persistence, a validated CSV content pipeline, and a temporary bilingual engineering interface. Owner-supplied brand assets and Claude's concurrent Design Lab prototypes remain outside the application commit boundary.
 
 ## Current goal
 
@@ -57,9 +57,17 @@ There will be no `apps/`, `packages/`, `infra/`, `prisma/`, or `pnpm-workspace.y
 8. Add Vitest/Testing Library coverage, then Playwright mobile smoke projects before tablet/desktop projects; establish accessibility, overflow, keyboard, idempotency, and performance baselines.
 9. Add `.github/workflows/ci.yml` only after repository approval: frozen install, lint, typecheck, unit tests, production build, and the agreed Playwright smoke tier. Keep deployment, service workers/offline mutation queues, databases, auth, analytics, and live weather out.
 
-## Exact initialization sequence — do not run yet
+## Application development
 
-Run this only after explicit implementation approval and Design Lab exit. The audited workstation has Node.js `26.14.0` LTS, npm `11.21.3`, and pnpm `12.26.0`. Node 26 is an official LTS line and exceeds Next.js's current minimum Node version (`20.9`), so it is appropriate for the foundation. Pin Node `26.14.0` and pnpm `12.26.0` when initializing; do not change global installations for this project.
+The application is initialized and the lockfile is authoritative. Use Node.js `26.14.0` and pnpm `12.26.0`; do not rerun package bootstrap commands or change global installations for this project.
+
+```powershell
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd dev
+# Open http://localhost:3000/hu or http://localhost:3000/ro
+```
+
+Run the complete local validation with `pnpm.cmd check`, followed by `pnpm.cmd test:e2e`. The longer bootstrap block below records the approved foundation shape; existing contributors install from `pnpm-lock.yaml` instead of rerunning it.
 
 PowerShell currently blocks the installed npm/pnpm/Codex `.ps1` shims. Use the `.cmd` launchers below; no execution-policy change is required.
 
@@ -130,7 +138,7 @@ Snapshot updated 2026-12-07:
 
 | Tool | Version/status | Project conclusion |
 | --- | --- | --- |
-| Git | 2.56.1.windows.1 | Ready; repository has no commits or remotes yet |
+| Git | 2.56.1.windows.1 | Ready; local foundation commit exists and no remote is configured |
 | GitHub CLI | 2.106.1 | Authenticated; existing token scopes are broader than a minimal read-only MCP token |
 | Node.js | 26.14.0 LTS | Ready and supported by the selected Next.js baseline |
 | npm | 11.21.3 | Available through `npm.cmd`; pnpm remains the project package manager |
@@ -141,7 +149,7 @@ Snapshot updated 2026-12-07:
 | Claude Code | 2.1.334 | Ready; existing Playwright plus project-local Context7 and Chrome DevTools servers report connected |
 | Chrome | 158.0.8127.108 | Meets Chrome DevTools MCP's current-stable requirement |
 
-No `package.json`, lockfile, Node pin, project MCP config, framework config, or dependency tree exists yet. That is intentional until approval.
+The root application, lockfile, Node pin and framework/test configuration now exist. No project-local MCP file, remote, deployment, database, authentication or production infrastructure has been added.
 
 ## MCP configuration and reproducibility
 

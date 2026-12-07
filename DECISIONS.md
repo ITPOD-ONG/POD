@@ -163,6 +163,13 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 
 ### D-025 — Soft 3D/clay visual refinement
 
-- Status: Experimental Design Lab direction under active Claude refinement; not final art approval.
+- Status: Superseded as the preferred direction by D-026; retained only as Design Lab research.
 - Direction: evaluate pre-rendered/lightweight soft 3D or clay assets layered over accessible semantic controls, with flat/vector fallbacks where needed. Avoid runtime-heavy 3D, WebGL dependency, large sprite payloads, and presentation logic coupled to domain state.
 - Gate: accept only after mobile asset budgets, contrast, reduced motion, responsive clarity, ownership/licensing, and older-device performance are measured.
+
+### D-026 — Flat Concept A Evolution preference and experience reference
+
+- Status: Product preference accepted on 2026-12-07; final visual design and artwork remain Open.
+- Decision: prefer the original flat Concept A Evolution over Soft 3D v2 Plush. Use Google Santa Tracker only as a high-level experience reference for a cohesive illustrated world, discoverable activities, responsive mobile interaction, and restrained playful motion.
+- Originality boundary: do not import, port, trace, or imitate Santa Tracker code, assets, characters, brand, copy, scene composition, or distinctive interactions. POD retains its official palette, original avatar/Podi identity, accessibility rules, and performance budgets.
+- Engineering boundary: domain, content, persistence, progression, rewards, weather and media contracts remain renderer-independent while Claude researches the final visual treatment.

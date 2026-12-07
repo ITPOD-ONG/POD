@@ -17,6 +17,7 @@ playwright-report/
 blob-report/
 .turbo/
 .vercel/
+*.tsbuildinfo
 
 # Environment and secrets (keep documented examples only)
 .env

@@ -45,7 +45,7 @@ Use the tiered verification cadence below rather than running the full matrix fo
 - Progressive bridge construction is accepted product direction; exact contribution sources, streak mapping, counts, thresholds, and rewards remain configurable and unapproved.
 - Concept A Evolution is the preferred implementation foundation. The product has three reusable learning worlds—`ro_zero`, `school`, and `job`—and implementation begins with `ro_zero` (Română de la 0). The customizable learner avatar is the main character; Podi is the companion.
 - Progressive bridge construction, region unlocks/evolution, discoverable surprises, cosmetic rewards, deterministic day/night/seasons/weather, and rare milestone cinematics are product direction. Keep learning rules independent from all presentation/environment effects.
-- Soft 3D/clay art is an active Design Lab refinement, not approved final artwork or permission to ship prototype assets/code.
+- The original flat Concept A Evolution is preferred over Soft 3D v2 Plush. Google Santa Tracker is an experience reference for a lively, cohesive, mobile-first illustrated world—not a source of code, assets, branding, or layouts to copy. Claude's research and all final artwork remain unapproved.
 
 ## Architecture guardrails
 
@@ -118,3 +118,21 @@ Codex leads architecture, backend, database, security, testing, and technical re
 ## Definition of done
 
 A task is done only when the approved acceptance criteria pass; RO/HU behavior is covered; mobile usability has been verified before desktop; accessibility, privacy, security, performance, reduced motion, and error/loading/empty states are addressed; relevant tests pass; and documentation is current. Desktop success cannot waive a mobile failure.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
