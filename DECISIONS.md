@@ -179,3 +179,10 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - Status: Implemented in Phase 3. Schedules, topology, ambience selection and scene artwork remain subject to content and visual approval.
 - Decision: Environment snapshots derive NPC routines, lighting and ambience from explicit inputs and read-only progression gates. Navigation exposes validated destinations and interaction intents, with bridge access based on learning progress. Coordinates and animation remain renderer concerns.
 - Audio uses four browser channels with separately persisted preferences and explicit activation. Client renderers resolve approved assets by ID. Cinematics claim a stable milestone cue in the presentation ledger before playback or a reduced-motion summary and retain the world position for return. Both consume domain outputs without granting educational rewards.
+
+### D-028 — Adaptive learning and review evidence
+
+- Status: Implemented in Phase 4 for synthetic local learning. Proficiency cutoffs and review intervals are initial defaults for pedagogical review.
+- Decision: Select authored exercises deterministically from evaluated answer history, prior encounters, vocabulary due dates and estimated proficiency. Partial scores guide feedback and selection. Lesson completion requires full correctness for its required exercises and reuses the first-completion reward ledger.
+- Persistence: Progress v2 adds educational attempt outcomes, vocabulary review state and completion dates. Only new activity contributes timestamps to the study streak. Historical mastery and rewards survive review mistakes.
+- Content: Match text against authored alternatives under explicit punctuation and case rules. Spelling hints carry no correctness credit. Review and usage rights gate dialogue and audio selection.

@@ -15,14 +15,30 @@ test("completes, persists and resets the illustrative lesson", async ({ page }) 
   await expect(page.getByRole("heading", { name: "POD alkalmazásalap" })).toBeVisible();
   await expect(page.getByText(/Szemléltető tartalom/)).toBeVisible();
 
-  await answerIllustrativeLesson(page);
+  await page.getByRole("button", { name: "Mintalecke indítása" }).click();
+  await page.getByLabel("Viszontlátásra").check();
+  await page.getByRole("button", { name: "Válasz ellenőrzése" }).click();
+  await expect(page.getByRole("status")).toHaveText("Próbáld meg még egyszer.");
+  await page.getByLabel("Jó napot").check();
+  await page.getByRole("button", { name: "Válasz ellenőrzése" }).click();
+  await page.getByRole("button", { name: "Következő feladat" }).click();
+  await page.getByRole("textbox").fill("Bună ziua!");
+  await page.getByRole("button", { name: "Válasz ellenőrzése" }).click();
   await page.getByRole("button", { name: "Következő feladat" }).click();
   await expect(page.getByTestId("xp-value")).toHaveText("100");
 
   await page.reload();
   await expect(page.getByTestId("xp-value")).toHaveText("100");
+  const loadSavedProgress = () => page.evaluate(() => JSON.parse(localStorage.getItem("pod.progress.v1") ?? "null"));
+  const saved = await loadSavedProgress();
+  expect(saved).toMatchObject({
+    schemaVersion: 2,
+    educational: { attempts: [{ score: 0 }, { score: 1 }, { score: 1 }], vocabulary: { example_vocab_buna_ziua_001: { mistakes: 1 } } },
+  });
+  expect(saved.educational.attempts[2]).not.toHaveProperty("answer");
   await page.getByRole("button", { name: "Fejlesztői profil törlése" }).click();
   await expect(page.getByTestId("xp-value")).toHaveText("0");
+  expect((await loadSavedProgress()).educational).toEqual({ attempts: [], vocabulary: {}, completions: [] });
 });
 
 test("replaying a lesson from another open page preserves one award and the same region count", async ({ page, context }) => {

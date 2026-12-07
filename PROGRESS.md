@@ -4,7 +4,7 @@ Last updated: 2026-12-07
 
 ## Status
 
-Phase 3 world and interaction logic is implemented locally on the Phase 2 App Router foundation. The temporary bilingual lesson remains the working application screen. World renderers, audio assets and cinematic artwork await the Design Lab handoff and approval.
+Phase 4 educational logic is implemented locally on the existing App Router foundation. The temporary bilingual lesson records attempts, adapts exercise selection and verifies completion before granting progress. The world, dialogue, expanded exercise and statistics renderers await visual integration.
 
 ## Completed
 
@@ -40,6 +40,11 @@ Phase 3 world and interaction logic is implemented locally on the Phase 2 App Ro
 - Added race-safe cinematic claims, a skippable state machine with reduced-motion summaries, and validated world-position restoration. Learning rewards continue to use the Phase 2 ledger.
 - Added React hooks and renderer prop contracts for the map, avatar, Podi, NPCs, environments, buildings, lessons, achievements and audio controls.
 - Phase 3 validation passed lint, strict type checking, 35 Vitest tests, the production build, and six Playwright smoke tests at 390 px Chromium and 375 px WebKit. Smoke coverage includes two-page lesson replay, region count, reload/reset and an automated accessibility check.
+- Added typed evaluation for the expanded exercise formats, authored alternatives, case and punctuation policies, partial scores, and spelling hints that preserve semantic correctness.
+- Added proficiency and exercise ranking, per-word mastery and scheduled review, authored dialogue with recovery branches and eligibility gates, learner statistics, and typed Podi feedback events.
+- Added education schema v2 with version 0 and version 1 migration, partial-corruption recovery, and reset. The browser persists outcomes and stable IDs without answer text. XP, bridge and region rewards continue to use the original idempotent rules.
+- Extended the CSV importer and linked the existing illustrative lesson to an existing vocabulary row. Dialogue publication, approved curriculum and audio delivery remain pending.
+- Phase 4 validation passed lint, strict TypeScript checks, 53 Vitest tests, the production build and six mobile Chromium/WebKit Playwright tests. Browser coverage includes incorrect-answer recovery, learned vocabulary persistence, reset, two-page reward replay and automated accessibility scanning.
 
 ## Awaiting approval
 
@@ -52,7 +57,7 @@ Phase 3 world and interaction logic is implemented locally on the Phase 2 App Ro
 
 ## Next actions
 
-1. Wire approved Living Picture-Book visual components to the Phase 3 contracts in `docs/ARCHITECTURE.md`.
+1. Wire approved Living Picture-Book Plus components to the world and educational contracts in `docs/ARCHITECTURE.md`.
 2. Review world topology, scheduling rules and milestone definitions with the approved content and design.
 3. Replace illustrative CSV rows with reviewed curriculum through the validator.
 4. Expand Playwright to the full required viewport/browser matrix and profile mobile performance after real visual assets arrive.

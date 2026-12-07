@@ -39,8 +39,12 @@ These UTF-8 CSV files are the content team's authoring and handoff format. They 
 
 ## Exercise rules
 
-- `exercise_type`: `single_choice`, `multiple_choice`, `typed_answer`, `ordering`, or `matching`.
-- `evaluation_rule`: `selected_ids`, `ordered_ids`, `exact_normalized`, or `token_set`.
+- Use `selected_ids` for `single_choice`, `multiple_choice`, `vocabulary_recognition`, `listening_comprehension`, and `contextual_dialogue`. Listening needs an audio asset ID. Vocabulary recognition needs a vocabulary ID.
+- Use `exact_normalized` for `typed_answer`, `translation_hu_ro`, `translation_ro_hu`, and `missing_words`. Add alternatives to the same exercise and answer group. Set the answer locale to `hu` for `translation_ro_hu` and to `ro` for the other text types.
+- Use `ordered_ids` for `ordering`. Provide all tokens in the aligned choice columns and their expected order in `correct_choice_ids`.
+- Use `matched_pairs` for `matching`. Add aligned `right_ids`, `right_texts_ro`, and `right_texts_hu` columns. Keep the left items in the choice columns and list the matching right IDs in left-item order in `correct_choice_ids`.
+- Optional `vocabulary_ids` link to the vocabulary sheet. Optional `difficulty` accepts `foundation`, `practice`, or `challenge`.
+- Optional `case_sensitive` accepts `true` or `false`. Set `punctuation_handling` to `exact` for punctuation exercises. The existing default ignores trailing periods and exclamation marks and preserves internal punctuation and question marks.
 - For choice exercises, align `choice_ids`, `choice_texts_ro`, and `choice_texts_hu` by pipe position.
 - For typed answers, leave choice fields blank and provide `accepted_answer_group_id`.
 - Accepted-answer normalization is explicit. Do not use unrestricted substring matching.
@@ -49,6 +53,8 @@ These UTF-8 CSV files are the content team's authoring and handoff format. They 
 
 - `audience_group`: `child`, `teen`, or `adult`.
 - `step_type`: `dialogue`, `choice`, `typed_answer`, `explanation`, or `completion`.
+- Optional conversation columns `world_id`, `category`, `min_difficulty` and `max_difficulty` control eligibility. Typed steps may set `answer_locale` (defaults to `ro`) and use the same case and punctuation options as exercises.
+- Every reachable branch needs a route to completion. A retry can revisit the same step or route through a bilingual explanation.
 - Choice steps align `choice_ids`, both choice-text fields, and `choice_next_step_ids` by pipe position.
 - Podi outfits are selected automatically from age group, track, profession, activity, and `outfit_context_tags`; authors do not choose cosmetic files manually.
 

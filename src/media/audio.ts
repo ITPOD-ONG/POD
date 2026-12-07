@@ -2,12 +2,14 @@ import { AudioMetadataSchema, type AudioMetadata } from "@/domain/model";
 
 export function resolvePlayableAudio(
   audioAssetId: string,
-  manifest: AudioMetadata[],
+  manifest: readonly AudioMetadata[],
+  target?: Pick<AudioMetadata, "contentId" | "contentType">,
 ): AudioMetadata | null {
   const item = manifest.find((candidate) => candidate.audioAssetId === audioAssetId);
   if (!item) return null;
   const validated = AudioMetadataSchema.parse(item);
-  return validated.rightsStatus === "cleared" &&
+  return (!target || (target.contentId === validated.contentId && target.contentType === validated.contentType)) &&
+    validated.rightsStatus === "cleared" &&
     validated.pronunciationReviewStatus === "passed" &&
     validated.technicalReviewStatus === "passed"
     ? validated

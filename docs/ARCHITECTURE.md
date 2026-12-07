@@ -198,6 +198,16 @@ Start with a seeded `SimulatedWeatherProvider` and neutral fallback. A future li
 
 Use the prop types in `src/features/world/contracts.ts` for renderers. The existing development lesson is the live browser integration for progress writes. World, audio and cinematic renderers can attach to these contracts when approved. Browser progress mutations use transactional read–reduce–write through `ProgressStore.update` and a shared Web Lock where supported. The synchronous fallback serializes calls in the same JavaScript context. Cross-tab serialization on browsers without Web Locks and server authority for a real pilot remain outside the synthetic store's guarantees.
 
+### Phase 4 educational integration
+
+1. Use `importContentTemplates` to validate all seven authoring CSVs. It compiles validated exercises and conversation graphs and exports eligible audio metadata. The development route renders the explicitly illustrative lesson. Reviewed content must pass its own publication and asset approval process.
+2. Use `selectNextExercise` with the available exercise pool, progress and an injected clock. Pass solved exercise IDs for the current session to exclude them from the next selection. Proficiency, review urgency, mistake history and prior encounters affect ranking. Ties follow authored exercise order.
+3. Use `recordExerciseAttempt` and `completeEducationalLesson` inside `ProgressStore.update`. Use a new opaque session ID per run and reuse an attempt ID when retrying the same write. The commands evaluate authored responses and scope evidence to the same lesson, version and session. The existing progression ledger owns XP, bridge and region rewards. Raw text responses are discarded. The synthetic browser store is client-controlled. A real pilot must evaluate trusted content and issue rewards server-side.
+4. Use `selectLearningStatistics` and `selectReviewFeedback` for progress views. Accuracy is the share of fully correct attempts. Streaks use the Europe/Bucharest study day. The scheduler uses configurable review intervals, defaults to repeat review sooner after mistakes, and preserves historical mastery. Version 2 preserves the prior profile, unlocks, rewards and seen cinematics. Historical activity dates and vocabulary data were absent from older saves.
+5. Select dialogue by world, age band, proficiency and optional category with `selectConversations`. Open only eligible authored scenarios and pass the current turn into `advanceConversation`. Use the step's Hungarian help or bilingual hint for recovery. Use the approved audio manifest for voice or listening and retain text guidance. Dialogue playback, a mastery dashboard and the full set of exercise renderers remain future UI integration.
+
+The development lesson uses the existing choice and text controls. Exercise feedback carries authored RO/HU explanations, optional spelling guidance and partial scores for structured answers. Podi feedback events are available from the educational commands and review selector. They carry content IDs and outcomes for future renderers.
+
 ### Bilingual content and audio loading
 
 - `ContentRepository.loadWorld(worldId, contentVersion)` returns schema-validated locale-neutral records with RO/HU fields; `LocalizedContentView` selects a locale and reports missing keys instead of silently accepting gaps in approved content.

@@ -9,7 +9,7 @@ export type WorldId = z.infer<typeof WorldIdSchema>;
 export const AgeGroupSchema = z.enum(["child", "teen", "adult"]);
 export type AgeGroup = z.infer<typeof AgeGroupSchema>;
 
-export const LocalizedTextSchema = z.object({ ro: z.string().min(1), hu: z.string().min(1) });
+export const LocalizedTextSchema = z.object({ ro: z.string().trim().min(1), hu: z.string().trim().min(1) });
 export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
 
 export const AvatarConfigSchema = z.object({
@@ -30,6 +30,16 @@ export const LearnerProfileSchema = z.object({
 });
 export type LearnerProfile = z.infer<typeof LearnerProfileSchema>;
 
+export const DifficultySchema = z.enum(["foundation", "practice", "challenge"]);
+export type Difficulty = z.infer<typeof DifficultySchema>;
+export const AnswerPolicySchema = z.object({
+  caseSensitive: z.boolean(),
+  punctuation: z.enum(["exact", "ignore_terminal"]),
+});
+export type AnswerPolicy = z.infer<typeof AnswerPolicySchema>;
+
+const ContentId = z.string().regex(/^[a-z][a-z0-9_]*$/);
+const Option = z.object({ id: ContentId, text: LocalizedTextSchema });
 const ExerciseBaseSchema = z.object({
   id: z.string().min(1),
   lessonId: z.string().min(1),
@@ -37,25 +47,61 @@ const ExerciseBaseSchema = z.object({
   prompt: LocalizedTextSchema,
   feedbackCorrect: LocalizedTextSchema,
   feedbackIncorrect: LocalizedTextSchema,
+  vocabularyIds: z.array(ContentId).optional(),
+  difficulty: DifficultySchema.optional(),
 });
 
-export const ChoiceExerciseSchema = ExerciseBaseSchema.extend({
-  type: z.literal("single_choice"),
-  options: z.array(z.object({ id: z.string().min(1), text: LocalizedTextSchema })).min(2),
-  correctChoiceIds: z.array(z.string().min(1)).length(1),
+const ChoiceFields = ExerciseBaseSchema.extend({
+  options: z.array(Option).min(2),
+  correctChoiceIds: z.array(ContentId).min(1),
 });
+export const ChoiceExerciseSchema = ChoiceFields.extend({ type: z.literal("single_choice") });
 
-export const TypedExerciseSchema = ExerciseBaseSchema.extend({
-  type: z.literal("typed_answer"),
+const TextFields = ExerciseBaseSchema.extend({
   acceptedAnswerGroupId: z.string().min(1),
-  acceptedAnswers: z.array(z.string().min(1)).min(1),
+  acceptedAnswers: z.array(z.string().trim().min(1)).min(1),
   normalizationRule: z.literal("unicode_casefold_trim_punctuation"),
+  answerPolicy: AnswerPolicySchema.optional(),
 });
+export const TypedExerciseSchema = TextFields.extend({ type: z.literal("typed_answer") });
 
 export const ExerciseSchema = z.discriminatedUnion("type", [
   ChoiceExerciseSchema,
+  ChoiceFields.extend({ type: z.literal("multiple_choice") }),
+  ChoiceFields.extend({ type: z.literal("vocabulary_recognition") }),
+  ChoiceFields.extend({ type: z.literal("listening_comprehension"), audioAssetId: ContentId }),
+  ChoiceFields.extend({ type: z.literal("contextual_dialogue") }),
   TypedExerciseSchema,
-]);
+  TextFields.extend({ type: z.literal("translation_hu_ro") }),
+  TextFields.extend({ type: z.literal("translation_ro_hu") }),
+  TextFields.extend({ type: z.literal("missing_words") }),
+  ExerciseBaseSchema.extend({
+    type: z.literal("ordering"), tokens: z.array(Option).min(2), correctOrder: z.array(ContentId).min(2),
+  }),
+  ExerciseBaseSchema.extend({
+    type: z.literal("matching"), left: z.array(Option).min(2), right: z.array(Option).min(2),
+    pairs: z.array(z.object({ leftId: ContentId, rightId: ContentId })).min(2),
+  }),
+]).superRefine((exercise, context) => {
+  const invalid = (message: string) => context.addIssue({ code: "custom", message });
+  const unique = (values: string[]) => new Set(values).size === values.length;
+  const subset = (values: string[], allowed: string[]) =>
+    unique(values) && unique(allowed) && values.every((id) => allowed.includes(id));
+  if ("options" in exercise) {
+    if (!subset(exercise.correctChoiceIds, exercise.options.map(({ id }) => id))) invalid("Invalid choice IDs");
+    if (exercise.type !== "multiple_choice" && exercise.correctChoiceIds.length !== 1) invalid("Expected one correct choice");
+  }
+  if (exercise.type === "ordering" &&
+    (exercise.correctOrder.length !== exercise.tokens.length ||
+      !subset(exercise.correctOrder, exercise.tokens.map(({ id }) => id)))) invalid("Expected a complete token order");
+  if (exercise.type === "matching" && (exercise.pairs.length !== exercise.left.length ||
+    exercise.pairs.length !== exercise.right.length ||
+    !subset(exercise.pairs.map(({ leftId }) => leftId), exercise.left.map(({ id }) => id)) ||
+    !subset(exercise.pairs.map(({ rightId }) => rightId), exercise.right.map(({ id }) => id)))) {
+    invalid("Expected distinct one-to-one pairs for all match items");
+  }
+  if (exercise.type === "vocabulary_recognition" && !exercise.vocabularyIds?.length) invalid("Vocabulary reference required");
+});
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 export const LessonSchema = z.object({
@@ -70,6 +116,11 @@ export const LessonSchema = z.object({
   prerequisiteLessonIds: z.array(z.string().min(1)),
   exercises: z.array(ExerciseSchema).min(1),
   illustrative: z.literal(true),
+}).superRefine((lesson, context) => {
+  if (new Set(lesson.exercises.map(({ id }) => id)).size !== lesson.exercises.length ||
+    lesson.exercises.some(({ lessonId }) => lessonId !== lesson.id)) {
+    context.addIssue({ code: "custom", message: "Lesson exercises must be unique and belong to the lesson" });
+  }
 });
 export type Lesson = z.infer<typeof LessonSchema>;
 

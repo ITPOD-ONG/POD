@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ExerciseSubmission } from "@/domain/evaluation";
-import { evaluateExercise } from "@/domain/evaluation";
+import { selectNextExercise } from "@/domain/adaptive-learning";
+import { completeEducationalLesson, recordExerciseAttempt } from "@/domain/educational-progress";
 import type { Lesson, Locale } from "@/domain/model";
-import { completeLesson } from "@/domain/progression";
 import { learningWorlds } from "@/content/worlds";
 import { BrowserProgressStore } from "@/storage/browser-progress-store";
 import type { ProgressState } from "@/storage/progress-state";
@@ -26,6 +26,9 @@ const ui = {
     regions: "Feloldott régiók",
     complete: "A mintalecke kész.",
     restored: "A fejlődés helyben, verziózott böngészőtárban marad.",
+    checkDiacritics: "Ellenőrizd az ékezeteket.",
+    unavailable: "Ez a feladat jelenleg nem érhető el.",
+    storageError: "A mentés sikertelen. Próbáld újra.",
   },
   ro: {
     eyebrow: "Interfață tehnică temporară",
@@ -40,6 +43,9 @@ const ui = {
     regions: "Regiuni deblocate",
     complete: "Lecția demonstrativă este completă.",
     restored: "Progresul rămâne local într-un format versionat.",
+    checkDiacritics: "Verifică diacriticele.",
+    unavailable: "Acest exercițiu nu este disponibil momentan.",
+    storageError: "Progresul nu a putut fi salvat. Încearcă din nou.",
   },
 } as const;
 
@@ -49,9 +55,13 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [exerciseId, setExerciseId] = useState("");
   const [selectedChoiceId, setSelectedChoiceId] = useState("");
   const [typedAnswer, setTypedAnswer] = useState("");
   const [feedback, setFeedback] = useState<{ correct: boolean; message: string } | null>(null);
+  const sessionId = useRef("");
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const store = new BrowserProgressStore(window.localStorage);
@@ -62,9 +72,13 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
     });
   }, []);
 
-  const exercise = lesson.exercises[exerciseIndex];
+  const exercise = lesson.exercises.find(({ id }) => id === exerciseId);
+  const supportsExercise = exercise?.type === "single_choice" || exercise?.type === "typed_answer";
 
   function startLesson() {
+    if (!progress || busyRef.current) return;
+    sessionId.current = crypto.randomUUID();
+    setExerciseId(selectNextExercise(lesson.exercises, progress, () => new Date())?.id ?? "");
     setExerciseIndex(0);
     setSelectedChoiceId("");
     setTypedAnswer("");
@@ -73,41 +87,71 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
   }
 
   function createSubmission(): ExerciseSubmission | null {
-    if (!exercise) return null;
-    return exercise.type === "single_choice"
-      ? { type: "single_choice", selectedChoiceIds: selectedChoiceId ? [selectedChoiceId] : [] }
-      : { type: "typed_answer", answer: typedAnswer };
+    if (exercise?.type === "single_choice" && selectedChoiceId) {
+      return { type: "single_choice", selectedChoiceIds: [selectedChoiceId] };
+    }
+    return exercise?.type === "typed_answer" && typedAnswer.trim() ? { type: "typed_answer", answer: typedAnswer } : null;
   }
 
   async function submitAnswer() {
     const store = storeRef.current;
-    if (!exercise || !progress || !store) return;
-    if (feedback?.correct) {
-      const nextIndex = exerciseIndex + 1;
-      setFeedback(null); setSelectedChoiceId(""); setTypedAnswer("");
-      if (nextIndex < lesson.exercises.length) { setExerciseIndex(nextIndex); return; }
-      const command = {
-        eventId: `lesson_completed:${lesson.id}`,
-        lesson,
-        completedAt: new Date(),
-      };
-      const next = await store.update((current) => completeLesson(current, command, learningWorlds).state);
+    if (!exercise || !progress || !store || busyRef.current) return;
+    const activeSession = sessionId.current;
+    const catalog = { worlds: learningWorlds };
+    const now = new Date();
+    const clock = () => now;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      if (feedback?.correct) {
+        const solvedIds = progress.educational.attempts.filter((attempt) =>
+          attempt.sessionId === activeSession && attempt.score === 1).map(({ exerciseId }) => exerciseId);
+        const upcoming = selectNextExercise(lesson.exercises, progress, clock, { excludedIds: solvedIds });
+        if (upcoming) {
+          setExerciseId(upcoming.id);
+          setExerciseIndex(exerciseIndex + 1);
+          setFeedback(null);
+          setSelectedChoiceId("");
+          setTypedAnswer("");
+          return;
+        }
+        let completed = false;
+        const next = await store.update((current) => {
+          const result = completeEducationalLesson(current, lesson, activeSession, catalog, clock);
+          completed = result.completed;
+          return result.state;
+        });
+        setProgress(next);
+        if (completed) setPhase("complete");
+        else setFeedback({ correct: false, message: copy.unavailable });
+        return;
+      }
+      const submission = createSubmission();
+      if (!submission) return;
+      const command = { attemptId: crypto.randomUUID(), sessionId: activeSession, exerciseId: exercise.id, submission };
+      let response: ReturnType<typeof recordExerciseAttempt>["result"];
+      const next = await store.update((current) => {
+        const attempt = recordExerciseAttempt(current, lesson, command, catalog, clock);
+        response = attempt.result;
+        return attempt.state;
+      });
       setProgress(next);
-      setPhase("complete");
-      return;
+      const message = response?.feedback?.[locale] ?? copy.unavailable;
+      setFeedback({
+        correct: response?.correct ?? false,
+        message: response?.spellingHint ? `${message} ${copy.checkDiacritics}` : message,
+      });
+    } catch {
+      setFeedback({ correct: false, message: copy.storageError });
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
-    const submission = createSubmission();
-    if (!submission) return;
-    const result = evaluateExercise(exercise, submission);
-    setFeedback({
-      correct: result.correct,
-      message: result.correct ? exercise.feedbackCorrect[locale] : exercise.feedbackIncorrect[locale],
-    });
   }
 
   async function resetProfile() {
     const store = storeRef.current;
-    if (!store) return;
+    if (!store || busyRef.current) return;
     const state = await store.reset();
     setProgress(state); setPhase("idle"); setExerciseIndex(0); setFeedback(null);
     setSelectedChoiceId(""); setTypedAnswer("");
@@ -142,7 +186,8 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
         {phase === "loading" && <p role="status">…</p>}
         {phase === "idle" && <button className="primary-button" onClick={startLesson}>{copy.start}</button>}
 
-        {phase === "active" && exercise && (
+        {phase === "active" && !supportsExercise && <p role="status">{copy.unavailable}</p>}
+        {phase === "active" && supportsExercise && (
           <div className="exercise" data-testid={`exercise-${exerciseIndex + 1}`}>
             <p className="step-count">{exerciseIndex + 1} / {lesson.exercises.length}</p>
             <h3>{exercise.instruction[locale]}</h3>
@@ -153,7 +198,7 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
                 <div className="choice-list">
                   {exercise.options.map((option) => (
                     <label className="choice" key={option.id}>
-                      <input checked={selectedChoiceId === option.id} name="answer" onChange={() => { setSelectedChoiceId(option.id); setFeedback(null); }} type="radio" />
+                      <input checked={selectedChoiceId === option.id} disabled={busy} name="answer" onChange={() => { setSelectedChoiceId(option.id); setFeedback(null); }} type="radio" />
                       <span>{option.text[locale]}</span>
                     </label>
                   ))}
@@ -162,11 +207,11 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
             ) : (
               <label className="typed-field">
                 <span>{exercise.instruction[locale]}</span>
-                <input autoComplete="off" value={typedAnswer} onChange={(event) => { setTypedAnswer(event.target.value); setFeedback(null); }} />
+                <input autoComplete="off" disabled={busy} value={typedAnswer} onChange={(event) => { setTypedAnswer(event.target.value); setFeedback(null); }} />
               </label>
             )}
             {feedback && <p className={feedback.correct ? "feedback success" : "feedback error"} role="status">{feedback.message}</p>}
-            <button className="primary-button" disabled={exercise.type === "single_choice" ? !selectedChoiceId : !typedAnswer.trim()} onClick={() => void submitAnswer()}>
+            <button className="primary-button" disabled={busy || (exercise.type === "single_choice" ? !selectedChoiceId : !typedAnswer.trim())} onClick={() => void submitAnswer()}>
               {feedback?.correct ? copy.next : copy.submit}
             </button>
           </div>
@@ -181,7 +226,7 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
         )}
       </section>
 
-      <button className="reset-button" onClick={() => void resetProfile()}>{copy.reset}</button>
+      <button className="reset-button" disabled={busy} onClick={() => void resetProfile()}>{copy.reset}</button>
     </main>
   );
 }
