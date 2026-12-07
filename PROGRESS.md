@@ -4,7 +4,7 @@ Last updated: 2026-12-07
 
 ## Status
 
-Phase 2 application foundation is implemented locally. The repository now has a single root Next.js App Router application with strict TypeScript, Tailwind CSS, deterministic domain logic, validated illustrative CSV content, versioned browser persistence, Vitest coverage, and mobile Chromium/WebKit smoke tests. Nothing has been pushed or deployed. Claude's untracked `design/mockups/` files remain excluded and unmodified.
+Phase 3 world and interaction logic is implemented locally on the Phase 2 App Router foundation. The temporary bilingual lesson remains the working application screen. World renderers, audio assets and cinematic artwork await the Design Lab handoff and approval.
 
 ## Completed
 
@@ -35,6 +35,11 @@ Phase 2 application foundation is implemented locally. The repository now has a 
 - Verified lint, strict type checking, 11 Vitest tests, optimized production build, and four Playwright tests across 390 px Chromium and WebKit, including persistence/reset and automated accessibility checks.
 - Live-invoked Context7 and verified Playwright through the installed runner. Playwright and Chrome DevTools MCP namespaces were not hot-loaded into this already-running session.
 - Recorded the original flat Concept A Evolution as preferred over Soft 3D v2 Plush. Google Santa Tracker is an experience reference only; no external code/assets were imported and final artwork remains unapproved.
+- Added deterministic and framework-independent world simulation, weather-safe daily NPC schedules and reusable region, checkpoint, building, discovery and bridge navigation.
+- Added a browser audio mixer for music, ambience, effects and voice with persistent preferences, gesture activation, ramps, ducking, visibility handling and cleanup. Automated tests use mock sources and adapters.
+- Added race-safe cinematic claims, a skippable state machine with reduced-motion summaries, and validated world-position restoration. Learning rewards continue to use the Phase 2 ledger.
+- Added React hooks and renderer prop contracts for the map, avatar, Podi, NPCs, environments, buildings, lessons, achievements and audio controls.
+- Phase 3 validation passed lint, strict type checking, 35 Vitest tests, the production build, and six Playwright smoke tests at 390 px Chromium and 375 px WebKit. Smoke coverage includes two-page lesson replay, region count, reload/reset and an automated accessibility check.
 
 ## Awaiting approval
 
@@ -47,8 +52,8 @@ Phase 2 application foundation is implemented locally. The repository now has a 
 
 ## Next actions
 
-1. Review the Phase 2 engineering screen and domain contracts without treating its temporary UI as final design.
-2. Merge approved Concept A visual components onto the stable domain/store interfaces; keep Design Lab code disposable.
+1. Wire approved Living Picture-Book visual components to the Phase 3 contracts in `docs/ARCHITECTURE.md`.
+2. Review world topology, scheduling rules and milestone definitions with the approved content and design.
 3. Replace illustrative CSV rows with reviewed curriculum through the validator.
 4. Expand Playwright to the full required viewport/browser matrix and profile mobile performance after real visual assets arrive.
 5. Add CI, a remote and deployment only after separate authorization.

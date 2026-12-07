@@ -173,3 +173,9 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - Decision: prefer the original flat Concept A Evolution over Soft 3D v2 Plush. Use Google Santa Tracker only as a high-level experience reference for a cohesive illustrated world, discoverable activities, responsive mobile interaction, and restrained playful motion.
 - Originality boundary: do not import, port, trace, or imitate Santa Tracker code, assets, characters, brand, copy, scene composition, or distinctive interactions. POD retains its official palette, original avatar/Podi identity, accessibility rules, and performance budgets.
 - Engineering boundary: domain, content, persistence, progression, rewards, weather and media contracts remain renderer-independent while Claude researches the final visual treatment.
+
+### D-027 — Living world application contracts
+
+- Status: Implemented in Phase 3. Schedules, topology, ambience selection and scene artwork remain subject to content and visual approval.
+- Decision: Environment snapshots derive NPC routines, lighting and ambience from explicit inputs and read-only progression gates. Navigation exposes validated destinations and interaction intents, with bridge access based on learning progress. Coordinates and animation remain renderer concerns.
+- Audio uses four browser channels with separately persisted preferences and explicit activation. Client renderers resolve approved assets by ID. Cinematics claim a stable milestone cue in the presentation ledger before playback or a reduced-motion summary and retain the world position for return. Both consume domain outputs without granting educational rewards.

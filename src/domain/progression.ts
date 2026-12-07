@@ -39,6 +39,7 @@ export function completeLesson(
 
   const unlockedRegionIds = [...state.learning.unlockedRegionIds];
   for (const world of worlds) {
+    if (!world.available) continue;
     for (const region of world.regions) {
       if (region.unlockXp <= xp && !unlockedRegionIds.includes(region.id)) {
         unlockedRegionIds.push(region.id);

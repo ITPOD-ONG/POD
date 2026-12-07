@@ -24,6 +24,8 @@ describe("progression", () => {
     }, learningWorlds);
     expect(first.state.learning.xp).toBe(100);
     expect(first.state.learning.unlockedRegionIds).toContain("ro_zero_town");
+    expect(first.state.learning.unlockedRegionIds).not.toContain("school_start");
+    expect(first.state.learning.unlockedRegionIds).not.toContain("job_start");
     expect(first.state.learning.achievementIds).toEqual(["first_lesson"]);
     expect(first.state.learning.cosmeticIds).toEqual(["podi_bronze_medal"]);
 

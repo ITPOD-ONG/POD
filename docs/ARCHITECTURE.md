@@ -183,12 +183,20 @@ interface ProgressState {
 
 ```ts
 interface WeatherProvider {
-  readonly id: string
-  getSnapshot(input: { cityId: string; now: Date }): Promise<WeatherSnapshot>
+  getWeather(regionId: string, now?: Date): Promise<WeatherSnapshot>
 }
 ```
 
 Start with a seeded `SimulatedWeatherProvider` and neutral fallback. A future live provider is enabled only by explicit opt-in and policy approval, uses coarse city choice rather than GPS by default, is cached/time-bounded, and never writes learning progress. Day/night and season are presentation snapshots that render independently of provider availability.
+
+### Phase 3 world integration
+
+1. Define a typed `WorldMap` per learning world. Each region has an entrance, and transitions refer to destination entrances by stable ID. A client container calls `enterWorld` and passes the result and the current learning snapshot to `useWorldNavigation`. Render the same location restrictions for the map and its accessible list. Interpret returned movement, lesson, building, discovery and transition intents by ID. Discovery IDs are stable and deduplicated within the navigation session. Persistent reward consumers should use the event ID as their idempotency key.
+2. Call `selectWorldScene` with that position, current progress, and explicit local minute, season, weather and resident definitions. The simulation derives time of day unless a caller supplies it. Schedule and temperature thresholds are illustrative configuration. Rain, snow, temperature extremes and explicit hazards send scheduled outdoor activity indoors. The simulation projects lighting and ambience IDs and only reads the location and lesson gates. XP, lesson access and rewards stay with the education domain.
+3. Use `selectCinematicCues` after milestones and on load to find eligible, unconsumed events. Freeze navigation from the call to `start` until the scene resolves. `useCinematic` records the claim in `ProgressStore` before presentation. Use its summary phase for reduced motion. Report finish, skip or failure and apply `useWorldNavigation.restore` to the captured anchor before acknowledging `restored`. If progress was reset, initialize navigation at an available entrance. A reload after claiming an event consumes it even when the scene had not finished.
+4. Create one browser audio service per mounted application shell using `createBrowserAudio`. Supply a resolver for approved local assets and use `resolvePlayableAudio` to verify voice metadata first. Bind `useAudioSettings` to the controls and invoke activation from a direct gesture. The mixer keeps one track per channel, persists volumes and mute separately from progress, ducks non-voice audio during a recording, pauses long audio on tab hide and drops transient effects. Dispose the service with its shell. Missing or blocked audio leaves the experience usable with text.
+
+Use the prop types in `src/features/world/contracts.ts` for renderers. The existing development lesson is the live browser integration for progress writes. World, audio and cinematic renderers can attach to these contracts when approved. Browser progress mutations use transactional read–reduce–write through `ProgressStore.update` and a shared Web Lock where supported. The synchronous fallback serializes calls in the same JavaScript context. Cross-tab serialization on browsers without Web Locks and server authority for a real pilot remain outside the synthetic store's guarantees.
 
 ### Bilingual content and audio loading
 

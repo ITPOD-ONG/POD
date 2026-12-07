@@ -86,13 +86,13 @@ export function DevelopmentLessonPanel({ locale, lesson }: { locale: Locale; les
       const nextIndex = exerciseIndex + 1;
       setFeedback(null); setSelectedChoiceId(""); setTypedAnswer("");
       if (nextIndex < lesson.exercises.length) { setExerciseIndex(nextIndex); return; }
-      const result = completeLesson(progress, {
+      const command = {
         eventId: `lesson_completed:${lesson.id}`,
         lesson,
         completedAt: new Date(),
-      }, learningWorlds);
-      await store.save(result.state);
-      setProgress(result.state);
+      };
+      const next = await store.update((current) => completeLesson(current, command, learningWorlds).state);
+      setProgress(next);
       setPhase("complete");
       return;
     }

@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  workers: 2,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
@@ -16,7 +17,7 @@ export default defineConfig({
     },
     {
       name: "mobile-webkit",
-      use: { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } },
+      use: { ...devices["iPhone 13"], viewport: { width: 375, height: 812 } },
     },
   ],
   webServer: {
