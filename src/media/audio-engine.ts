@@ -48,7 +48,7 @@ export interface AudioAdapter {
   dispose(): Promise<void>;
 }
 
-type ChannelPlayback = { track: AudioTrack; attempt: number };
+type ChannelPlayback = { track: AudioTrack; attempt: number; onDispose?: () => void };
 export type AudioSourceResolver = (assetId: string, channel: AudioChannel) => string | null;
 
 export class AudioEngine {
@@ -116,8 +116,8 @@ export class AudioEngine {
     }
   }
 
-  async play(channel: AudioChannel, assetId: string): Promise<boolean> {
-    if (!this.activated || this.disposed || !this.visible) return false;
+  async play(channel: AudioChannel, assetId: string, signal?: AbortSignal): Promise<boolean> {
+    if (!this.activated || this.disposed || !this.visible || signal?.aborted) return false;
     let playback: ChannelPlayback;
     try {
       const source = this.resolveSource(assetId, channel);
@@ -132,6 +132,17 @@ export class AudioEngine {
     }
     this.stop(channel);
     this.playing.set(channel, playback);
+    if (signal) {
+      const cancel = () => {
+        if (this.playing.get(channel) === playback) this.stop(channel);
+      };
+      signal.addEventListener("abort", cancel, { once: true });
+      playback.onDispose = () => signal.removeEventListener("abort", cancel);
+      if (signal.aborted) {
+        cancel();
+        return false;
+      }
+    }
     this.mix();
     return this.startTrack(channel, playback);
   }
@@ -152,6 +163,7 @@ export class AudioEngine {
     const playback = this.playing.get(channel);
     if (!playback) return;
     this.playing.delete(channel);
+    playback.onDispose?.();
     playback.track.dispose();
     this.mix();
   }

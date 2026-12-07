@@ -4,13 +4,14 @@ import type { ProgressStore } from "@/storage/progress-store";
 import type { WorldPosition } from "./navigation";
 
 export type CinematicCue = { eventId: string; definition: CinematicDefinition };
+type CueWithId = { eventId: string };
 export type CinematicOutcome = "finished" | "skipped" | "failed";
-export type CinematicState =
+export type CinematicState<Cue extends CueWithId = CinematicCue> =
   | { phase: "idle" }
-  | { phase: "playing" | "summary"; cue: CinematicCue; returnTo: WorldPosition }
-  | { phase: "returning"; cue: CinematicCue; returnTo: WorldPosition; outcome: CinematicOutcome };
-export type CinematicAction =
-  | { type: "start"; cue: CinematicCue; position: WorldPosition; reducedMotion: boolean }
+  | { phase: "playing" | "summary"; cue: Cue; returnTo: WorldPosition }
+  | { phase: "returning"; cue: Cue; returnTo: WorldPosition; outcome: CinematicOutcome };
+export type CinematicAction<Cue extends CueWithId = CinematicCue> =
+  | { type: "start"; cue: Cue; position: WorldPosition; reducedMotion: boolean }
   | { type: "reduce_motion" }
   | { type: "end"; eventId: string; outcome: CinematicOutcome }
   | { type: "restored"; eventId: string };
@@ -42,7 +43,9 @@ export async function claimCinematic(store: ProgressStore, cue: CinematicCue, no
   return claimed;
 }
 
-export function reduceCinematic(state: CinematicState, action: CinematicAction): CinematicState {
+export function reduceCinematic<Cue extends CueWithId>(
+  state: CinematicState<Cue>, action: CinematicAction<Cue>,
+): CinematicState<Cue> {
   if (state.phase === "idle") {
     if (action.type !== "start") return state;
     return {

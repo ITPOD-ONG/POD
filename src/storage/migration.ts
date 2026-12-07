@@ -1,6 +1,11 @@
 import { z } from "zod";
+import { companionJourneys } from "@/content/companion-journeys";
+import { reconcileEvolution, type CompanionJourney } from "@/domain/companion-evolution";
 import { createEducationalState } from "@/domain/learning-state";
-import { createInitialProgress, ProgressStateSchema, ProgressStateV1Schema, type ProgressState } from "./progress-state";
+import {
+  createInitialProgress, CURRENT_PROGRESS_VERSION, ProgressStateSchema, ProgressStateV1Schema,
+  ProgressStateV2Schema, type ProgressState,
+} from "./progress-state";
 
 const LegacyProgressV0Schema = z.object({
   schemaVersion: z.literal(0),
@@ -13,36 +18,61 @@ export type RecoveryResult = {
   status: "current" | "migrated" | "recovered";
 };
 
-export function recoverProgress(raw: string | null, now = new Date()): RecoveryResult {
-  if (!raw) return { state: createInitialProgress(now), status: "recovered" };
+export function recoverProgress(
+  raw: string | null, now = new Date(), journeys: readonly CompanionJourney[] = companionJourneys,
+): RecoveryResult {
+  const initial = () => ({ ...createInitialProgress(now), companions: reconcileEvolution({}, journeys, [], "historical") });
+  const migrate = (state: Omit<ProgressState, "companions" | "schemaVersion">): ProgressState => ({
+    ...state, schemaVersion: CURRENT_PROGRESS_VERSION,
+    companions: reconcileEvolution({}, journeys, state.learning.completedLessonIds, "historical"),
+  });
+  if (!raw) return { state: initial(), status: "recovered" };
 
   try {
     const unknownValue: unknown = JSON.parse(raw);
     const current = ProgressStateSchema.safeParse(unknownValue);
-    if (current.success) return { state: current.data, status: "current" };
+    if (current.success) {
+      const state = current.data;
+      const companions = reconcileEvolution(state.companions, journeys, state.learning.completedLessonIds, "historical");
+      return companions === state.companions
+        ? { state, status: "current" }
+        : { state: { ...state, companions }, status: "migrated" };
+    }
+
+    const versionTwo = ProgressStateV2Schema.safeParse(unknownValue);
+    if (versionTwo.success) return { state: migrate(versionTwo.data), status: "migrated" };
 
     const previous = ProgressStateV1Schema.safeParse(unknownValue);
     if (previous.success) {
-      return { state: { ...previous.data, schemaVersion: 2, educational: createEducationalState() }, status: "migrated" };
+      return { state: migrate({ ...previous.data, educational: createEducationalState() }), status: "migrated" };
     }
 
-    // Preserve valid earned progress when only the new educational data is corrupt.
+    const recoveryBase = ProgressStateSchema.omit({ educational: true, companions: true });
+    const core = recoveryBase.safeParse(unknownValue);
+    const versionTwoCore = ProgressStateV2Schema.omit({ educational: true }).safeParse(unknownValue);
+    if (versionTwoCore.success) {
+      return { state: migrate({ ...versionTwoCore.data, educational: createEducationalState() }), status: "recovered" };
+    }
     const base = ProgressStateSchema.omit({ educational: true }).safeParse(unknownValue);
     if (base.success) {
       return { state: { ...base.data, educational: createEducationalState() }, status: "recovered" };
     }
+    const noCompanion = ProgressStateSchema.omit({ companions: true }).safeParse(unknownValue);
+    if (noCompanion.success) return { state: migrate(noCompanion.data), status: "recovered" };
+    if (core.success) {
+      return { state: migrate({ ...core.data, educational: createEducationalState() }), status: "recovered" };
+    }
 
     const legacy = LegacyProgressV0Schema.safeParse(unknownValue);
     if (legacy.success) {
-      const state = createInitialProgress(now);
+      const state = initial();
       state.learning.xp = legacy.data.xp;
       state.learning.completedLessonIds = [...new Set(legacy.data.completedLessonIds)];
-      state.updatedAt = now.toISOString();
-      return { state: ProgressStateSchema.parse(state), status: "migrated" };
+      return { state: migrate(state), status: "migrated" };
     }
   } catch {
     // A corrupted local value is disposable synthetic demo data.
   }
 
-  return { state: createInitialProgress(now), status: "recovered" };
+  return { state: initial(), status: "recovered" };
 }

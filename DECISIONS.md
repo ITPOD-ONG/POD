@@ -2,6 +2,14 @@
 
 Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisions guide planning but require owner approval before implementation if they materially affect scope, cost, data, or external systems.
 
+## Current product decision
+
+### D-030: Living Picture-Book Plus and evolving Podi
+
+- Status: Stakeholders approved the Living Picture-Book Plus artistic direction and current map arrangement for Phase 5A. The new Podi dragon illustrations, movement, and evolution cinematics remain open for approval.
+- Decision: Nine map checkpoints define Podi's growth from an intact egg to a flight-capable dragon. Checkpoint 7 is the river level test. Progression comes from verified prior lesson completions. Movement, viewing a ceremony, and replaying a lesson carry no additional reward.
+- Engineering: Save growth and ceremony status separately. Play evolution before an eligible world or bridge scene and then travel. All travel uses existing lesson, region, and bridge restrictions. Environment and reduced-motion preferences only affect presentation.
+
 ## Accepted for Phase 0
 
 ### D-001 — Mobile-first is a release gate

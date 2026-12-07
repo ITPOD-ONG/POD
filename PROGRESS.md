@@ -4,7 +4,13 @@ Last updated: 2026-12-07
 
 ## Status
 
-Phase 4 educational logic is implemented locally on the existing App Router foundation. The temporary bilingual lesson records attempts, adapts exercise selection and verifies completion before granting progress. The world, dialogue, expanded exercise and statistics renderers await visual integration.
+Phase 5A adds Podi's dragon evolution, travel, cinematic sequencing and v3 storage to the existing learning engine. The temporary bilingual lesson now records the first growth milestone after verified completion.
+
+Stakeholders approved the Living Picture-Book Plus artistic direction and existing map arrangement (D-030), updating its earlier experimental status. New dragon illustrations, animation, and cinematics await approval and React integration.
+
+The approved map has nine checkpoints, including the river level test at checkpoint 7. The Next.js catalogue currently binds only the illustrative greetings lesson to the first checkpoint. The remaining educational bindings and asset catalogue are pending.
+
+Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the production build, and six mobile Chromium/WebKit smoke tests. The browser flow verifies growth persistence and reset and confirms that two tabs completing the same lesson award XP and growth once.
 
 ## Completed
 

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { LearnerProfileSchema } from "@/domain/model";
 import { createEducationalState, EducationalStateSchema } from "@/domain/learning-state";
+import { CompanionsSchema, reconcileEvolution } from "@/domain/companion-evolution";
+import { companionJourneys } from "@/content/companion-journeys";
 
-export const CURRENT_PROGRESS_VERSION = 2 as const;
+export const CURRENT_PROGRESS_VERSION = 3 as const;
 
 const UniqueIdListSchema = z.array(z.string().min(1)).transform((values) => [...new Set(values)]);
 
@@ -26,9 +28,14 @@ export const ProgressStateV1Schema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-export const ProgressStateSchema = ProgressStateV1Schema.extend({
-  schemaVersion: z.literal(CURRENT_PROGRESS_VERSION),
+export const ProgressStateV2Schema = ProgressStateV1Schema.extend({
+  schemaVersion: z.literal(2),
   educational: EducationalStateSchema,
+});
+
+export const ProgressStateSchema = ProgressStateV2Schema.extend({
+  schemaVersion: z.literal(CURRENT_PROGRESS_VERSION),
+  companions: CompanionsSchema,
 });
 
 export type ProgressState = z.infer<typeof ProgressStateSchema>;
@@ -55,6 +62,7 @@ export function createInitialProgress(now = new Date()): ProgressState {
     },
     presentation: { weatherMode: "simulated", seenCinematicIds: [] },
     educational: createEducationalState(),
+    companions: reconcileEvolution({}, companionJourneys, [], "historical"),
     updatedAt: now.toISOString(),
   };
 }

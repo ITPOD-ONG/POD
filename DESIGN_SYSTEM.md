@@ -2,7 +2,7 @@
 
 ## Principles
 
-POD should feel clean, mature, premium, warm, and encouraging—not childish, visually generic, AI-generated in appearance, or derivative of another learning product. Preserve the official POD palette: primary teal `#127370`, accent yellow `#FFC83D`, midnight navy `#1E2A3B`, and warm cream `#FBF8F3`. Original dinosaur Podi/human characters, top-down map, and raised checkpoint language are mandatory Design Lab inputs; final character/map artwork, typography, and component execution remain unapproved until the owner records approval.
+POD should feel mature, warm, and encouraging, with original characters and illustrations. Preserve the official POD palette: primary teal `#127370`, accent yellow `#FFC83D`, midnight navy `#1E2A3B`, and warm cream `#FBF8F3`. Living Picture-Book Plus and its existing nine-checkpoint arrangement are approved. Podi's new dragon artwork, motion, and individual asset rights still need approval.
 
 Design at 360 px and 390 px first, while maintaining robust reflow down to 320 px. Tablet and desktop compose the same tokens, components, routes, localization, and learning logic into purpose-built wider layouts.
 
@@ -42,9 +42,9 @@ Typography uses a self-hostable, OFL-compatible family with verified Romanian `�
 
 Build all three concepts in one shared selector. Every concept must include the same synthetic content and interaction states at 360/390 px mobile and 1440 px desktop: the vertically scrolling map, Podi plus at least one original human character placeholder, mobile bottom/desktop sidebar navigation, progress indicators, checkpoint preview, and a sample lesson exercise/feedback screen.
 
-Concept A Evolution is now the preferred product foundation. Concepts A/B/C remain comparison evidence rather than production variants. The Evolution direction makes the learner's customizable avatar the main character, keeps Podi as companion, and introduces three world identities, evolving regions, progressive bridge construction, surprises/rewards, atmosphere cycles, and rare milestone scenes. Final compositions, thresholds, reward catalogue, and artwork still require approval.
+Living Picture-Book Plus is the approved direction derived from Concept A Evolution. Concepts A/B/C remain Design Lab comparison studies. The learner's customizable avatar leads and Podi accompanies them through evolving regions, bridge construction, atmospheric cycles, discoveries, and occasional milestone scenes.
 
-Across the Design Lab selector, demonstrate Podi's default dinosaur form and at least three interchangeable accessories from different layer slots. Recommended coverage is a police cap, medical coat/stethoscope, and explorer backpack so head, neck/torso, and back attachment behavior are all tested.
+For the evolving companion, demonstrate the egg and hatchling attachments as well as wearable accessory layers for the stages that can use them. Keep learner avatar customization independent from companion growth.
 
 ### A — Flat Top-down Vector
 
@@ -69,9 +69,9 @@ Across the Design Lab selector, demonstrate Podi's default dinosaur form and at 
 - Implement `Română de la 0` first; show Școală and Job only as honest unavailable/future worlds until reviewed content exists.
 - Use one shared avatar/Podi/system architecture across all worlds while allowing distinct maps, landmarks, content, and tonal intensity.
 - The avatar leads map travel, achievement framing, and cosmetic rewards. Podi accompanies, guides, reacts, and changes contextually.
-- The original flat Concept A Evolution is preferred over Soft 3D v2 Plush. Soft 3D work remains research evidence, not the selected production treatment.
+- Use the approved Living Picture-Book Plus map arrangement for the first world. Soft 3D remains a Design Lab comparison study.
 - Google Santa Tracker is an experience reference for a cohesive, explorable illustrated world, clear activity entry points, mobile responsiveness, and lightweight playful feedback. It is not a template: do not copy its code, assets, brand, characters, layouts, scene composition, or distinctive interaction details.
-- Final POD artwork remains unapproved. Keep semantic HTML controls and all learning/progression logic independent from the renderer so Claude's visual research can change without rewriting business behavior.
+- Keep accessible controls and progression independent of rendering. Review the new dragon assets and their reduced-motion alternatives before integration.
 - Rare 2.5D milestone scenes are skippable, non-blocking, and replaced by an immediate static result under reduced motion.
 - Dynamic weather, seasons, and day/night are atmospheric. Learning remains fully usable with effects disabled or assets unavailable.
 
@@ -149,7 +149,7 @@ Podi’s tone is brief, specific, bilingual, and practical—never baby talk or 
 
 ## Podi mascot system
 
-Podi is confirmed as a friendly, cute, original green dinosaur. The earlier anthropomorphic-bridge mascot concept is superseded. The character adds warmth and recognition while the surrounding interface remains mature, spacious, clean, and premium.
+Podi is an original dragon companion with a recognizable identity from egg to adult. The approved Living Picture-Book Plus map arrangement stays in place. New dragon illustrations, attachments, poses, and animations require approval before use. The character adds warmth while the surrounding interface remains mature, spacious, clean, and premium.
 
 ### Visual construction
 

@@ -32,13 +32,15 @@ test("completes, persists and resets the illustrative lesson", async ({ page }) 
   const loadSavedProgress = () => page.evaluate(() => JSON.parse(localStorage.getItem("pod.progress.v1") ?? "null"));
   const saved = await loadSavedProgress();
   expect(saved).toMatchObject({
-    schemaVersion: 2,
+    schemaVersion: 3,
+    companions: { ro_zero: { stage: "cracked_egg", milestones: [{ stage: "cracked_egg", ceremony: "pending" }] } },
     educational: { attempts: [{ score: 0 }, { score: 1 }, { score: 1 }], vocabulary: { example_vocab_buna_ziua_001: { mistakes: 1 } } },
   });
   expect(saved.educational.attempts[2]).not.toHaveProperty("answer");
   await page.getByRole("button", { name: "Fejlesztői profil törlése" }).click();
   await expect(page.getByTestId("xp-value")).toHaveText("0");
   expect((await loadSavedProgress()).educational).toEqual({ attempts: [], vocabulary: {}, completions: [] });
+  expect((await loadSavedProgress()).companions.ro_zero).toEqual({ stage: "intact_egg", milestones: [] });
 });
 
 test("replaying a lesson from another open page preserves one award and the same region count", async ({ page, context }) => {
@@ -53,6 +55,8 @@ test("replaying a lesson from another open page preserves one award and the same
   await page.reload();
   await expect(page.getByTestId("xp-value")).toHaveText("100");
   await expect(page.getByRole("article").filter({ hasText: "Feloldott régiók" }).locator("strong")).toHaveText("2");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("pod.progress.v1") ?? "null")
+    ?.companions.ro_zero.milestones)).toEqual([{ stage: "cracked_egg", ceremony: "pending" }]);
 });
 
 test("has no automatically detectable serious accessibility violations", async ({ page }) => {

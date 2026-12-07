@@ -3,6 +3,8 @@ import { evaluateExercise, type EvaluationResult, type ExerciseSubmission } from
 import type { AudioMetadata, LearningWorld, Lesson } from "./model";
 import { completeLesson } from "./progression";
 import { recommendReviews, updateVocabulary, type LearningClock, type ReviewPolicy } from "./vocabulary";
+import { companionJourneys } from "@/content/companion-journeys";
+import { reconcileEvolution, type CompanionJourney } from "./companion-evolution";
 
 export type PodiFeedbackEvent =
   | { type: "correct_answer" | "incorrect_answer" | "improvement"; exerciseId: string; score: number }
@@ -10,7 +12,7 @@ export type PodiFeedbackEvent =
   | { type: "lesson_completed"; lessonId: string }
   | { type: "milestone_reached"; achievementId: string };
 
-type LearningCatalog = { worlds: LearningWorld[]; audio?: readonly AudioMetadata[] };
+type LearningCatalog = { worlds: LearningWorld[]; audio?: readonly AudioMetadata[]; journeys?: readonly CompanionJourney[] };
 
 function lessonAccessible(state: ProgressState, lesson: Lesson, catalog: LearningCatalog) {
   const world = catalog.worlds.find(({ id }) => id === lesson.worldId);
@@ -89,6 +91,12 @@ export function completeEducationalLesson(
     ],
     state: {
       ...completion.state,
+      companions: reconcileEvolution(
+        completion.state.companions,
+        (catalog.journeys ?? companionJourneys).filter(({ worldId }) => worldId === lesson.worldId),
+        completion.state.learning.completedLessonIds,
+        "pending",
+      ),
       educational: {
         ...completion.state.educational,
         completions: [...completion.state.educational.completions, { lessonId: lesson.id, at: now.toISOString() }],

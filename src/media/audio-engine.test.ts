@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioEngine, type AudioAdapter, type AudioChannel } from "./audio-engine";
+import { playCompanionCue } from "./companion-audio";
 
 function setup() {
   const tracks: ReturnType<typeof mockTrack>[] = [];
@@ -29,6 +30,22 @@ function setup() {
 beforeEach(() => localStorage.clear());
 
 describe("audio mixer", () => {
+  it("cleans up only the effects owned by the cancelled companion playback", async () => {
+    const { engine, tracks } = setup();
+    const old = new AbortController();
+    const current = new AbortController();
+    await engine.activate();
+    await engine.play("voice", "education");
+    expect(await playCompanionCue(engine, {}, "hatch", old.signal)).toBe(false);
+    await playCompanionCue(engine, { hatch: "approved_hatch" }, "hatch", old.signal);
+    await playCompanionCue(engine, { footsteps: "approved_footsteps" }, "footsteps", current.signal);
+    old.abort();
+    expect(tracks[1]?.dispose).toHaveBeenCalledOnce();
+    expect(tracks[2]?.dispose).not.toHaveBeenCalled();
+    current.abort();
+    expect(tracks[2]?.dispose).toHaveBeenCalledOnce();
+    expect(tracks[0]?.dispose).not.toHaveBeenCalled();
+  });
   it("requires activation, permits retry and never opens an unresolved asset", async () => {
     const { engine, adapter } = setup();
     expect(await engine.play("music", "theme")).toBe(false);
