@@ -87,7 +87,7 @@ any recovered attempt (`PIXEL_RETRIES`; `POD_EQ_PIXEL_RETRIES=0` measures raw no
 Asset registry: no code registry was added. The runtime asset list is `tools/export-allowlist.mjs` (validated against
 `index.html` and CSS on every export). Paths and licences are documented in `docs/CODEBASE_MAP.md` (Batch G).
 
-### Batch C: reusable UI and treasure feature (Phase 7.3): IN PROGRESS
+### Batch C: reusable UI and treasure feature (Phase 7.3): DONE
 
 Feature modules export `create({ core, … })`: book.js passes `core: () => P` (the shared core handle exists only from
 the first render) and whatever book.js state the feature reads. Pure art and rules sit at module level so unit tests
@@ -109,15 +109,44 @@ edge of the rail cards. Markup and geometry were identical every time. With the 
 switched off before load (`still: ['.w-bridgecard .w-water', '.w-bridgecard .w-hook']`), the candidate was identical
 8 of 8 times and the reference 3 of 3. Conclusion: the same rasterization noise as `map-done9-night-1440`, made more
 likely by the candidate's slightly different load timing (more script files); not a rendering change.
-- [ ] `features/nameplates.js`: plaques, number badges, the placement solver and its re-solve listeners (`start()`).
-      `GATE`, `NEST`, `HAY`, `POPLARS` move to `config/world-map.js`.
-- [ ] `ui/hud.js`: resource meters, HU/RO knob, jump arrow, dock and side-rail icons
-- [ ] `ui/progress-cards.js`: bridge card, region medals, journey card
-- [ ] full verification, then this checklist
+- [x] `features/nameplates.js`: plaques, number badges, the placement solver and its re-solve listeners (`start()`).
+      `GATE`, `NEST`, `HAY`, `POPLARS` moved to `config/world-map.js`. Commit `4da4a61`.
+- [x] `ui/hud.js`: resource meters, HU/RO knob, jump arrow, dock and side-rail icons. Commit `cfe16a8`.
+- [x] `ui/progress-cards.js`: bridge card, region medals, journey card. Commit `40a5cec`.
+- [x] full verification after all five steps: unit 63/63, map-flow 51/51, motion 23/23 (WebKit SKIPPED), roleplay
+      32/32, roleplay-audio 54/54, no page errors; export dry run validates 110 runtime files. Equivalence 48 of 49:
+      `rp-retry-390` caught Podi mid-blink (see the blink note). After the test fix (commit `8b23ccf`) the six
+      roleplay scenarios were identical in two A/B runs.
+- [x] `book.js` 3236 lines before Phase 7 → 2354 lines after Batch C.
+
+Blink note (`rp-retry-390`): every roleplay rig closes its eyes for 120 ms at random moments
+(`roleplay/rp-engine.js`, `blinkAt`). The roleplay folder is byte-identical to the reference. A probe in the
+reference build recorded blinks 54 to 158 ms after this scenario's capture moment, at different times on each load.
+The comparison does not strip `data-eyes` (that would hide a real eye-state difference). When the only markup
+difference is a rig whose eyes are `closed` on one side, it captures both sides again (`BLINK_RETRIES`, 3;
+`POD_EQ_BLINK_RETRIES=0` turns it off), the same rule as the pixel retries. The rule was checked offline against 7
+cases; no live run has needed a retry yet.
+
+Resize note (existing behaviour, not a regression): after a width change (390 → 412 px, RO, 6 done) the nameplate
+solver re-measures labels while the map is still animating, so the level-test plaque lands at 36 px or 18 px. The
+reference compared with itself shows the same split (2 of 4 runs differ). Recorded with commit `4da4a61`; not fixed,
+because fixing it would change behaviour.
 
 Left in `book.js` on purpose (Batch D/E, they read companion, weather and life state): `helloCard`, `weatherPill`,
 `worldBar`, and the Design Lab panel (`labCard`, `lifePanel`, `weatherControls`, `seg`).
-### Batch D: map lifecycle, rendering, environment, interaction: NOT STARTED
+
+### Batch D: map lifecycle, rendering, environment, interaction: IN PROGRESS
+
+Scope decision (from the dependency scan): the map art system has two-way dependencies inside `book.js` (the tree
+art reads the living-world data, `LIFE` uses `label`, the weather effects read the scene state). Moving those parts
+would mean rewriting them, not moving them. Batch D therefore moves only the parts with one-way dependencies:
+
+- [ ] step 1: `ui/icons.js` (outline icons, POD library map, `icon()`, time and weather icon keys),
+      `art/scene-kit.js` (snow and ground helpers, generic buildings, villagers, animals) and `art/landmarks.js`
+      (named landmarks and the top-down bridge). Moved verbatim by a script that stops on any undeclared dependency.
+- [ ] verification and commit
+
+Recorded as debt (Batch G report): trees, living world (`LIFE`), weather effects and the camera stay in `book.js`.
 ### Batch E: companion, animation, movement, roleplay boundaries: NOT STARTED
 ### Batch F: audio lifecycle, persistence, backend contracts: NOT STARTED
 ### Batch G: documentation, final regression, standalone export, handover: NOT STARTED
@@ -126,12 +155,14 @@ Left in `book.js` on purpose (Batch D/E, they read companion, weather and life s
 
 - WebKit cannot launch on this machine (exit 0xC0E90002). Fixing it needs a browser reinstall, which needs the
   owner's approval. Until then, iPhone-class coverage is SKIPPED, not passed.
-- Roleplay snapshots are compared after removing per-frame transforms. A frozen, seeded clock (Batch E) would let them
-  be compared exactly.
+- Roleplay snapshots are compared after removing per-frame transforms, and re-captured when a capture caught a blink.
+  A frozen, seeded clock (Batch E) would let them be compared exactly.
+- The nameplate re-solve after a resize is not deterministic in the reference either (see the resize note, Batch C).
 
 ## Next safe operation
 
-Batch C, nameplates step: move the nameplate section of `book.js` (from "lesson nameplates" to the font re-measure
-listener) into `features/nameplates.js`, keep `PL` and `badgeD` exported for the region medals, wire `index.html`,
-`tools/export-allowlist.mjs` and `tests/unit/load.mjs`, add `tests/unit/nameplates.unit.mjs`, then run the map
-scenarios of the equivalence suite and a resize check before committing.
+Batch D, step 1: move the interface icons, the drawing kit and the landmarks out of `book.js` (into `ui/icons.js`,
+`art/scene-kit.js`, `art/landmarks.js`). Load order in `index.html`: `ui/icons.js` with the other UI modules,
+`art/scene-kit.js` then `art/landmarks.js` after `art/draw-kit.js`. Wire `tools/export-allowlist.mjs`,
+`tests/unit/load.mjs` (`ALL_MODULES`) and the module list in `tests/unit/namespace.unit.mjs`, add unit tests, then
+run the full verification before committing.
