@@ -85,6 +85,10 @@ body { background: var(--bg); }
 </head>
 <body>
 <div id="app"></div>
+<!-- Prototype modules (window.PODBOOK). The namespace loads first; see docs/PHASE7_AUDIT.md for the full load order. -->
+<script src="app/namespace.js"></script>
+<script src="i18n/strings.js"></script>
+<!-- Shared Design Lab runtime and engines -->
 <script src="../shared/podi.js"></script>
 <script src="dragon.js"></script>
 <script src="../shared/avatar.js"></script>

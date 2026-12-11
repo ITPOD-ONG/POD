@@ -25,6 +25,10 @@ export default {
     'mockups/concept-a-book-dragon-opus/game-ui.css',
     'mockups/concept-a-book-dragon-opus/roleplay/rp.css',
 
+    // ---- prototype modules (window.PODBOOK, Phase 7)
+    'mockups/concept-a-book-dragon-opus/app/namespace.js',
+    'mockups/concept-a-book-dragon-opus/i18n/strings.js',
+
     // ---- scripts
     'mockups/concept-a-book-dragon-opus/dragon.js',
     'mockups/concept-a-book-dragon-opus/life.js',
