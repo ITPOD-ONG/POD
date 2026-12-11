@@ -1,0 +1,127 @@
+/**
+ * A/B equivalence check: drives the reference copy and the candidate copy of the prototype through the same
+ * scenarios and compares what they render.
+ *
+ *   POD_REF_APP=<reference index.html URL> POD_APP=<candidate index.html URL> node tests/equivalence/compare.cjs [options]
+ *
+ * Options:
+ *   --only a,b      run only these scenarios
+ *   --no-pixels     skip the screenshot comparison
+ *   --out <dir>     where differing screenshots are written (default tests/output/equivalence)
+ *   --self          compare the reference with itself (measures how deterministic a scenario is)
+ *
+ * For every scenario it compares, in this order:
+ *   1. markup    #app and #pod-overlay innerHTML, html/body classes, document language, scroll position
+ *   2. geometry  rounded bounding boxes of checkpoints, plaques, number badges, chests, reactions, HUD, dock, marker
+ *   3. pixels    a viewport screenshot with CSS animations frozen (Playwright `animations: 'disabled'`)
+ * A scenario passes only if all three match exactly. The only normalization is listed in VOLATILE below; each entry
+ * names the time-driven attribute it removes and why. Exit code 1 on any difference.
+ */
+const fs = require('fs');
+const path = require('path');
+const { appUrl, refAppUrl, playwright } = require('../harness/env.cjs');
+const SCENARIOS = require('./scenarios.cjs');
+
+const args = process.argv.slice(2);
+const opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
+const only = opt('--only'), pixels = !args.includes('--no-pixels'), self = args.includes('--self');
+const out = path.resolve(opt('--out') || path.join(__dirname, '..', 'output', 'equivalence'));
+
+const GEOMETRY = ['.w-world .cp', '.w-world .cp-label', '.w-world .cp-num', '.w-world .w-spot', '.w-world .w-react', '.w-world .a-top button',
+  '.w-world .a-top .chip', '.w-world .a-bottom .nav-item', '.w-world .pod-marker', '.w-world .w-mapcard', '.w-world .a-side', '.w-world .a-rail',
+  '#pod-overlay .pod-sheet', '#pod-overlay .pod-lesson', '#pod-overlay button', '.rp-root button', '.w-worlds button'];
+
+/**
+ * Time-driven markup that legitimately differs between two loads of the *same* build; removed before comparing.
+ * Only roleplay scenes (`volatile: true`) need this: the scene clock rewrites rig bones, props and plants every frame
+ * (breathing, sway, leaves) and blinks/mouth shapes use random timing, so these attribute values depend on the exact
+ * frame captured. Element structure, order, classes, ids, text and all other attributes are still compared exactly.
+ * TODO (Phase 7 Batch E): replace this with a frozen, seeded clock so roleplay frames compare exactly.
+ */
+const VOLATILE = [
+  { re: /\stransform="[^"]*"/g, to: '', why: 'per-frame rig, prop and plant transforms' },
+  { re: /\sstyle="[^"]*"/g, to: '', why: 'inline styles written by the scene clock' },
+  { re: /\sdata-mouth="[^"]*"/g, to: '', why: 'mouth shape (random timing while talking)' }
+];
+const normalize = (html, scenario) => (html == null ? null : scenario.volatile ? VOLATILE.reduce((s, v) => s.replace(v.re, v.to), html) : html);
+
+async function capture(browser, base, sc) {
+  const ctx = await browser.newContext({ viewport: { width: sc.w || 390, height: sc.h || 844 }, deviceScaleFactor: 1,
+    reducedMotion: sc.reduced ? 'reduce' : 'no-preference', hasTouch: (sc.w || 390) < 700 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(base + (sc.query || ''));
+  await page.waitForTimeout(sc.settle || 2600);
+  if (sc.steps) { try { await sc.steps(page); } catch (e) { errors.push('scenario step failed: ' + e.message.split('\n')[0]); } }
+  const snap = await page.evaluate(sels => {
+    const ov = document.getElementById('pod-overlay');
+    const boxes = {};
+    for (const s of sels) boxes[s] = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 2) / 2).join(','); });
+    return { app: (document.getElementById('app') || {}).innerHTML || null, overlay: ov && !ov.hidden ? ov.innerHTML : null, boxes,
+      htmlClass: document.documentElement.className, bodyClass: document.body.className, lang: document.documentElement.lang,
+      scroll: [Math.round(scrollX), Math.round(scrollY)], docH: document.documentElement.scrollHeight };
+  }, GEOMETRY);
+  const png = pixels && !sc.noPixels ? await page.screenshot({ animations: 'disabled', caret: 'hide' }) : null;
+  await ctx.close();
+  return { snap, png, errors };
+}
+
+function firstDiff(a, b) {
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const from = Math.max(0, i - 160);
+  return { at: i, ref: a.slice(from, i + 200), cand: b.slice(from, i + 200) };
+}
+
+async function pixelDiff(browser, a, b) {
+  if (a.equals(b)) return { equal: true, pixels: 0 };
+  const page = await browser.newPage();
+  const r = await page.evaluate(async ([x, y]) => {
+    const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    const [ia, ib] = await Promise.all([load(x), load(y)]);
+    if (ia.width !== ib.width || ia.height !== ib.height) return { size: [ia.width, ia.height, ib.width, ib.height] };
+    const c = n => { const cv = document.createElement('canvas'); cv.width = ia.width; cv.height = ia.height; const g = cv.getContext('2d'); g.drawImage(n, 0, 0); return g.getImageData(0, 0, ia.width, ia.height).data; };
+    const da = c(ia), db = c(ib); let n = 0, max = 0;
+    for (let k = 0; k < da.length; k += 4) { const d = Math.max(Math.abs(da[k] - db[k]), Math.abs(da[k + 1] - db[k + 1]), Math.abs(da[k + 2] - db[k + 2]), Math.abs(da[k + 3] - db[k + 3])); if (d) { n++; if (d > max) max = d; } }
+    return { pixels: n, max, total: da.length / 4 };
+  }, ['data:image/png;base64,' + a.toString('base64'), 'data:image/png;base64,' + b.toString('base64')]);
+  await page.close();
+  return { equal: r.pixels === 0 && !r.size, ...r };
+}
+
+(async () => {
+  const ref = refAppUrl(), cand = self ? ref : appUrl();
+  if (!ref) { console.error('Set POD_REF_APP to the reference index.html URL (and POD_APP to the candidate).'); process.exit(2); }
+  console.log(`reference: ${ref}\ncandidate: ${cand}${self ? ' (self-comparison)' : ''}`);
+  fs.mkdirSync(out, { recursive: true });
+  const { chromium } = playwright();
+  const browser = await chromium.launch();
+  const list = SCENARIOS.filter(s => !only || only.split(',').includes(s.name));
+  let failed = 0;
+  for (const sc of list) {
+    const A = await capture(browser, ref, sc), B = await capture(browser, cand, sc);
+    const problems = [];
+    if (A.errors.length) problems.push('reference page errors: ' + A.errors.join(' | '));
+    if (B.errors.length) problems.push('candidate page errors: ' + B.errors.join(' | '));
+    for (const k of ['app', 'overlay']) {
+      const a = normalize(A.snap[k], sc), b = normalize(B.snap[k], sc);
+      if (a !== b) { const d = firstDiff(a || '', b || ''); problems.push(`${k} markup differs at char ${d.at}\n      ref : …${d.ref}…\n      cand: …${d.cand}…`); }
+    }
+    for (const k of ['htmlClass', 'bodyClass', 'lang', 'scroll', 'docH']) if (JSON.stringify(A.snap[k]) !== JSON.stringify(B.snap[k])) problems.push(`${k}: ${JSON.stringify(A.snap[k])} vs ${JSON.stringify(B.snap[k])}`);
+    for (const s of GEOMETRY) if (JSON.stringify(A.snap.boxes[s]) !== JSON.stringify(B.snap.boxes[s])) problems.push(`geometry ${s}: ${(A.snap.boxes[s] || []).length} vs ${(B.snap.boxes[s] || []).length} boxes, first difference ${JSON.stringify((A.snap.boxes[s] || []).find((x, i) => x !== (B.snap.boxes[s] || [])[i]))} → ${JSON.stringify((B.snap.boxes[s] || []).find((x, i) => x !== (A.snap.boxes[s] || [])[i]))}`);
+    let px = null;
+    if (A.png && B.png) {
+      px = await pixelDiff(browser, A.png, B.png);
+      if (!px.equal) {
+        problems.push(`pixels: ${px.size ? 'size ' + px.size : `${px.pixels} of ${px.total} pixels differ (max channel delta ${px.max})`}`);
+        fs.writeFileSync(path.join(out, `${sc.name}-ref.png`), A.png); fs.writeFileSync(path.join(out, `${sc.name}-cand.png`), B.png);
+      }
+    }
+    const markupLen = (A.snap.app || '').length + (A.snap.overlay || '').length;
+    if (problems.length) { failed++; console.log(`DIFF ${sc.name}\n  - ${problems.join('\n  - ')}`); }
+    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? ', pixels identical' : ''})`);
+  }
+  await browser.close();
+  console.log(`SUMMARY equivalence: ${list.length - failed} same, ${failed} different (of ${list.length} scenarios)`);
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
