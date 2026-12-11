@@ -26,11 +26,15 @@ function runtimeFiles() {
 const GLOBALS = ['POD', 'PODI', 'AVATAR', 'PODWEATHER', 'PODTALK', 'DRAGON', 'PODLIFE', 'PODPLUS', 'PODAUDIO', 'PODGUI', 'PODRP', 'PODBOOK'];
 const count = (text, re) => (text.match(re) || []).length;
 
+/** Source without block comments and whole-line // comments (string contents such as URLs are left alone). */
+const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
 function jsStats(text) {
-  const defines = [...text.matchAll(/window\.([A-Z][A-Z0-9_]*)\s*=(?!=)/g)].map(m => m[1]);
+  const src = code(text);
+  const defines = [...src.matchAll(/window\.([A-Z][A-Z0-9_]*)\s*=(?!=)/g)].map(m => m[1]);
   // A use is NAME.member, or window.NAME that is not an assignment (window.PODRP && …, window.PODAUDIO ? … : …).
   const uses = GLOBALS.filter(g => !defines.includes(g) &&
-    new RegExp(`(?<![\\w.])${g}\\.|window\\.${g}\\b(?!\\s*=(?!=))`).test(text));
+    new RegExp(`(?<![\\w.])${g}\\.|window\\.${g}\\b(?!\\s*=(?!=))`).test(src));
   return {
     defines: [...new Set(defines)], uses,
     listeners: count(text, /addEventListener\(/g), timeouts: count(text, /setTimeout\(/g), intervals: count(text, /setInterval\(/g),

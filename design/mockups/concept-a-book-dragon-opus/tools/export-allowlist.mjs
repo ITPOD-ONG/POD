@@ -28,6 +28,11 @@ export default {
     // ---- prototype modules (window.PODBOOK, Phase 7)
     'mockups/concept-a-book-dragon-opus/app/namespace.js',
     'mockups/concept-a-book-dragon-opus/i18n/strings.js',
+    'mockups/concept-a-book-dragon-opus/config/world-map.js',
+    'mockups/concept-a-book-dragon-opus/config/treasures.js',
+    'mockups/concept-a-book-dragon-opus/config/art-palette.js',
+    'mockups/concept-a-book-dragon-opus/config/evolution.js',
+    'mockups/concept-a-book-dragon-opus/config/storage.js',
 
     // ---- scripts
     'mockups/concept-a-book-dragon-opus/dragon.js',

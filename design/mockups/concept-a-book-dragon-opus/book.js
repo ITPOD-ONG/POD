@@ -16,51 +16,14 @@
   /* ================================================================== copy (extends shared HU/RO): i18n/strings.js */
   const STR = PODBOOK.require('i18n/strings');
 
-  const WORLDS = [
-    { id: 'ro0', name: 'Română de la 0', live: true },
-    { id: 'school', name: 'Școală', live: false },
-    { id: 'job', name: 'Job', live: false }
-  ];
-
-  const MW = 400, MH = 1400;
-  const N = [[112, 1290], [280, 1192], [300, 1060], [150, 968], [92, 846], [256, 744], [168, 612], [286, 368], [126, 262]];
-  const ROUTE = [[56, 1396], ...N.slice(0, 7), [200, 566], [200, 444], N[7], N[8], [232, 168]];
-  const RIDX = [1, 2, 3, 4, 5, 6, 7, 10, 11];
-  const REGIONS = [
-    { id: 'village', y0: 1040, y1: 1400, nodes: [0, 1, 2] },
-    { id: 'fields', y0: 660, y1: 1040, nodes: [3, 4, 5] },
-    { id: 'river', y0: 440, y1: 660, nodes: [6] },
-    { id: 'town', y0: 200, y1: 440, nodes: [7, 8] },
-    { id: 'camp', y0: 0, y1: 200, nodes: [], future: true }
-  ];
+  /* ================================================================== world layout: config/world-map.js */
+  const {
+    WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, PLANKS,
+    V_HOUSES, T_HOUSES, WELL, BAKERY, MILL, HIVES, CROW, BOAT, SIGN, TOWER, FOUNTAIN, STALLS, FIELDS, LAMPS
+  } = PODBOOK.require('config/world-map');
   const regionAt = y => REGIONS.find(r => y >= r.y0 && y < r.y1) || REGIONS[0];
-  const PLANKS = 12;
 
-  /* Landmarks (map coordinates). */
-  const V_HOUSES = [[34, 1338, 0], [74, 1362, 6], [318, 1318, -5], [356, 1346, 3], [330, 1384, 0], [212, 1396, 2]];
-  const T_HOUSES = [[36, 420, 4, 1], [82, 434, -3, 0], [28, 370, 0, 0], [350, 424, 2, 1], [380, 394, -6, 0], [372, 330, 0, 1]];
-  const WELL = [200, 1328], BAKERY = [340, 1262], MILL = [338, 812], HIVES = [40, 918], CROW = [326, 904], BOAT = [322, 512], SIGN = [62, 596];
-  const TOWER = [44, 300], FOUNTAIN = [346, 232], STALLS = [358, 286];
-  const FIELDS = [[8, 1076, 118, 150, -4, '#E2EAC0'], [236, 1238, 156, 112, 3, '#D6E4A6'], [186, 862, 196, 104, -3, '#E8E3CB'], [0, 690, 150, 116, 4, '#D6E4A6'], [262, 598, 138, 112, -2, '#E2EAC0'], [180, 1110, 70, 60, 6, '#C9DB86'], [236, 120, 160, 110, 2, '#E8E3CB'], [0, 40, 150, 120, -4, '#D6E4A6']];
-  const LAMPS = [[224, 424], [262, 398], [238, 336], [178, 304], [150, 246], [96, 1316], [254, 1236], [180, 1300]];
-
-  /** Discoverable surprises: bonus vocabulary, dialogues, culture facts and cosmetics. */
-  const SPOTS = [
-    { id: 'bakery', at: BAKERY, btn: [362, 1226], kind: 'words', title: { hu: 'A pékségben', ro: 'La brutărie' }, words: [['brutărie', 'pékség'], ['covrig', 'perec'], ['cozonac', 'kalács']] },
-    { id: 'well', at: WELL, btn: [256, 1312], kind: 'culture', title: { hu: 'Köszönés napszak szerint', ro: 'Salutul după momentul zilei' },
-      body: { hu: 'Reggel: bună dimineața. Napközben: bună ziua. Este: bună seara. A „noapte bună” elköszönéskor, lefekvés előtt hangzik el.', ro: 'Dimineața: bună dimineața. Ziua: bună ziua. Seara: bună seara. „Noapte bună” se spune la despărțire, înainte de culcare.' } },
-    { id: 'hives', at: HIVES, btn: [64, 950], kind: 'words', title: { hu: 'A méhesnél', ro: 'La stupină' }, words: [['albină', 'méh'], ['miere', 'méz'], ['floare', 'virág']] },
-    { id: 'crow', at: CROW, btn: [360, 884], kind: 'cosmetic', item: ['hat', 'strawhat'], title: { hu: 'Szalmakalap', ro: 'Pălărie de paie' },
-      body: { hu: 'A madárijesztő kölcsönadta a kalapját. Mostantól a karaktered is viselheti.', ro: 'Sperietoarea ți-a împrumutat pălăria. De acum o poate purta și personajul tău.' } },
-    { id: 'boat', at: BOAT, btn: [296, 546], wet: true, kind: 'dialog', title: { hu: 'A horgásznál', ro: 'La pescar' },
-      lines: [['Bună ziua! Ce faceți aici?', 'Jó napot! Mit csinál itt?'], ['Pescuiesc. E liniște la râu.', 'Horgászom. Csend van a folyónál.'], ['Mult noroc!', 'Sok szerencsét!']] },
-    { id: 'sign', at: SIGN, btn: [30, 606], kind: 'cosmetic', item: ['hat', 'bandana'], title: { hu: 'A „pod” szó', ro: 'Cuvântul „pod”' },
-      body: { hu: 'Románul a „pod” hidat jelent. A POD név így két dolgot mond: egy programot és egy hidat két nyelv között. Az építők neked adták a kendőjüket.', ro: 'În maghiară, podul se numește „híd”. Numele POD spune deci două lucruri: un program și un pod între două limbi. Constructorii ți-au dat bandana lor.' } },
-    { id: 'fountain', at: FOUNTAIN, btn: [372, 200], kind: 'cosmetic', item: ['extra', 'starpin'], title: { hu: 'Csillagkitűző', ro: 'Insigna-stea' },
-      body: { hu: 'Valaki egy csillagot hagyott a szökőkút peremén. Mostantól a tiéd.', ro: 'Cineva a lăsat o stea pe marginea fântânii. De acum e a ta.' } },
-    { id: 'market', at: STALLS, btn: [316, 266], kind: 'culture', title: { hu: 'Mărțișor', ro: 'Mărțișorul' },
-      body: { hu: 'Március 1-jén Romániában mărțișort ajándékoznak: piros-fehér zsinórra kötött kis díszt, amely a tavasz érkezését köszönti.', ro: 'Pe 1 martie, în România se oferă mărțișoare: mici obiecte legate cu șnur roșu-alb, care vestesc venirea primăverii.' } }
-  ];
+  const { SPOTS } = PODBOOK.require('config/treasures');   // discoverable treasures: config/treasures.js
 
   /* ================================================================== state */
   const q = new URLSearchParams(location.search);
@@ -178,22 +141,7 @@
    * no gradients), one light from the top-left, rounded geometry, a 3/4 "picture-book" view so
    * buildings show a front wall and a roof, and everything is depth-sorted by its ground line.
    * Every region has its own palette; the official POD colours stay the accents. */
-  /* Opus art direction: the same two-tone language, but a rich storybook palette derived from the four brand colours
-   * (deep emerald → forest → sage → mint; honey → amber → copper → terracotta; lavender and frost blue for shade). */
-  const K = {
-    ink: '#1E2A3B', cream: '#FBF8F3', teal: '#127370', tealS: '#0B4F4A', tealL: '#2A9A8F', yel: '#FFC83D', yelS: '#E5A325',
-    wall: '#FCF2DE', wallS: '#E6CCA2', terra: '#D9623F', terraS: '#AE472C', ochre: '#F0B447', ochreS: '#C98A27',
-    wood: '#B97F47', woodS: '#7A5030', stone: '#DDD2BD', stoneS: '#B5A58A', water: '#56B2B8', waterS: '#3A8E9C', waterL: '#A4E0D8',
-    leaf: '#4E9A57', leafS: '#2E7346', grey: '#DAD4C6', greyS: '#BBB19C', coral: '#E2603F', lilac: '#9C8CC9'
-  };
-  /** Region palettes: ground, ground shade (tufts, field edges) and the roof set used there. */
-  const RP = {
-    village: { g: '#D2E29E', gs: '#A9C86F', roofs: [[K.terra, K.terraS], [K.ochre, K.ochreS], [K.tealL, K.tealS]] },
-    fields: { g: '#DCE59C', gs: '#B4C966', roofs: [[K.terra, K.terraS]] },
-    river: { g: '#C2DFA0', gs: '#93C178', roofs: [[K.tealL, K.tealS]] },
-    town: { g: '#EADDB6', gs: '#CDBA88', roofs: [[K.tealL, K.tealS], [K.yel, K.yelS], [K.coral, K.terraS]] },
-    camp: { g: '#D9D9B6', gs: '#B9B98F', roofs: [[K.yel, K.yelS]] }
-  };
+  const { K, RP } = PODBOOK.require('config/art-palette');   // picture-book palette and region palettes
   const rd = n => Math.round(n * 10) / 10;
   /** Snow on the ground: falling snow, or a cold winter (rain or a mild spell melts it) — matches life.js snowCover. */
   const snowy = () => !!W.wx && (W.wx.condition === 'snow' || (W.wx.season === 'winter' && !['rain', 'storm'].includes(W.wx.condition) && !(W.wx.tempC > 4)));
@@ -682,9 +630,7 @@
     [334, 1184], [58, 1346], [40, 1310], [284, 1392], [346, 1000], [372, 1046], [140, 574], [110, 590], [84, 324], [206, 258], [258, 332], [296, 288], [356, 822]];
   const PLUS_RECTS = [[6, 1232, 70, 1278], [192, 806, 306, 864], [140, 828, 196, 892], [96, 294, 176, 356], [318, 1092, 400, 1190], [300, 842, 386, 866], [168, 1050, 238, 1090]];
   const plusClear = (x, y) => PLUS_MARKS.every(m => Math.hypot(m[0] - x, m[1] - y) > 24) && !PLUS_RECTS.some(([a, b, c, d]) => x > a - 6 && x < c + 6 && y > b - 4 && y < d + 14);
-  /** Quality setting (Design Lab): rich (default) or lite: fewer decorative extras and loops for weaker devices. */
-  const DETAIL_KEY = 'pod.design-lab.book-dragon.detail';
-  const MOTION_KEY = 'pod.book-dragon.motion';   // 'auto' | 'on' (Rich) | 'calm' — core.js reads 'on'; this file restores 'calm'
+  const { DETAIL_KEY, MOTION_KEY } = PODBOOK.require('config/storage');   // keys and value formats: config/storage.js
   W.detail = (() => { try { return localStorage.getItem(DETAIL_KEY) === 'lite' ? 'lite' : 'rich'; } catch (e) { return 'rich'; } })();
   const rich = () => W.detail !== 'lite';
   Object.assign(IC, {
@@ -2830,14 +2776,8 @@
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'type-in') observe(e); }, true);
 
   /* ================================================================== Dragon Podi: growth arc */
-  /**
-   * Lessons done (0–9) → growth stage. Quick early rewards, then longer anticipation before the payoff:
-   *   egg 0 · cracked + head 1 · legs 2 · hatchling 3–4 · young dragon 5–6 · winged 7–9.
-   * The winged form arrives after the bridge test and its cinematic, so the last two journeys are ridden.
-   * Decorative only: never reads or writes XP, rewards or unlocks; it only follows the lesson count.
-   */
-  const DSTAGE_AT = [0, 1, 2, 3, 3, 4, 4, 5, 5, 5], FIRST_AT = [0, 1, 2, 3, 5, 7];
-  const MOVE = ['hands', 'arms', 'carry', 'hop', 'stride', 'ride'];
+  /* Growth thresholds and movement per stage: config/evolution.js. */
+  const { DSTAGE_AT, FIRST_AT, MOVE } = PODBOOK.require('config/evolution');
   /** Checkpoints cleared, the level test included (core doneCount() leaves the test out). */
   const cleared = () => P.LESSONS.filter(l => P.S.status[l.id] === 'done').length;
   const stageOf = n => DSTAGE_AT[Math.max(0, Math.min(DSTAGE_AT.length - 1, n))];

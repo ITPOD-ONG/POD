@@ -15,7 +15,9 @@
  *   2. geometry  rounded bounding boxes of checkpoints, plaques, number badges, chests, reactions, HUD, dock, marker
  *   3. pixels    a viewport screenshot with CSS animations frozen (Playwright `animations: 'disabled'`)
  * A scenario passes only if all three match exactly. The only normalization is listed in VOLATILE below; each entry
- * names the time-driven attribute it removes and why. Exit code 1 on any difference.
+ * names the time-driven attribute it removes and why. When markup and geometry match but pixels do not, both sides
+ * are captured again (PIXEL_RETRIES): a pass on a later attempt is printed with the first attempt's numbers.
+ * Exit code 1 on any difference.
  */
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +45,9 @@ const VOLATILE = [
   { re: /\sstyle="[^"]*"/g, to: '', why: 'inline styles written by the scene clock' },
   { re: /\sdata-mouth="[^"]*"/g, to: '', why: 'mouth shape (random timing while talking)' }
 ];
+/** Extra captures allowed when only pixels differ (markup and geometry identical). See the comment in the main loop.
+ *  POD_EQ_PIXEL_RETRIES=0 turns retries off, to measure how noisy a scenario really is. */
+const PIXEL_RETRIES = process.env.POD_EQ_PIXEL_RETRIES != null ? +process.env.POD_EQ_PIXEL_RETRIES : 2;
 const normalize = (html, scenario) => (html == null ? null : scenario.volatile ? VOLATILE.reduce((s, v) => s.replace(v.re, v.to), html) : html);
 
 async function capture(browser, base, sc) {
@@ -51,6 +56,11 @@ async function capture(browser, base, sc) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  // Scenario option `still`: selectors whose infinite CSS animations are switched off before the page loads (both
+  // sides alike). The screenshot freeze would cancel them anyway; doing it up front removes a paint race (see scenarios.cjs).
+  if (sc.still) await page.addInitScript(css => document.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style'); s.dataset.equivalence = 'still'; s.textContent = css; document.head.appendChild(s);
+  }), sc.still.map(sel => `${sel} { animation: none !important; }`).join('\n'));
   await page.goto(base + (sc.query || ''));
   await page.waitForTimeout(sc.settle || 2600);
   if (sc.steps) { try { await sc.steps(page); } catch (e) { errors.push('scenario step failed: ' + e.message.split('\n')[0]); } }
@@ -109,17 +119,30 @@ async function pixelDiff(browser, a, b) {
     }
     for (const k of ['htmlClass', 'bodyClass', 'lang', 'scroll', 'docH']) if (JSON.stringify(A.snap[k]) !== JSON.stringify(B.snap[k])) problems.push(`${k}: ${JSON.stringify(A.snap[k])} vs ${JSON.stringify(B.snap[k])}`);
     for (const s of GEOMETRY) if (JSON.stringify(A.snap.boxes[s]) !== JSON.stringify(B.snap.boxes[s])) problems.push(`geometry ${s}: ${(A.snap.boxes[s] || []).length} vs ${(B.snap.boxes[s] || []).length} boxes, first difference ${JSON.stringify((A.snap.boxes[s] || []).find((x, i) => x !== (B.snap.boxes[s] || [])[i]))} → ${JSON.stringify((B.snap.boxes[s] || []).find((x, i) => x !== (A.snap.boxes[s] || [])[i]))}`);
-    let px = null;
+    let px = null, note = '';
     if (A.png && B.png) {
-      px = await pixelDiff(browser, A.png, B.png);
+      let pa = A.png, pb = B.png;
+      px = await pixelDiff(browser, pa, pb);
+      // Pixel-only noise: when markup and geometry already match, both sides are captured again on fresh pages (at most
+      // PIXEL_RETRIES times). Some scenes have rasterization noise in infinite CSS animations (for example the water
+      // dashes and pennants of the finished bridge card): the reference compared with itself shows the same few pixels.
+      // A real difference persists through every attempt and still fails; a recovered attempt is reported, not hidden.
+      const first = px;
+      for (let attempt = 1; !px.equal && !problems.length && attempt <= PIXEL_RETRIES; attempt++) {
+        const A2 = await capture(browser, ref, sc), B2 = await capture(browser, cand, sc);
+        if (!A2.png || !B2.png) break;
+        pa = A2.png; pb = B2.png;
+        px = await pixelDiff(browser, pa, pb);
+        if (px.equal) note = `, pixels identical on attempt ${attempt + 1} (attempt 1: ${first.pixels} px differed, max delta ${first.max}: rendering noise)`;
+      }
       if (!px.equal) {
         problems.push(`pixels: ${px.size ? 'size ' + px.size : `${px.pixels} of ${px.total} pixels differ (max channel delta ${px.max})`}`);
-        fs.writeFileSync(path.join(out, `${sc.name}-ref.png`), A.png); fs.writeFileSync(path.join(out, `${sc.name}-cand.png`), B.png);
+        fs.writeFileSync(path.join(out, `${sc.name}-ref.png`), pa); fs.writeFileSync(path.join(out, `${sc.name}-cand.png`), pb);
       }
     }
     const markupLen = (A.snap.app || '').length + (A.snap.overlay || '').length;
     if (problems.length) { failed++; console.log(`DIFF ${sc.name}\n  - ${problems.join('\n  - ')}`); }
-    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? ', pixels identical' : ''})`);
+    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? (note || ', pixels identical') : ''})`);
   }
   await browser.close();
   console.log(`SUMMARY equivalence: ${list.length - failed} same, ${failed} different (of ${list.length} scenarios)`);

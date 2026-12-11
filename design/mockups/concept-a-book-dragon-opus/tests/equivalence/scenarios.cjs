@@ -42,7 +42,9 @@ module.exports = [
   { name: 'map-done3-day-360x640', query: W('&done=3' + DAY), w: 360, h: 640 },
   { name: 'map-done3-day-412x915', query: W('&done=3' + DAY), w: 412, h: 915 },
   { name: 'map-done3-day-1366', query: W('&done=3' + DAY), w: 1366, h: 900 },
-  { name: 'map-done9-night-1440', query: W('&done=9&time=night&wx=sunny'), w: 1440, h: 900 },
+  // The finished bridge card in the desktop rail flips between two rasterizations of its infinite water-dash and
+  // pennant animations (the reference compared with itself showed 18–37 px, max delta 14). They are switched off here.
+  { name: 'map-done9-night-1440', query: W('&done=9&time=night&wx=sunny'), w: 1440, h: 900, still: ['.w-bridgecard .w-water', '.w-bridgecard .w-pennant'] },
   ...[['night-snow', '&time=night&wx=snow'], ['dusk-rain', '&time=dusk&wx=rain'], ['dawn-fog', '&time=dawn&wx=fog'], ['day-storm', '&time=day&wx=storm'],
     ['day-wind', '&time=day&wx=wind'], ['day-cloudy', '&time=day&wx=cloudy']].map(([n, q]) => ({ name: `map-done3-${n}-390`, query: W('&done=3' + q) })),
   ...['spring', 'summer', 'autumn', 'winter'].map(s => ({ name: `map-done6-${s}-390`, query: W(`&done=6&season=${s}` + DAY) })),

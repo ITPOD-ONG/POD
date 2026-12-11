@@ -60,21 +60,32 @@ not launch). It is not counted as a pass.
   contracts, framework-independent logic, overlap with Next.js, risks, extraction decisions.
 - `tools/audit-inventory.mjs`: repeatable inventory (run before and after each batch).
 
-### Batch B: config, tokens, localization, asset registry (Phase 7.2): IN PROGRESS
+### Batch B: config, tokens, localization (Phase 7.2): DONE
 
-Planned, in order (each step is verified on its own):
+- [x] `app/namespace.js`: `PODBOOK.define/require/list` (fails loudly on the wrong load order)
+- [x] `i18n/strings.js`: the `book.js` HU/RO copy, moved verbatim (391 keys per language)
+- [x] `config/world-map.js`: worlds, map size, checkpoints, route, regions, planks, landmarks, fields, lamps
+- [x] `config/treasures.js`: discoverable treasures (coordinates, kinds, rewards, content)
+- [x] `config/evolution.js`: growth thresholds (`DSTAGE_AT`, `FIRST_AT`) and marker poses (`MOVE`)
+- [x] `config/storage.js`: every storage key with its value format. A unit test guards the keys that `audio.js` and
+      `rp-engine.js` keep as their own constants.
+- [x] `config/art-palette.js`: picture-book palette `K` and region palettes `RP`
+- [x] unit tests `tests/unit/namespace.unit.mjs`, `tests/unit/config.unit.mjs` (26 tests), runner `tests/run-all.mjs`
+- [x] `index.html` and `tools/export-allowlist.mjs` updated together; export dry run validates (104 files)
+- [x] verification. Equivalence: 49 of 49 scenarios identical after one test fix (below). map-flow 51/51, motion
+      23/23 (WebKit SKIPPED), roleplay 32/32, roleplay-audio 54/54, unit 26/26.
+- `book.js`: 3,236 → 2,921 lines (328.5 → 293.5 KB). JS total 850.7 → 859.7 KB. The extra size is file headers and
+  documentation, so it is a wash rather than a saving.
 
-- [ ] `app/namespace.js`: `PODBOOK.define/require` (fails loudly on the wrong load order)
-- [ ] `i18n/strings.js`: the `book.js` HU/RO copy, moved verbatim
-- [ ] `config/world-map.js`: worlds, map size, nodes, route, regions, planks, landmarks, fields, lamps
-- [ ] `config/treasures.js`: discoverable spots (coordinates, kinds, rewards, content)
-- [ ] `config/evolution.js`: growth thresholds (`DSTAGE_AT`, `FIRST_AT`) and movement names
-- [ ] `config/storage.js`: registry of every storage key with its schema; unit test guards the keys owned by
-      `audio.js` and `rp-engine.js`
-- [ ] `config/art-palette.js`: picture-book palette `K` and region palettes
-- [ ] unit tests in `tests/unit/*.unit.mjs` (`node --test`)
-- [ ] `index.html` and `tools/export-allowlist.mjs` updated together
-- [ ] full verification (equivalence SAME, all suites green), inventory re-run, checkpoint commit
+Test-side fix found during verification: `map-done9-night-1440` showed 18–37 differing pixels (max delta 14). The
+reference compared with itself showed the same flip, so this was not a regression. The cause was the infinite
+water-dash and pennant animations of the finished bridge card, which rasterize in one of two ways under the
+screenshot freeze. The scenario now switches those two animations off before loading (`still`), and is identical in
+10 of 10 runs with retries disabled. `compare.cjs` also re-captures a pixel-only difference up to twice and reports
+any recovered attempt (`PIXEL_RETRIES`; `POD_EQ_PIXEL_RETRIES=0` measures raw noise).
+
+Asset registry: no code registry was added. The runtime asset list is `tools/export-allowlist.mjs` (validated against
+`index.html` and CSS on every export). Paths and licences are documented in `docs/CODEBASE_MAP.md` (Batch G).
 
 ### Batch C: reusable UI and treasure feature (Phase 7.3): NOT STARTED
 ### Batch D: map lifecycle, rendering, environment, interaction: NOT STARTED
@@ -91,5 +102,5 @@ Planned, in order (each step is verified on its own):
 
 ## Next safe operation
 
-Batch B, first step: add `app/namespace.js` and `i18n/strings.js`, wire them into `index.html` and the export
-allowlist, then run the verification block above.
+Batch C, first step: move the drawing helpers (`rd`, `gStops`) into `art/draw-kit.js` and the treasure feature (chest
+art, discovery rule, map buttons, surprises card, sheet) into `features/treasure.js`. Then run the verification block.
