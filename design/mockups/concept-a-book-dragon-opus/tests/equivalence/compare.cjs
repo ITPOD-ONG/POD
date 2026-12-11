@@ -16,7 +16,8 @@
  *   3. pixels    a viewport screenshot with CSS animations frozen (Playwright `animations: 'disabled'`)
  * A scenario passes only if all three match exactly. The only normalization is listed in VOLATILE below; each entry
  * names the time-driven attribute it removes and why. When markup and geometry match but pixels do not, both sides
- * are captured again (PIXEL_RETRIES): a pass on a later attempt is printed with the first attempt's numbers.
+ * are captured again (PIXEL_RETRIES): a pass on a later attempt is printed with the first attempt's numbers. In a
+ * roleplay scene, a capture that caught a rig mid-blink is taken again the same way (BLINK_RETRIES).
  * Exit code 1 on any difference.
  */
 const fs = require('fs');
@@ -38,6 +39,7 @@ const GEOMETRY = ['.w-world .cp', '.w-world .cp-label', '.w-world .cp-num', '.w-
  * Only roleplay scenes (`volatile: true`) need this: the scene clock rewrites rig bones, props and plants every frame
  * (breathing, sway, leaves) and blinks/mouth shapes use random timing, so these attribute values depend on the exact
  * frame captured. Element structure, order, classes, ids, text and all other attributes are still compared exactly.
+ * Blinks are not normalized here (that would hide a real eye-state difference): see BLINK_RETRIES.
  * TODO (Phase 7 Batch E): replace this with a frozen, seeded clock so roleplay frames compare exactly.
  */
 const VOLATILE = [
@@ -49,6 +51,22 @@ const VOLATILE = [
  *  POD_EQ_PIXEL_RETRIES=0 turns retries off, to measure how noisy a scenario really is. */
 const PIXEL_RETRIES = process.env.POD_EQ_PIXEL_RETRIES != null ? +process.env.POD_EQ_PIXEL_RETRIES : 2;
 const normalize = (html, scenario) => (html == null ? null : scenario.volatile ? VOLATILE.reduce((s, v) => s.replace(v.re, v.to), html) : html);
+/**
+ * Blinks: every roleplay rig closes its eyes for 120 ms at random moments (roleplay/rp-engine.js, `blinkAt`), so a
+ * capture can catch one rig mid-blink (data-eyes="closed" on one side only). When that is the only markup difference,
+ * both sides are captured again on fresh pages, at most BLINK_RETRIES times. A real eye-state difference persists
+ * through every attempt and still fails; a recovered attempt is reported, not hidden.
+ * POD_EQ_BLINK_RETRIES=0 turns retries off, to measure how often a capture catches a blink.
+ */
+const BLINK_RETRIES = process.env.POD_EQ_BLINK_RETRIES != null ? +process.env.POD_EQ_BLINK_RETRIES : 3;
+function blinkOnly(a, b) {
+  if (a == null || b == null || a === b) return false;
+  const strip = s => s.replace(/\sdata-eyes="[^"]*"/g, '');
+  if (strip(a) !== strip(b)) return false;
+  const eyes = s => [...s.matchAll(/\sdata-eyes="([^"]*)"/g)].map(m => m[1]);
+  const ea = eyes(a), eb = eyes(b);
+  return ea.length === eb.length && ea.every((v, i) => v === eb[i] || v === 'closed' || eb[i] === 'closed');
+}
 
 async function capture(browser, base, sc) {
   const ctx = await browser.newContext({ viewport: { width: sc.w || 390, height: sc.h || 844 }, deviceScaleFactor: 1,
@@ -109,7 +127,12 @@ async function pixelDiff(browser, a, b) {
   const list = SCENARIOS.filter(s => !only || only.split(',').includes(s.name));
   let failed = 0;
   for (const sc of list) {
-    const A = await capture(browser, ref, sc), B = await capture(browser, cand, sc);
+    let A = await capture(browser, ref, sc), B = await capture(browser, cand, sc), blinkNote = '';
+    const blinked = () => sc.volatile && ['app', 'overlay'].some(k => blinkOnly(normalize(A.snap[k], sc), normalize(B.snap[k], sc)));
+    for (let attempt = 1; attempt <= BLINK_RETRIES && blinked(); attempt++) {
+      A = await capture(browser, ref, sc); B = await capture(browser, cand, sc);
+      blinkNote = `, eyes matched on attempt ${attempt + 1} (an earlier capture caught a blink)`;
+    }
     const problems = [];
     if (A.errors.length) problems.push('reference page errors: ' + A.errors.join(' | '));
     if (B.errors.length) problems.push('candidate page errors: ' + B.errors.join(' | '));
@@ -142,7 +165,7 @@ async function pixelDiff(browser, a, b) {
     }
     const markupLen = (A.snap.app || '').length + (A.snap.overlay || '').length;
     if (problems.length) { failed++; console.log(`DIFF ${sc.name}\n  - ${problems.join('\n  - ')}`); }
-    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? (note || ', pixels identical') : ''})`);
+    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}${blinkNote}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? (note || ', pixels identical') : ''})`);
   }
   await browser.close();
   console.log(`SUMMARY equivalence: ${list.length - failed} same, ${failed} different (of ${list.length} scenarios)`);
