@@ -1,0 +1,168 @@
+/* =====================================================================================================
+ * POD Design Lab · Living Picture-Book Plus · Phase 4.1 motion and polish.
+ * Disposable design experiment (not production). Loaded after book.css; used only by concept-a-book-plus.
+ * Rules: transform + opacity only; every loop is bounded and slow; the whole map pauses off-screen
+ * (.is-offscreen) and per region (.w-vig.is-idle); calm mode and prefers-reduced-motion hold everything
+ * still (book.css already stops every animation inside .map-art; the HTML parts are handled below).
+ * ===================================================================================================== */
+
+/* ---------- people: strolls and lanes (outer travels, inner turns round at each end) ---------- */
+.p-stroll { animation: p-stroll var(--sd, 16s) ease-in-out var(--d, 0s) infinite; }
+@keyframes p-stroll { 0%, 4% { transform: translate(0, 0); } 46%, 54% { transform: translate(var(--sx), var(--sy)); } 96%, 100% { transform: translate(0, 0); } }
+.p-face { transform-box: fill-box; transform-origin: center; animation: p-face var(--sd, 16s) linear var(--d, 0s) infinite; }
+@keyframes p-face { 0%, 49% { transform: scaleX(1); } 50.5%, 98.5% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.p-lane { --sd: var(--ld, 16s); --d: 0s; animation: p-lane var(--ld, 16s) ease-in-out infinite; }
+@keyframes p-lane { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--lx)); } }
+.p-wheel { transform-box: fill-box; transform-origin: center; animation: w-spin .9s linear infinite; }
+.p-rider { animation: p-pedal .45s ease-in-out infinite alternate; }
+@keyframes p-pedal { to { transform: translateY(-.5px); } }
+.p-oar { transform-box: fill-box; transform-origin: 92% 0; animation: p-oar 1.8s ease-in-out infinite; }
+@keyframes p-oar { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-26deg); } }
+.p-row { animation: a-bob 1.9s ease-in-out infinite alternate; }
+.p-sledrun { animation: p-sled 5.2s ease-in infinite; }
+@keyframes p-sled { 0% { opacity: 0; transform: translate(-18px, -9px); } 10% { opacity: 1; } 78% { opacity: 1; transform: translate(14px, 7px); } 92%, 100% { opacity: 0; transform: translate(18px, 9px); } }
+.p-pflame { transform-box: fill-box; transform-origin: center; animation: w-fire .5s ease-in-out infinite alternate; }
+
+/* ---------- vegetation and built details ---------- */
+.p-sunfl .p-sunhead { transform-box: fill-box; transform-origin: 50% 100%; animation: p-nod 5s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes p-nod { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+.p-reed, .p-grass { transform-box: fill-box; transform-origin: 50% 100%; animation: p-reed 4.2s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes p-reed { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+.p-cloth { transform-box: fill-box; transform-origin: 50% 0; animation: p-cloth 3.4s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes p-cloth { from { transform: rotate(-3deg); } to { transform: rotate(5deg) skewX(-3deg); } }
+.p-sign { transform-box: fill-box; transform-origin: 50% 0; animation: p-sign 4.8s ease-in-out infinite alternate; }
+@keyframes p-sign { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.p-flag { transform-box: fill-box; transform-origin: left center; animation: w-flag 1.8s ease-in-out infinite alternate; }
+.p-dew { transform-box: fill-box; transform-origin: center; animation: p-dew 3.6s ease-in-out var(--d, 0s) infinite; }
+@keyframes p-dew { 0%, 100% { opacity: .15; transform: scale(.6); } 45% { opacity: 1; transform: scale(1); } }
+.p-drip rect { animation: p-drip 1.1s ease-in var(--d, 0s) infinite; }
+@keyframes p-drip { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(5px); } }
+/* Wind and storm: laundry flaps, reeds and grass bend faster, signs swing (directional, no flashing). */
+.w-mapcard:is([data-wx="wind"], [data-wx="storm"]) .p-cloth { animation-duration: .9s; }
+.w-mapcard:is([data-wx="wind"], [data-wx="storm"]) :is(.p-reed, .p-grass) { animation-duration: 1.2s; }
+.w-mapcard:is([data-wx="wind"], [data-wx="storm"]) .p-sign { animation-duration: 1.4s; }
+.w-mapcard:is([data-wx="wind"], [data-wx="storm"]) .p-flag { animation-duration: .7s; }
+
+/* Shutters: open by day (panels folded out about their hinges), closed at night; they swing open once at daybreak. */
+.p-shut .p-shl { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(-1); }
+.p-shut .p-shr { transform-box: fill-box; transform-origin: 100% 50%; transform: scaleX(-1); }
+.p-shut.is-closed :is(.p-shl, .p-shr) { transform: none; }
+.p-shut.is-opening .p-shl, .p-shut.is-opening .p-shr { animation: p-shopen 1.3s var(--ease) .6s both; }
+@keyframes p-shopen { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+
+/* ---------- animals ---------- */
+.a-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: a-breathe 3.2s ease-in-out infinite; }
+@keyframes a-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.07); } }
+.a-tail { transform-box: fill-box; transform-origin: 0 100%; animation: a-tail 3.6s ease-in-out infinite alternate; }
+@keyframes a-tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+.a-wag { transform-box: fill-box; transform-origin: 100% 100%; animation: a-wag .5s ease-in-out infinite alternate; }
+@keyframes a-wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+.a-dog.is-lie .a-wag { animation-duration: 2.4s; }
+.a-dog.is-walk .a-dlegs { animation: a-dlegs .36s ease-in-out infinite alternate; }
+@keyframes a-dlegs { to { transform: translateY(-.6px); } }
+.a-hopper { animation: a-hop 3.8s ease-in-out var(--d, 0s) infinite; }
+@keyframes a-hop { 0%, 70%, 100% { transform: translate(0, 0); } 78% { transform: translate(2px, -3px); } 86% { transform: translate(4px, 0); } 92% { transform: translate(4px, 0); } }
+.a-squirrel .a-tail { animation-duration: 1.2s; }
+.a-dfly { animation: a-hover 6s ease-in-out var(--d, 0s) infinite; }
+@keyframes a-hover { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(9px, -4px); } 55% { transform: translate(12px, -4px); } 80% { transform: translate(3px, 2px); } }
+.a-dwing { transform-box: fill-box; transform-origin: 50% 100%; animation: a-dwing .12s linear infinite alternate; }
+@keyframes a-dwing { to { transform: scaleY(.6); opacity: .7; } }
+.a-moth { animation: a-moth 2.6s ease-in-out var(--d, 0s) infinite; }
+@keyframes a-moth { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(3px, -2px); } 50% { transform: translate(-1px, -4px); } 75% { transform: translate(-3px, -1px); } }
+.a-bfly { animation: a-flutter 7s ease-in-out var(--d, 0s) infinite; }
+@keyframes a-flutter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(6px, -5px); } 50% { transform: translate(10px, 1px); } 75% { transform: translate(4px, 4px); } }
+.a-bwing { transform-box: fill-box; transform-origin: center; animation: a-bwing .22s ease-in-out infinite alternate; }
+@keyframes a-bwing { to { transform: scaleX(.35); } }
+/* Fish: a leap every few seconds with a splash ring (one is timed with the fisher's rod). */
+.a-fish { opacity: 0; animation: a-leap 9s ease-out var(--d, 0s) infinite; }
+@keyframes a-leap { 0%, 80% { opacity: 0; transform: translate(-4px, 2px) rotate(-40deg); } 82% { opacity: 1; } 88% { opacity: 1; transform: translate(0, -6px) rotate(0); } 94% { opacity: 1; transform: translate(4px, 1px) rotate(40deg); } 96%, 100% { opacity: 0; transform: translate(4px, 2px) rotate(40deg); } }
+.a-splash { opacity: 0; transform-box: fill-box; transform-origin: center; animation: a-splash 9s ease-out var(--d, 0s) infinite; }
+@keyframes a-splash { 0%, 94% { opacity: 0; transform: scale(.4); } 95% { opacity: .9; } 100% { opacity: 0; transform: scale(1.4); } }
+#b-boat .f-arm { animation: p-jerk 9s ease-in-out infinite; }
+@keyframes p-jerk { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-14deg); } 94% { transform: rotate(-4deg); } }
+.a-crow-head { transform-box: fill-box; transform-origin: 20% 100%; animation: a-crow 6s ease-in-out infinite; }
+@keyframes a-crow { 0%, 70%, 100% { transform: rotate(0); } 76%, 86% { transform: rotate(-28deg); } }
+.a-orbit { animation: a-orbit 10s linear var(--d, 0s) infinite; }
+@keyframes a-orbit { to { transform: rotate(360deg); } }
+.a-wings { transform-box: fill-box; transform-origin: center; animation: w-flapb .3s ease-in-out var(--d, 0s) infinite alternate; }
+.a-land { animation: a-land 14s ease-in-out infinite; }
+@keyframes a-land { 0% { opacity: 0; transform: translate(70px, -36px); } 10% { opacity: 1; } 55% { opacity: 1; transform: translate(0, 0); } 62%, 100% { opacity: 0; transform: translate(-2px, 4px); } }
+
+/* ---------- tappable delights (Plus): each answers in its own way, briefly ---------- */
+#r-dog.is-poked, #r-cat.is-poked, #r-wave.is-poked, #r-fish.is-poked, #r-bloom.is-poked { animation: none; }
+#r-dog.is-poked .a-wag { animation: a-wag .14s ease-in-out 10 alternate; }
+#r-dog.is-poked .a-head, #r-cat.is-poked .a-head { transform-box: fill-box; transform-origin: 20% 100%; animation: a-tilt .4s ease-in-out 2 alternate; }
+@keyframes a-tilt { to { transform: rotate(-16deg); } }
+#r-cat.is-poked .a-breathe { animation: a-stretch .7s var(--ease) 1; }
+@keyframes a-stretch { 50% { transform: scale(1.15, .9); } }
+#r-birds.is-poked .a-sparrow { animation: a-flit .5s ease-out 1; }
+@keyframes a-flit { 50% { transform: translateY(-5px); } }
+#r-cow.is-poked .a-graze { animation: none; transform: rotate(-10deg); }
+#r-rabbit.is-poked .a-hopper { animation: a-hop .9s ease-in-out 2; }
+#r-fish.is-poked .a-fish, #r-fish.is-poked .a-splash { animation-duration: 1.2s; animation-iteration-count: 1; animation-delay: 0s; }
+#r-wave.is-poked .f-arm { animation: f-wave .7s ease-in-out 2; }
+.p-flyaway { opacity: 1; }
+#r-bloom.is-poked .p-flyaway { animation: p-flyaway 1.6s ease-out 1 both; }
+@keyframes p-flyaway { 0% { opacity: 1; transform: translate(0, 0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -34px); } }
+#r-lamp.is-poked .w-lamp { animation: l-pulse .5s ease-in-out 3; }
+
+/* ---------- signature: the next lesson and "you are here" ---------- */
+.w-mapcard .cp-art svg { overflow: visible; }
+.cp-orbit { animation: cp-orbit 4.2s linear infinite; }
+@keyframes cp-orbit { to { transform: rotate(360deg); } }
+.cp-pulse { transform-box: fill-box; transform-origin: center; animation: cp-pulse 2.6s ease-out infinite; }
+@keyframes cp-pulse { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.22); } }
+.cp-spk { transform-box: fill-box; transform-origin: center; animation: cp-spk 2.8s ease-in-out var(--d, 0s) infinite; }
+@keyframes cp-spk { 0%, 100% { opacity: .2; transform: scale(.5) rotate(0); } 45% { opacity: 1; transform: scale(1) rotate(20deg); } }
+.w-mapcard .cp-current.is-arrive .cp-sig { animation: cp-arrive 1.1s var(--ease) 1; transform-box: fill-box; transform-origin: center; }
+@keyframes cp-arrive { 0% { transform: scale(.6); opacity: 0; } 45% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+/* Label of the next lesson: a "play" mark before its state text (shape, not colour), and a gold rim. */
+.w-mapcard .cp-current .cp-label { box-shadow: 0 0 0 2px var(--sun), 0 6px 14px rgba(30, 42, 59, .16); }
+.w-mapcard .cp-current .cp-state::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: 4px; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; vertical-align: 0; }
+/* You are here: a gold ring at the learner's feet that travels with them. */
+.w-here { position: absolute; left: 50%; bottom: 0; width: 56px; height: 15px; margin-left: -28px; border-radius: 50%; border: 2.5px solid var(--sun); background: radial-gradient(closest-side, rgba(255, 216, 115, .35), rgba(255, 216, 115, 0)); pointer-events: none; }
+.w-here::after { content: ""; position: absolute; inset: -2.5px; border-radius: 50%; border: 2px solid var(--sun); animation: w-here 2.4s ease-out infinite; }
+@keyframes w-here { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+.pod-marker.is-walking .w-here::after { animation: none; opacity: 0; }
+.pod-marker.is-arrived .w-here { animation: w-here-burst .9s var(--ease) 1; }
+@keyframes w-here-burst { 0% { transform: scale(.4); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+/* ---------- Podi and the learner: small, quiet personality ---------- */
+.pod-marker:not(.is-walking):not(.is-arrived):not(.is-cheer) .w-podi .p-head { transform-box: fill-box; transform-origin: 50% 90%; animation: px-look 11s ease-in-out infinite; }
+@keyframes px-look { 0%, 30%, 100% { transform: rotate(0); } 36%, 52% { transform: rotate(7deg); } 60%, 72% { transform: rotate(-4deg) translateY(-.5px); } 80% { transform: rotate(0); } }
+.pod-marker:not(.is-walking) .w-podi .p-arm-r { transform-box: fill-box; transform-origin: 30% 15%; animation: px-play 14s ease-in-out 4s infinite; }
+@keyframes px-play { 0%, 86%, 100% { transform: rotate(0); } 89%, 95% { transform: rotate(-38deg); } 92% { transform: rotate(-24deg); } }
+.pod-marker:not(.is-walking):not(.is-arrived) .w-av .av-head { transform-box: fill-box; transform-origin: 50% 95%; animation: av-look 12s ease-in-out 2s infinite; }
+@keyframes av-look { 0%, 40%, 100% { transform: rotate(0); } 46%, 58% { transform: rotate(-6deg); } 66%, 76% { transform: rotate(5deg); } }
+.pod-marker.is-arrived .w-av .av-arm-r { transform-box: fill-box; transform-origin: 50% 8%; animation: av-wave .7s ease-in-out .3s 2; }
+.pod-marker.is-cheer .w-podi .p-all { transform-box: view-box; transform-origin: 64px 112px; animation: podi-hop .8s var(--ease) 1; }
+.pod-marker.is-cheer .w-podi .p-head { transform-box: fill-box; transform-origin: 50% 90%; animation: a-tilt .35s ease-in-out .2s 2 alternate; }
+.pod-marker.is-setting-off :is(.w-podi, .w-av) { transform-origin: 50% 100%; animation: px-crouch .34s var(--ease) 1; }
+@keyframes px-crouch { 45% { transform: scale(1.05, .92); } }
+.pc-leaf, .pc-bloom { transform-origin: 50% 100%; animation: pc-sway 4.4s ease-in-out infinite alternate; }
+.w-pcue.is-leaf { color: #B8692F; }
+.w-pcue.is-bloom { color: #C9573A; }
+/* Encouragement after a first mistake: one short line from Podi inside the existing feedback. */
+.px-cheer { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; font-size: 13.5px; font-weight: 650; color: var(--forest-deep, #0D5A57); }
+.px-cheer-podi { flex: none; display: grid; place-items: center; width: 30px; height: 30px; }
+.q-feedback.fb-retry { flex-wrap: wrap; }
+
+/* ---------- camera polish ---------- */
+.w-mapcard .map.is-peek { transform: scale(1.12); }
+.w-mapcard .map.is-returning { transition: transform 1.3s cubic-bezier(.2, .75, .25, 1); }
+.w-mapcard .map.is-regionin { animation: p-settle 1.6s cubic-bezier(.2, .75, .25, 1) 1; }
+@keyframes p-settle { from { transform: scale(1.04); } to { transform: scale(1); } }
+
+/* ---------- quality setting: lite keeps people and lights, drops ambient loops ---------- */
+.w-mapcard[data-detail="lite"] :is(.p-stroll, .p-face, .p-lane, .p-cloth, .p-sunfl .p-sunhead, .p-reed, .p-grass, .p-sign, .a-orbit, .a-dfly, .a-moth, .a-bfly, .w-sway, .a-breathe, .a-tail, .p-wheel) { animation: none !important; }
+.w-mapcard[data-detail="lite"] .w-fauna .w-leaf:nth-child(n + 4) { display: none; }
+
+/* ---------- motion safety ---------- */
+.is-calm .pod-marker :is(.p-head, .p-arm-r, .p-all, .av-head, .av-arm-r, .w-podi, .w-av), .is-calm .w-here, .is-calm .w-here::after,
+.is-calm .w-mapcard .cp-current.is-arrive .cp-sig, .is-calm .w-mapcard :is(.cp-orbit, .cp-pulse, .cp-spk) { animation: none !important; }
+.is-calm .w-mapcard .map:is(.is-peek, .is-regionin) { transform: none; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion) :is(.pod-marker :is(.p-head, .p-arm-r, .av-head, .av-arm-r, .w-podi, .w-av), .w-here, .w-mapcard .cp-current.is-arrive .cp-sig, .w-mapcard :is(.cp-orbit, .cp-pulse, .cp-spk)),
+  :root:not(.pod-motion) .w-here::after { animation: none !important; }
+  :root:not(.pod-motion) .w-mapcard .map:is(.is-peek, .is-regionin) { transform: none; animation: none; }
+}

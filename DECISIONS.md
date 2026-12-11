@@ -194,3 +194,99 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - Decision: Select authored exercises deterministically from evaluated answer history, prior encounters, vocabulary due dates and estimated proficiency. Partial scores guide feedback and selection. Lesson completion requires full correctness for its required exercises and reuses the first-completion reward ledger.
 - Persistence: Progress v2 adds educational attempt outcomes, vocabulary review state and completion dates. Only new activity contributes timestamps to the study streak. Historical mastery and rewards survive review mistakes.
 - Content: Match text against authored alternatives under explicit punctuation and case rules. Spelling hints carry no correctness credit. Review and usage rights gate dialogue and audio selection.
+
+### D-029: Living Picture-Book Plus experimental variant
+
+- Status: **Experimental Design Lab proposal, pending visual approval** (recorded 2026-12-07). The variant is not approved art, motion or interaction design, and nothing has been validated on real devices or by listening tests. Final approval remains Open under D-008.
+- **Scope:**
+  - `design/mockups/concept-a-book-plus/` evolves the Living Picture-Book beside the unchanged original, `concept-a-book/`, for comparison.
+  - It is exposed only through one Design Lab entry (`lp`, key 8); the Design Lab default stays Concept A.
+  - Shared Design Lab components were not modified.
+- **Proposal under review:**
+  - 31 context-driven resident slots. Nobody is outside at night, and weather and season override schedules.
+  - Animals by habitat and seasonal vegetation, including a distinct winter without snow.
+  - Flash-free weather micro-events.
+  - A current-lesson signature distinguishable without colour.
+  - Restrained Podi encouragement after a first mistake.
+  - A discovery camera peek with eased return.
+  - Decorative tap reactions.
+  - A persisted Rich/Lite detail setting.
+- **Integrity:** everything is decorative. It never reads or writes lessons, XP, rewards, streaks or unlock rules. A nine-lesson comparison gave identical XP, tiers and unlock order to the original. Reactions and discoveries grant nothing. Calm mode and reduced motion stop map animation.
+- **Open items:**
+  - art and character identity
+  - cultural motifs, with national flags deliberately avoided
+  - encouragement wording
+  - Rich or Lite default for low-end devices
+  - real-device performance
+
+  Measured cost and limitations are in section 11 of `concept-a-book-plus/ART_BIBLE.md`.
+- **Production boundary:** as with D-023, this HTML/CSS/JS is disposable evidence. If approved, it is rebuilt as typed React renderers over the D-027 and D-028 contracts. No React integration has started.
+
+### D-031: Opus art-direction study for the Dragon map
+
+- **Status:** **Proposed**. This is an isolated Design Lab study recorded on 2026-12-08 and pending visual approval. Typography, art, checkpoint treatments and the behaviour differences below remain unapproved under D-008. They are not approved by D-030.
+- **Owner visual approval (2026-12-08):** the project owner stated that the latest cozy redesign of the lesson plaques, checkpoint stepping stones and primary CTA has been visually approved. It is the artistic reference for the rest of the study's interface. Nothing else in this entry is approved by that statement.
+- **Scope:**
+  - `design/mockups/concept-a-book-dragon-opus/` is built from the pre-Phase 4.2 Dragon backup, with proven Phase 4.2/4.3 fixes ported.
+  - It appears as its own Design Lab option (`ldo`, key 0).
+  - Earlier variants, shared files, `D:\Development\POD-DEMO` and all backups are unchanged.
+  - An unpublished local export is in `D:\Development\POD-DEMO-OPUS\`.
+- **Proposal under review:**
+  - one seamless landscape with no region bands or rectangular overlays
+  - cozy UI correction (2026-12-08), which replaces the rejected metal/medieval treatment of checkpoints, nameplates and the jump button:
+    - soft cloud-glass nameplates with distinct done, current and locked states (no frames, points or number medallions)
+    - soft stepping-stone checkpoint pebbles
+    - a teal-mint jelly-glass jump button
+    - gentle breathing, drift and elastic-press motion, static in Calm mode and reduced motion
+  - Phase 4.4 interface (2026-12-08), replacing the teal glass HUD and liquid dock:
+    - light cream–mint glass HUD, dock, desktop rail and map control pills
+    - an original POD picture-book icon family (adventure map, notebook, Podi's stage portrait with a press reaction, signpost, the learner's avatar portrait, bridge, star, arrow)
+    - a yellow slime selection (two-edge spring motion, transform-only), also on the HU/RO knob
+    - a contextual jump button shown only while today's lesson is out of view, pointing to it
+  - fewer illustrated chests, including a submerged river chest
+  - layered rain, storm and snow
+  - a rich winter and lamp-lit nights
+  - system font stacks, with no font downloads: a rounded humanist sans for checkpoints, nameplates, the jump button, the HUD, the dock and map controls (ui-rounded / SF Pro Rounded, Candara, Segoe UI), and a system serif elsewhere
+- **Behaviour differences proposed separately:**
+  - snow cover follows the configured conditions (winter, 4 °C or below, no rain)
+  - one undiscovered chest per open region
+  - two chest buttons moved
+  - lesson plaques are placed by a runtime collision-scored solver (side and offset per plaque; plinths and coordinates unchanged), replacing the fixed per-lesson table
+  - weather presentation changed (tint, atmosphere, particle counts, night lamp pools)
+- **Integrity:** presentation only. Lessons, XP, completion, unlock order, dragon milestones and evolution, bridge progression, avatar customisation, audio, route geometry, checkpoint coordinates and navigation are unchanged. Verification and evidence are in section 15 of the variant's `ART_BIBLE.md` and in `design/reviews/opus/`.
+
+### D-032: Roleplay scenes own their soundscape (Design Lab)
+
+- **Status:** **Proposed** (2026-12-09). The project owner requested this behaviour for the Opus roleplay prototype. The sounds themselves are procedural placeholders and are not approved.
+- **Decision:** an interior roleplay scene replaces the outdoor soundscape instead of layering on top of it.
+  - **Entering:** map music, ambience and any map one-shots still ringing fade to silence (about 0.45 s) and stop. Only then does the interior ambience fade in (about 0.6 s).
+  - **Leaving:** reverses this and restores the outdoor scape for the current weather, season and time of day.
+  - **Scoping:** map one-shots are refused inside a scene, and scene cues outside it.
+  - **Settings:** mute and channel volumes are never changed by a switch.
+  - **Voice:** stays reserved for human recordings (D-012) and ducks ambience and music.
+- **Integrity:** presentation only. Roleplay evaluation, progression, XP and map state are unchanged.
+- **Production boundary:** production derives `ambientProfile` from the weather (`src/world/environment.ts`) and loops one asset per channel. It has no interior environment. If approved, add an interior environment and scene-scoped cue groups to the typed engine rather than porting the procedural prototype. Behaviour, cue map and measurements: §16 of `design/mockups/concept-a-book-dragon-opus/ART_BIBLE.md`.
+
+### D-033: Premium illustrated game UI for the Opus variant (Design Lab)
+
+- **Status:** **Proposed** (2026-12-09). The project owner requested this direction for the Opus prototype. It is not visually approved. It supersedes, for review only, the cloud-glass nameplates and stepping stones approved on 8 Dec 2026 and the Phase 4.4 glass HUD/dock. The previous version is kept in `D:\Development\POD-backups\20261209-195312-opus-pre-phase6\`.
+- **Decision (proposed):**
+  - **Materials:** tactile game UI in the confirmed palette, with leaf/honey/stone/coral/wood as supporting roles. Every control has an outline and a darker lower edge, and presses down onto it.
+  - **Icons:** one original illustrated SVG library (`game-ui.js`). No asset from the supplied reference kit is used.
+  - **Typography:** a heavy system display stack (SF Pro Rounded / Segoe UI Black and Bold / Roboto) as a **temporary fallback**. A licensed rounded display face remains open. No font service is called.
+  - **HUD gear:** the sound button moves into the HUD as a settings gear. It is the single entry point to the existing sound settings, with no new destination.
+  - **Bridge chip:** the HUD bridge chip shows the existing `built / 12` plank count instead of the streak number.
+  - **Chests:** a short anticipation beat precedes the existing discovery flow (skipped in Calm and reduced motion). A collected chest shows a token with a check.
+- **Integrity:** presentation only. Lessons, XP and reward values, bridge progression, unlock order, checkpoint positions and the placement solver are unchanged, and so are chest positions, discovery and rewards, travel, weather, map sounds and the Mama Manu roleplay and its audio isolation.
+- **Production boundary:** if approved, rebuild as typed React components and design tokens (`DESIGN_SYSTEM.md`). Do not port the DOM/JS prototype. Details: §17 of `design/mockups/concept-a-book-dragon-opus/ART_BIBLE.md`; evidence in `design/reviews/opus/phase-6-game-ui/`.
+- **Phase 6.1 correction (2026-12-09, still Proposed):** the owner rejected Phase 6 as too close to the previous UI. Phase 6.1 proposes:
+  - **Typography:** Baloo 2 (SIL OFL 1.1), bundled at `fonts/Baloo2-Variable.ttf` with its licence. It was fetched once from the official google/fonts repository, with no runtime font service, and its full HU/RO coverage is verified. It replaces the system fallback. Selecting Baloo 2 for the Opus prototype is proposed; the project-wide typography decision stays open.
+  - **Materials:** soft illustrated surfaces (flat base, a flat lower shade, a lower edge, a soft shadow) replace outlined, glossy ones. Thin gold and outline rings are removed throughout, including the map frame.
+  - **Checkpoints and nameplates:** illustrated platforms (a grassy green disc, a scalloped honey cookie, a cracked rock) and organic cream plaques with medal, star or disc badges.
+  - **HUD:** illustrated meters (a bridge icon with a wood-plank fill; a star with a honey fill for today's goal progress, beside the existing total XP).
+  - **Dock:** a teal game control panel with sockets.
+  - **Other art:** a fully redrawn chest, larger and more colourful nav icons, and illustrated region medals, bridge card and reward bridge.
+  - **Integrity:** values, flows, the solver, chest anchors and the roleplay are unchanged.
+  - **Details:** §18 of the variant's `ART_BIBLE.md`. Evidence is in `design/reviews/opus/phase-6.1-game-ui/`, and the backup in `D:\Development\POD-backups\20261209-230919-opus-pre-phase6.1\`.
+- **Chest and badge polish (2026-12-10, still Proposed):** chests are now small, muted, hidden finds (30 px art in an unchanged 44 px tap area). They are moved to quiet spots beside their landmarks, and plaques avoid their tap areas. Lesson-number badges are aligned from one coordinate source. Details: §18.1 of the variant's `ART_BIBLE.md`.
+- **Animation setting (2026-12-10, Proposed):** the gear sheet offers Automatic, Rich and Calm, saved per device. Automatic stays the default, so a device reduced-motion request is still honoured until the learner explicitly picks Rich. Details: §18.2 of the variant's `ART_BIBLE.md`.
