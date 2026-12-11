@@ -20,18 +20,18 @@ The worktree has no `node_modules`. The suites borrow Playwright from the main c
 
 ```powershell
 $env:POD_NODE_MODULES = 'D:\Development\POD\node_modules'
-$ref = 'file:///D:/Development/POD-backups/20261211-171418-pre-phase7-modular/reference-app/mockups/concept-a-book-dragon-opus/index.html'
-$cand = 'file:///D:/Development/POD-phase7-refactor/design/mockups/concept-a-book-dragon-opus/index.html'
-$t = 'D:\Development\POD-phase7-refactor\design\mockups\concept-a-book-dragon-opus\tests'
+$env:POD_REF_APP = 'file:///D:/Development/POD-backups/20261211-171418-pre-phase7-modular/reference-app/mockups/concept-a-book-dragon-opus/index.html'
+$env:POD_APP = 'file:///D:/Development/POD-phase7-refactor/design/mockups/concept-a-book-dragon-opus/index.html'
+Set-Location D:\Development\POD-phase7-refactor\design\mockups\concept-a-book-dragon-opus
 
-# 1. unit tests (pure Node, no browser)
-node --test "$t\unit"
-# 2. A/B equivalence: candidate against the reference (markup, geometry, pixels)
-$env:POD_REF_APP = $ref; $env:POD_APP = $cand; node "$t\equivalence\compare.cjs" --out "$t\output\eq"
-# 3. functional regression suites against the candidate
-foreach ($p in 'map-flow','motion','roleplay','roleplay-audio') { node "$t\harness\drive.cjs" "$t\regression\$p.plan.cjs" "$t\output\$p" }
-# 4. standalone export validates (dry run)
-node D:\Development\POD-phase7-refactor\design\mockups\concept-a-book-dragon-opus\tools\export-standalone.mjs --out D:\Development\POD-backups\scratch-export --dry-run
+# everything (about 16 minutes): unit, A/B equivalence, map-flow, motion, roleplay, roleplay-audio; summary table at the end
+node tests/run-all.mjs --out tests/output/verify
+# one check at a time
+node --test "tests/unit/*.unit.mjs"                                  # unit tests (pure Node, no browser)
+node tests/equivalence/compare.cjs --only map-done3-day-390,map-done3-ro-390   # chosen A/B scenarios
+node tests/run-all.mjs --only map-flow                               # one regression suite
+# standalone export validates (dry run)
+node tools/export-standalone.mjs --out D:\Development\POD-backups\scratch-export --dry-run
 ```
 
 A batch passes only when the equivalence run reports every scenario SAME and every suite has zero failures and zero
@@ -87,7 +87,36 @@ any recovered attempt (`PIXEL_RETRIES`; `POD_EQ_PIXEL_RETRIES=0` measures raw no
 Asset registry: no code registry was added. The runtime asset list is `tools/export-allowlist.mjs` (validated against
 `index.html` and CSS on every export). Paths and licences are documented in `docs/CODEBASE_MAP.md` (Batch G).
 
-### Batch C: reusable UI and treasure feature (Phase 7.3): NOT STARTED
+### Batch C: reusable UI and treasure feature (Phase 7.3): IN PROGRESS
+
+Feature modules export `create({ core, … })`: book.js passes `core: () => P` (the shared core handle exists only from
+the first render) and whatever book.js state the feature reads. Pure art and rules sit at module level so unit tests
+can call them without a browser.
+
+- [x] `art/draw-kit.js`: `rd`, `gStops`, `STAR_D` (shared drawing helpers)
+- [x] `features/treasure.js`: chest art, the discovery rule (`visibleSpots`), map buttons, surprises card and sheet.
+      `regionAt` moved to `config/world-map.js`. Commit `928b25d`.
+- [x] `features/checkpoints.js`: the cozy platform checkpoints and the level-test cairn. Commit `012dbb0`.
+- [x] verification after these two steps: equivalence 49 of 49 identical, map-flow 51/51, motion 23/23 (WebKit
+      SKIPPED), roleplay 32/32, roleplay-audio 54/54, unit 40/40, no page errors. One scenario
+      (`map-done3-day-1366`) matched only on the second pixel capture (10 px, max delta 6; markup and geometry
+      identical). Noise measurement: see the note below.
+
+Noise note (`map-done3-day-1366`), measured with `POD_EQ_PIXEL_RETRIES=0`: the reference compared with itself was
+identical 5 of 5 times; the candidate against the reference differed in 4 of 10 captures, always the same 10 pixels:
+one edge row of the crane-hook plank in the unfinished bridge card (`.w-hook`, an infinite ±5° swing) and the left
+edge of the rail cards. Markup and geometry were identical every time. With the bridge card's two infinite animations
+switched off before load (`still: ['.w-bridgecard .w-water', '.w-bridgecard .w-hook']`), the candidate was identical
+8 of 8 times and the reference 3 of 3. Conclusion: the same rasterization noise as `map-done9-night-1440`, made more
+likely by the candidate's slightly different load timing (more script files); not a rendering change.
+- [ ] `features/nameplates.js`: plaques, number badges, the placement solver and its re-solve listeners (`start()`).
+      `GATE`, `NEST`, `HAY`, `POPLARS` move to `config/world-map.js`.
+- [ ] `ui/hud.js`: resource meters, HU/RO knob, jump arrow, dock and side-rail icons
+- [ ] `ui/progress-cards.js`: bridge card, region medals, journey card
+- [ ] full verification, then this checklist
+
+Left in `book.js` on purpose (Batch D/E, they read companion, weather and life state): `helloCard`, `weatherPill`,
+`worldBar`, and the Design Lab panel (`labCard`, `lifePanel`, `weatherControls`, `seg`).
 ### Batch D: map lifecycle, rendering, environment, interaction: NOT STARTED
 ### Batch E: companion, animation, movement, roleplay boundaries: NOT STARTED
 ### Batch F: audio lifecycle, persistence, backend contracts: NOT STARTED
@@ -102,5 +131,7 @@ Asset registry: no code registry was added. The runtime asset list is `tools/exp
 
 ## Next safe operation
 
-Batch C, first step: move the drawing helpers (`rd`, `gStops`) into `art/draw-kit.js` and the treasure feature (chest
-art, discovery rule, map buttons, surprises card, sheet) into `features/treasure.js`. Then run the verification block.
+Batch C, nameplates step: move the nameplate section of `book.js` (from "lesson nameplates" to the font re-measure
+listener) into `features/nameplates.js`, keep `PL` and `badgeD` exported for the region medals, wire `index.html`,
+`tools/export-allowlist.mjs` and `tests/unit/load.mjs`, add `tests/unit/nameplates.unit.mjs`, then run the map
+scenarios of the equivalence suite and a resize check before committing.

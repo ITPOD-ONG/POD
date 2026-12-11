@@ -41,7 +41,10 @@ module.exports = [
   ...[0, 3, 6, 7, 9].map(n => ({ name: `map-done${n}-day-390`, query: W(`&done=${n}` + DAY) })),
   { name: 'map-done3-day-360x640', query: W('&done=3' + DAY), w: 360, h: 640 },
   { name: 'map-done3-day-412x915', query: W('&done=3' + DAY), w: 412, h: 915 },
-  { name: 'map-done3-day-1366', query: W('&done=3' + DAY), w: 1366, h: 900 },
+  // The unfinished bridge card in the desktop rail swings its crane hook and runs its water dashes forever. Under the
+  // screenshot freeze the hook plank's edge row and the rail card edges rasterize in one of two ways (10 px, max delta
+  // 6, same pixels every time, markup and geometry identical): 4 of 10 candidate captures in Batch C. Both are off here.
+  { name: 'map-done3-day-1366', query: W('&done=3' + DAY), w: 1366, h: 900, still: ['.w-bridgecard .w-water', '.w-bridgecard .w-hook'] },
   // The finished bridge card in the desktop rail flips between two rasterizations of its infinite water-dash and
   // pennant animations (the reference compared with itself showed 18–37 px, max delta 14). They are switched off here.
   { name: 'map-done9-night-1440', query: W('&done=9&time=night&wx=sunny'), w: 1440, h: 900, still: ['.w-bridgecard .w-water', '.w-bridgecard .w-pennant'] },
