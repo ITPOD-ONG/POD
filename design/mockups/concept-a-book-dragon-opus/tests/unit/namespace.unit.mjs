@@ -29,7 +29,7 @@ test('the namespace object cannot be replaced or extended', () => {
 test('every module loads in index.html order and registers exactly the expected names', () => {
   const NS = loadModules(ALL_MODULES);
   assert.deepEqual(plain(NS.list()), ['i18n/strings', 'config/world-map', 'config/treasures', 'config/art-palette', 'config/evolution', 'config/storage',
-    'art/draw-kit', 'features/treasure']);
+    'art/draw-kit', 'features/treasure', 'features/checkpoints']);
 });
 
 test('index.html loads every PODBOOK module, namespace first and before book.js', () => {
