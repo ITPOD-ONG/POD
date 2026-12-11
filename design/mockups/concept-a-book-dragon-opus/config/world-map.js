@@ -3,7 +3,7 @@
  * Moved verbatim from book.js in Phase 7 (Batch B). Coordinates are map units in the world SVG: the viewBox is
  * 0 0 MW MH, x grows to the east and y to the south, so the village is at the bottom and the camp at the top.
  * Moving a checkpoint or landmark here moves its art, hit area and nameplate together; the nameplate placer
- * (book.js placePlates) re-measures automatically. Run the equivalence suite afterwards to see what changed.
+ * (features/nameplates.js) re-measures automatically. Run the equivalence suite afterwards to see what changed.
  *
  * Module: PODBOOK.define('config/world-map', { WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, regionAt, PLANKS, landmarks… })
  */
@@ -47,9 +47,16 @@
   const TOWER = [44, 300], FOUNTAIN = [346, 232], STALLS = [358, 286];
   const FIELDS = [[8, 1076, 118, 150, -4, '#E2EAC0'], [236, 1238, 156, 112, 3, '#D6E4A6'], [186, 862, 196, 104, -3, '#E8E3CB'], [0, 690, 150, 116, 4, '#D6E4A6'], [262, 598, 138, 112, -2, '#E2EAC0'], [180, 1110, 70, 60, 6, '#C9DB86'], [236, 120, 160, 110, 2, '#E8E3CB'], [0, 40, 150, 120, -4, '#D6E4A6']];
   const LAMPS = [[224, 424], [262, 398], [238, 336], [178, 304], [150, 246], [96, 1316], [254, 1236], [180, 1300]];
+  /* Art landmarks drawn by book.js that the nameplate solver also keeps clear: the carved welcome gate and the stork
+   * nest are one [x, y] point each; haystacks and poplars are lists of [x, y] points (ground line). */
+  const GATE = [56, 1394];
+  const NEST = [150, 1352];
+  const HAY = [[30, 742], [66, 772], [112, 738]];
+  const POPLARS = [[22, 470], [114, 468], [290, 470], [372, 472], [18, 590], [300, 586], [352, 590], [386, 580]];
 
   PODBOOK.define('config/world-map', {
     WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, regionAt, PLANKS,
-    V_HOUSES, T_HOUSES, WELL, BAKERY, MILL, HIVES, CROW, BOAT, SIGN, TOWER, FOUNTAIN, STALLS, FIELDS, LAMPS
+    V_HOUSES, T_HOUSES, WELL, BAKERY, MILL, HIVES, CROW, BOAT, SIGN, TOWER, FOUNTAIN, STALLS, FIELDS, LAMPS,
+    GATE, NEST, HAY, POPLARS
   });
 })();

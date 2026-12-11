@@ -29,7 +29,7 @@ test('the namespace object cannot be replaced or extended', () => {
 test('every module loads in index.html order and registers exactly the expected names', () => {
   const NS = loadModules(ALL_MODULES);
   assert.deepEqual(plain(NS.list()), ['i18n/strings', 'config/world-map', 'config/treasures', 'config/art-palette', 'config/evolution', 'config/storage',
-    'art/draw-kit', 'features/treasure', 'features/checkpoints']);
+    'art/draw-kit', 'features/treasure', 'features/checkpoints', 'features/nameplates']);
 });
 
 test('index.html loads every PODBOOK module, namespace first and before book.js', () => {
@@ -43,4 +43,6 @@ test('index.html loads every PODBOOK module, namespace first and before book.js'
     assert.ok(at < book, `${file} must load before book.js`);
   }
   assert.ok(scripts.indexOf('config/world-map.js') < scripts.indexOf('config/treasures.js'), 'treasures needs world-map');
+  // ALL_MODULES is the order the previous test loads without a require error, so index.html must keep that order.
+  assert.deepEqual(scripts.filter(s => ALL_MODULES.includes(s)), ALL_MODULES, 'index.html loads the modules in ALL_MODULES order');
 });

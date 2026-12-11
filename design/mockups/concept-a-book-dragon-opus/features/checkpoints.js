@@ -9,7 +9,7 @@
  *     checkpointBase(lesson, state)  the platform alone
  *   state is 'done' | 'current' | 'locked'. Lessons with a kind (the level test p1) draw the three-platform cairn.
  *
- * Styles and animation: .cp-* in book.css and opus.css. Nameplates and number badges: book.js (placePlates).
+ * Styles and animation: .cp-* in book.css and opus.css. Nameplates and number badges: features/nameplates.js.
  *
  * Module: PODBOOK.define('features/checkpoints', { create })
  */

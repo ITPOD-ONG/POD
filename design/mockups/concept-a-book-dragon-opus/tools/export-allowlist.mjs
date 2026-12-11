@@ -36,6 +36,7 @@ export default {
     'mockups/concept-a-book-dragon-opus/art/draw-kit.js',
     'mockups/concept-a-book-dragon-opus/features/treasure.js',
     'mockups/concept-a-book-dragon-opus/features/checkpoints.js',
+    'mockups/concept-a-book-dragon-opus/features/nameplates.js',
 
     // ---- scripts
     'mockups/concept-a-book-dragon-opus/dragon.js',

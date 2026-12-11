@@ -57,9 +57,9 @@ test('the bridge has 12 planks (11 earned, the 12th laid by the level test)', ()
 });
 
 test('landmarks are inside the map', () => {
-  const singles = ['WELL', 'BAKERY', 'MILL', 'HIVES', 'CROW', 'BOAT', 'SIGN', 'TOWER', 'FOUNTAIN', 'STALLS'];
+  const singles = ['WELL', 'BAKERY', 'MILL', 'HIVES', 'CROW', 'BOAT', 'SIGN', 'TOWER', 'FOUNTAIN', 'STALLS', 'GATE', 'NEST'];
   singles.forEach(k => assert.ok(inMap(MAP[k]), `${k} is outside the map`));
-  [...MAP.V_HOUSES, ...MAP.T_HOUSES, ...MAP.LAMPS].forEach((p, i) => assert.ok(inMap(p), `landmark ${i} is outside the map`));
+  [...MAP.V_HOUSES, ...MAP.T_HOUSES, ...MAP.LAMPS, ...MAP.HAY, ...MAP.POPLARS].forEach((p, i) => assert.ok(inMap(p), `landmark ${i} is outside the map`));
   MAP.FIELDS.forEach(f => { assert.equal(f.length, 6); assert.match(f[5], /^#[0-9A-F]{6}$/i); });
 });
 
