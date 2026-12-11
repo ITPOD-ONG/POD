@@ -40,5 +40,5 @@ export const ALL_MODULES = [
   'app/namespace.js', 'i18n/strings.js', 'config/world-map.js', 'config/treasures.js',
   'config/art-palette.js', 'config/evolution.js', 'config/storage.js',
   'art/draw-kit.js', 'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js',
-  'ui/hud.js'
+  'ui/hud.js', 'ui/progress-cards.js'
 ];

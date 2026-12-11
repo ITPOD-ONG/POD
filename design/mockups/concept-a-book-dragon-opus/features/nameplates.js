@@ -6,7 +6,7 @@
  *   PLATE_AT                authored first guess [side, dx, dy] per lesson; the solver uses it as a tie-breaker
  *   dressMap(html)          adds the first guess to the shared map markup (data-pl, --pdx, --pdy) and drops the leading
  *                           zero of checkpoint numbers; book.js render() wraps the core map HTML with it
- *   PL, badgeD(kind, R)     plaque colours per state and badge shapes; book.js regionMedal() (journey card) reuses them
+ *   PL, badgeD(kind, R)     plaque colours per state and badge shapes; ui/progress-cards.js (region medals) reuses them
  *   plateSVG(key, w, h, state, side, podium)   one plaque with its badge, sized to the measured label box
  *   create({ core }) → { plates, start }
  *     plates()              after every render: measures the labels, solves the placement, draws plaques and badges
