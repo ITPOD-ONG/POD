@@ -17,9 +17,11 @@ export const source = rel => fs.readFileSync(path.join(APP, rel), 'utf8');
 /**
  * Runs the given scripts in order in one fresh context and returns that context's PODBOOK namespace.
  * @param {string[]} files paths relative to the prototype folder, in index.html order
+ * @param {object} [globals] extra globals for the context, such as stand-ins for PODGUI, DRAGON or AVATAR that a
+ *   module reads when it draws (never when it loads)
  */
-export function loadModules(files) {
-  const ctx = { console };
+export function loadModules(files, globals = {}) {
+  const ctx = { console, ...globals };
   ctx.window = ctx;
   vm.createContext(ctx);
   for (const rel of files) vm.runInContext(source(rel), ctx, { filename: rel });
@@ -37,5 +39,6 @@ export const plain = value => JSON.parse(JSON.stringify(value));
 export const ALL_MODULES = [
   'app/namespace.js', 'i18n/strings.js', 'config/world-map.js', 'config/treasures.js',
   'config/art-palette.js', 'config/evolution.js', 'config/storage.js',
-  'art/draw-kit.js', 'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js'
+  'art/draw-kit.js', 'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js',
+  'ui/hud.js'
 ];

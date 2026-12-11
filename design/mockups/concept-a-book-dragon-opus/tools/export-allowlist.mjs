@@ -37,6 +37,7 @@ export default {
     'mockups/concept-a-book-dragon-opus/features/treasure.js',
     'mockups/concept-a-book-dragon-opus/features/checkpoints.js',
     'mockups/concept-a-book-dragon-opus/features/nameplates.js',
+    'mockups/concept-a-book-dragon-opus/ui/hud.js',
 
     // ---- scripts
     'mockups/concept-a-book-dragon-opus/dragon.js',
