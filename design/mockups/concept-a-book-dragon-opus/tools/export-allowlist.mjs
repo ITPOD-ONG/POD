@@ -33,6 +33,8 @@ export default {
     'mockups/concept-a-book-dragon-opus/config/art-palette.js',
     'mockups/concept-a-book-dragon-opus/config/evolution.js',
     'mockups/concept-a-book-dragon-opus/config/storage.js',
+    'mockups/concept-a-book-dragon-opus/art/draw-kit.js',
+    'mockups/concept-a-book-dragon-opus/features/treasure.js',
 
     // ---- scripts
     'mockups/concept-a-book-dragon-opus/dragon.js',

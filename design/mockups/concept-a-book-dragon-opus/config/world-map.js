@@ -5,7 +5,7 @@
  * Moving a checkpoint or landmark here moves its art, hit area and nameplate together; the nameplate placer
  * (book.js placePlates) re-measures automatically. Run the equivalence suite afterwards to see what changed.
  *
- * Module: PODBOOK.define('config/world-map', { WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, PLANKS, landmarks… })
+ * Module: PODBOOK.define('config/world-map', { WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, regionAt, PLANKS, landmarks… })
  */
 (function () {
   'use strict';
@@ -33,6 +33,8 @@
     { id: 'town', y0: 200, y1: 440, nodes: [7, 8] },
     { id: 'camp', y0: 0, y1: 200, nodes: [], future: true }
   ];
+  /** The region a map y coordinate falls in (the village for anything outside the bands). */
+  const regionAt = y => REGIONS.find(r => y >= r.y0 && y < r.y1) || REGIONS[0];
   /** Bridge planks: one per streak day and finished lesson (at most 11); the level test lays the 12th, the keystone. */
   const PLANKS = 12;
 
@@ -47,7 +49,7 @@
   const LAMPS = [[224, 424], [262, 398], [238, 336], [178, 304], [150, 246], [96, 1316], [254, 1236], [180, 1300]];
 
   PODBOOK.define('config/world-map', {
-    WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, PLANKS,
+    WORLDS, MW, MH, N, ROUTE, RIDX, REGIONS, regionAt, PLANKS,
     V_HOUSES, T_HOUSES, WELL, BAKERY, MILL, HIVES, CROW, BOAT, SIGN, TOWER, FOUNTAIN, STALLS, FIELDS, LAMPS
   });
 })();
