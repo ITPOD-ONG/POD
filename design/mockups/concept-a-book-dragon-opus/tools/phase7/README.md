@@ -29,7 +29,7 @@ An applied script fails if run again, because its anchors are gone. That is expe
 
 ## Scripts
 
-| Script | Batch | Moved out of `book.js` |
+| Script | Batch | What it moves (out of `book.js` unless noted) |
 |---|---|---|
 | `extract-strings.mjs` | B | HU/RO copy → `i18n/strings.js` |
 | `extract-config.mjs` | B | world layout, treasures, palette, growth thresholds, storage keys → `config/*.js` |
@@ -42,6 +42,8 @@ An applied script fails if run again, because its anchors are gone. That is expe
 | `extract-batch-d2.mjs` | D | inhabitants → `art/inhabitants.js`; animated layers → `art/atmosphere.js`; world selection → `ui/world-select.js`; avatar studio → `features/avatar-studio.js` |
 | `extract-batch-e1.mjs` | E | Podi's growth and travel → `features/companion-growth.js`; bridge cinematic → `features/bridge-cinematic.js` |
 | `extract-batch-e2.mjs` | E | the learner's marker (avatar + Podi), Podi's cue and the walk → `features/marker.js` (run after `extract-batch-e1.mjs`) |
+| `extract-batch-e3.mjs` | E | out of `roleplay/rp-engine.js`: its layers → `roleplay/rp-kernel.js`, `rp-rig.js`, `rp-scene.js`, `rp-director.js`, `rp-store.js`, `rp-ui-text.js`, `rp-ui.js` |
+| `extract-batch-f1.mjs` | F | the soundscape switch, the settings gear and sheet, the interaction sounds → `features/audio-settings.js` (run after `extract-batch-e2.mjs`) |
 
 `extract-lib.mjs` holds the shared checks (from Batch D step 2 on). The earlier scripts carry their own copy.
 

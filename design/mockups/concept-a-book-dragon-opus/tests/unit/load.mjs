@@ -41,5 +41,6 @@ export const ALL_MODULES = [
   'config/art-palette.js', 'config/evolution.js', 'config/storage.js', 'ui/icons.js',
   'art/draw-kit.js', 'art/scene-kit.js', 'art/landmarks.js', 'art/inhabitants.js', 'art/atmosphere.js',
   'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js', 'features/avatar-studio.js',
+  'features/companion-growth.js', 'features/bridge-cinematic.js', 'features/marker.js',
   'ui/hud.js', 'ui/progress-cards.js', 'ui/world-select.js'
 ];

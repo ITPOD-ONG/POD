@@ -162,22 +162,39 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 
 ### Batch E: companion, animation, movement, roleplay boundaries: IN PROGRESS
 
-- [ ] step 1 (`tools/phase7/extract-batch-e1.mjs`): Podi's growth and travel → `features/companion-growth.js`
+- [x] step 1 (`tools/phase7/extract-batch-e1.mjs`): Podi's growth and travel → `features/companion-growth.js`
       (`stageOf`, `nextIn`, the evolution moment, the Design Lab rows, flying); the bridge cinematic →
-      `features/bridge-cinematic.js`. Dry run on a copy: `book.js` 1797 → 1553 lines.
-- [ ] step 2 (`tools/phase7/extract-batch-e2.mjs`, after step 1): the learner's marker, Podi's cue and the walk →
-      `features/marker.js`. Dry run: `book.js` → 1513 lines.
-- [ ] unit tests for the three modules (written and passing on a dry-run copy: growth 14, cinematic 11, marker 6)
-- [ ] verification and commit (steps 1 and 2 together)
-- [ ] step 3 (`extract-batch-e3.mjs`, being written): split `roleplay/rp-engine.js` (1056 lines) into its layers,
-      verbatim, each registered with `PODBOOK`: `rp-kernel.js` (clock, tweens, matrices), `rp-rig.js` (rig and
-      props), `rp-scene.js`, `rp-director.js`, `rp-store.js`, `rp-ui-text.js`, `rp-ui.js`. `rp-engine.js` keeps the
-      audio links, the registry, the controller and the host integration. The public `window.PODRP` API, the
-      scenario contract and the storage key do not change. Then roleplay unit tests, `docs/ROLEPLAY_ENGINE.md` and the
-      scenario template.
+      `features/bridge-cinematic.js`. `book.js` 1797 → 1553 lines.
+- [x] step 2 (`tools/phase7/extract-batch-e2.mjs`, after step 1): the learner's marker, Podi's cue and the walk →
+      `features/marker.js`. `book.js` → 1513 lines.
+- [x] unit tests for the three modules: growth 14, cinematic 11, marker 6.
+- [x] verification and commit (steps 1 and 2 together, the commit that adds `features/marker.js`). Verified: unit
+      123/123, equivalence 49/49 identical (no retries), map-flow 51/51, motion 33/33 (WebKit launched and passed),
+      roleplay 32/32, roleplay-audio 54/54, no page errors, export dry run 120 runtime files, no name lost against the
+      reference `book.js`.
+- [ ] step 3 (`tools/phase7/extract-batch-e3.mjs`, ready; dry run on a copy passed): split `roleplay/rp-engine.js`
+      (1056 lines) into its layers, verbatim, each registered with `PODBOOK`: `rp-kernel.js` (clock, tweens,
+      matrices), `rp-rig.js` (rig and props), `rp-scene.js`, `rp-director.js`, `rp-store.js`, `rp-ui-text.js`,
+      `rp-ui.js`. `rp-engine.js` keeps the audio links, the registry, the controller and the host integration
+      (dry run: 288 lines). The public `window.PODRP` API, the scenario contract and the storage key do not change;
+      `window.PODRP` is still published only by `rp-engine.js` (`ui/hud.js` uses it to tell whether the roleplay is
+      loaded). Unit tests (dry run, 34): kernel 8, rig 6, store 7, director 6, scenario contract 7. Docs:
+      `docs/ROLEPLAY_ENGINE.md` (written, uncommitted until step 3 lands).
 - [ ] verification and commit
 
-### Batch F: audio lifecycle, persistence, backend contracts: NOT STARTED
+### Batch F: audio lifecycle, persistence, backend contracts: PLANNED
+
+- [ ] step 1 (`tools/phase7/extract-batch-f1.mjs`, ready; dry run on a copy passed, after E3): the soundscape switch,
+      the settings gear and sheet, the animation setting and the interaction sounds → `features/audio-settings.js`
+      (155 lines; `book.js` → 1408). `AUD`, `sfx` and `PODRP.connect` stay in `book.js`. Load it right after
+      `features/marker.js`. Unit tests: `tests/unit/audio-settings.unit.mjs` (16), `tests/unit/audio-engine.unit.mjs`
+      (the parts of `audio.js` that run without Web Audio).
+- [ ] `audio.js` stays one file: its engine is one closure (about 520 lines); splitting it would be a rewrite (debt).
+- [ ] persistence boundary: the five browser keys are already registered in `config/storage.js`; document keys and
+      formats in `docs/BACKEND_INTEGRATION.md`.
+- [ ] backend contracts: `contracts/*.d.ts` (types only, never loaded or exported) and `docs/BACKEND_INTEGRATION.md`;
+      no authentication placeholder, no personal data, no network calls. `docs/AUDIO_ENGINE.md`.
+- [ ] verification and commit
 ### Batch G: documentation, final regression, standalone export, handover: NOT STARTED
 
 ## Blockers and open items
@@ -191,16 +208,19 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 
 ## Next safe operation
 
-Batch E, steps 1 and 2. In the worktree, from the prototype folder:
+Batch E, step 3 (the roleplay layers). In the worktree, from the prototype folder:
 
 ```powershell
-node tools/phase7/extract-batch-e1.mjs .
-node tools/phase7/extract-batch-e2.mjs .
-node tools/phase7/lost-names-check.mjs D:\Development\POD-backups\20261211-171418-pre-phase7-modular\reference-app\mockups\concept-a-book-dragon-opus\book.js book.js
+node tools/phase7/extract-batch-e3.mjs .
 ```
 
-Then load `features/companion-growth.js`, `features/bridge-cinematic.js` and `features/marker.js` right after
-`features/avatar-studio.js` in `index.html`, `tools/export-allowlist.mjs`, `tests/unit/load.mjs` (`ALL_MODULES`) and the
-module list in `tests/unit/namespace.unit.mjs`; add the three unit test files; run the unit tests, the export dry run
-and the full verification before committing. If a script reports "anchor … found 0 times", it has already been
-applied: check `git log` and `book.js` before doing anything else.
+Then wire the seven new files (`rp-kernel`, `rp-rig`, `rp-scene`, `rp-director`, `rp-store`, `rp-ui-text`, `rp-ui`,
+in that order) right before `roleplay/rp-engine.js` in `index.html` and `tools/export-allowlist.mjs`; add them to
+`ALL_MODULES` in `tests/unit/load.mjs` (with `RP_LAYERS`, `RP_ALL` read from `index.html`, and `RP_GLOBALS`) and their
+names (`roleplay/kernel` … `roleplay/ui`) to `tests/unit/namespace.unit.mjs`; point the storage-key literal check in
+`tests/unit/config.unit.mjs` at `roleplay/rp-store.js`; note in `tests/regression/compare.cjs` that `blinkAt` now
+lives in `roleplay/rp-rig.js`; add the five roleplay unit tests (`rp-kernel`, `rp-rig`, `rp-store`, `rp-director`,
+`rp-scenario`). Expect unit 157/157 and an export dry run of 127 runtime files, then run the full verification and
+commit with `docs/ROLEPLAY_ENGINE.md`. Afterwards Batch F step 1 (`node tools/phase7/extract-batch-f1.mjs .`). If a
+script reports "anchor … found 0 times", it has already been applied: check `git log` and the files before doing
+anything else.
