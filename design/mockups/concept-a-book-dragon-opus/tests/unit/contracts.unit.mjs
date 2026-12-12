@@ -11,7 +11,7 @@ import { loadModules, source, ALL_MODULES, RP_ALL, RP_GLOBALS } from './load.mjs
 
 /** The members of `export interface <name> { … }` (two-space indented lines), with whether each is optional. */
 function members(file, name) {
-  const lines = source('contracts/' + file).split('\n');
+  const lines = source('contracts/' + file).split(/\r?\n/);   // CRLF too: Git for Windows may check files out that way
   const start = lines.indexOf(`export interface ${name} {`);
   assert.ok(start >= 0, `contracts/${file} declares ${name}`);
   const out = new Map();
