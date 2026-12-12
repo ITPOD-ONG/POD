@@ -29,8 +29,9 @@ test('the namespace object cannot be replaced or extended', () => {
 test('every module loads in index.html order and registers exactly the expected names', () => {
   const NS = loadModules(ALL_MODULES);
   assert.deepEqual(plain(NS.list()), ['i18n/strings', 'config/world-map', 'config/treasures', 'config/art-palette', 'config/evolution', 'config/storage',
-    'art/draw-kit', 'art/scene-kit', 'art/landmarks', 'features/treasure', 'features/checkpoints', 'features/nameplates',
-    'ui/icons', 'ui/hud', 'ui/progress-cards']);
+    'ui/icons', 'art/draw-kit', 'art/scene-kit', 'art/landmarks', 'art/inhabitants', 'art/atmosphere',
+    'features/treasure', 'features/checkpoints', 'features/nameplates', 'features/avatar-studio',
+    'ui/hud', 'ui/progress-cards', 'ui/world-select']);
 });
 
 test('index.html loads every PODBOOK module, namespace first and before book.js', () => {

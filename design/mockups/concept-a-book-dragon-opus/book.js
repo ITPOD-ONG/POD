@@ -218,76 +218,8 @@
       `<text x="${rd(x0 + w / 2)}" y="${y}" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${K.cream}">${t}</text></g>`;
   };
 
-  /* ---- living world: inhabitants resolved by the environmental simulation (life.js) ----
-   * Each slot is one inhabitant with a role, a region, the region stage it appears from (1 open · 2 growing ·
-   * 3 complete), an outdoor spot and, where practical, a door. PODLIFE.resolve() decides deterministically
-   * whether they are outside, sheltering or indoors and what they are doing. Changes between renders are
-   * animated as walking in or out of the door (no pathfinding: one short straight move, then a fade). */
-  const LIFE = [
-    { id: 'baker', role: 'baker', region: 'village', min: 1, at: [320, 1286], shelter: [333, 1275], door: [351, 1272], home: 'b-bakery', holds: { sell: 'tray', carry: 'tray' },
-      look: { skin: 0, top: TOPS[4], hat: 'chef', apron: '#fff' } },
-    { id: 'garden', role: 'householder', region: 'village', min: 1, at: [14, 1366], door: [34, 1348], home: 'h-v0', d: -.4,
-      look: { skin: 3, top: TOPS[5], hat: 'kerchief', hatC: K.yel, dress: true }, umb: K.coral },
-    { id: 'kidA', role: 'child', variant: 'a', region: 'village', min: 2, at: [176, 1356], door: [212, 1406], home: 'h-v5', group: 'kids',
-      look: { kid: true, skin: 2, top: TOPS[1] } },
-    { id: 'kidB', role: 'child', variant: 'b', region: 'village', min: 2, at: [232, 1352], door: [212, 1406], home: 'h-v5', group: 'kids', flip: true, d: -.45,
-      look: { kid: true, skin: 4, top: TOPS[3], bun: true, dress: true } },
-    { id: 'yard', role: 'farmer', variant: 'yard', region: 'village', min: 2, at: [290, 1364], door: [318, 1328], home: 'h-v2', flip: true, d: -.7,
-      look: { skin: 1, top: TOPS[6], hat: 'brim', hatC: K.ochreS } },
-    { id: 'elder', role: 'elder', region: 'village', min: 3, at: [374, 1370], door: [356, 1356], home: 'h-v3', d: -1,
-      look: { skin: 1, top: TOPS[2], hat: 'kerchief', hatC: K.teal, dress: true } },
-    { id: 'bees', role: 'farmer', variant: 'bees', region: 'fields', min: 1, at: [74, 934], label: 'role_beekeeper', d: -.6,
-      look: { skin: 3, top: TOPS[4], hat: 'brim', hatC: '#fff' } },
-    { id: 'picnic', role: 'picnicker', region: 'fields', min: 2, at: [52, 1006], special: 'picnic' },
-    { id: 'field', role: 'farmer', variant: 'field', region: 'fields', min: 3, at: [130, 790], door: [338, 814],
-      look: { skin: 2, top: TOPS[6], hat: 'brim' } },
-    { id: 'fisher', role: 'fisher', region: 'river', min: 1, at: BOAT, special: 'boat' },
-    { id: 'buildA', role: 'builder', variant: 'a', region: 'river', min: 1, at: [240, 594], away: [-12, 10], look: { skin: 1, top: TOPS[1], hat: 'cap', hatC: K.yel } },
-    { id: 'buildB', role: 'builder', variant: 'b', region: 'river', min: 1, at: [258, 590], away: [10, 10], flip: true, d: -.3, look: { skin: 3, top: TOPS[0], hat: 'cap', hatC: K.yel } },
-    { id: 'seller', role: 'seller', region: 'town', min: 1, at: [366, 298], door: [372, 340], home: 'h-t5', flip: true, d: -.2, holds: { sell: 'veg' },
-      look: { skin: 2, top: TOPS[5], hat: 'kerchief', hatC: K.yel, apron: K.cream, dress: true } },
-    { id: 'customer', role: 'customer', region: 'town', min: 1, at: [332, 304], door: [380, 404], umb: K.yel, look: { skin: 0, top: TOPS[3] } },
-    { id: 'nbA', role: 'neighbour', region: 'town', min: 2, at: [312, 256], door: [372, 340], group: 'nb', look: { skin: 4, top: TOPS[0] } },
-    { id: 'nbB', role: 'neighbour', region: 'town', min: 2, at: [324, 258], door: [372, 340], group: 'nb', label: null, flip: true, d: -.9, umb: K.coral, look: { skin: 1, top: TOPS[2], bun: true } },
-    { id: 'kidT', role: 'child', variant: 'town', region: 'town', min: 3, at: [380, 252], door: [372, 340], flip: true, d: -.3, look: { kid: true, skin: 3, top: TOPS[1] } }
-  ];
-  const FOLK_AT = [[320, 1286], [176, 1356], [232, 1352], [374, 1370], [74, 934], [232, 902], [130, 790], [240, 594], [44, 548], [332, 302], [312, 256], [378, 252],
-    [14, 1366], [290, 1364], [52, 1006], [204, 1378]];
-
-  /** Small props held in the hand (local folk coordinates; the hand is at 3.4,-5.8). */
-  const HOLD = {
-    tray: `<rect x="1" y="-7.4" width="7" height="1.4" rx=".6" fill="${K.woodS}"/><circle cx="3" cy="-8.2" r="1.2" fill="${K.ochre}"/><circle cx="5.8" cy="-8.2" r="1.2" fill="${K.ochreS}"/>`,
-    box: `<rect x="2" y="-6.4" width="3.4" height="3.6" rx=".8" fill="${K.ochre}"/>`,
-    veg: `<circle cx="4.6" cy="-6.2" r="1.5" fill="${K.coral}"/><path d="M4.6 -7.6l.6-1" stroke="${K.leafS}" stroke-width=".6"/>`,
-    crate: `<rect x="1.4" y="-7.6" width="6.4" height="4" rx=".6" fill="${K.wood}"/><rect x="1.4" y="-7.6" width="6.4" height="1.2" fill="${K.woodS}"/><circle cx="3.4" cy="-8.1" r="1" fill="${K.coral}"/><circle cx="5.9" cy="-8.1" r="1" fill="#6FA36A"/>`,
-    broom: `<path d="M3.4 -9 9.6 .4" stroke="${K.woodS}" stroke-width=".8"/><path d="M7.8 -.6l3.8-1.3 1.2 2.3-3.8 1.1Z" fill="${K.ochreS}"/>`,
-    shovel: `<path d="M3.4 -9 9.2 -.6" stroke="${K.woodS}" stroke-width=".8"/><path d="M8.2 -1.4l2.6-1.6 1.6 2.6-2.6 1.4Z" fill="#8A96A6"/><circle cx="11.8" cy=".2" r="1.1" fill="#fff"/>`,
-    rake: `<path d="M3.4 -6 10 2" stroke="${K.woodS}" stroke-width=".8"/><path d="M8.4 1.4l3.6 1.2" stroke="${K.ink}" stroke-width=".8"/>`,
-    fork: `<path d="M3.4 -9 10 1" stroke="${K.woodS}" stroke-width=".8"/><path d="M8.6 .4l2.6 1.8M9.4 -.6l2.6 1.8" stroke="${K.ink}" stroke-width=".6"/><ellipse cx="12" cy="1.4" rx="3" ry="1.2" fill="${K.ochre}"/>`,
-    basket: `<path d="M1 -6.6h6.4l-1 3.6h-4.4Z" fill="${K.wood}"/><path d="M1.6 -6.6q2.6-3.4 5.2 0" stroke="${K.woodS}" stroke-width=".6" fill="none"/><circle cx="3" cy="-7" r="1.1" fill="${K.coral}"/><circle cx="5.2" cy="-7.2" r="1.1" fill="${K.coral}"/>`,
-    logs: `<rect x=".6" y="-7.6" width="7.4" height="1.8" rx=".9" fill="${K.wood}"/><rect x="1.2" y="-6" width="7.4" height="1.8" rx=".9" fill="${K.woodS}"/>`,
-    can: `<path d="M1.8 -7h4v3.6h-4Z" fill="${K.teal}"/><path d="M5.8 -6.4l3-2" stroke="${K.teal}" stroke-width=".8"/><g class="f-drops"><circle cx="9.4" cy="-6.6" r=".5" fill="${K.water}"/><circle cx="10" cy="-4.8" r=".5" fill="${K.water}"/><circle cx="9.2" cy="-3" r=".5" fill="${K.water}"/></g>`,
-    pot: `<path d="M3 -5.6h3l-.5 2h-2Z" fill="${K.terra}"/><path d="M4.5 -5.6v-2" stroke="${K.leafS}" stroke-width=".7"/><circle cx="4.5" cy="-8" r="1" fill="${K.coral}"/>`,
-    grain: `<g class="f-grain"><circle cx="5" cy="-4" r=".5" fill="${K.ochreS}"/><circle cx="6" cy="-2.6" r=".5" fill="${K.ochreS}"/><circle cx="4.6" cy="-1.4" r=".5" fill="${K.ochreS}"/></g>`,
-    snowball: `<circle cx="4.2" cy="-6.4" r="1.4" fill="#fff"/>`,
-    lantern: `<path d="M3.4 -5v1.2" stroke="${K.ink}" stroke-width=".5"/><rect class="w-lamp" x="2.2" y="-3.9" width="2.4" height="3" rx=".6"/>`,
-    hammer: `<path d="M3.4 -6 6.6 -1.8" stroke="${K.woodS}" stroke-width=".8"/><rect x="5.4" y="-3" width="3" height="1.4" rx=".4" fill="${K.ink}" transform="rotate(-36 6.9 -2.3)"/>`,
-    plank: `<rect x="-2" y="-9.4" width="16" height="2.4" rx="1" fill="${K.wood}"/>`,
-    jar: `<rect x="2.4" y="-7" width="2.6" height="3" rx=".6" fill="${K.yel}"/><rect x="2.4" y="-7.5" width="2.6" height=".9" fill="${K.coral}"/>`
-  };
-  /** Kite: a prop held at the hand but drawn outside the swinging arm. */
-  const KITE = `<path d="M3.4 -6 15 -28" stroke="#fff" stroke-width=".35"/><g class="f-kite"><path d="M15 -32l3.2 4-3.2 4-3.2-4Z" fill="${K.coral}"/><path d="M15 -32l3.2 4H15Z" fill="${K.yel}"/><path d="M15 -24q-1 2 0 3t0 3" stroke="${K.ink}" stroke-width=".4" fill="none"/></g>`;
-  /** Activity → pose: act classes (CSS loops), hand prop, static lean, sitting. */
-  const POSE = {
-    carry: { act: 'work', hold: 'tray' }, sell: { act: 'give', hold: 'box' }, sellBusy: { act: 'give', hold: 'crate' }, pack: { act: 'work', hold: 'crate', bend: 10 },
-    setup: { act: 'work', hold: 'crate' }, buy: { act: 'give', hold: 'box' }, errand: { act: 'walk', hold: 'basket' }, homeward: { act: 'walk', hold: 'lantern' },
-    chat: { act: 'talk' }, stretch: { act: 'stretch' }, shovel: { act: 'work', hold: 'shovel', bend: 14 }, firewood: { act: 'walk', hold: 'logs' },
-    plant: { act: 'work', hold: 'pot', bend: 18 }, water: { act: 'idle', hold: 'can' }, sweep: { act: 'sweep', hold: 'broom' }, sit: { act: 'wave', sit: true },
-    puddle: { act: 'hop' }, snowman: { act: 'work', hold: 'snowball' }, snowball: { act: 'give', hold: 'snowball' }, kite: { act: 'idle', prop: KITE },
-    leaves: { act: 'hop' }, ball: { act: 'hop' }, play: { act: 'hop' }, splash: { act: 'hop' }, feed: { act: 'work', hold: 'grain' }, hay: { act: 'work', hold: 'fork' },
-    harvest: { act: 'work', hold: 'basket', bend: 12 }, sow: { act: 'work', hold: 'grain' }, rake: { act: 'work', hold: 'rake' }, bees: { act: 'work' },
-    honey: { act: 'give', hold: 'jar' }, hammer: { act: 'work', hold: 'hammer', bend: 16 }
-  };
+  /* ---- living world: the inhabitants (cast, clothes, held props, poses): art/inhabitants.js ---- */
+  const { LIFE, FOLK_AT, HOLD, POSE } = PODBOOK.require('art/inhabitants').create({ kit: KIT });
 
   /* ================================================================== PLUS · Phase 4.1 living world expansion
    * Living Picture-Book Plus only. Art: plus-art.js (PODPLUS) · rules: life-plus.js · motion: plus.css.
@@ -915,130 +847,10 @@
       `<path d="M284 48v-30" stroke="${K.teal}" stroke-width="3" stroke-linecap="round"/><path class="w-flag" d="M284 18l22 8-22 8Z" fill="${K.yel}"/>`;
   }
 
-  /* ================================================================== animated layers (decorative) */
-  const FLIES = [[60, 1250], [250, 1300], [160, 1180], [40, 880], [300, 960], [120, 720], [340, 690], [80, 620], [300, 600], [120, 400], [300, 260], [200, 380]];
-  const BFLY = [['village', 30, 1240, '#FFC83D'], ['village', 250, 1340, '#E2725B'], ['fields', 60, 790, '#8E7CC3'], ['fields', 330, 960, '#FBF8F3'], ['town', 330, 300, '#FFC83D'], ['river', 110, 610, '#E2725B']];
-  function mapLayers() {
-    const R = W.R, open = id => R[id].st === 'now' || R[id].st === 'done';
-    /* Atmospheric lighting (Living Picture-Book). Everything here is flat SVG/CSS: radial-gradient glows,
-     * transform/opacity loops only, no filters or blur. Lights follow time, season, weather, region
-     * (only opened regions are lit), NPC activity (lanterns, lit homes) and progression (bridge glow). */
-    const L = W.life, cx0 = L.ctx, A = L.amb, tm = cx0.phase, cond = cx0.condition;
-    const switching = !!W.lastPhase && W.lastPhase !== tm && (tm === 'dusk' || tm === 'night') && !reduced();
-    W.lastPhase = tm;
-    const glowAt = (x, y, r, core = 1.8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#w-glow)"/><circle cx="${x}" cy="${y}" r="${core}" fill="#FFE7A6"/>`;
-    const win = ([x, y]) => [[x - 6.5, y + 3], [x + 7.4, y + 3]];
-    // Windows: each a little different in warmth; some flicker very slowly; at dusk only some are lit yet.
-    const wins = [...V_HOUSES.flatMap(win), [BAKERY[0] - 3, BAKERY[1] + 1]].concat(open('town') ? T_HOUSES.flatMap(win) : []).concat(open('fields') ? [[MILL[0], MILL[1] - 13]] : []).concat(win([366, 1118])).concat(open('town') ? [[116, 338], [126, 338], [136, 338], [146, 338]] : []);
-    const winG = wins.map(([x, y], i) => `<g class="l-win${i % 3 === 0 ? ' is-late' : ''}${i % 4 === 1 ? ' is-flicker' : ''}" style="--b:${(.62 + ((i * 37) % 38) / 100).toFixed(2)};--i:${i % 14}">${glowAt(x, y, 11)}</g>`).join('');
-    // Opus: lamplight spilling from lit homes and street lanterns onto the ground in front of them (warm on blue snow at
-    // night), so the night reads cozy rather than uniformly cold. Ground lines match the eaves/drip geometry (+10).
-    const homes = V_HOUSES.concat([[366, 1118]], open('town') ? T_HOUSES : []).map(([x, y]) => [x, y + 15]).concat([[BAKERY[0] + 2, BAKERY[1] + 15]]);
-    const pools = `<g class="l-pools">` + homes.map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${21 + (i % 3) * 3}" ry="7.5" fill="url(#l-pool)"/>`).join('') +
-      LAMPS.slice(5).concat(open('town') ? LAMPS.slice(0, 5) : []).map(([x, y]) => `<ellipse cx="${x}" cy="${y + 1.5}" rx="14" ry="5" fill="url(#l-pool)"/>`).join('') + `</g>`;
-    // Street lanterns: halo (wider in fog), and a warm reflection on wet ground after dark.
-    const wetDark = cx0.wet && tm !== 'day';
-    const lampG = LAMPS.slice(5).concat(open('town') ? LAMPS.slice(0, 5) : []).map(([x, y], i) => `<g class="l-lamp" style="--i:${i}"><g class="l-halo">${glowAt(x, y - 4, 15, 2)}</g>` +
-      (wetDark ? `<ellipse class="l-refl" cx="${x + 1}" cy="${y + 11}" rx="2.2" ry="6.5" fill="#FFD873"/>` : '') + `</g>`).join('') +
-      (open('town') ? `<g class="l-lamp"><g class="l-halo">${glowAt(FOUNTAIN[0], FOUNTAIN[1] + 2, 14)}</g></g>` : '');
-    // Lanterns carried home at dusk (positions and moves recorded by lifeItems, so glow and walker stay together).
-    const lanterns = (W.lanterns || []).map(l => {
-      const g = `<g class="l-lantern"><circle cx="${l.x}" cy="${l.y}" r="9" fill="url(#w-glow)"/><circle cx="${l.x}" cy="${l.y}" r="1.2" fill="#FFF3C4"/></g>`;
-      return l.mv ? `<g class="l-move ${l.mv[0]}" style="--dx:${l.mv[1][0]}px;--dy:${l.mv[1][1]}px">${g}</g>` : g;
-    }).join('');
-    // Moonlight: a shimmering path on the river (and a glint on the fountain) on clear or partly cloudy nights.
-    const moonlit = tm === 'night' && ['sunny', 'wind', 'cloudy'].includes(cond);
-    const moon = moonlit ? `<g class="l-moon${cond === 'cloudy' ? ' is-dim' : ''}"><ellipse class="l-moonpool" cx="301" cy="520" rx="30" ry="44" fill="url(#l-moonglow)"/>` +
-      [[300, 494, 16], [294, 504, 12], [305, 514, 15], [297, 525, 10], [307, 536, 12], [300, 547, 7]]
-      .map(([x, y, w], i) => `<ellipse style="--i:${i}" cx="${x}" cy="${y}" rx="${w}" ry="1.7" fill="#F4F7FF"/>`).join('') +
-      (open('town') ? `<ellipse style="--i:3" cx="${FOUNTAIN[0] - 3}" cy="${FOUNTAIN[1] - 1.8}" rx="6" ry=".9" fill="#E4ECFF"/>` : '') + `</g>` : '';
-    const fire = `<g class="l-fire"><circle cx="226" cy="102" r="30" fill="url(#w-glow)"/></g>`;
-    // Fireflies (summer nights only, never in wet, windy or foggy weather): wandering, softly pulsing.
-    const FF = [...FLIES, [180, 1240], [96, 1010], [330, 560], [60, 540]];
-    const flies = !A.fireflies ? '' : FF.filter(([, y]) => { const r = regionAt(y); return r.future || open(r.id); }).map(([x, y], i) =>
-      `<g class="l-ff" style="--d:${(-(i * 1.37) % 9).toFixed(2)}s;--dur:${7 + i % 5}s;--ax:${(i % 2 ? 1 : -1) * (4 + i % 5)}px;--ay:${-3 - (i % 4) * 2}px;--bx:${(i % 3 - 1) * 6}px;--by:${i % 2 ? 2 : -2}px">` +
-      `<g class="l-ff-pulse" style="--p:${(2.2 + (i % 4) * .55).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="5.5" fill="url(#l-ffglow)"/><circle cx="${x}" cy="${y}" r=".9" fill="#FBFFD0"/></g></g>`).join('');
-    // Progression: a golden bloom where new planks land (visible in daylight too).
-    const bursts = W.fresh.planks.map((i, n) => `<circle class="l-burst${i === PLANKS - 1 ? ' is-key' : ''}" style="--d:${(n * .14 + .15).toFixed(2)}s" cx="200" cy="${rd(562 - i * 10.2)}" r="${i === PLANKS - 1 ? 34 : 22}" fill="url(#l-burstglow)"/>`).join('');
-    // Night sky over the far (camp) edge of the map: slow twinkles and, on clear nights, rare shooting stars.
-    const STARS = [[6, 2], [14, 7], [23, 3], [31, 9], [40, 4], [52, 6], [61, 2], [70, 8], [78, 4], [88, 7], [94, 3], [46, 11], [19, 12], [84, 12]];
-    const skyN = moonlit ? `<div class="l-sky${cond === 'cloudy' ? ' is-cloudy' : ''}" aria-hidden="true">` + STARS.slice(0, cond === 'cloudy' ? 5 : 14)
-      .map(([x, y], i) => `<i style="left:${x}%;top:${rd(y * .7)}%;--d:${(-i * .73).toFixed(2)}s;--s:${(.7 + (i % 3) * .25).toFixed(2)}"></i>`).join('') +
-      (cond !== 'cloudy' ? `<b class="l-shoot" style="--d:-4s;top:1.5%;left:22%"></b><b class="l-shoot" style="--d:-15s;top:5%;left:60%"></b>` : '') + `</div>` : '';
-    const defs = `<defs><radialGradient id="w-glow"><stop offset="0" stop-color="#FFD873" stop-opacity=".85"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>` +
-      `<radialGradient id="l-pool"><stop offset="0" stop-color="#FFC56B" stop-opacity=".62"/><stop offset=".5" stop-color="#FFB257" stop-opacity=".26"/><stop offset="1" stop-color="#FFB257" stop-opacity="0"/></radialGradient>` +
-      `<radialGradient id="l-ffglow"><stop offset="0" stop-color="#F1FF9E" stop-opacity=".95"/><stop offset=".4" stop-color="#E4F57E" stop-opacity=".35"/><stop offset="1" stop-color="#E4F57E" stop-opacity="0"/></radialGradient>` +
-      `<radialGradient id="l-moonglow"><stop offset="0" stop-color="#EEF3FF" stop-opacity=".5"/><stop offset="1" stop-color="#EEF3FF" stop-opacity="0"/></radialGradient>` +
-      `<radialGradient id="l-burstglow"><stop offset="0" stop-color="#FFE7A6" stop-opacity=".95"/><stop offset=".5" stop-color="#FFC83D" stop-opacity=".45"/><stop offset="1" stop-color="#FFC83D" stop-opacity="0"/></radialGradient></defs>`;
-    // Butterflies only on sunny spring and summer days.
-    const pct = (x, y) => `left:${rd(x / MW * 100)}%;top:${rd(y / MH * 100)}%`;
-    const bf = BFLY.filter(b => open(b[0])).slice(0, 5).map(([, x, y, c], i) => `<span class="w-bfly" style="${pct(x, y)};--d:${-i * 2.3}s;--c:${c}"><svg viewBox="0 0 16 12"><path class="w-wing" d="M8 6C4 0 0 1 1 5s5 3 7 1Zm0 0c4-6 8-5 7-1s-5 3-7 1Z" fill="var(--c)"/><path d="M8 3.5v6" stroke="#1E2A3B" stroke-width="1.2" stroke-linecap="round"/></svg></span>`).join('');
-    const wx = W.wx, c = wx.condition;
-    const nLeaves = c === 'snow' || wx.season === 'winter' ? 0 : c === 'wind' || c === 'storm' ? 9 : wx.season === 'autumn' ? 7 : 3;
-    const leaves = trees().filter((_, i) => i % 9 === 2).slice(0, nLeaves).map((p, i) => `<span class="w-leaf" style="${pct(p.x, p.y)};--d:${-i * 1.6}s"><svg viewBox="0 0 10 10"><path d="M1 9C1 4 4 1 9 1 9 6 6 9 1 9Z"/></svg></span>`).join('');
-    const nClouds = { sunny: 2, cloudy: 5, rain: 5, storm: 5, snow: 4, wind: 4, fog: 3 }[c] || 3;
-    const clouds = [[6, 78, -10], [36, 96, -60], [66, 84, -30], [20, 88, -45], [52, 70, -20]].slice(0, nClouds).map(([top, dur, d]) => `<span class="w-cloud-track" style="top:${top}%;--dur:${dur}s;--d:${d}s"><span class="w-cloud"></span><span class="w-cloud-shadow"></span></span>`).join('');
-    const wxLayer = (c === 'rain' || c === 'storm' ? `<div class="w-rainmist"></div>` : '') + (c === 'snow' ? snowFlakes() : '') +
-      (c === 'fog' ? `<div class="w-fogbands">${[[-8, 8, 62, 9, 30, -4], [46, 21, 58, 8, 26, -11], [4, 38, 54, 10, 34, -7], [50, 55, 56, 8, 28, -15], [-6, 70, 60, 9, 32, -2], [42, 85, 58, 8, 27, -9]]
-        .map(([x, y, w, h, dur, d]) => `<i style="--x:${x}%;--y:${y}%;--w:${w}%;--h:${h}%;--dur:${dur}s;--d:${d}s"></i>`).join('')}</div>` : '') + (c === 'storm' ? `<div class="w-stormglow"></div>` : '') +
-      // Opus: wind as short curling storybook gusts at staggered places, not horizontal lines across the map.
-      (c === 'wind' || c === 'storm' ? `<div class="w-windlines">${[[12, 8], [27, 52], [41, 18], [58, 60], [72, 6], [86, 44]].map(([y, x], i) =>
-        `<i style="top:${y}%;left:${x}%;--d:${(-i * 1.15).toFixed(2)}s"><svg viewBox="0 0 64 16"><path d="M2 10C12 5 22 12 33 8S48 2 53 6Q57 10 52 12Q48 13 48 9" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M14 14C22 12 28 14 34 13" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></svg></i>`).join('')}</div>` : '');
-    // Sky life follows the season: storks and a V of migrants return in spring, a local flock and gliding
-    // storks in summer, a long V leaving southwards in autumn, nothing in winter or bad weather.
-    const bird = (i, dy) => `<svg style="--i:${i};margin-top:${dy}px" viewBox="0 0 20 8"><path d="M1 6q4-6 9 0 5-6 9 0" stroke="#1E2A3B" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
-    const vee = n => Array.from({ length: n }, (_, i) => bird(i, Math.abs(i - (n - 1) / 2) * 4)).join('');
-    const glide = `<span class="w-glide" style="top:58%;--d:-14s"><svg viewBox="-14 -12 28 20"><path d="M-2 -2Q-8 -10 -13 -6Q-8 -3 -2 0Z" fill="#FBF8F3"/><path d="M-6 0q6-3 12 0-6 2-12 0Z" fill="#FBF8F3"/><path d="M6 -.4q3-1 5-.6l3 .4-3 .6" stroke="#E2725B" stroke-width="1" fill="none"/><path d="M-2 -2Q4 -10 10 -8Q5 -3 -2 0Z" fill="#1E2A3B"/></svg></span>`;
-    const sky = A.migrants === 'arrive' ? `<span class="w-flock is-vee" style="top:18%;--d:-6s">${vee(5)}</span>${glide}`
-      : A.migrants === 'local' ? `<span class="w-flock" style="top:22%;--d:-6s">${[0, 1, 2].map(i => bird(i, i * 5)).join('')}</span>${glide}`
-        : A.migrants === 'leave' ? `<span class="w-flock is-vee is-south" style="top:14%;--d:-10s">${vee(7)}</span>` : '';
-    return `<div class="w-snowcover" aria-hidden="true"></div><div class="w-wxtint" aria-hidden="true"></div><div class="w-tint" aria-hidden="true"></div><div class="l-wash" aria-hidden="true"></div>${skyN}` +
-      `<svg class="w-lights${switching ? ' is-switching' : ''}" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${defs}${moon}${pools}${winG}${lampG}${fire}${lanterns}${festiveGlow()}<g class="w-flies">${flies}</g></svg>` +
-      (bursts ? `<svg class="l-fx" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${bursts}</svg>` : '') +
-      `<div class="w-fauna" aria-hidden="true">${clouds}<div class="w-day-only">${A.butterflies ? bf : ''}${sky}</div>${leaves}</div>` +
-      `<div class="w-wxfx" aria-hidden="true">${wxLayer}</div>` + (c === 'rain' || c === 'storm' ? rainDrops(c === 'storm') : '');
-  }
-  /** Rain (Phase 4.2): a few dozen short, thin, individually timed drops spread over the whole map (fixed pseudo-random
-   *  layout, so re-renders do not reshuffle them) plus a handful of slightly closer drops. Each drop fades in, falls a
-   *  short way and fades out: no full-screen stripe pattern. Sits above the characters, below chests and labels. */
-  /** Snowfall (Opus): three depths of seeded flakes — many fine far flakes drifting slowly, a middle layer, a few large
-   *  soft near flakes — plus a handful of turning six-armed crystals. Every flake sways along its own wobbling path
-   *  with its own timing (no sheet moving in step). Calm / reduced motion hold them still; Lite keeps the far layer. */
-  function snowFlakes() {
-    let seed = 5;
-    const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    // [layer, count, size, size var, duration, duration var, fall, sway, opacity, opacity var]
-    const L = [['f', 100, 2.6, 1.3, 12, 5, 120, 16, .66, .2], ['m', 64, 4, 1.6, 9, 3, 160, 24, .86, .1], ['n', 16, 6.8, 2.6, 6.6, 2, 220, 34, .92, .06]];
-    const flakes = L.map(([k, n, s, sv, t, tv, f, w, o, ov]) => Array.from({ length: n }, () =>
-      `<i class="sf-${k}" style="left:${(r() * 102 - 1).toFixed(1)}%;top:${(r() * 98 - 6).toFixed(1)}%;--s:${(s + r() * sv).toFixed(1)}px;--t:${(t + r() * tv).toFixed(1)}s;--d:${(-r() * 14).toFixed(1)}s;--f:${f}px;--w:${((r() - .4) * w * 2).toFixed(0)}px;--o:${(o + r() * ov).toFixed(2)}"></i>`).join('')).join('');
-    const xtal = `<svg viewBox="-6 -6 12 12"><g stroke="currentColor" stroke-width="1.05" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0 -5V5M-1.7 -3.7 0 -2.2 1.7 -3.7M-1.7 3.7 0 2.2 1.7 3.7"/>`).join('')}</g></svg>`;
-    const xtals = Array.from({ length: 10 }, () => `<b class="sf-x" style="left:${(r() * 94 + 3).toFixed(1)}%;top:${(r() * 90).toFixed(1)}%;--t:${(9 + r() * 4).toFixed(1)}s;--d:${(-r() * 12).toFixed(1)}s;--f:190px;--w:${((r() - .5) * 56).toFixed(0)}px;--o:.95">${xtal}</b>`).join('');
-    return `<div class="w-snowfront" aria-hidden="true">${flakes}${xtals}</div>`;
-  }
-  /** Rain (Opus): three depths of drops — many fine far streaks, a middle layer and a few long, soft near streaks — that
-   *  fall along their own slant, plus small splash rings popping on the ground. Storms are denser, steeper and faster.
-   *  Seeded layout (re-renders never reshuffle it); sits above the characters, below chests and labels. */
-  function rainDrops(storm) {
-    let seed = storm ? 11 : 7;
-    const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    // [layer, count, length, length var, duration, duration var, opacity, opacity var]
-    const L = storm ? [['f', 140, 11, 5, .58, .2, .4, .16], ['m', 88, 17, 6, .46, .12, .56, .16], ['n', 26, 30, 8, .36, .08, .62, .12]]
-      : [['f', 100, 10, 5, .72, .24, .38, .14], ['m', 56, 15, 6, .56, .14, .52, .14], ['n', 14, 26, 8, .44, .1, .58, .12]];
-    const drops = L.map(([k, n, h, hv, t, tv, o, ov]) => Array.from({ length: n }, () =>
-      `<i class="rd-${k}" style="left:${(r() * 104 - 2).toFixed(1)}%;top:${(r() * 98 - 2).toFixed(1)}%;--h:${(h + r() * hv).toFixed(1)}px;--t:${(t + r() * tv).toFixed(2)}s;--d:${(-r() * 4).toFixed(2)}s;--o:${(o + r() * ov).toFixed(2)}"></i>`).join('')).join('');
-    const splashes = Array.from({ length: storm ? 48 : 32 }, () => `<b class="rs" style="left:${(r() * 94 + 3).toFixed(1)}%;top:${(r() * 96 + 2).toFixed(1)}%;--t:${(1.1 + r() * 1.3).toFixed(2)}s;--d:${(-r() * 2.6).toFixed(2)}s"></b>`).join('');
-    return `<div class="w-wxfront${storm ? ' is-storm' : ''}" aria-hidden="true">${drops}${splashes}</div>`;
-  }
-  /** Rain on the houses: drops gather at the eaves and fall to the ground with a tiny splash (drawn above the houses). */
-  function roofDrips(townOpen) {
-    // [x, eave y, fall to the ground, half width] — eave = wall top + 1.5 as drawn by bld().
-    const eaves = V_HOUSES.map(([x, y], k) => [x, y - .5, 10.6, k === 6 ? 14 : 12]).concat([[BAKERY[0] + 4, BAKERY[1] - 3.5, 13.6, 15], [366, 1117.5, 10.6, 12]],
-      townOpen ? T_HOUSES.map(([x, y], k) => [x, y - 2.5 - (k % 2) * 3, 12.6 + (k % 2) * 3, 12]) : []);
-    return `<g class="w-drips">` + eaves.map(([x, ye, fall, hw], i) => [-1, 1].map((sd, j) => {
-      const dx = rd(x + sd * (hw - 2.6)), d = (-((i * 1.37 + j * .71) % 2.4)).toFixed(2), t = (1.5 + ((i + j) % 3) * .35).toFixed(2);
-      return `<g style="--d:${d}s;--t:${t}s;--f:${fall}px"><circle class="w-drip" cx="${dx}" cy="${rd(ye + 1.2)}" r=".75" fill="#EAF3FA"/><ellipse class="w-dripring" cx="${dx}" cy="${rd(ye + fall + 1)}" rx="2.6" ry=".9" fill="none" stroke="#EAF3FA" stroke-width=".55"/></g>`;
-    }).join('')).join('') + `</g>`;
-  }
+  /* ================================================================== animated layers (decorative): art/atmosphere.js
+   * Lighting, night sky, fauna and weather effects drawn over the map. */
+  const { roofDrips } = PODBOOK.require('art/atmosphere');
+  const { mapLayers } = PODBOOK.require('art/atmosphere').create({ W, reduced, festiveGlow, trees });
 
   /* ================================================================== marker: avatar + Podi */
   /** Podi's contextual companion cue (life.js → podi): a small vector sign next to Podi. Cosmetic only. */
@@ -1170,79 +982,11 @@
     return `<button type="button" class="w-worldbtn" data-action="worlds" id="worlds-open">${icon('globe')}<span><small>${P.t('worldKicker')}</small><b>Română de la 0</b></span>${icon('chev', 'w-chev')}</button>`;
   }
 
-  /* ================================================================== world selection */
-  function worldArt(id) {
-    if (id === 'ro0') return `<svg class="w-wart" viewBox="0 0 320 132" aria-hidden="true" focusable="false"><rect width="320" height="132" fill="#E4EBC2"/>` +
-      `<path d="M0 70C60 56 110 64 160 70S260 82 320 64V100C260 112 200 100 160 98S60 92 0 104Z" fill="#9CC4B8"/><path class="w-flow" d="M10 86c30-6 50 4 80 0s50-6 80 0 50 4 80 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" style="--sp:7s"/>` +
-      `<rect x="136" y="58" width="48" height="50" rx="5" fill="#D7B57A"/><path d="M140 62v42M180 62v42" stroke="#127370" stroke-width="3"/>` +
-      [[30, 30], [70, 18], [262, 24], [292, 46], [44, 118], [280, 118]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${12 - i % 2 * 3}" fill="${i % 2 ? '#4F8A5E' : '#3E7550'}"/>`).join('') +
-      `<rect x="214" y="16" width="26" height="20" rx="3" fill="#127370"/><rect x="227" y="16" width="13" height="20" rx="3" fill="#0E5755"/><rect x="90" y="112" width="26" height="18" rx="3" fill="#E9C873"/></svg>`;
-    if (id === 'school') return `<svg class="w-wart" viewBox="0 0 320 132" aria-hidden="true" focusable="false"><rect width="320" height="132" fill="#1E2A3B"/>` +
-      `<rect x="24" y="20" width="170" height="92" rx="8" fill="#127370"/><rect x="24" y="20" width="170" height="92" rx="8" fill="none" stroke="#B88A3E" stroke-width="5"/>` +
-      `<text x="44" y="62" font-family="system-ui,sans-serif" font-size="26" font-weight="700" fill="#FBF8F3" opacity=".9">ă â î ș ț</text><path d="M44 80h110M44 94h70" stroke="#FBF8F3" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>` +
-      `<g transform="translate(216 46)"><rect width="18" height="66" rx="2" fill="#FFC83D"/><rect x="20" y="10" width="16" height="56" rx="2" fill="#E2725B"/><rect x="38" y="4" width="20" height="62" rx="2" fill="#FBF8F3"/><rect x="60" y="16" width="16" height="50" rx="2" fill="#8E7CC3"/></g></svg>`;
-    return `<svg class="w-wart" viewBox="0 0 320 132" aria-hidden="true" focusable="false"><rect width="320" height="132" fill="#FFC83D"/>` +
-      `<path d="M0 104H320V132H0Z" fill="#E0A82A"/><rect x="26" y="40" width="96" height="64" rx="4" fill="#FBF8F3"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${26 + i * 16} 34h16l-2 12h-12Z" fill="${i % 2 ? '#FBF8F3' : '#127370'}"/>`).join('')}` +
-      `<rect x="40" y="58" width="28" height="46" rx="2" fill="#1E2A3B"/><rect x="78" y="58" width="32" height="22" rx="2" fill="#9CC4B8"/>` +
-      `<g transform="translate(176 30)"><path d="M0 70V8h10v62M10 14h80" stroke="#1E2A3B" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M70 14v26" stroke="#1E2A3B" stroke-width="2"/><rect x="60" y="40" width="22" height="14" rx="2" fill="#127370"/></g></svg>`;
-  }
+  /* ================================================================== world selection: ui/world-select.js */
+  const { worldsScreen } = PODBOOK.require('ui/world-select').create({ core: () => P, W });
 
-  function worldsScreen() {
-    const done = P.doneCount();
-    const card = w => `<li class="w-wcard w-wcard-${w.id}${w.live ? '' : ' is-soon'}">` +
-      `<div class="w-wcard-art">${worldArt(w.id)}<span class="w-wcard-podi">${P.podi({ acc: w.id === 'school' ? ['student'] : w.id === 'job' ? ['builder'] : ['explorer'], anim: w.live ? 'wave' : 'still', size: 72 })}</span>` +
-      (w.live ? `<span class="w-wcard-av">${AVATAR.render(W.avatar, { style: W.style, size: 40 })}</span>` : '') + `</div>` +
-      `<div class="w-wcard-body"><div class="w-wcard-title"><span class="w-wcard-ic">${icon(w.id === 'ro0' ? 'words' : w.id === 'school' ? 'book' : 'case')}</span><h2 lang="ro">${w.name}</h2>` +
-      (w.live ? `<span class="w-pill w-pill-on">${P.t('lessonsOf', done, P.LESSON_COUNT)}</span>` : `<span class="badge">${P.t('soon')}</span>`) + `</div>` +
-      `<p>${P.t('w_' + w.id)}</p>` +
-      (w.live ? `<button type="button" class="btn btn-primary btn-block" data-action="enter" data-v="${w.id}" id="enter-${w.id}">${done ? P.t('continueW') : P.t('enter')}${P.icon('arrow')}</button>`
-        : `<button type="button" class="btn btn-block" disabled>${icon('lock')}${P.t('soon')}</button>`) + `</div></li>`;
-    return `<div class="w-worlds"><header class="w-worlds-top">${P.logo('full', 44)}${P.langToggle()}</header>` +
-      `<main class="w-worlds-main" id="main"><h1 class="w-worlds-h" tabindex="-1">${P.t('worldsTitle')}</h1><p class="w-worlds-sub">${P.t('worldsSub')}</p>` +
-      `<ul class="w-wlist">${WORLDS.map(card).join('')}</ul><p class="a-note">${P.t('sharedNote')} · ${P.t('synthetic')}</p></main></div>`;
-  }
-
-  /* ================================================================== overlays: avatar studio + surprise */
-  const AV = AVATAR.OPTIONS;
-  function optBtn(k, v, inner, labelTxt, locked) {
-    const on = W.avatar[k] === v;
-    return `<li><button type="button" class="w-opt${locked ? ' is-locked' : ''}" data-action="av" data-k="${k}" data-v="${v}" aria-pressed="${on}"${locked ? ' aria-disabled="true"' : ''}>` +
-      `<span class="w-opt-art">${inner}</span><span class="w-opt-l">${P.esc(labelTxt)}</span>${locked ? `<span class="w-opt-lock">${icon('lock')}${P.t('lockedFind')}</span>` : ''}</button></li>`;
-  }
-  const swatches = (k, list) => `<ul class="w-swatches">${list.map((c, i) => `<li><button type="button" class="w-sw" style="--c:${c}" data-action="av" data-k="${k}" data-v="${i}" aria-pressed="${W.avatar[k] === i}" aria-label="${P.esc(P.t('swatch', i + 1))}"></button></li>`).join('')}</ul>`;
-  const group = (key, body) => `<fieldset class="w-group"><legend>${P.t(key)}</legend>${body}</fieldset>`;
-  const tryOn = patch => AVATAR.render(Object.assign({}, W.avatar, patch), { style: W.style, bust: true, size: 52, anim: 'still' });
-  const tryBody = patch => AVATAR.render(Object.assign({}, W.avatar, patch), { style: W.style, size: 34, anim: 'still' });
-
-  function studioPanel() {
-    const isLocked = v => AVATAR.UNLOCKABLE[v] && !W.owned.has(v);
-    switch (W.studioTab) {
-      case 'clothes': return group('o_top', `<ul class="w-opts">${AV.top.map(v => optBtn('top', v, tryBody({ top: v }), P.t('v_' + v))).join('')}</ul>`) + group('o_topC', swatches('topC', AV.topC)) +
-        group('o_bottom', `<ul class="w-opts">${AV.bottom.map(v => optBtn('bottom', v, tryBody({ bottom: v }), P.t('v_' + v))).join('')}</ul>`) + group('o_bottomC', swatches('bottomC', AV.bottomC));
-      case 'extras': return ['hat', 'eyes', 'extra'].map(k => group('o_' + k, `<ul class="w-opts">${AV[k].map(v => optBtn(k, v, k === 'extra' ? tryBody({ extra: v }) : tryOn({ [k]: v }), P.t('v_' + v), isLocked(v))).join('')}</ul>`)).join('');
-      case 'about': {
-        const jobs = ['none', 'student', 'doctor', 'builder', 'electrician', 'shop', 'waiter', 'police'];
-        const rule = (ctx, acc) => `<li><span class="w-rule-podi">${P.podi({ acc: [acc], anim: 'still', size: 40 })}</span><span><b>${P.t('ctx_' + ctx)}</b><small>${P.t('acc_' + acc)}</small></span></li>`;
-        return group('ageLbl', `<div class="w-chooser">${['kid', 'teen', 'adult'].map(a => `<button type="button" class="w-choice" data-action="age" data-v="${a}" aria-pressed="${W.age === a}">${P.t('age_' + a)}</button>`).join('')}</div><p class="a-sub">${P.t('aboutNote')}</p>`) +
-          group('jobLbl', `<div class="w-chooser w-chooser-wrap">${jobs.map(j => `<button type="button" class="w-choice" data-action="job" data-v="${j}" aria-pressed="${W.job === j}">${P.t('job_' + j)}</button>`).join('')}</div>`) +
-          `<section class="w-rules"><h3>${P.t('rulesTitle')}</h3><ul>${rule('lesson', 'student')}${rule('bridge', 'builder')}${W.job !== 'none' && W.age !== 'kid' ? rule('job', W.job) : rule('explore', 'explorer')}${rule('camp', 'camp')}</ul></section>`;
-      }
-      default: return group('o_skin', swatches('skin', AV.skin)) + group('o_hair', `<ul class="w-opts">${AV.hair.map(v => optBtn('hair', v, tryOn({ hair: v }), P.t('v_' + v))).join('')}</ul>`) + group('o_hairC', swatches('hairC', AV.hairC));
-    }
-  }
-
-  function studioHTML() {
-    const [acc] = P.S.outfit !== 'none' ? [P.S.outfit] : outfitReason(P.S);
-    return `<section class="pod-lesson w-studio" role="dialog" aria-modal="true" aria-labelledby="studio-title">` +
-      `<header class="w-studio-top"><button type="button" class="icon-btn" data-action="close" aria-label="${P.t('close')}">${P.icon('x')}</button><h2 id="studio-title" tabindex="-1">${P.t('studioTitle')}</h2>` +
-      `<button type="button" class="btn btn-primary w-studio-done" data-action="close">${P.t('ready')}</button></header>` +
-      `<div class="w-studio-body"><div class="w-studio-stage" data-time="${timeNow()}"><div class="w-studio-chars">` +
-      `<span class="w-studio-av">${AVATAR.render(W.avatar, { style: W.style, size: 92, label: W.name })}</span><span class="w-studio-podi">${P.podi({ acc: [acc], anim: 'wave', size: 96 })}</span></div><span class="w-studio-ground" aria-hidden="true"></span>` +
-      `<div class="w-studio-name"><label for="w-name">${P.t('nameLbl')}</label><input id="w-name" maxlength="16" autocomplete="off" spellcheck="false" value="${P.esc(W.name)}">` +
-      `<button type="button" class="w-chipbtn" data-action="rand">${icon('shuffle')}${P.t('shuffle')}</button></div></div>` +
-      `<div class="w-studio-panel"><div class="seg w-tabs" role="group" aria-label="${P.t('studioTitle')}">${['look', 'clothes', 'extras', 'about'].map(k => `<button type="button" data-action="stab" data-v="${k}" aria-pressed="${W.studioTab === k}">${P.t('tab_' + k)}</button>`).join('')}</div>` +
-      `<div class="w-studio-opts">${studioPanel()}</div></div></div></section>`;
-  }
+  /* ================================================================== avatar studio overlay: features/avatar-studio.js */
+  const { AV, group, tryOn, studioHTML } = PODBOOK.require('features/avatar-studio').create({ core: () => P, W, outfitReason, timeNow });
 
   /* ================================================================== cinematic: "The bridge" (Living Picture-Book)
    * One continuous camera, layered 2D only (no fake 3D). Timeline (ms from the overlay opening):

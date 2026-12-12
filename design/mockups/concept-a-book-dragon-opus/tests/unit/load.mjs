@@ -38,8 +38,8 @@ export const plain = value => JSON.parse(JSON.stringify(value));
 /** Every PODBOOK module in index.html order (namespace first). */
 export const ALL_MODULES = [
   'app/namespace.js', 'i18n/strings.js', 'config/world-map.js', 'config/treasures.js',
-  'config/art-palette.js', 'config/evolution.js', 'config/storage.js',
-  'art/draw-kit.js', 'art/scene-kit.js', 'art/landmarks.js',
-  'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js',
-  'ui/icons.js', 'ui/hud.js', 'ui/progress-cards.js'
+  'config/art-palette.js', 'config/evolution.js', 'config/storage.js', 'ui/icons.js',
+  'art/draw-kit.js', 'art/scene-kit.js', 'art/landmarks.js', 'art/inhabitants.js', 'art/atmosphere.js',
+  'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js', 'features/avatar-studio.js',
+  'ui/hud.js', 'ui/progress-cards.js', 'ui/world-select.js'
 ];
