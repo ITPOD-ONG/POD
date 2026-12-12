@@ -35,8 +35,8 @@ node tools/export-standalone.mjs --out D:\Development\POD-backups\scratch-export
 ```
 
 A batch passes only when the equivalence run reports every scenario SAME and every suite has zero failures and zero
-page errors. The WebKit run of `motion.plan.cjs` is reported as SKIPPED on this machine (the local WebKit build does
-not launch). It is not counted as a pass.
+page errors. The WebKit run of `motion.plan.cjs` is reported as SKIPPED when the local WebKit build does not launch
+(most runs before Batch D step 2). A skipped run is not counted as a pass.
 
 ## Batches
 
@@ -135,34 +135,72 @@ because fixing it would change behaviour.
 Left in `book.js` on purpose (Batch D/E, they read companion, weather and life state): `helloCard`, `weatherPill`,
 `worldBar`, and the Design Lab panel (`labCard`, `lifePanel`, `weatherControls`, `seg`).
 
-### Batch D: map lifecycle, rendering, environment, interaction: IN PROGRESS
+### Batch D: map lifecycle, rendering, environment, interaction: DONE
 
 Scope decision (from the dependency scan): the map art system has two-way dependencies inside `book.js` (the tree
 art reads the living-world data, `LIFE` uses `label`, the weather effects read the scene state). Moving those parts
-would mean rewriting them, not moving them. Batch D therefore moves only the parts with one-way dependencies:
+would mean rewriting them, not moving them. Batch D therefore moves only the parts with one-way dependencies. Every
+move is made by a script in `tools/phase7/` that stops on any undeclared dependency.
 
-- [ ] step 1: `ui/icons.js` (outline icons, POD library map, `icon()`, time and weather icon keys),
-      `art/scene-kit.js` (snow and ground helpers, generic buildings, villagers, animals) and `art/landmarks.js`
-      (named landmarks and the top-down bridge). Moved verbatim by a script that stops on any undeclared dependency.
+- [x] step 1: `ui/icons.js` (outline icons, POD library map, `icon()`, time and weather icon keys),
+      `art/scene-kit.js` (snow and ground helpers, generic buildings, villagers, animals), `art/landmarks.js` (named
+      landmarks and the top-down bridge). Commit `10a1c60`. Verified: unit 75/75, equivalence 49/49 identical (no
+      retries), map-flow 51/51, motion 23/23 (WebKit SKIPPED), roleplay 32/32, roleplay-audio 54/54, no page errors.
+- [x] step 2: `art/inhabitants.js` (the villagers' daily schedule, positions, held items, poses), `art/atmosphere.js`
+      (fireflies, butterflies, snowfall, rain, roof drips and the other animated layers), `ui/world-select.js` (world
+      selection screen), `features/avatar-studio.js` (avatar studio overlay). `ui/icons.js` now loads right after the
+      config modules (it has no dependencies). Commit `688fc21`, which also adds `tools/phase7/` (every extraction
+      script, the shared checks, the analysis tools). Verified: unit 92/92, equivalence 49/49 identical (no retries),
+      map-flow 51/51, motion 33/33 (WebKit launched and passed), roleplay 32/32, roleplay-audio 54/54, no page
+      errors, export dry run 117 runtime files, no name lost against the reference `book.js`.
+- [x] `book.js` 2354 → 1797 lines.
+
+Recorded as debt (Batch G report): trees, the living world's reactions (`REACT`, `reactAt`, `simulate`), the winter
+and weather scene (`mapArt`, about 500 lines that depend on 79 names), the camera, `render`, `actions`, and the cards
+that read Podi's growth (`helloCard`, `weatherPill`, `worldBar`, `labCard`) stay in `book.js`. They form one cycle of
+mutual dependencies; splitting it needs a shared world-state object, which is a rewrite, not a move.
+
+### Batch E: companion, animation, movement, roleplay boundaries: IN PROGRESS
+
+- [ ] step 1 (`tools/phase7/extract-batch-e1.mjs`): Podi's growth and travel → `features/companion-growth.js`
+      (`stageOf`, `nextIn`, the evolution moment, the Design Lab rows, flying); the bridge cinematic →
+      `features/bridge-cinematic.js`. Dry run on a copy: `book.js` 1797 → 1553 lines.
+- [ ] step 2 (`tools/phase7/extract-batch-e2.mjs`, after step 1): the learner's marker, Podi's cue and the walk →
+      `features/marker.js`. Dry run: `book.js` → 1513 lines.
+- [ ] unit tests for the three modules (written and passing on a dry-run copy: growth 14, cinematic 11, marker 6)
+- [ ] verification and commit (steps 1 and 2 together)
+- [ ] step 3 (`extract-batch-e3.mjs`, being written): split `roleplay/rp-engine.js` (1056 lines) into its layers,
+      verbatim, each registered with `PODBOOK`: `rp-kernel.js` (clock, tweens, matrices), `rp-rig.js` (rig and
+      props), `rp-scene.js`, `rp-director.js`, `rp-store.js`, `rp-ui-text.js`, `rp-ui.js`. `rp-engine.js` keeps the
+      audio links, the registry, the controller and the host integration. The public `window.PODRP` API, the
+      scenario contract and the storage key do not change. Then roleplay unit tests, `docs/ROLEPLAY_ENGINE.md` and the
+      scenario template.
 - [ ] verification and commit
 
-Recorded as debt (Batch G report): trees, living world (`LIFE`), weather effects and the camera stay in `book.js`.
-### Batch E: companion, animation, movement, roleplay boundaries: NOT STARTED
 ### Batch F: audio lifecycle, persistence, backend contracts: NOT STARTED
 ### Batch G: documentation, final regression, standalone export, handover: NOT STARTED
 
 ## Blockers and open items
 
-- WebKit cannot launch on this machine (exit 0xC0E90002). Fixing it needs a browser reinstall, which needs the
-  owner's approval. Until then, iPhone-class coverage is SKIPPED, not passed.
+- WebKit does not launch reliably on this machine (exit 0xC0E90002 in earlier runs; it launched in the Batch D step 2
+  run). When it does not launch, iPhone-class coverage is reported as SKIPPED, not passed. A reinstall needs the
+  owner's approval.
 - Roleplay snapshots are compared after removing per-frame transforms, and re-captured when a capture caught a blink.
-  A frozen, seeded clock (Batch E) would let them be compared exactly.
+  A frozen, seeded clock would let them be compared exactly (not in Phase 7 scope: it would change the engine).
 - The nameplate re-solve after a resize is not deterministic in the reference either (see the resize note, Batch C).
 
 ## Next safe operation
 
-Batch D, step 1: move the interface icons, the drawing kit and the landmarks out of `book.js` (into `ui/icons.js`,
-`art/scene-kit.js`, `art/landmarks.js`). Load order in `index.html`: `ui/icons.js` with the other UI modules,
-`art/scene-kit.js` then `art/landmarks.js` after `art/draw-kit.js`. Wire `tools/export-allowlist.mjs`,
-`tests/unit/load.mjs` (`ALL_MODULES`) and the module list in `tests/unit/namespace.unit.mjs`, add unit tests, then
-run the full verification before committing.
+Batch E, steps 1 and 2. In the worktree, from the prototype folder:
+
+```powershell
+node tools/phase7/extract-batch-e1.mjs .
+node tools/phase7/extract-batch-e2.mjs .
+node tools/phase7/lost-names-check.mjs D:\Development\POD-backups\20261211-171418-pre-phase7-modular\reference-app\mockups\concept-a-book-dragon-opus\book.js book.js
+```
+
+Then load `features/companion-growth.js`, `features/bridge-cinematic.js` and `features/marker.js` right after
+`features/avatar-studio.js` in `index.html`, `tools/export-allowlist.mjs`, `tests/unit/load.mjs` (`ALL_MODULES`) and the
+module list in `tests/unit/namespace.unit.mjs`; add the three unit test files; run the unit tests, the export dry run
+and the full verification before committing. If a script reports "anchor … found 0 times", it has already been
+applied: check `git log` and `book.js` before doing anything else.
