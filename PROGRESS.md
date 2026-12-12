@@ -222,6 +222,10 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
   - **Kept, not discarded:** the two uncommitted pre-Phase 7.1 edits to `DECISIONS.md` and `PROGRESS.md` are in the stash "phase-7.2 promotion (2026-12-12): …" (`git stash list`); the same text is in commit `f4a0ddb`. The untracked `design/` folder (452 files) and the Phase 5 prompt were moved to `D:\Development\POD-archive\retired-working-files\` and match the archive's checksums.
   - **Verified (targeted, as the owner asked):** the recovery backups and a new bundle of every ref; the working tree matches the approved commit; prototype unit tests 190/190; six A/B scenarios against the Phase 7 baseline over `file://`, all identical; `pnpm.cmd run dev:prototype` serving nine pages in Chromium with no failed request or page error; the Next.js typecheck, Vitest 84/84, and `pnpm.cmd dev` answering `/hu` and `/ro`. The full suites were not repeated: these are the files already verified in the candidate.
   - **Backup and evidence:** `D:\Development\POD-backups\pre-promotion-all-refs.bundle` and `D:\Development\POD-backups\20261212-phase7.2-promotion\`. Rollback: §18 of the report.
+- **Phase 7.2 private GitHub repository, 12 Dec 2026 (D-036 Accepted):**
+  - **Change:** `main` is pushed to the private repository `https://github.com/borsosdenisz-dotcom/POD` (`origin`, the only remote); no other branch, tag or stash was pushed. The owner invites collaborators on GitHub. `README.md` now covers cloning, the Playwright browsers, the quick tests and the feature-branch workflow.
+  - **Checked first:** a security audit of all 38 commits reachable from `main` found nothing to keep out (summary: `D:\Development\POD-backups\20261212-phase7.2-promotion\audit\00-SUMMARY.md`). After the push, GitHub reported the repository private and its `main` equal to the local one.
+  - **Not done:** CI, branch protection, GitHub MCP access and deployment.
 
 ## Awaiting approval
 
@@ -251,8 +255,8 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
 2. Review world topology, scheduling rules and milestone definitions with the approved content and design.
 3. Replace illustrative CSV rows with reviewed curriculum through the validator.
 4. Expand Playwright to the full required viewport/browser matrix and profile mobile performance after real visual assets arrive.
-5. Add CI, a remote and deployment only after separate authorization.
+5. Add CI and deployment only after separate authorization.
 
 ## Blockers
 
-Core foundation implementation is not blocked. Sponsor-facing UI and curriculum remain blocked on final design, content and asset-rights approval. Audio playback is blocked on recordings and releases. GitHub MCP, CI, remote creation, push and deployment remain intentionally deferred. Legal statements in the reference guide are not legal advice.
+Core foundation implementation is not blocked. Sponsor-facing UI and curriculum remain blocked on final design, content and asset-rights approval. Audio playback is blocked on recordings and releases. GitHub MCP, CI and deployment remain intentionally deferred; the private GitHub repository (D-036) is the only remote. Legal statements in the reference guide are not legal advice.
