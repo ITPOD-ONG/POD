@@ -1,34 +1,40 @@
 # Start here
 
-`design/mockups/concept-a-book-dragon-opus/`, the folder above this `docs/` folder, is the **Opus prototype** of
-Concept A, "Living Picture-Book Dragon": an interactive Design Lab prototype of POD's learning map. The learner's avatar travels the "Română de la 0" world with Podi, a dragon
-companion that grows from an egg to a winged dragon as lessons are finished. It covers lessons, XP, the bridge,
-regions, treasure chests, weather, seasons, day and night, Hungarian and Romanian, sound, and one roleplay
-conversation (Mama Manu, a restaurant).
+`prototype/`, at the repository root, is the **Opus prototype** of Concept A, "Living Picture-Book Dragon": an
+interactive prototype of POD's learning map, first built in the Design Lab. The learner's avatar travels the
+"Română de la 0" world with Podi, a dragon companion that grows from an egg to a winged dragon as lessons are
+finished. It covers lessons, XP, the bridge, regions, treasure chests, weather, seasons, day and night, Hungarian
+and Romanian, sound, and one roleplay conversation (Mama Manu, a restaurant).
 
 It is a **design prototype, not the product**. The product is the Next.js application at the repository root
 (`src/`). The prototype uses synthetic data only and sends nothing anywhere: no server, no accounts, no analytics.
 
+**Paths in these guides.** Runtime files are named relative to `prototype/` (`book.js`, `features/treasure.js`,
+`shared/core.js`). Paths that start with `prototype/`, `docs/`, `tests/` or `tools/` are relative to the repository
+root. Comments inside the runtime files still use the Design Lab paths; `CODEBASE_MAP.md` explains how to read them.
+
 ## Open it (no install)
 
-- **Double-click the prototype's `index.html`.** It runs from `file://`; there is no build step. It needs the surrounding `design/`
-  folder, because it loads `../shared/` and `../../assets/`.
+- **Double-click `prototype/index.html`.** It runs from `file://`; there is no build step, and it needs nothing
+  outside the `prototype/` folder.
 - **Or serve it over HTTP** (Node.js only), from the repository root:
 
   ```sh
-  node design/mockups/concept-a-book-dragon-opus/tools/serve.mjs
+  pnpm.cmd run dev:prototype        # the same as: node tools/prototype/serve.mjs   (macOS: pnpm run dev:prototype)
   ```
 
-  Then open <http://127.0.0.1:8080/mockups/concept-a-book-dragon-opus/index.html>. The server listens on this
-  computer only.
-- **A copy that works without the repository:** make a standalone export, then open the `index.html` at its top
-  level (it forwards to the prototype):
+  Then open <http://127.0.0.1:8080/>. The server listens on this computer only and serves only the `prototype/`
+  folder. `--port 8090` picks another port.
+- **A copy that works without the repository:** make a standalone export into a new folder outside the
+  repository, then open the `index.html` at its top level:
 
   ```sh
-  node design/mockups/concept-a-book-dragon-opus/tools/export-standalone.mjs --out <a new folder outside the repository>
+  pnpm.cmd run export:prototype --out <a new folder outside the repository>
   ```
 
-Useful start addresses (append to `index.html`):
+  With `--query "world=ro0&lang=ro"` the export also gets a `start.html` that opens the prototype that way.
+
+Useful start addresses (append to `index.html`, or to `http://127.0.0.1:8080/`):
 
 | Address | Opens |
 |---|---|
@@ -53,9 +59,10 @@ Useful start addresses (append to `index.html`):
 6. **Talk** (the Podi button). Opens the roleplay: a six-step restaurant conversation in Romanian.
 7. **The Design Lab panel** (below the map on phones, in the right column on desktop). A review tool, not part of
    the learner's experience: time of day, weather and season, the story moment, Podi's growth stage, detail level
-   (Rich, Lite), the sound settings and a replay of the bridge cinematic. Its three comparison links open the older
-   Flat and Soft 3D variants in `design/mockups/concept-a-evolution/`, which is not part of this branch or of a
-   standalone export: there they lead to a missing page.
+   (Rich, Lite), the sound settings and a replay of the bridge cinematic. Its three comparison links point to the
+   older Flat and Soft 3D variants (`../concept-a-evolution/`). Those variants were archived outside the project
+   in Phase 7.1 (`docs/PROJECT_CONSOLIDATION_REPORT.md`), so in the project and in a standalone export the links
+   lead to a missing page.
 
 ## Read next
 
@@ -71,11 +78,14 @@ Useful start addresses (append to `index.html`):
 | know what is stored and what a backend would need | `BACKEND_INTEGRATION.md` |
 | run the tests | `TESTING.md` |
 | check speed and loading | `PERFORMANCE.md` |
-| see what the Phase 7 refactoring changed and why | `REFACTOR_REPORT.md`, `PHASE7_AUDIT.md`, `REFACTOR_CHECKLIST.md` |
+| read the art direction notes | `ART_BIBLE.md` |
+| see what the Phase 7 refactoring changed and why | `history/REFACTOR_REPORT.md`, `history/PHASE7_AUDIT.md`, `history/REFACTOR_CHECKLIST.md` |
+| see how Phase 7.1 consolidated the project, with every old and new path | `docs/PROJECT_CONSOLIDATION_REPORT.md` |
 
 ## Rules that always apply
 
-- Never edit `../shared/` (other prototypes use it), `/reference`, or a reference copy.
+- Treat `prototype/shared/` as frozen: it is the former Design Lab core, moved unchanged in Phase 7.1, and a change
+  there needs the owner's approval. Never edit `/reference` or a reference copy.
 - No build step, framework, npm package, network call, tracking or analytics. The page must keep working from
   `file://`.
 - Keep Hungarian and Romanian in step, with correct diacritics.

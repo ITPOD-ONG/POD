@@ -63,15 +63,17 @@ Use the tiered verification cadence below rather than running the full matrix fo
 - Prefer semantic HTML, CSS, and lightweight SVG. Avoid heavy 3D rendering and animation libraries unless an approved, measured need exists.
 - Use optimized AVIF/WebP raster assets, explicit dimensions/aspect ratios, and lazy loading for non-critical media. Avoid layout shifts.
 
-## Design Lab prototype: Opus variant
+## Prototype: Opus variant (`prototype/`)
 
-`design/mockups/concept-a-book-dragon-opus/` is a static review prototype, not production code. Its own `docs/START_HERE.md` is the entry point; the editing, testing and integration guides sit beside it.
+`prototype/` is the playable static design prototype of the learning map (the Opus variant from the Design Lab), not production code. `docs/prototype/START_HERE.md` is its entry point; its other guides are in `docs/prototype/`, its tests in `tests/prototype/` and its tools in `tools/prototype/`. Open it with `pnpm.cmd run dev:prototype`, test it with `pnpm.cmd run test:prototype`, and export it with `pnpm.cmd run export:prototype --out <a new folder outside the repository>`.
 
-- Keep it build-free: classic scripts that run from `file://`, with no framework, bundler, runtime dependency, network call, tracking or analytics. New code goes into a small module registered with `PODBOOK.define` (about 100–300 lines; see its `docs/EDITING_GUIDE.md`).
-- Never edit `design/mockups/shared/`; the other Design Lab variants load it.
-- A refactor must change nothing visible or audible: run the prototype's unit tests, its browser suites and the A/B equivalence check against a read-only reference copy (its `docs/TESTING.md`). An intended visual change needs approval and a new reference copy.
-- Never rename its browser-storage keys or change their formats without a migration (`config/storage.js`). Never add credentials, personal data or placeholder authentication.
-- Production rebuilds approved behaviour as typed React components; the prototype's `contracts/*.d.ts` and `docs/BACKEND_INTEGRATION.md` describe what it does for that rebuild (D-030, D-034).
+- Keep it build-free: classic scripts that run from `file://`, with no framework, bundler, runtime dependency, network call, tracking or analytics. New code goes into a small module registered with `PODBOOK.define` (about 100–300 lines; see `docs/prototype/EDITING_GUIDE.md`).
+- `prototype/` holds only what the page loads, plus its type contracts. Documentation, tests and tools belong in `docs/prototype/`, `tests/prototype/` and `tools/prototype/`. A new runtime file is also listed in `tools/prototype/export-allowlist.mjs`.
+- Treat `prototype/shared/` as frozen: it is the former Design Lab core, moved unchanged in Phase 7.1, and changing it needs the owner's approval.
+- A refactor must change nothing visible or audible: run the prototype's unit tests, its browser suites and the A/B equivalence check against a read-only reference copy (`docs/prototype/TESTING.md`). An intended visual change needs approval and a new reference copy.
+- Never rename its browser-storage keys or change their formats without a migration (`prototype/config/storage.js`), even where a key still has its Design Lab name. Never add credentials, personal data or placeholder authentication.
+- Production rebuilds approved behaviour as typed React components; the prototype's `prototype/contracts/*.d.ts` and `docs/prototype/BACKEND_INTEGRATION.md` describe what it does for that rebuild (D-030, D-034).
+- The older Design Lab variants and the design reviews are archived outside the repository (`docs/PROJECT_CONSOLIDATION_REPORT.md`); do not bring them back into the project.
 
 ## Required verification
 

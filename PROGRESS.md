@@ -209,10 +209,17 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
   - **Added:** developer documentation in the variant's `docs/` (start with `START_HERE.md`), typed contracts in `contracts/`, the standalone export tool and the test suites.
   - **Not done:** real-device tests and a Lighthouse run. Nothing was merged, pushed or deployed, and the Netlify demos were not touched.
   - **Backup:** `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\`.
+- **Phase 7.1 project consolidation, 12 Dec 2026 (D-035 Proposed):**
+  - **Change:** one clean project, built as a candidate in the Git worktree `D:\Development\POD-clean` (branch `refactor/phase-7.1-project-consolidation`). The playable prototype is in `prototype/` (only what its page loads, plus its type contracts), its guides in `docs/prototype/`, its tests in `tests/prototype/` and its tools in `tools/prototype/`. New commands: `pnpm.cmd run dev:prototype`, `test:prototype`, `test:prototype:unit`, `export:prototype`. The root `README.md` is the entry point for both implementations.
+  - **Unchanged:** the Next.js application's code; the prototype's visuals, motion, sound, gameplay, dialogue, accepted answers, storage keys and value formats. Two runtime files changed, only in paths (`index.html`, `styles/game-ui.css`).
+  - **Archived (verified copies; nothing deleted from the original folders):** the other Design Lab variants and hub, the design reviews, the Phase 7 extraction scripts, the Phase 5 prompt, the Phase 7 export and a private copy of `/reference`, in `D:\Development\POD-archive\`.
+  - **Verified and reported:** `docs/PROJECT_CONSOLIDATION_REPORT.md` (results, path map, rollback and the promotion plan, which is not executed).
+  - **Backup:** `D:\Development\POD-backups\20261212-152446-pre-phase7.1-consolidation\` (restore tested).
 
 ## Awaiting approval
 
 - Phase 7 modular refactoring of the Opus variant (D-034, Proposed): review the local branch `refactor/phase-7-modular-architecture` and decide whether to merge it.
+- Phase 7.1 project consolidation (D-035, Proposed): review the candidate `D:\Development\POD-clean` (branch `refactor/phase-7.1-project-consolidation`, which contains Phase 7) and decide whether to promote it to the active project folder, following the plan in its `docs/PROJECT_CONSOLIDATION_REPORT.md`.
 - Proposed sponsor-demo scope and narrative.
 - Hosting/deployment direction and sponsor access.
 - Target audience/age band and legal/DPO decisions for minors.

@@ -35,7 +35,7 @@ village at the bottom to the camp at the top).
 | Bridge | `PLANKS` = 12 | see below |
 | Landmarks | `WELL`, `BAKERY`, `MILL` … | art, chest anchors and nameplate obstacles |
 
-The lessons themselves (titles, words, statuses) belong to the shared core (`../shared/core.js`). The prototype only
+The lessons themselves (titles, words, statuses) belong to the shared core (`shared/core.js`). The prototype only
 reads `P.S.status[lessonId]`: `done`, `current` or `locked`.
 
 ## Progress rules
@@ -59,10 +59,10 @@ Production will grant all of this through idempotent domain commands (`src/domai
 - **Time of day:** `auto` follows the simulated sunrise and sunset of the chosen city; the Design Lab panel or
   `?time=` fixes it. The four phases map to the production lighting palettes (`sunrise`, `daylight`, `sunset`,
   `moonlight`).
-- **Weather and season:** `../shared/weather.js` (`PODWEATHER`), a simulated provider behind a replaceable service.
+- **Weather and season:** `shared/weather.js` (`PODWEATHER`), a simulated provider behind a replaceable service.
   Its live provider is switched off. Seven conditions, four seasons. Characters dress for it (`gearCond()`: winter
   cold counts as snow gear).
-- **Villagers:** `life.js` and `life-plus.js` (`PODLIFE`) decide what each inhabitant does from time, season,
+- **Villagers:** `engines/life.js` and `engines/life-plus.js` (`PODLIFE`) decide what each inhabitant does from time, season,
   weather and region stage. They are pure and deterministic: no DOM, timers or randomness. `art/inhabitants.js`
   holds the schedule and poses, and `simulate()` in `book.js` runs once per render.
 - **Reactions:** small tappable delights (the mill, the bell, the stork, ducks, children) in `REACT` in `book.js`.
@@ -72,7 +72,7 @@ Production will grant all of this through idempotent domain commands (`src/domai
 
 ## Podi and the learner's marker
 
-The marker is the learner's avatar (`../shared/avatar.js`) with Podi in its current form (`dragon.js`, `DRAGON`).
+The marker is the learner's avatar (`shared/avatar.js`) with Podi in its current form (`engines/dragon.js`, `DRAGON`).
 
 | Stage | Lessons done | Form | Marker pose (`MOVE`) |
 |---|---|---|---|

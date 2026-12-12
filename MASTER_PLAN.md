@@ -17,7 +17,7 @@ Engineering/mobile/testing gates are canonical in `AGENTS.md`; visual and intera
 
 ## Read-only Design Lab implementation assessment
 
-The current `design/mockups/` implementation is valuable design evidence and remains under Claude's ownership. No file there is a production module.
+The current `design/mockups/` implementation is valuable design evidence and remains under Claude's ownership. No file there is a production module. Since Phase 7.1 the approved Opus variant is in `prototype/` and the other variants are archived outside the repository (`docs/PROJECT_CONSOLIDATION_REPORT.md`).
 
 Reuse as specifications/data/assets after approval:
 

@@ -1,5 +1,15 @@
 # Phase 7 refactoring checklist (resume here)
 
+> **Historical record of Phase 7, no longer updated.** Phase 7 is finished; the current checklist is
+> `docs/CONSOLIDATION_CHECKLIST.md`. Moved here from the prototype's `docs/` folder in Phase 7.1 and otherwise
+> unchanged. Paths in it are those of the Design Lab layout at the time: the prototype was
+> `design/mockups/concept-a-book-dragon-opus/` (now `prototype/`), with its engines and stylesheets at its top level
+> (now `prototype/engines/` and `prototype/styles/`), its font in `fonts/` (now `prototype/assets/fonts/`) and its
+> `docs/`, `tests/` and `tools/` inside it (now `docs/prototype/`, `tests/prototype/`, `tools/prototype/`); the shared
+> runtime was `design/mockups/shared/` (now `prototype/shared/`) and the brand files `design/assets/brand/` (now
+> `prototype/assets/brand/`). The Phase 7 scripts in `tools/phase7/` are kept in Git history (`d4efbc8`) and in the
+> project archive. The full old → new path map is in `docs/PROJECT_CONSOLIDATION_REPORT.md`.
+
 This file is the persistent record of the Phase 7 refactoring. Update it at the end of every batch. A new session
 should read it first and continue from **Next safe operation**.
 

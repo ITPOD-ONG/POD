@@ -78,7 +78,7 @@ Excluded features may be represented in 2–3 clearly labelled future-concept sc
 
 - Confirmed palette roles use `#127370`, `#FFC83D`, `#1E2A3B`, and `#FBF8F3` with measured WCAG 2.2 AA pairings.
 - Only owner-approved logo exports and original/cleared character, map, icon, font, and media assets ship; each has a recorded source, owner/license, permitted use, and approval.
-- The supplied `design/assets/brand/pod_logo.png` is the official full logo; its commercial rights/provenance and final-use approval are recorded before shipping.
+- The supplied `pod_logo.png` (in `prototype/assets/brand/` since Phase 7.1, formerly `design/assets/brand/`) is the official full logo; its commercial rights/provenance and final-use approval are recorded before shipping.
 
 ### Performance and reliability
 

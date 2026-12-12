@@ -12,8 +12,8 @@ and `docs/AI_WORKFLOW.md`. Where this file and those disagree, they win.
 | pnpm | 12.26.0 (`packageManager` in `package.json`) | installing the test tools from the lockfile |
 | A browser | current Chrome, Edge, Firefox or Safari | looking at the prototype |
 
-To only **look** at the prototype you need nothing: open `index.html` (see `START_HERE.md`). Node.js and pnpm are
-for the tests and the tools.
+To only **look** at the prototype you need nothing: open `prototype/index.html` (see `START_HERE.md`). Node.js and
+pnpm are for the tests and the tools.
 
 ## Set up on Windows (PowerShell)
 
@@ -45,11 +45,11 @@ node --version              # v26.14.0
 pnpm --version              # 12.26.0
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium webkit
-open design/mockups/concept-a-book-dragon-opus/index.html
+open prototype/index.html
 ```
 
 - **Environment variables** for one command:
-  `POD_REF_APP=file:///Users/…/pod-reference/mockups/concept-a-book-dragon-opus/index.html node tests/run-all.mjs`.
+  `POD_REF_APP=file:///Users/…/pod-reference/index.html node tests/prototype/run-all.mjs`.
 - **WebKit** runs natively, so the iPhone runs of the `motion` suite work here. Check real Safari too.
 - **Letter case.** macOS and Windows ignore letter case in file names by default, but Linux web servers do not.
   Every `src`, `href` and `url()` must match the file name exactly. They all match today.
@@ -59,11 +59,12 @@ change global installations or rerun the project's bootstrap commands (README, "
 
 ## Check that everything works
 
-From `design/mockups/concept-a-book-dragon-opus/`:
+From the repository root (on macOS, `pnpm` instead of `pnpm.cmd`):
 
 ```sh
-node --test "tests/unit/*.unit.mjs"               # about a second; every test passes
-node tests/run-all.mjs --only map-flow            # a browser suite, about two minutes
+pnpm.cmd run test:prototype:unit                  # about a second; every test passes
+node tests/prototype/run-all.mjs --only map-flow  # a browser suite, about two minutes
+pnpm.cmd run dev:prototype                        # then open http://127.0.0.1:8080/ (Ctrl+C stops it)
 ```
 
 `TESTING.md` explains every suite and the equivalence check.
@@ -80,8 +81,8 @@ keep them from overwriting each other's work.
    | Owner | Files |
    |---|---|
    | Frontend | `art/`, `features/`, `ui/`, the stylesheets, `roleplay/rp-art.js`, `roleplay/rp-ui*.js`, scenario choreography |
-   | Backend | `contracts/`, `config/storage.js`, `roleplay/rp-store.js`, `docs/BACKEND_INTEGRATION.md`, production `src/storage/` and `src/domain/` |
-   | Both, with a handoff | `book.js`, `index.html`, `tools/export-allowlist.mjs`, `tests/unit/load.mjs`, `tests/unit/namespace.unit.mjs`, `config/*.js`, `i18n/strings.js` |
+   | Backend | `contracts/`, `config/storage.js`, `roleplay/rp-store.js`, `docs/prototype/BACKEND_INTEGRATION.md`, production `src/storage/` and `src/domain/` |
+   | Both, with a handoff | `book.js`, `index.html`, `tools/prototype/export-allowlist.mjs`, `tests/prototype/unit/load.mjs`, `tests/prototype/unit/namespace.unit.mjs`, `config/*.js`, `i18n/strings.js` |
 
    The shared files in the last row are where conflicts happen. Tell the other person before you edit one, and keep
    the edit short.
@@ -90,14 +91,14 @@ keep them from overwriting each other's work.
    `POD_NODE_MODULES` at the main checkout's (`TESTING.md`, "Setup").
 3. **Agree the contract first.** When a change crosses the line between you (a new stored value, a new field in
    the scenario format, a new public member), write or change the type in `contracts/*.d.ts` first and agree it.
-   Then implement both sides. `tests/unit/contracts.unit.mjs` fails until code and type agree.
+   Then implement both sides. `tests/prototype/unit/contracts.unit.mjs` fails until code and type agree.
 4. **Small commits** with Conventional Commit messages (`feat(design-lab): …`, `fix(design-lab): …`). Stage
    explicit paths, never `git add .`. Before every commit, read `git diff --cached --name-only` and run
    `git diff --cached --check`.
 5. **Before you hand over**, run the unit tests and the browser suite for your area. For a refactor, also run the
    equivalence check. Hand over with the changed files, what changed for the learner, the test results and, for
    visible changes, screenshots at 360 or 390 px and on desktop, in Hungarian and Romanian.
-6. **The second person reviews and integrates.** They merge, run the full suite (`node tests/run-all.mjs`) on the
+6. **The second person reviews and integrates.** They merge, run the full suite (`pnpm.cmd run test:prototype`) on the
    combined result, and fix any documentation the two changes left out of step.
 
 Never push, create a remote, deploy, or install new dependencies without the project owner's approval (`AGENTS.md`).

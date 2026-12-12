@@ -1,5 +1,15 @@
 # Phase 7.1 architecture audit: Opus prototype
 
+> **Historical record of Phase 7.** This audit was step 7.1 of Phase 7, not the Phase 7.1 consolidation. It was moved
+> here from the prototype's `docs/` folder in Phase 7.1 and is otherwise unchanged. Paths in it are those of the
+> Design Lab layout at the time: the prototype was `design/mockups/concept-a-book-dragon-opus/` (now `prototype/`),
+> with its engines and stylesheets at its top level (now `prototype/engines/` and `prototype/styles/`), its font in
+> `fonts/` (now `prototype/assets/fonts/`) and its `docs/`, `tests/` and `tools/` inside it (now `docs/prototype/`,
+> `tests/prototype/`, `tools/prototype/`); the shared runtime was `design/mockups/shared/` (now `prototype/shared/`)
+> and the brand files `design/assets/brand/` (now `prototype/assets/brand/`). The Phase 7 scripts in `tools/phase7/`
+> are kept in Git history (`d4efbc8`) and in the project archive. The full old → new path map is in
+> `docs/PROJECT_CONSOLIDATION_REPORT.md`.
+
 Audited state: tag `phase-7-baseline` (commit `f4a0ddb`) on branch `refactor/phase-7-modular-architecture`, which is the
 working copy of `design/mockups/concept-a-book-dragon-opus/` and `design/mockups/shared/` as it was on 2026-12-11.
 Measured numbers come from `node tools/audit-inventory.mjs`. That tool works on the source text, so its counts are

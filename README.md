@@ -2,7 +2,44 @@
 
 POD (Program pentru Oportunități și Dezvoltare) is a proposed bilingual Romanian–Hungarian learning platform for the Hungarian-speaking community in Romania. It combines interactive lessons, practical language tracks, progress mechanics, and real-world opportunities.
 
-The repository is in Phase 2 and contains a working single-root Next.js application, deterministic domain modules, versioned browser persistence, a validated CSV content pipeline, and a temporary bilingual engineering interface. Owner-supplied brand assets and Claude's concurrent Design Lab prototypes remain outside the application commit boundary.
+The repository is in Phase 2 and contains a working single-root Next.js application, deterministic domain modules, versioned browser persistence, a validated CSV content pipeline, and a temporary bilingual engineering interface. Beside the application, `prototype/` holds the playable design prototype of the learning map, consolidated there from the Design Lab in Phase 7.1. The prototype's copies of the owner-supplied logo files (`prototype/assets/brand/`) serve the prototype only; the application uses brand assets only after the approvals in `DESIGN_SYSTEM.md` are recorded.
+
+## Start here
+
+The repository holds two separate implementations of POD. They share no code.
+
+| | What it is | Where | Open it |
+| --- | --- | --- | --- |
+| **The application** | The Next.js product foundation (React, TypeScript) that becomes the sponsor demo. | `src/`, `public/`, `content/`, `tests/e2e/` | `pnpm.cmd dev`, then <http://localhost:3000/hu> |
+| **The prototype** | The playable design prototype of the learning map (Opus · Living Picture-Book Dragon): the map, chests, Podi's six growth stages, the bridge cinematic, the Mama Manu conversation and sound. Synthetic data, not production code. | `prototype/` | `pnpm.cmd run dev:prototype`, then <http://127.0.0.1:8080/>, or double-click `prototype/index.html` |
+
+The application rebuilds the prototype's approved behaviour as typed React components; it does not load prototype code.
+
+Everyday commands, from the repository root (on macOS or Linux, `pnpm` instead of `pnpm.cmd`):
+
+```powershell
+pnpm.cmd install --frozen-lockfile            # once, from the lockfile
+pnpm.cmd dev                                  # the application: http://localhost:3000/hu or /ro
+pnpm.cmd check                                # the application: lint, typecheck, unit tests, production build
+pnpm.cmd run dev:prototype                    # the prototype: http://127.0.0.1:8080/ (this computer only; Ctrl+C stops it)
+pnpm.cmd run test:prototype                   # the prototype: unit tests and browser suites
+pnpm.cmd run export:prototype --out <folder>  # the prototype as a standalone static folder (a new folder outside the repository)
+```
+
+Where things are:
+
+```text
+src/                 the application: App Router routes, domain, storage, UI and the other internal modules
+public/              the application's static files
+content/templates/   content templates (CSV)
+tests/e2e/           the application's Playwright tests
+prototype/           the playable prototype: only what its page loads, plus its type contracts
+docs/                project documentation; docs/prototype/ holds the prototype's guides
+tests/prototype/     the prototype's unit tests, browser suites and A/B equivalence check
+tools/prototype/     the prototype's local server, standalone export and measurement tools
+```
+
+The older Design Lab variants, the design review screenshots and the one-off Phase 7 scripts are archived outside the repository. `docs/PROJECT_CONSOLIDATION_REPORT.md` maps every old path to its new place. The prototype's own entry point is `docs/prototype/START_HERE.md`.
 
 ## Current goal
 
@@ -192,6 +229,8 @@ Official setup references: [Codex MCP](https://developers.openai.com/codex/mcp),
 
 ## Initial commit and branch plan
 
+Historical: this was the Phase 0 plan. The Design Lab work it keeps apart (`design/mockups/**`) has since been consolidated: the approved prototype is `prototype/`, and the rest is archived outside the repository (`docs/PROJECT_CONSOLIDATION_REPORT.md`). Its rule still applies: stage explicit paths, never `git add .`.
+
 Keep these review units separate:
 
 1. `chore: establish POD engineering foundation` — root documentation/configuration and `docs/**`; explicitly excludes `design/mockups/**`, all confidential `reference/**`, and unapproved brand binaries.
@@ -225,6 +264,9 @@ The expected staged list must contain no `design/mockups/`, `design/assets/brand
 - `docs/RISK_REGISTER.md` — risks, mitigations, owners, and triggers.
 - `docs/BRIEF_DELTA.md` — the Phase 0.1 reconciliation and review-finding traceability.
 - `docs/adr/` — accepted architecture decisions for the single app and demo persistence.
+- `prototype/README.md` and `docs/prototype/START_HERE.md` — the playable prototype: how to open, test and export it; the other guides in `docs/prototype/` cover its architecture, code map, editing recipes, engines, testing and backend boundary, and `docs/prototype/history/` keeps the Phase 7 records.
+- `docs/PROJECT_CONSOLIDATION_REPORT.md` — the Phase 7.1 consolidation: old and new paths, what was archived where, the verification and the promotion plan.
+- `docs/CONSOLIDATION_CHECKLIST.md` — the Phase 7.1 working checklist.
 
 ## Repository handling
 

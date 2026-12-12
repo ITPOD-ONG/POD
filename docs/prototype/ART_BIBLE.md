@@ -1,5 +1,12 @@
 # Living Picture-Book: art bible (Design Lab proposal)
 
+> **Moved in Phase 7.1** from `design/mockups/concept-a-book-dragon-opus/ART_BIBLE.md` and otherwise unchanged. File
+> and folder names below are as they were when each section was written: the prototype's own files are now in
+> `prototype/` (engines in `prototype/engines/`, stylesheets in `prototype/styles/`, the font in
+> `prototype/assets/fonts/`). The other Design Lab variants, the Design Lab hub (`design/mockups/index.html`) and the
+> review evidence in `design/reviews/` are archived outside the project, and the backups named below are untouched.
+> `docs/PROJECT_CONSOLIDATION_REPORT.md` has the path map and the archive locations.
+
 > **Opus variant:** this copy lives in `concept-a-book-dragon-opus/`. It is an isolated art-direction study built on the pre-Phase 4.2 Dragon baseline. Sections 1–14 are inherited from the Dragon variant unchanged. The Opus direction, its behaviour differences and its evidence are in section 15.
 >
 > **Dragon variant:** the Dragon copy lives in `concept-a-book-dragon/` and is based on Living Picture-Book Plus. Sections 1–11 are inherited; the dragon growth arc is in section 12.

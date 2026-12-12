@@ -1,5 +1,14 @@
 # Phase 7 report: modular architecture of the Opus prototype
 
+> **Historical record of Phase 7.** Moved here from the prototype's `docs/` folder in Phase 7.1 and otherwise
+> unchanged. Paths in it are those of the Design Lab layout at the time: the prototype was
+> `design/mockups/concept-a-book-dragon-opus/` (now `prototype/`), with its engines and stylesheets at its top level
+> (now `prototype/engines/` and `prototype/styles/`), its font in `fonts/` (now `prototype/assets/fonts/`) and its
+> `docs/`, `tests/` and `tools/` inside it (now `docs/prototype/`, `tests/prototype/`, `tools/prototype/`); the shared
+> runtime was `design/mockups/shared/` (now `prototype/shared/`) and the brand files `design/assets/brand/` (now
+> `prototype/assets/brand/`). The Phase 7 scripts in `tools/phase7/` are kept in Git history (`d4efbc8`) and in the
+> project archive. The full old → new path map is in `docs/PROJECT_CONSOLIDATION_REPORT.md`.
+
 For the project owner, who decides whether to accept this work, and for the developers who continue it. The goal of
 Phase 7 was to split the Opus prototype into documented modules that several developers can work on, with **no
 visible, audible or functional change**. This report states what was done and what was measured, and what was not

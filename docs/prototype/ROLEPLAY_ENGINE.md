@@ -6,7 +6,7 @@ from `file://`). The first and reference conversation is **Mama Manu** (`rolepla
 food at a fast-food counter, six steps, three answers each.
 
 This guide is for developers who change the engine or add a conversation. For the whole prototype, start with
-`docs/START_HERE.md`.
+`START_HERE.md`. Runtime paths are relative to `prototype/`.
 
 ## Files and layers
 
@@ -32,7 +32,8 @@ it as `window.PODRP` once the whole engine has loaded; `book.js` and the dock tr
 roleplay". Scenario and art files use `window.PODRP` only.
 
 Phase 7 split the original single file into these layers without changing any behaviour: each layer's code was
-moved verbatim by `tools/phase7/extract-batch-e3.mjs`.
+moved verbatim by the Phase 7 extraction script `extract-batch-e3.mjs` (kept in Git history and in the project
+archive).
 
 ## How a conversation runs
 
@@ -70,10 +71,10 @@ Safety rules the controller enforces:
 
 ## The scenario contract
 
-A scenario is one object passed to `PODRP.define(def)`. The unit test `tests/unit/rp-scenario.unit.mjs` checks every
-registered scenario against this contract. `contracts/roleplay.d.ts` has the same contract as TypeScript types
-(`ScenarioDefinition`, `ScenarioStep`, `ScenarioOption`, `Director`, `PodRoleplay`); `tests/unit/contracts.unit.mjs`
-fails when the types and the code disagree.
+A scenario is one object passed to `PODRP.define(def)`. The unit test `tests/prototype/unit/rp-scenario.unit.mjs`
+checks every registered scenario against this contract. `contracts/roleplay.d.ts` has the same contract as TypeScript
+types (`ScenarioDefinition`, `ScenarioStep`, `ScenarioOption`, `Director`, `PodRoleplay`);
+`tests/prototype/unit/contracts.unit.mjs` fails when the types and the code disagree.
 
 | Field | Type | Notes |
 |---|---|---|
@@ -91,8 +92,8 @@ fails when the types and the code disagree.
 | `ambient(t, dt, { calm, lite })` | function, optional | Per-frame decoration (steam, a swinging sign). Must be cheap and must not throw. |
 | `steps` | array | See below. |
 | `completion` | `{ title: { hu, ro }, phrases: [{ ro, hu }] }` | The completion card and its useful phrases. |
-| `ambience` | string | Interior soundscape id in `audio.js` (for example `'restaurant'`). |
-| `audio` | `{ cue: 'sfx.…' }` | Scene cue → sound id in `audio.js`. `'cue@rig'` is a per-character variant. Must map the feedback cues `correct`, `gentle` and `complete`. |
+| `ambience` | string | Interior soundscape id in `engines/audio.js` (for example `'restaurant'`). |
+| `audio` | `{ cue: 'sfx.…' }` | Scene cue → sound id in `engines/audio.js`. `'cue@rig'` is a per-character variant. Must map the feedback cues `correct`, `gentle` and `complete`. |
 | `voiceFiles` | `{ voiceId: path }` | Human recordings only, same-origin paths. Empty today: the scene runs text-only. |
 | `recordings()` | → `[{ id, speaker, ro }]` | The recording manifest: every Romanian line with a stable id. |
 | `lines` | `{ key: { ro, hu, voice } }`, optional | The scenario's spoken-line table (Mama Manu builds its manifest from it). |
@@ -149,15 +150,15 @@ A fire-and-forget action (not awaited) must swallow cancellation, as the referen
    `{ svg, rigs, props, anchors, cams }` shape. Characters reach about 59 (Podi) and 49 (the learner) world units
    from the shoulder: place props within reach.
 4. Write `sync()` before the choreography: it is what makes every animation safe to interrupt.
-5. Load the file in `index.html` after `scenario-mama-manu.js` and add it to `tools/export-allowlist.mjs`.
-6. Run `node --test "tests/unit/*.unit.mjs"`: `rp-scenario.unit.mjs` loads every roleplay script listed in `index.html`,
-   so it checks the new scenario automatically.
+5. Load the file in `index.html` after `scenario-mama-manu.js` and add it to `tools/prototype/export-allowlist.mjs`.
+6. Run `pnpm.cmd run test:prototype:unit`: `rp-scenario.unit.mjs` loads every roleplay script listed in
+   `index.html`, so it checks the new scenario automatically.
 7. Open `index.html?rp=<id>` to start it directly (`&rpquick` shortens the intro; `&rpbrand=neutral` shows the
-   neutral branding). Then run the browser suites (`docs/TESTING.md`).
+   neutral branding). Then run the browser suites (`TESTING.md`).
 
 ## Sound and voice
 
-The engine never plays sound itself. `book.js` connects it to the prototype's audio engine (`audio.js`) through
+The engine never plays sound itself. `book.js` connects it to the prototype's audio engine (`engines/audio.js`) through
 `PODRP.connect({ sfx, audio, avatar, name, detail })`. A scene cue is looked up in the scenario's `audio` map and
 played through `sfx` with `{ scene: true }`. Entering a scene calls `audio.enterScene('rp:<id>', ambience)`: the
 map's music, ambience and sounds stop and the interior soundscape fades in; leaving calls `exitScene` and restores
@@ -189,8 +190,9 @@ returns to the map: conversations are not resumed.
 
 ## Testing and debugging
 
-- Unit tests (no browser): `rp-kernel`, `rp-rig`, `rp-store`, `rp-director` and `rp-scenario` in `tests/unit/`.
-- Browser suites: `tests/regression/roleplay.plan.cjs` (32 checks: flow, keyboard, calm, persistence, exit, reload)
-  and `roleplay-audio.plan.cjs` (54 checks: cues, ambience, isolation from the map's sound).
+- Unit tests (no browser): `rp-kernel`, `rp-rig`, `rp-store`, `rp-director` and `rp-scenario` in
+  `tests/prototype/unit/`.
+- Browser suites: `tests/prototype/regression/roleplay.plan.cjs` (32 checks: flow, keyboard, calm, persistence, exit,
+  reload) and `roleplay-audio.plan.cjs` (54 checks: cues, ambience, isolation from the map's sound).
 - In the browser console, `PODRP.debug` reads the state (`state()`), answers by id (`choose('b')`), starts, skips,
   exits, jumps to a step (`jump(3)`) and slows or speeds the clock for review (`speed(0.25)`).

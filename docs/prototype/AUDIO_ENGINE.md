@@ -8,10 +8,10 @@ requests, no third-party material and no speech synthesis.
 
 | File | What it does |
 |---|---|
-| `audio.js` | The engine, published as `window.PODAUDIO`: settings, the ambience beds, sparse events, music, the 43 one-shot sounds, interior scenes, the cinematic group, voice playback and diagnostics. `contracts/audio.d.ts` types its API. |
+| `engines/audio.js` | The engine, published as `window.PODAUDIO`: settings, the ambience beds, sparse events, music, the 43 one-shot sounds, interior scenes, the cinematic group, voice playback and diagnostics. `contracts/audio.d.ts` types its API. |
 | `features/audio-settings.js` | The prototype's glue: which soundscape the map asks for, the settings gear and its sheet (sound on or off, mute, four volumes, the animation setting), and the answer, lesson and button sounds. |
 | `book.js` | The adapter `AUD` (`window.PODAUDIO` or `null`) and `sfx(id, options)`, which plays an effect only when sound is on. Many features play through `sfx`. `book.js` also hands both to the roleplay (`PODRP.connect`). |
-| `roleplay/rp-engine.js` | Scene cues and the interior soundscape of a conversation (see `docs/ROLEPLAY_ENGINE.md`). |
+| `roleplay/rp-engine.js` | Scene cues and the interior soundscape of a conversation (see `ROLEPLAY_ENGINE.md`). |
 
 The engine mirrors the production engine (`src/media/audio-engine.ts`): the same four channels (music, ambience,
 effects, voice), the same settings key and schema (`pod.audio-settings.v1`), ducking (other channels × 0.25 while a
@@ -59,13 +59,13 @@ Enter in the typed answer (`#type-in`) counts like a click, but never taps.
 
 ## Adding or changing a sound
 
-1. Add or change the generator in the `SFX` table in `audio.js`. Ids follow the production shape:
+1. Add or change the generator in the `SFX` table in `engines/audio.js`. Ids follow the production shape:
    `sfx.<area>.<name>` (for example `sfx.answer.correct`). Keep it short and quiet; a repeat guard (`GAP`) stops
    machine-gun repeats of steps and taps.
 2. Play it with `sfx('sfx.…', options)` from `book.js` or a feature, or map a roleplay cue to it in the scenario's
    `audio` table. A cue that belongs to an animation stays silent in calm mode; answer feedback always sounds.
 3. A new ambience bed or event: add it to `soundscape()` and give it a Hungarian and a Romanian label (`snd_<name>` in
-   `i18n/strings.js`): the settings sheet names what is playing. `tests/unit/audio-engine.unit.mjs` checks the labels.
+   `i18n/strings.js`): the settings sheet names what is playing. `tests/prototype/unit/audio-engine.unit.mjs` checks the labels.
 4. Run the unit tests and the browser suite `roleplay-audio` (54 checks: cues, ambience, isolation of the restaurant
    from the map's sound, levels before and after every switch). Listen with headphones before you commit.
 
@@ -77,14 +77,14 @@ outdoor soundscape. The automated checks use the same calls; no audio is recorde
 
 ## Tests
 
-- `tests/unit/audio-engine.unit.mjs`: the soundscape resolver for every situation, the saved settings (key, format,
+- `tests/prototype/unit/audio-engine.unit.mjs`: the soundscape resolver for every situation, the saved settings (key, format,
   validation), subscribers, the opt-in, the hidden page and the interior isolation state. No Web Audio needed.
-- `tests/unit/audio-settings.unit.mjs`: the gear, the settings sheet, the animation setting, the soundscape the map
+- `tests/prototype/unit/audio-settings.unit.mjs`: the gear, the settings sheet, the animation setting, the soundscape the map
   asks for, and the lesson and button sounds.
-- `tests/regression/roleplay-audio.plan.cjs`: the real engine in a browser.
+- `tests/prototype/regression/roleplay-audio.plan.cjs`: the real engine in a browser.
 
 ## Known debt
 
-`audio.js` (626 lines) is one closure: the low-level helpers, the beds, the music, the `SFX` table and the public API
+`engines/audio.js` (626 lines) is one closure: the low-level helpers, the beds, the music, the `SFX` table and the public API
 share its state. Splitting it would mean rewriting it, so Phase 7 left it whole. A later split could start with the
 `SFX` table (pure data plus generators) and the soundscape resolver, which are already independent.

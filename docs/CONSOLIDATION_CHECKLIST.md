@@ -61,14 +61,26 @@ the Phase 7 worktree are only read; every runtime change is compared with the ba
       in the full run (WebKit did not launch there), then 33 with WebKit in a separate motion run (logs `batch-c-*`).
 - [x] Commit.
 
-## Batch D: developer organization
+## Batch D: developer organization (done)
 
-- [ ] Docs → `docs/prototype/` (Phase 7 records → `docs/prototype/history/`), tests → `tests/prototype/`, tools →
-      `tools/prototype/`; the Phase 7 extraction scripts leave the tree (archived, and kept in Git history).
-- [ ] Root `README.md`, `package.json` scripts (`dev:prototype`, `test:prototype`, `export:prototype`), `AGENTS.md`,
-      `CLAUDE.md`, `DECISIONS.md` (D-035), `PROGRESS.md`.
-- [ ] Classification of every file (archive `CLASSIFICATION.csv`).
-- [ ] Verify: Next.js lint, typecheck, Vitest, build; prototype suite; every path named in the docs exists. Commit.
+- [x] Guides → `docs/prototype/` (Phase 7 records → `docs/prototype/history/`, the art bible →
+      `docs/prototype/ART_BIBLE.md`), suites → `tests/prototype/`, tools → `tools/prototype/` (script `p71-batch-d.mjs`;
+      36 edits in 21 files). The 18 Phase 7 extraction scripts left the tree after the script proved each one
+      byte-identical in the archive; they stay in Git history (`d4efbc8`). Commit `b44e6cc`.
+- [x] Documentation (`patches\batch-d-docs.patch`, rehearsed first): root `README.md` start section, the prototype
+      guides, `prototype/README.md`, `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-035 Proposed), `PROGRESS.md`,
+      `DESIGN_SYSTEM.md`, `MASTER_PLAN.md`, `docs/DEMO_SCOPE.md`; `package.json` commands `dev:prototype`,
+      `test:prototype`, `test:prototype:unit` and `export:prototype`.
+- [x] Classification of every file: `D:\Development\POD-archive\CLASSIFICATION.csv` and `.md` (877 files and 10
+      folders; script `p71-classify.mjs`). Regenerate it with `--force` at the end of Batch E for the final commit.
+- [x] Verify: unit 190/190 (from the root, from another drive and through pnpm); export validation 128 files (direct
+      and through pnpm); inventory 54 rows; Next.js lint, typecheck, Vitest 84/84 and build (`next-env.d.ts` restored
+      afterwards); contracts typecheck; the dev server listens on 127.0.0.1 only and refuses paths outside
+      `prototype/`; every path in the current guides exists apart from the report (Batch E) and explained placeholders
+      (`logs\batch-d-doc-paths.txt`). Full suite through `pnpm.cmd run test:prototype`: equivalence 49 of 49 the same
+      (two recovered captures: `chest-collected-390` 7 px of anti-aliasing noise, `rp-retry-390` a blink), map-flow
+      51, motion 33 (WebKit ran), roleplay 32, roleplay-audio 54, 0 page errors (logs `batch-d-*`).
+- [x] Commit.
 
 ## Batch E: final verification
 

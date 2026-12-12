@@ -23,7 +23,7 @@ does **not** predict how fast the prototype is on a phone: that needs real devic
 
 ## Measurements
 
-`node tools/measure-load.mjs`, alternating the reference and the refactored copy, 3 s settle time. Unless stated
+`node tools/prototype/measure-load.mjs`, alternating the reference and the refactored copy, 3 s settle time. Unless stated
 otherwise: 7 loads per screen and copy, both opened from `file://`. Medians, in milliseconds unless noted.
 "Reference" is the pre-Phase 7 copy, "now" the refactored one.
 
@@ -56,7 +56,7 @@ does show the cost: every refactored load (first paint 844–1,136 ms) was slowe
 
 ### Over HTTP, full CPU speed
 
-The standalone export and the reference, each served by `tools/serve.mjs` on this machine (HTTP/1.1, no network
+The standalone export and the reference, each served by `tools/prototype/serve.mjs` on this machine (HTTP/1.1, no network
 latency), 5 loads per screen and copy:
 
 | Screen | First paint (reference → now) | DOMContentLoaded | Load event | Requests |
@@ -67,7 +67,7 @@ latency), 5 loads per screen and copy:
 | Roleplay scene, 390 px | 672 → 728 | 515 → 574 | 666 → 720 | 26 → 57 |
 
 The cost is of the same size as from `file://`: first paint 20–56 ms later. Every request went to the local server
-(`docs/REFACTOR_REPORT.md`, section 10). Over a real network each of the 31 extra requests costs more, so a hosted
+(`history/REFACTOR_REPORT.md`, section 10). Over a real network each of the 31 extra requests costs more, so a hosted
 copy will show a larger gap than this (assumption, not measured; HTTP/2 reduces it).
 
 Raw samples: `D:\Development\POD-backups\20261212-phase7-evidence\performance\` (`file-cpu1.json`,
@@ -103,15 +103,15 @@ Production does not inherit this cost: the Next.js app bundles its own code.
 
 ## How to measure again
 
-From the prototype folder, with Playwright available (`docs/TESTING.md`, "Setup"):
+From the repository root, with Playwright available (`TESTING.md`, "Setup"):
 
 ```sh
 # compare with a reference copy (alternating loads); --cpu 4 slows the CPU down four times
-POD_REF_APP=file:///…/reference/mockups/concept-a-book-dragon-opus/index.html node tools/measure-load.mjs --runs 7
-node tools/measure-load.mjs --runs 7 --cpu 4 --json results.json
+POD_REF_APP=file:///…/pod-reference/index.html node tools/prototype/measure-load.mjs --runs 7
+node tools/prototype/measure-load.mjs --runs 7 --cpu 4 --json results.json
 ```
 
 On Windows PowerShell, set the variable first: `$env:POD_REF_APP = 'file:///…/index.html'`. Close other heavy
 programs and do not run the test suites at the same time: both copies are measured on the same machine, but a busy
 machine widens the ranges. `POD_APP` and `POD_REF_APP` may also be `http://` addresses, for example two copies served
-by `tools/serve.mjs` on different ports.
+by `tools/prototype/serve.mjs` on different ports.

@@ -18,15 +18,15 @@ value's type.
 |---|---|---|---|
 | `pod.design-lab.book-dragon.detail` | `book.js` (detail setting); `features/audio-settings.js` (choosing Rich animation also sets `'rich'`) | `'rich'` or `'lite'` | anything else reads as `'rich'` |
 | `pod.book-dragon.motion` | `features/audio-settings.js`, `shared/core.js` | `'auto'`, `'on'` (Rich) or `'calm'` | the core reads only `'on'`; `book.js` restores `'calm'` |
-| `pod.audio-settings.v1` | `audio.js` | JSON `{ version: 1, muted, volumes: { music, ambience, effects, voice } }` | wrong version or broken JSON: defaults; an invalid volume: that channel's default |
-| `pod.design-lab.audio-optin.v1` | `audio.js` | `'1'` once the learner turned sound on | removed when sound is turned off |
+| `pod.audio-settings.v1` | `engines/audio.js` | JSON `{ version: 1, muted, volumes: { music, ambience, effects, voice } }` | wrong version or broken JSON: defaults; an invalid volume: that channel's default |
+| `pod.design-lab.audio-optin.v1` | `engines/audio.js` | `'1'` once the learner turned sound on | removed when sound is turned off |
 | `pod.design-lab.book-dragon.roleplay.v1` | `roleplay/rp-store.js` | JSON `{ v: 1, done: { <scenario id>: { n, at } }, brand, tr }` | anything foreign is dropped; broken: defaults |
 
 Rules that keep saved data safe:
 
 - Every reader validates what it finds and falls back to the defaults. Private mode (no storage) is ignored silently.
 - Never rename a key or change a format without a migration. A renamed key silently resets that setting for every
-  learner. `tests/unit/config.unit.mjs` and `tests/unit/contracts.unit.mjs` fail if a key changes.
+  learner. `tests/prototype/unit/config.unit.mjs` and `tests/prototype/unit/contracts.unit.mjs` fail if a key changes.
 - The audio settings use the same key and schema as the production engine (`src/media/audio-engine.ts`).
 
 ## What is kept in memory only
@@ -35,7 +35,7 @@ Everything about learning progress: lesson status, XP, streak, the daily goal, m
 the bridge planks, Podi's growth stage, the learner's name, age group and avatar. Each page load starts from the same
 sample state, adjusted by URL parameters (`done=0–9`, `stage=…`, `lang=ro`, `calm`, …). This is the reference
 behaviour, and Phase 7 keeps it on purpose: the prototype is for reviewing the experience, not for keeping a
-learner's progress. `docs/PHASE7_AUDIT.md`, section 4, lists who owns each piece of state.
+learner's progress. `history/PHASE7_AUDIT.md`, section 4, lists who owns each piece of state.
 
 The sample values (a learner called Bence, 340 XP, a four-day streak) are fictional demo data.
 
@@ -62,7 +62,7 @@ analytics identifiers, or real learner data").
 
 `contracts/` holds TypeScript declaration files that describe the prototype's browser APIs and stored data. They are
 types only: no page loads them, the standalone export never copies them, and the Next.js app does not compile them (the
-root `tsconfig.json` excludes `design/mockups`).
+root `tsconfig.json` excludes `prototype/`).
 
 | File | Describes |
 |---|---|
@@ -72,8 +72,8 @@ root `tsconfig.json` excludes `design/mockups`).
 | `contracts/podbook.d.ts` | `window.PODBOOK`: the module namespace |
 | `contracts/globals.d.ts` | The `window` globals above |
 
-Two checks keep them true (see `docs/TESTING.md`): the TypeScript compiler checks the files themselves, and
-`tests/unit/contracts.unit.mjs` compares every interface's members with the objects the code really creates.
+Two checks keep them true (see `TESTING.md`): the TypeScript compiler checks the files themselves, and
+`tests/prototype/unit/contracts.unit.mjs` compares every interface's members with the objects the code really creates.
 
 ## How the prototype's data maps to production
 
@@ -83,7 +83,7 @@ questions for the product owner, not decisions.
 
 | Prototype data (where) | Production contract | Status |
 |---|---|---|
-| Audio settings (`audio.js`) | `AudioSettings`, key `pod.audio-settings.v1` (`src/media/audio-engine.ts`) | Fact: same key and schema. Device-local, separate from progress. |
+| Audio settings (`engines/audio.js`) | `AudioSettings`, key `pod.audio-settings.v1` (`src/media/audio-engine.ts`) | Fact: same key and schema. Device-local, separate from progress. |
 | Language (`POD.state.lang`) | `profile.locale` (`src/domain/model.ts`) | Fact: same values, `hu` and `ro`. |
 | Lessons done, lesson status (`POD.state.status`) | `learning.completedLessonIds`, `educational.completions` (`src/storage/progress-state.ts`) | Production writes them with `completeEducationalLesson` inside `ProgressStore.update`. |
 | XP (`POD.state.xp`) | `learning.xp` | A real pilot must award XP on the server. |
@@ -105,11 +105,12 @@ questions for the product owner, not decisions.
 The recommended path is the production app, not this prototype. If a demo needs the prototype to read or save real
 data anyway, these are the only places to connect, and each needs an approved decision first:
 
-1. **Settings** (`audio.js` `loadSettings` / `save`; the detail and motion keys): device preferences; keep them local.
+1. **Settings** (`engines/audio.js` `loadSettings` / `save`; the detail and motion keys): device preferences; keep them local.
 2. **Finished conversations** (`roleplay/rp-store.js` `load` / `save`): synchronous today. A server version would need
    a local cache in front (read at start, save behind) so the scene never waits for the network.
 3. **Lesson progress** lives in the shared core (`shared/core.js`), which the Opus prototype only reads. The shared
-   core is frozen (other design variants use it), so persisting progress would first need a decision to change it.
+   core is frozen (the former Design Lab core; changing it needs the owner's approval), so persisting progress would
+   first need a decision to change it.
 
 Whatever is decided: no credentials, tokens or API keys in these files. They are served as static files, so anything
 in them is public.

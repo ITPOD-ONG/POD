@@ -77,7 +77,7 @@ For the evolving companion, demonstrate the egg and hatchling attachments as wel
 
 ### Shared interactive selector
 
-The selector is one static Design Lab harness under `design/mockups/`, not three applications. It uses one shared content model, route/state model, responsive shell, and interaction script. A concept switch changes theme tokens and renderer/config modules only.
+The selector is one static Design Lab harness under `design/mockups/`, not three applications. It uses one shared content model, route/state model, responsive shell, and interaction script. A concept switch changes theme tokens and renderer/config modules only. Phase 7.1 archived the Design Lab harness outside the repository; the approved Opus variant continues in `prototype/` (`docs/PROJECT_CONSOLIDATION_REPORT.md`).
 
 Required controls:
 
@@ -222,7 +222,7 @@ Target WCAG 2.2 AA. Provide semantic landmarks/headings, logical focus, visible 
 Current supplied-brand inventory (2026-12-06):
 
 - `design/assets/brand/pod_logo_icon.svg` exists and uses the confirmed palette.
-- `design/assets/brand/pod_logo.png` is the supplied official full raster logo. A WebP logo is not required by the owner correction.
+- `design/assets/brand/pod_logo.png` is the supplied official full raster logo. Phase 7.1 (2026-12-12) moved both logo files, unchanged, to `prototype/assets/brand/`, where only the prototype uses them; the archive and backups keep the original folder. A WebP logo is not required by the owner correction.
 - Owner designation establishes brand intent, but copyright ownership/license, creator/provenance, modification rights, source-master location, and approval date still require an asset-register record before shipping. Embedded provenance metadata is evidence to retain, not a substitute for that record.
 
 Every official logo, Podi dinosaur/human-character master, accessory layer, expression/pose, map illustration, icon, font, photograph, audio/video, testimonial, and presenter likeness needs an asset-register entry before shipping:
