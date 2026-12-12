@@ -1,6 +1,6 @@
 # POD progress
 
-Last updated: 2026-12-09
+Last updated: 2026-12-12
 
 ## Status
 
@@ -202,9 +202,17 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
   - **Not done:** the deployed Netlify site was not inspected or changed, and nothing was tested on a physical phone.
   - **Evidence:** `design/reviews/opus/mobile-motion/` and §18.2 of the variant's `ART_BIBLE.md`.
   - **Backup:** `D:\Development\POD-backups\20261210-014538-opus-pre-mobile-motion\`.
+- **Phase 7 modular architecture, Opus variant, 11–12 Dec 2026 (Design Lab, D-034 Proposed):**
+  - **Change:** the prototype is split into small modules on one namespace (`window.PODBOOK`), still without a build step: configuration, copy, icons, art, features (treasures, checkpoints, nameplates, avatar studio, Podi's growth and travel, the bridge cinematic, the marker, sound settings), interface parts and the roleplay engine's layers. `book.js` went from 3,236 to 1,408 lines and `roleplay/rp-engine.js` from 1,056 to 289.
+  - **Unchanged:** visuals, motion, sound, gameplay, educational content, storage keys and value formats. `design/mockups/shared/` and `/reference` were not touched.
+  - **Verified:** each batch against a read-only reference copy (49 A/B scenarios: markup, geometry and pixels), the browser suites (map flow, motion including WebKit, roleplay, roleplay audio) and the unit tests. Final results: the variant's `docs/REFACTOR_REPORT.md`.
+  - **Added:** developer documentation in the variant's `docs/` (start with `START_HERE.md`), typed contracts in `contracts/`, the standalone export tool and the test suites.
+  - **Not done:** real-device tests and a Lighthouse run. Nothing was merged, pushed or deployed, and the Netlify demos were not touched.
+  - **Backup:** `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\`.
 
 ## Awaiting approval
 
+- Phase 7 modular refactoring of the Opus variant (D-034, Proposed): review the local branch `refactor/phase-7-modular-architecture` and decide whether to merge it.
 - Proposed sponsor-demo scope and narrative.
 - Hosting/deployment direction and sponsor access.
 - Target audience/age band and legal/DPO decisions for minors.

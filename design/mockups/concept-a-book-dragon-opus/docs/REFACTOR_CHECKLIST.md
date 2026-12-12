@@ -211,6 +211,17 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 
 ### Batch G: documentation, final regression, standalone export, handover: IN PROGRESS
 
+- [x] test evidence preserved outside the repository: `D:\Development\POD-backups\20261212-phase7-evidence\logs\` (the full
+      verification log of every batch; the local user-profile path redacted).
+- [x] contract tests made independent of line endings (`c538ec9`): 190/190 with LF and with CRLF files.
+- [x] load measurement (`tools/measure-load.mjs`, new): 7 runs per screen and copy against the reference, full CPU
+      speed and 4× slowdown; raw samples in the evidence folder (`performance\`). Written up in `docs/PERFORMANCE.md`.
+- [ ] docs finished and committed: `START_HERE`, `ARCHITECTURE`, `CODEBASE_MAP`, `EDITING_GUIDE`, `GAME_ENGINE`,
+      `ONBOARDING`, `PERFORMANCE`, `TESTING`, `REFACTOR_REPORT`; `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-034),
+      `PROGRESS.md`. Every file path the docs mention was checked to exist.
+- [ ] standalone export outside the repository, reproducibility check, full verification over HTTP, evidence screenshots
+- [ ] integrity checks and the final report
+
 ## Blockers and open items
 
 - WebKit does not launch reliably on this machine (exit 0xC0E90002 in earlier runs; it launched in the Batch D step 2

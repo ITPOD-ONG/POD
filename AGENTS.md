@@ -63,6 +63,16 @@ Use the tiered verification cadence below rather than running the full matrix fo
 - Prefer semantic HTML, CSS, and lightweight SVG. Avoid heavy 3D rendering and animation libraries unless an approved, measured need exists.
 - Use optimized AVIF/WebP raster assets, explicit dimensions/aspect ratios, and lazy loading for non-critical media. Avoid layout shifts.
 
+## Design Lab prototype: Opus variant
+
+`design/mockups/concept-a-book-dragon-opus/` is a static review prototype, not production code. Its own `docs/START_HERE.md` is the entry point; the editing, testing and integration guides sit beside it.
+
+- Keep it build-free: classic scripts that run from `file://`, with no framework, bundler, runtime dependency, network call, tracking or analytics. New code goes into a small module registered with `PODBOOK.define` (about 100–300 lines; see its `docs/EDITING_GUIDE.md`).
+- Never edit `design/mockups/shared/`; the other Design Lab variants load it.
+- A refactor must change nothing visible or audible: run the prototype's unit tests, its browser suites and the A/B equivalence check against a read-only reference copy (its `docs/TESTING.md`). An intended visual change needs approval and a new reference copy.
+- Never rename its browser-storage keys or change their formats without a migration (`config/storage.js`). Never add credentials, personal data or placeholder authentication.
+- Production rebuilds approved behaviour as typed React components; the prototype's `contracts/*.d.ts` and `docs/BACKEND_INTEGRATION.md` describe what it does for that rebuild (D-030, D-034).
+
 ## Required verification
 
 Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff. Once initialized, lint, TypeScript, Vitest, production build, and the applicable Playwright tier are required.

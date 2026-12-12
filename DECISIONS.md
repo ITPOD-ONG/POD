@@ -290,3 +290,16 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
   - **Details:** §18 of the variant's `ART_BIBLE.md`. Evidence is in `design/reviews/opus/phase-6.1-game-ui/`, and the backup in `D:\Development\POD-backups\20261209-230919-opus-pre-phase6.1\`.
 - **Chest and badge polish (2026-12-10, still Proposed):** chests are now small, muted, hidden finds (30 px art in an unchanged 44 px tap area). They are moved to quiet spots beside their landmarks, and plaques avoid their tap areas. Lesson-number badges are aligned from one coordinate source. Details: §18.1 of the variant's `ART_BIBLE.md`.
 - **Animation setting (2026-12-10, Proposed):** the gear sheet offers Automatic, Rich and Calm, saved per device. Automatic stays the default, so a device reduced-motion request is still honoured until the learner explicitly picks Rich. Details: §18.2 of the variant's `ART_BIBLE.md`.
+
+### D-034: Modular architecture for the Opus prototype, Phase 7 (Design Lab)
+
+- **Status:** **Proposed** (2026-12-12). Engineering change on the local branch `refactor/phase-7-modular-architecture` (Git worktree `D:\Development\POD-phase7-refactor`). Not merged, pushed or deployed; awaiting the project owner's review.
+- **Decision (proposed):**
+  - **Modules without a build step:** the prototype stays plain HTML, CSS and classic scripts that open from `file://`. Code is split into small modules registered on one namespace, `window.PODBOOK` (`define` and `require`; a wrong load order fails loudly). No bundler, framework or new dependency.
+  - **Verbatim moves:** every move is made by a script in the variant's `tools/phase7/`. Each step is compared with a read-only reference copy (markup, geometry and pixels of 49 scenarios) and run through the browser suites before a local commit.
+  - **Frozen shared runtime:** `design/mockups/shared/` is not changed, because the other variants use it.
+  - **Roleplay layers:** the conversation engine is split into its layers behind an unchanged `window.PODRP`, scenario format and storage key. Mama Manu is the reference scenario for new conversations.
+  - **Contracts:** `contracts/*.d.ts` type the public browser objects and the five stored values. Types only: no runtime code, network calls, authentication or personal data.
+  - **Left whole (recorded debt):** `audio.js` (one closure) and one cycle of mutual dependencies in `book.js` (map art and weather scene, trees, reactions, camera, render, actions). Splitting either would be a rewrite, not a move.
+- **Integrity:** no visual, behavioural, sound or content change. Storage keys and value formats are unchanged. Evidence per batch is in the variant's `docs/REFACTOR_REPORT.md` and `docs/REFACTOR_CHECKLIST.md`.
+- **Production boundary:** none. Production keeps rebuilding the approved direction as typed React components (D-030). The variant's `docs/BACKEND_INTEGRATION.md` maps the prototype's stored data to the production `ProgressStore` and lists the open decisions.

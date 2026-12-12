@@ -106,10 +106,17 @@ When you change a public member (for example a new director verb or a new field 
 
 ## Known limitations
 
-- **WebKit:** on the Phase 7 machine the Playwright WebKit build fails to launch (exit 0xC0E90002). The iPhone run of
-  `motion.plan.cjs` is then reported as SKIPPED. Check Safari behaviour on a Mac or a real iPhone before release.
+- **WebKit:** on the Phase 7 Windows machine the Playwright WebKit build sometimes fails to launch (exit
+  0xC0E90002). It failed in the early runs and launched in every run from Batch D step 2 on. When it does not launch,
+  the iPhone run of `motion.plan.cjs` is reported as SKIPPED. Headless WebKit is not Safari: check a Mac or a real
+  iPhone before release.
 - **Headless runs measure correctness, not speed.** Frame rates and device performance cannot be judged from these
-  suites (see `docs/PERFORMANCE.md`).
+  suites. `tools/measure-load.mjs` compares load timings of two copies on one machine (see `docs/PERFORMANCE.md`).
+- **Pixel noise:** a few scenarios sometimes differ by a handful of anti-aliased pixels on the first capture
+  (rendering noise, more likely while the machine is busy). `compare.cjs` captures again, up to twice, only when the
+  markup and geometry already match, and names every recovered attempt in its output.
+  `POD_EQ_PIXEL_RETRIES=0` turns the retries off to measure the raw noise.
+- **Line endings:** the tests pass with LF and with CRLF files (a Git for Windows checkout may have either).
 - **Naming:** do not name prototype test files `*.test.*` or `*.spec.*`. The Next.js Vitest and Playwright setups
   at the repository root would pick them up. Use `*.unit.mjs` and `*.plan.cjs`.
 

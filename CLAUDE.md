@@ -10,4 +10,6 @@ Living Picture-Book Plus is the approved artistic direction and map arrangement.
 
 Use consistent vector iconography instead of emoji. Keep animation subtle and performant, provide reduced-motion states, and validate full Romanian/Hungarian glyph coverage. The official palette is approved; typography, Podi/human-character final art, asset licensing, checkpoint treatments, business mechanics, and sponsor scope are not approved until `DECISIONS.md` records them.
 
+For the Opus Design Lab prototype, start with `design/mockups/concept-a-book-dragon-opus/docs/START_HERE.md` and follow the rules in the "Design Lab prototype: Opus variant" section of `AGENTS.md`. A refactor there must pass its A/B equivalence check before it is committed.
+
 Do not edit `/reference`, access unrelated projects, install dependencies, initialize a framework, push, deploy, or claim unfinished work is complete without explicit approval. Keep `PROGRESS.md`, `DECISIONS.md`, and affected specifications aligned with implementation.
