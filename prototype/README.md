@@ -8,7 +8,8 @@ The playable design prototype of POD's learning map: the learner's avatar and Po
 - **Test it:** `pnpm.cmd run test:prototype` (unit tests and browser suites).
 - **Export it:** `pnpm.cmd run export:prototype --out <a new folder outside the repository>`.
 
-This folder holds only what the page loads, plus its type contracts (`contracts/`). The guides are in
+This folder holds what the page loads, its type contracts (`contracts/`) and this README. The frozen `shared/` core
+also keeps its weather notes and the plush build tool (`docs/prototype/CODEBASE_MAP.md`). The guides are in
 `docs/prototype/` (start with `docs/prototype/START_HERE.md`), the tests in `tests/prototype/` and the tools in
 `tools/prototype/`.
 

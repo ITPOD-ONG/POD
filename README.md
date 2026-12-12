@@ -33,7 +33,7 @@ src/                 the application: App Router routes, domain, storage, UI and
 public/              the application's static files
 content/templates/   content templates (CSV)
 tests/e2e/           the application's Playwright tests
-prototype/           the playable prototype: only what its page loads, plus its type contracts
+prototype/           the playable prototype: what its page loads, its type contracts and a README
 docs/                project documentation; docs/prototype/ holds the prototype's guides
 tests/prototype/     the prototype's unit tests, browser suites and A/B equivalence check
 tools/prototype/     the prototype's local server, standalone export and measurement tools

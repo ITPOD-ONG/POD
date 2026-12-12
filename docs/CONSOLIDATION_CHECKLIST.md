@@ -84,8 +84,34 @@ the Phase 7 worktree are only read; every runtime change is compared with the ba
 
 ## Batch E: final verification
 
-- [ ] Full prototype suite over `file://` and over the new HTTP development server.
-- [ ] Before/after screenshots (HU and RO, phone and desktop), saved data, motion and audio checks.
-- [ ] New standalone export outside the repository, verified over HTTP.
-- [ ] Integrity: original checkout and Phase 7 worktree unchanged, external folders unchanged.
-- [ ] `docs/PROJECT_CONSOLIDATION_REPORT.md` with the promotion plan. Commit. Stop for the owner's approval.
+- [x] Full prototype suite. Over `file://` the Batch D run stands, because Batch E changes no runtime file, test or
+      tool, only documentation. Over the HTTP development server (candidate on 127.0.0.1:8080, the baseline served on
+      8081): unit 190/190, equivalence 49 of 49 the same, map-flow 51, motion 33 (WebKit ran), roleplay 32,
+      roleplay-audio 54, 0 page errors. Two captures were recovered: `map-done3-day-storm-390` (2 px of anti-aliasing
+      noise) and `rp-awaiting-390` (a blink). The nameplate did not move (`logs\batch-e-http-suite.txt`).
+- [x] Before/after capture (`capture-p71.cjs`, `runs\batch-e-capture\`): 38 pairs in HU and RO, 390 to 1440 px.
+      35 are pixel-identical. The other three also vary between two loads of the unchanged baseline, so none is a
+      change (logs `batch-e-capture-*`):
+      - the egg outline, 50 px;
+      - the bridge post, 23 px;
+      - the running-animation count while the jump button slides in.
+
+      Motion settings (5 combinations) and saved data (5 keys) are identical. Audio is covered by roleplay-audio.
+- [x] New standalone export `D:\Development\POD-backups\20261212-phase7.1-standalone-export\` (read-only, from
+      `88b6897`; logs `batch-e-export-*`):
+      - 128 runtime files: 126 byte-identical to the Phase 7 export, 2 different only in their paths.
+      - A second export of the same commit gives the same manifest.
+      - Nothing else is in it: no guide, test, tool, contract, Git metadata or private file.
+      - Over HTTP: 9 pages with no failed or foreign request; paths outside the export are refused. Unit 190, map-flow
+        51, motion 33, roleplay 32, roleplay-audio 54, 0 page errors.
+      - Equivalence over HTTP: 48 of 49 the same. `settings-desktop-1366` showed the known nameplate variation: the
+        plaque's side depends on when the font arrives, and the baseline showed the same variant in a repeat.
+      - Over `file://`: 49 of 49 the same.
+- [x] Integrity (`p71-integrity.mjs`, `logs\batch-e-integrity.txt`): the original checkout (556 files), the Phase 7
+      worktree (321), the demo and backup folders next to the repository and the baseline export are unchanged.
+      `POD-backups` and `.git` only gained files; Git's commit-graph chain was rewritten by Git itself. All earlier
+      refs are unchanged, there is no remote, and both statuses are as before. Next.js lint, typecheck, Vitest 84/84
+      and build pass (`logs\batch-e-nextjs.txt`; `next-env.d.ts` restored).
+- [x] `docs/PROJECT_CONSOLIDATION_REPORT.md` with the promotion plan, which is not executed. Commit
+      `docs(prototype): add the Phase 7.1 consolidation report`. After it, regenerate the classification with `--force`.
+- [ ] **Stop: the owner's approval is needed** to promote the candidate, merge, push or deploy.
