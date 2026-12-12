@@ -34,9 +34,12 @@ export default {
     'mockups/concept-a-book-dragon-opus/config/evolution.js',
     'mockups/concept-a-book-dragon-opus/config/storage.js',
     'mockups/concept-a-book-dragon-opus/art/draw-kit.js',
+    'mockups/concept-a-book-dragon-opus/art/scene-kit.js',
+    'mockups/concept-a-book-dragon-opus/art/landmarks.js',
     'mockups/concept-a-book-dragon-opus/features/treasure.js',
     'mockups/concept-a-book-dragon-opus/features/checkpoints.js',
     'mockups/concept-a-book-dragon-opus/features/nameplates.js',
+    'mockups/concept-a-book-dragon-opus/ui/icons.js',
     'mockups/concept-a-book-dragon-opus/ui/hud.js',
     'mockups/concept-a-book-dragon-opus/ui/progress-cards.js',
 
