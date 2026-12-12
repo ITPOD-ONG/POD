@@ -15,16 +15,35 @@ The repository holds two separate implementations of POD. They share no code.
 
 The application rebuilds the prototype's approved behaviour as typed React components; it does not load prototype code.
 
-Everyday commands, from the repository root (on macOS or Linux, `pnpm` instead of `pnpm.cmd`):
+To start on a new computer, install Git, Node.js `26.14.0` (`.node-version`) and pnpm `12.26.0` (`packageManager` in `package.json`), and ask the owner for access to the private GitHub repository. Then, in PowerShell (on macOS or Linux, `pnpm` instead of `pnpm.cmd`):
 
 ```powershell
+git clone <repository URL> POD                # once; the URL is on the repository's GitHub page (sign in when Git asks)
+cd POD                                        # every command below runs from the repository root
 pnpm.cmd install --frozen-lockfile            # once, from the lockfile
+pnpm.cmd exec playwright install chromium webkit  # once: the browsers that the browser tests use
 pnpm.cmd dev                                  # the application: http://localhost:3000/hu or /ro
+pnpm.cmd test                                 # the application: unit tests only (Vitest)
 pnpm.cmd check                                # the application: lint, typecheck, unit tests, production build
 pnpm.cmd run dev:prototype                    # the prototype: http://127.0.0.1:8080/ (this computer only; Ctrl+C stops it)
+pnpm.cmd run test:prototype:unit              # the prototype: unit tests only (a few seconds)
 pnpm.cmd run test:prototype                   # the prototype: unit tests and browser suites
 pnpm.cmd run export:prototype --out <folder>  # the prototype as a standalone static folder (a new folder outside the repository)
 ```
+
+The application's browser tests run with `pnpm.cmd test:e2e`. To run one prototype suite or a few A/B scenarios, see `docs/prototype/TESTING.md`.
+
+Work on a short branch from an up-to-date `main`, never on `main` itself:
+
+```powershell
+git switch main; git pull --ff-only
+git switch -c feat/<topic>                    # or fix/…, docs/…
+git add -- <the files you changed>            # explicit paths, never `git add .`
+git commit -m "feat: <what changed>"          # Conventional Commits
+git push -u origin feat/<topic>               # then open a pull request into main
+```
+
+The rules behind this are in `AGENTS.md` (collaboration and change discipline) and `docs/AI_WORKFLOW.md`.
 
 Where things are:
 
