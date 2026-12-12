@@ -82,6 +82,28 @@ made one: `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\referen
   attributes are removed before roleplay markup is compared (`VOLATILE` in `tests/equivalence/compare.cjs`). Their
   pixels are not compared. A frozen, seeded scene clock is planned (see `docs/REFACTOR_CHECKLIST.md`).
 
+## Type contracts
+
+`contracts/*.d.ts` describe the prototype's public objects (`PODBOOK`, `PODAUDIO`, `PODRP`, the scenario format, the
+stored values) for the production code and the backend. The page never loads them and the export leaves them out. Two
+checks keep them honest:
+
+- **The unit tests** (`tests/unit/contracts.unit.mjs`) compare every declared interface with the object the code
+  really builds, in both directions: a member added to the code without a type, or a type for a member that no
+  longer exists, fails. They run with the other unit tests.
+- **The TypeScript compiler** checks that the declarations themselves are valid. No install is needed in a worktree:
+  use the TypeScript of a checkout that has `node_modules` (read-only, nothing is emitted):
+
+  ```sh
+  node <checkout>/node_modules/typescript/bin/tsc -p contracts/tsconfig.json   # no output and exit code 0 = valid
+  ```
+
+  The repository's own `tsconfig.json` and ESLint setup ignore `design/mockups/`, so these files never affect the
+  Next.js checks.
+
+When you change a public member (for example a new director verb or a new field in the scenario format), change the
+`.d.ts` file in the same commit.
+
 ## Known limitations
 
 - **WebKit:** on the Phase 7 machine the Playwright WebKit build fails to launch (exit 0xC0E90002). The iPhone run of

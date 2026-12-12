@@ -202,10 +202,11 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
       formats in `docs/BACKEND_INTEGRATION.md`.
 - [ ] backend contracts: `contracts/*.d.ts` (types only, never loaded or exported) and `docs/BACKEND_INTEGRATION.md`;
       no authentication placeholder, no personal data, no network calls. `docs/AUDIO_ENGINE.md`.
-      Written (uncommitted): `contracts/` (`storage`, `audio`, `roleplay`, `podbook`, `globals` `.d.ts`, strict
-      `tsconfig.json`; type-checked with the main checkout's TypeScript, no install) and
+      Committed on their own, before step 1: `contracts/` (`storage`, `audio`, `roleplay`, `podbook`, `globals`
+      `.d.ts`, strict `tsconfig.json`; type-checked with the main checkout's TypeScript, no install) and
       `tests/unit/contracts.unit.mjs` (6 tests: every typed member exists at runtime and every runtime member is
-      typed). Commit them on their own, before step 1.
+      typed); `docs/TESTING.md` explains both checks. `docs/BACKEND_INTEGRATION.md` and `docs/AUDIO_ENGINE.md`
+      are written and land with step 1.
 - [ ] verification and commit
 ### Batch G: documentation, final regression, standalone export, handover: NOT STARTED
 
@@ -220,12 +221,10 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 
 ## Next safe operation
 
-Batch E is committed. Next, in this order:
+Batch E and the type contracts are committed (unit 164/164; `tsc -p contracts/tsconfig.json` exit 0). Next, in this
+order:
 
-1. **Contracts commit** (files already written): `contracts/*` and `tests/unit/contracts.unit.mjs`, with a note in
-   `docs/TESTING.md`. Check first: `node --test "tests/unit/*.unit.mjs"` (164 with the contracts tests) and
-   `node D:/Development/POD/node_modules/typescript/bin/tsc -p contracts/tsconfig.json` (exit 0, no output).
-2. **Batch F step 1**, from the prototype folder in the worktree:
+1. **Batch F step 1**, from the prototype folder in the worktree:
 
    ```powershell
    node tools/phase7/extract-batch-f1.mjs .
@@ -237,7 +236,7 @@ Batch E is committed. Next, in this order:
    `tests/unit/audio-settings.unit.mjs` (16) and `tests/unit/audio-engine.unit.mjs` (10). Expect unit 190/190 and an
    export dry run of 128 runtime files, run `tools/phase7/lost-names-check.mjs` against the reference `book.js`,
    then the full verification, and commit with `docs/BACKEND_INTEGRATION.md` and `docs/AUDIO_ENGINE.md`.
-3. **Batch G**: the remaining docs (`START_HERE`, `ARCHITECTURE`, `GAME_ENGINE`, `PERFORMANCE`, `ONBOARDING`,
+2. **Batch G**: the remaining docs (`START_HERE`, `ARCHITECTURE`, `GAME_ENGINE`, `PERFORMANCE`, `ONBOARDING`,
    `REFACTOR_REPORT`; `EDITING_GUIDE` and `CODEBASE_MAP` are drafted), final regression, standalone export to a
    new folder outside the repository, and the report.
 
