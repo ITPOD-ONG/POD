@@ -7,13 +7,13 @@
  * (inset shadow), a thin flat light along the top inside, a darker lower edge the object stands on (box-shadow, so the
  * box never changes size) and a soft warm drop shadow. No thin outlines, no gold hairlines, no radial gloss.
  *
- * Typography: Baloo 2 (SIL Open Font License 1.1), bundled in fonts/ with its licence (OFL-Baloo2.txt); no font
+ * Typography: Baloo 2 (SIL Open Font License 1.1), bundled in assets/fonts/ with its licence (OFL-Baloo2.txt); no font
  * service is called. Variable weight 400–800; covers á é í ó ö ő ú ü ű ă â î ș ț (and ş ţ). Its tall Devanagari-ready
  * vertical metrics are normalised with ascent/descent overrides so Latin text sits optically centred. */
 
 @font-face {
   font-family: 'POD Baloo';
-  src: url('fonts/Baloo2-Variable.ttf') format('truetype');
+  src: url('../assets/fonts/Baloo2-Variable.ttf') format('truetype');
   font-weight: 400 800; font-style: normal; font-display: swap;
   ascent-override: 96%; descent-override: 34%; line-gap-override: 0%;
 }

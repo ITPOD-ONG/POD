@@ -19,11 +19,11 @@ export default {
     'index.html',
 
     // ---- styles
-    'book.css',
-    'plus.css',
-    'dragon.css',
-    'opus.css',
-    'game-ui.css',
+    'styles/book.css',
+    'styles/plus.css',
+    'styles/dragon.css',
+    'styles/opus.css',
+    'styles/game-ui.css',
     'roleplay/rp.css',
 
     // ---- prototype modules (window.PODBOOK, Phase 7)
@@ -72,8 +72,8 @@ export default {
     'book.js',
 
     // ---- bundled typeface (SIL Open Font License: the licence travels with the font)
-    'fonts/Baloo2-Variable.ttf',
-    'fonts/OFL-Baloo2.txt',
+    'assets/fonts/Baloo2-Variable.ttf',
+    'assets/fonts/OFL-Baloo2.txt',
 
     // ---- shared runtime (the former Design Lab core, moved unchanged; treat it as frozen)
     'shared/core.css',

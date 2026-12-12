@@ -49,10 +49,17 @@ the Phase 7 worktree are only read; every runtime change is compared with the ba
       validation 128 files; Next.js lint and typecheck pass (logs `batch-b-*` in the evidence folder).
 - [x] Commit.
 
-## Batch C: assets and styles
+## Batch C: assets and styles (done)
 
-- [ ] The five world stylesheets → `prototype/styles/`, the typeface → `prototype/assets/fonts/` (one `url()` follows it).
-- [ ] Verify every asset reference (export validation, no failed request over HTTP) and the full suite. Commit.
+- [x] The five world stylesheets → `prototype/styles/`, the typeface and its licence → `prototype/assets/fonts/`
+      (script `p71-batch-c.mjs`; 14 edits in 3 files: the five `<link>` tags, the font's one `url()` and its comment,
+      and the export allowlist). The same five sheets load in the same order, so the cascade is unchanged.
+- [x] Verify: unit 190/190; every local reference in `index.html` and the stylesheets resolves (56 of 56); export
+      validation 128 files; over HTTP (`serve.mjs`, 9 pages, HU and RO, 390 to 1440 px) no failed or foreign request,
+      every logo and the Baloo 2 font loaded, and paths outside the prototype folder are refused; equivalence 49 of 49
+      the same (no capture retry), map-flow 51, roleplay 32, roleplay-audio 54, 0 page errors. Motion: 23 on Chromium
+      in the full run (WebKit did not launch there), then 33 with WebKit in a separate motion run (logs `batch-c-*`).
+- [x] Commit.
 
 ## Batch D: developer organization
 
