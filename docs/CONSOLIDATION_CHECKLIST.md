@@ -116,4 +116,6 @@ the Phase 7 worktree are only read; every runtime change is compared with the ba
       (`logs\batch-e-nextjs.txt`; `next-env.d.ts` restored).
 - [x] `docs/PROJECT_CONSOLIDATION_REPORT.md` with the promotion plan, which is not executed. Commit
       `docs(prototype): add the Phase 7.1 consolidation report`. After it, regenerate the classification with `--force`.
-- [ ] **Stop: the owner's approval is needed** to promote the candidate, merge, push or deploy.
+- [x] **The owner approved the promotion** (2026-12-12). `main` was fast-forwarded to the candidate following the
+      report's section 18; evidence in `D:\Development\POD-backups\20261212-phase7.2-promotion\`. Deploying still
+      needs its own approval.

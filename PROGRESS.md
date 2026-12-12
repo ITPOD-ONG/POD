@@ -202,26 +202,29 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
   - **Not done:** the deployed Netlify site was not inspected or changed, and nothing was tested on a physical phone.
   - **Evidence:** `design/reviews/opus/mobile-motion/` and §18.2 of the variant's `ART_BIBLE.md`.
   - **Backup:** `D:\Development\POD-backups\20261210-014538-opus-pre-mobile-motion\`.
-- **Phase 7 modular architecture, Opus variant, 11–12 Dec 2026 (Design Lab, D-034 Proposed):**
+- **Phase 7 modular architecture, Opus variant, 11–12 Dec 2026 (Design Lab, D-034 Accepted):**
   - **Change:** the prototype is split into small modules on one namespace (`window.PODBOOK`), still without a build step: configuration, copy, icons, art, features (treasures, checkpoints, nameplates, avatar studio, Podi's growth and travel, the bridge cinematic, the marker, sound settings), interface parts and the roleplay engine's layers. `book.js` went from 3,236 to 1,408 lines and `roleplay/rp-engine.js` from 1,056 to 289.
   - **Unchanged:** visuals, motion, sound, gameplay, educational content, storage keys and value formats. `design/mockups/shared/` and `/reference` were not touched.
   - **Verified:** each batch against a read-only reference copy (49 A/B scenarios: markup, geometry and pixels), the browser suites (map flow, motion including WebKit, roleplay, roleplay audio) and the unit tests. The final standalone export (`D:\Development\POD-backups\20261212-phase7-standalone-export\`, outside the repository) passed every browser suite over HTTP and all 49 A/B scenarios over `file://`; over HTTP one nameplate's side varies from load to load in the reference too. Final results: the variant's `docs/REFACTOR_REPORT.md`.
   - **Added:** developer documentation in the variant's `docs/` (start with `START_HERE.md`), typed contracts in `contracts/`, the standalone export tool and the test suites.
   - **Not done:** real-device tests and a Lighthouse run. Nothing was merged, pushed or deployed, and the Netlify demos were not touched.
   - **Backup:** `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\`.
-- **Phase 7.1 project consolidation, 12 Dec 2026 (D-035 Proposed):**
+- **Phase 7.1 project consolidation, 12 Dec 2026 (D-035 Accepted):**
   - **Change:** one clean project, built as a candidate in the Git worktree `D:\Development\POD-clean` (branch `refactor/phase-7.1-project-consolidation`). The playable prototype is in `prototype/` (what its page loads, its type contracts and a README), its guides in `docs/prototype/`, its tests in `tests/prototype/` and its tools in `tools/prototype/`. New commands: `pnpm.cmd run dev:prototype`, `test:prototype`, `test:prototype:unit`, `export:prototype`. The root `README.md` is the entry point for both implementations.
   - **Unchanged:** the Next.js application's code; the prototype's visuals, motion, sound, gameplay, dialogue, accepted answers, storage keys and value formats. Two runtime files changed, only in paths (`index.html`, `styles/game-ui.css`).
   - **Archived (verified copies; nothing deleted from the original folders):** the other Design Lab variants and hub, the design reviews, the Phase 7 extraction scripts, the Phase 5 prompt, the Phase 7 export and a private copy of `/reference`, in `D:\Development\POD-archive\`.
   - **Verified:** every batch against a read-only copy of the Phase 7 export: the unit tests, the 49 A/B scenarios (markup, geometry and pixels) and every browser suite, with the Phase 7 counts and no page error. The final candidate also passed them over its new development server. Of 38 before/after screenshots in HU and RO, 35 are pixel-identical; the other three vary between loads of the baseline itself. The new standalone export (`D:\Development\POD-backups\20261212-phase7.1-standalone-export\`, outside the repository) passed every browser suite over HTTP and all 49 A/B scenarios over `file://`. Over HTTP, lesson 6's nameplate changed sides once, as it does in the reference. The Next.js lint, typecheck, Vitest (84/84) and build pass.
-  - **Reported:** `docs/PROJECT_CONSOLIDATION_REPORT.md` (results, path map, archive, rollback and the promotion plan, which is not executed).
-  - **Not done:** real-device tests. Nothing was merged, pushed, deployed or promoted.
+  - **Reported:** `docs/PROJECT_CONSOLIDATION_REPORT.md` (results, path map, archive, rollback and the promotion plan, carried out in the next entry).
+  - **Not done:** real-device tests. The consolidation itself merged, pushed and deployed nothing; the promotion followed (next entry).
   - **Backup:** `D:\Development\POD-backups\20261212-152446-pre-phase7.1-consolidation\` (restore tested).
+- **Phase 7.1 promotion, 12 Dec 2026 (D-034 and D-035 Accepted):**
+  - **Change:** the project owner approved the promotion plan (§18 of `docs/PROJECT_CONSOLIDATION_REPORT.md`). `main` in `D:\Development\POD` was fast-forwarded from `29169bd` to `3bd1d47`, with no merge commit and no rewritten history, so this folder is now the consolidated project. Every branch, tag and worktree is kept; `D:\Development\POD-clean` and `D:\Development\POD-phase7-refactor` stay registered worktrees.
+  - **Kept, not discarded:** the two uncommitted pre-Phase 7.1 edits to `DECISIONS.md` and `PROGRESS.md` are in the stash "phase-7.2 promotion (2026-12-12): …" (`git stash list`); the same text is in commit `f4a0ddb`. The untracked `design/` folder (452 files) and the Phase 5 prompt were moved to `D:\Development\POD-archive\retired-working-files\` and match the archive's checksums.
+  - **Verified (targeted, as the owner asked):** the recovery backups and a new bundle of every ref; the working tree matches the approved commit; prototype unit tests 190/190; six A/B scenarios against the Phase 7 baseline over `file://`, all identical; `pnpm.cmd run dev:prototype` serving nine pages in Chromium with no failed request or page error; the Next.js typecheck, Vitest 84/84, and `pnpm.cmd dev` answering `/hu` and `/ro`. The full suites were not repeated: these are the files already verified in the candidate.
+  - **Backup and evidence:** `D:\Development\POD-backups\pre-promotion-all-refs.bundle` and `D:\Development\POD-backups\20261212-phase7.2-promotion\`. Rollback: §18 of the report.
 
 ## Awaiting approval
 
-- Phase 7 modular refactoring of the Opus variant (D-034, Proposed): review the local branch `refactor/phase-7-modular-architecture` and decide whether to merge it.
-- Phase 7.1 project consolidation (D-035, Proposed): review the candidate `D:\Development\POD-clean` (branch `refactor/phase-7.1-project-consolidation`, which contains Phase 7) and decide whether to promote it to the active project folder, following the plan in its `docs/PROJECT_CONSOLIDATION_REPORT.md`.
 - Proposed sponsor-demo scope and narrative.
 - Hosting/deployment direction and sponsor access.
 - Target audience/age band and legal/DPO decisions for minors.

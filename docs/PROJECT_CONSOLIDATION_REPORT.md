@@ -1,8 +1,9 @@
 # Phase 7.1 project consolidation report
 
-**Status: awaiting the owner's approval.** The clean project is ready to inspect in `D:\Development\POD-clean`.
-Nothing has been merged, pushed, deployed or promoted. The original folder `D:\Development\POD` and the Phase 7
-worktree `D:\Development\POD-phase7-refactor` were only read, and nothing was deleted anywhere.
+**Status: approved and promoted on 2026-12-12.** The owner approved the plan in section 18, and it was carried out
+that day: `main` in `D:\Development\POD` now points at the approved candidate commit `3bd1d47` (a fast-forward; no
+history was rewritten), and that folder is the active project. The original folder's untracked leftovers were moved
+to the archive, not deleted. Sections 1 to 17 and 19 describe the candidate as it was before the promotion.
 
 ## 1. In short
 
@@ -570,10 +571,13 @@ pnpm.cmd run test:prototype
 - **Approvals still open** for the prototype itself (D-033, D-034 and D-035 are Proposed): Phase 7.1 changes none of
   their content.
 
-## 18. Proposed promotion plan (not executed)
+## 18. Promotion plan (approved and carried out on 2026-12-12)
 
-This plan would make the clean project the active `D:\Development\POD`. **None of it has been done.** It starts only
-with the owner's explicit approval, and the steps marked "separate approval" need their own.
+This plan made the clean project the active `D:\Development\POD`. **The owner approved it, and it was carried out on
+2026-12-12** as written, with two changes the owner asked for: the stash has a fuller name (`phase-7.2 promotion
+(2026-12-12): …`), and step 6 ran targeted smoke tests instead of `pnpm.cmd check` and the full `test:prototype`
+(listed in `PROGRESS.md`). Logs: `D:\Development\POD-backups\20261212-phase7.2-promotion\`. The steps marked
+"separate approval" still need their own.
 
 **Approach.** The Git repository stays where it is (`D:\Development\POD\.git`). It holds the registrations of the
 two other worktrees, the reflogs and the local configuration, so moving or re-creating it would break or lose them.
