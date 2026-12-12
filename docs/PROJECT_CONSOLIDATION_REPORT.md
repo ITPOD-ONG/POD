@@ -51,7 +51,8 @@ nothing could be pushed. `main` and the Phase 7 branch were not moved.
 | `8076d60` | C, assets and styles | The five stylesheets go to `prototype/styles/`, the font and its licence to `prototype/assets/fonts/`. |
 | `b44e6cc` | D, part 1 | The guides go to `docs/prototype/`, the suites to `tests/prototype/`, the tools to `tools/prototype/`; the Phase 7 extraction scripts leave the tree. |
 | `88b6897` | D, part 2 | The documentation, `README.md`, `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-035), `PROGRESS.md` and the four `package.json` commands. |
-| the branch tip | E, verification | The commit that adds this file. It also adds the final checklist and the results in `PROGRESS.md`. It corrects one sentence, on what `prototype/` holds, in each of `README.md`, `prototype/README.md`, `AGENTS.md`, `DECISIONS.md` and `PROGRESS.md`. |
+| `5d37d16` | E, verification | The commit that adds this file. It also adds the final checklist and the results in `PROGRESS.md`. It corrects one sentence, on what `prototype/` holds, in each of `README.md`, `prototype/README.md`, `AGENTS.md`, `DECISIONS.md` and `PROGRESS.md`. |
+| the branch tip | E, follow-up | The integrity result after that commit (section 10.6). |
 
 Every move was made with `git mv`, and `git log --follow` shows each moved file's history across the moves. There is
 one exception. Every entry of `tools/prototype/export-allowlist.mjs` changed when it moved in Batch B, so its earlier
@@ -340,8 +341,9 @@ The Batch D full suite ran through `pnpm.cmd run test:prototype`.
 
 ### 10.6 Integrity of everything that had to stay unchanged
 
-This was checked after the last browser run with `p71-integrity.mjs` (in the evidence folder's `scripts\`). The script
-re-hashes each folder against the SHA-256 manifests taken before Phase 7.1 began (`logs\batch-e-integrity.txt`):
+This was checked with `p71-integrity.mjs` (in the evidence folder's `scripts\`) after the last browser run, and again
+after the Batch E commit. The script re-hashes each folder against the SHA-256 manifests taken before Phase 7.1 began
+(`logs\batch-e-integrity.txt`, `logs\batch-e-integrity-final.txt`):
 
 | What | Result |
 |---|---|
@@ -350,10 +352,21 @@ re-hashes each folder against the SHA-256 manifests taken before Phase 7.1 began
 | The folders next to the repository: `POD-DEMO`, `POD-DEMO-OPUS`, `POD-DEMO-tools`, `POD-RICHIE-DEMO-20261209-224255` and its `.zip`, `POD-RICHIE-WEB-20261210-013615`, `POD-design-lab-backup-2026-12-07` | Every file unchanged (20, 20, 4, 102 and the zip, 99, 163) |
 | The baseline export (`baseline-app` in the recovery backup) | 130 of 130 unchanged |
 | `D:\Development\POD-backups` | All 2,768 earlier files present and unchanged. Added: the recovery backup, the evidence folder and the new export. |
-| `D:\Development\POD\.git`, the shared repository | None of its 1,078 earlier files is missing. Added: the 109 objects of the Phase 7.1 commits, the new branch and its reflog, and the registration of the `POD-clean` worktree (7 files). One file changed: Git's commit-graph chain, a speed-up index Git writes by itself. It gained two layers at 18:15 and 18:59 today, as it had at 04:18 and 14:54, before Phase 7.1 began. |
+| `D:\Development\POD\.git`, the shared repository | Added: the objects of the Phase 7.1 commits, the new branch and its reflog, and the registration of the `POD-clean` worktree (7 files). Changed: only Git's commit-graph, an index of the commits that Git derives from its objects and maintains by itself (below). Every other earlier file is present and unchanged. `git fsck` and `git commit-graph verify` pass. |
 | Git status of `D:\Development\POD` | ` M DECISIONS.md`, ` M PROGRESS.md`, `?? PHASE_5_ROLEPLAY_MASTER_PROMPT.md`, `?? design/`, as before |
 | References | Every reference in the pre-Phase 7.1 bundle is unchanged: `main` `29169bd`, `refactor/phase-7-modular-architecture` `d4efbc8`, the tag `phase-7-baseline`, the Phase 7 worktree's HEAD and the two Codex checkpoint references. Added: `refactor/phase-7.1-project-consolidation`. No remote, no stash. |
-| The candidate's tracked files | 294 files. No private-looking path, email address, credential-like assignment or user-profile path. Ignored and untracked: only `.next/`, `node_modules/` and `tsconfig.tsbuildinfo`. |
+| The candidate's tracked files | 295 files, with this report. No private-looking path, email address, credential-like assignment or user-profile path. Ignored and untracked: only `.next/`, `node_modules/` and `tsconfig.tsbuildinfo`. |
+
+**Git's commit-graph.** Git keeps this speed-up index in `.git\objects\info\commit-graphs\` and rewrites it by itself.
+
+- Before Phase 7.1 it held two layer files, written at 04:18 and 14:54.
+- Git added two layers during Phase 7.1, at 18:15 and 18:59.
+- At 20:10, right after the Batch E commit, Git merged all four into one new file. The two earlier layer files are
+  therefore gone, and the chain file that lists the layers changed.
+
+Nothing is lost. Git rebuilds the index from the commit objects, every object is present, and the backup's
+`original-git-dir` keeps the earlier files byte for byte. The follow-up commit was made with Git's automatic upkeep
+switched off (`-c maintenance.auto=false`), so that it would not rewrite the index again.
 
 The check's first run flagged the Phase 7 worktree's HEAD as missing, because `git for-each-ref` does not list a
 worktree's own HEAD. The corrected check reads that HEAD directly and finds it at `d4efbc8`. Both logs are kept

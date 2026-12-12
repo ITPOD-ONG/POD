@@ -109,9 +109,11 @@ the Phase 7 worktree are only read; every runtime change is compared with the ba
       - Over `file://`: 49 of 49 the same.
 - [x] Integrity (`p71-integrity.mjs`, `logs\batch-e-integrity.txt`): the original checkout (556 files), the Phase 7
       worktree (321), the demo and backup folders next to the repository and the baseline export are unchanged.
-      `POD-backups` and `.git` only gained files; Git's commit-graph chain was rewritten by Git itself. All earlier
-      refs are unchanged, there is no remote, and both statuses are as before. Next.js lint, typecheck, Vitest 84/84
-      and build pass (`logs\batch-e-nextjs.txt`; `next-env.d.ts` restored).
+      `POD-backups` only gained files. In `.git`, apart from the new commits, branch and worktree registration, only
+      Git's own commit-graph index changed: Git merged its layers after the Batch E commit. The earlier layer files
+      are in the backup, and `git fsck` passes (`logs\batch-e-integrity-final.txt`). All earlier refs are unchanged,
+      there is no remote, and both statuses are as before. Next.js lint, typecheck, Vitest 84/84 and build pass
+      (`logs\batch-e-nextjs.txt`; `next-env.d.ts` restored).
 - [x] `docs/PROJECT_CONSOLIDATION_REPORT.md` with the promotion plan, which is not executed. Commit
       `docs(prototype): add the Phase 7.1 consolidation report`. After it, regenerate the classification with `--force`.
 - [ ] **Stop: the owner's approval is needed** to promote the candidate, merge, push or deploy.
