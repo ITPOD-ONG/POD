@@ -1,10 +1,10 @@
 /**
- * POD Design Lab · Opus prototype · audio engine contract: window.PODAUDIO (audio.js). Types only; see storage.d.ts
+ * POD Design Lab · Opus prototype · audio engine contract: window.PODAUDIO (engines/audio.js). Types only; see storage.d.ts
  * for what "types only" means here.
  *
  * Every sound is synthesised in the browser (Web Audio): no files, no downloads, no network, no speech synthesis. The
  * engine mirrors the production engine (src/media/audio-engine.ts): the same channels, settings key and schema, ducking
- * and activation rule. docs/AUDIO_ENGINE.md explains the lifecycle; tests/unit/contracts.unit.mjs checks the member
+ * and activation rule. docs/prototype/AUDIO_ENGINE.md explains the lifecycle; tests/prototype/unit/contracts.unit.mjs checks the member
  * list of PodAudio against the real object.
  */
 import type { AudioChannel } from './storage';

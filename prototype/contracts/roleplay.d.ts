@@ -3,9 +3,10 @@
  * definition a conversation file passes to PODRP.define(), and the director vocabulary its choreography uses. Types
  * only; see storage.d.ts for what that means here.
  *
- * docs/ROLEPLAY_ENGINE.md explains the engine and how to add a conversation. tests/unit/contracts.unit.mjs checks the
+ * docs/prototype/ROLEPLAY_ENGINE.md explains the engine and how to add a conversation.
+ * tests/prototype/unit/contracts.unit.mjs checks the
  * member lists of PodRoleplay, ScenarioDefinition, ScenarioStep, ScenarioOption and Director against the real objects;
- * tests/unit/rp-scenario.unit.mjs checks every registered scenario's content.
+ * tests/prototype/unit/rp-scenario.unit.mjs checks every registered scenario's content.
  */
 import type { PlayOptions, PodAudio } from './audio';
 import type { StoredRoleplayProgressV1 } from './storage';

@@ -4,11 +4,11 @@
  *
  * The prototype stores exactly five values in localStorage; config/storage.js lists their keys. Everything else (lesson
  * progress, XP, streak, treasures, the bridge, Podi's growth, the learner's name and avatar) lives in memory only and
- * is rebuilt from the URL on every load (docs/PHASE7_AUDIT.md, section 4). Every reader validates what it finds and
+ * is rebuilt from the URL on every load (docs/prototype/history/PHASE7_AUDIT.md, section 4). Every reader validates what it finds and
  * falls back to the defaults, and private mode (no storage) is silently ignored.
  *
  * Never rename a key or change a format without a migration: the setting would silently reset for every learner.
- * tests/unit/contracts.unit.mjs checks this file against the code. See docs/BACKEND_INTEGRATION.md.
+ * tests/prototype/unit/contracts.unit.mjs checks this file against the code. See docs/prototype/BACKEND_INTEGRATION.md.
  */
 
 /** The localStorage keys (config/storage.js). */
