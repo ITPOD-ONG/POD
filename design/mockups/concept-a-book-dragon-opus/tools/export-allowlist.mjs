@@ -46,6 +46,7 @@ export default {
     'mockups/concept-a-book-dragon-opus/features/companion-growth.js',
     'mockups/concept-a-book-dragon-opus/features/bridge-cinematic.js',
     'mockups/concept-a-book-dragon-opus/features/marker.js',
+    'mockups/concept-a-book-dragon-opus/features/audio-settings.js',
     'mockups/concept-a-book-dragon-opus/ui/hud.js',
     'mockups/concept-a-book-dragon-opus/ui/progress-cards.js',
     'mockups/concept-a-book-dragon-opus/ui/world-select.js',

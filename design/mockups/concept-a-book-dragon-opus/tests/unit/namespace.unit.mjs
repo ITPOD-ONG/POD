@@ -31,7 +31,7 @@ test('every module loads in index.html order and registers exactly the expected 
   assert.deepEqual(plain(NS.list()), ['i18n/strings', 'config/world-map', 'config/treasures', 'config/art-palette', 'config/evolution', 'config/storage',
     'ui/icons', 'art/draw-kit', 'art/scene-kit', 'art/landmarks', 'art/inhabitants', 'art/atmosphere',
     'features/treasure', 'features/checkpoints', 'features/nameplates', 'features/avatar-studio',
-    'features/companion-growth', 'features/bridge-cinematic', 'features/marker',
+    'features/companion-growth', 'features/bridge-cinematic', 'features/marker', 'features/audio-settings',
     'ui/hud', 'ui/progress-cards', 'ui/world-select',
     'roleplay/kernel', 'roleplay/rig', 'roleplay/scene', 'roleplay/director', 'roleplay/store', 'roleplay/ui-text', 'roleplay/ui']);
 });

@@ -41,7 +41,7 @@ export const ALL_MODULES = [
   'config/art-palette.js', 'config/evolution.js', 'config/storage.js', 'ui/icons.js',
   'art/draw-kit.js', 'art/scene-kit.js', 'art/landmarks.js', 'art/inhabitants.js', 'art/atmosphere.js',
   'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js', 'features/avatar-studio.js',
-  'features/companion-growth.js', 'features/bridge-cinematic.js', 'features/marker.js',
+  'features/companion-growth.js', 'features/bridge-cinematic.js', 'features/marker.js', 'features/audio-settings.js',
   'ui/hud.js', 'ui/progress-cards.js', 'ui/world-select.js',
   'roleplay/rp-kernel.js', 'roleplay/rp-rig.js', 'roleplay/rp-scene.js', 'roleplay/rp-director.js', 'roleplay/rp-store.js',
   'roleplay/rp-ui-text.js', 'roleplay/rp-ui.js'

@@ -190,25 +190,26 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
       on the second; markup and geometry were identical. Re-measured with `POD_EQ_PIXEL_RETRIES=0`: the candidate was
       identical 8 of 8 times, the reference against itself 4 of 4, so it was transient rendering noise under load.
 
-### Batch F: audio lifecycle, persistence, backend contracts: IN PROGRESS
+### Batch F: audio lifecycle, persistence, backend contracts: DONE
 
-- [ ] step 1 (`tools/phase7/extract-batch-f1.mjs`, ready; dry run on a copy passed, after E3): the soundscape switch,
-      the settings gear and sheet, the animation setting and the interaction sounds → `features/audio-settings.js`
-      (155 lines; `book.js` → 1408). `AUD`, `sfx` and `PODRP.connect` stay in `book.js`. Load it right after
-      `features/marker.js`. Unit tests: `tests/unit/audio-settings.unit.mjs` (16), `tests/unit/audio-engine.unit.mjs`
-      (the parts of `audio.js` that run without Web Audio).
-- [ ] `audio.js` stays one file: its engine is one closure (about 520 lines); splitting it would be a rewrite (debt).
-- [ ] persistence boundary: the five browser keys are already registered in `config/storage.js`; document keys and
-      formats in `docs/BACKEND_INTEGRATION.md`.
-- [ ] backend contracts: `contracts/*.d.ts` (types only, never loaded or exported) and `docs/BACKEND_INTEGRATION.md`;
-      no authentication placeholder, no personal data, no network calls. `docs/AUDIO_ENGINE.md`.
-      Committed on their own, before step 1: `contracts/` (`storage`, `audio`, `roleplay`, `podbook`, `globals`
-      `.d.ts`, strict `tsconfig.json`; type-checked with the main checkout's TypeScript, no install) and
-      `tests/unit/contracts.unit.mjs` (6 tests: every typed member exists at runtime and every runtime member is
-      typed); `docs/TESTING.md` explains both checks. `docs/BACKEND_INTEGRATION.md` and `docs/AUDIO_ENGINE.md`
-      are written and land with step 1.
-- [ ] verification and commit
-### Batch G: documentation, final regression, standalone export, handover: NOT STARTED
+- [x] step 1 (`tools/phase7/extract-batch-f1.mjs`): the soundscape switch, the settings gear and sheet, the animation
+      setting and the interaction sounds → `features/audio-settings.js` (155 lines), loaded right after
+      `features/marker.js`. `book.js` 1513 → 1408 lines. `AUD`, `sfx` and `PODRP.connect` stay in `book.js`.
+      Both files were byte-identical to the dry run. Unit tests: `tests/unit/audio-settings.unit.mjs` (16) and
+      `tests/unit/audio-engine.unit.mjs` (10: the parts of `audio.js` that run without Web Audio).
+- [x] `audio.js` stays one file: its engine is one closure (about 520 lines); splitting it would be a rewrite (debt,
+      `docs/AUDIO_ENGINE.md`).
+- [x] persistence boundary: the five browser keys are registered in `config/storage.js`; keys, formats, read rules and
+      the mapping to the production `ProgressStore` are in `docs/BACKEND_INTEGRATION.md`. No key or format changed.
+- [x] backend contracts: `contracts/*.d.ts` (types only, never loaded or exported), committed on their own before
+      step 1 (`fbd78fc`) with `tests/unit/contracts.unit.mjs` (6 tests) and the tsc check (`docs/TESTING.md`). No
+      authentication placeholder, no personal data, no network calls.
+- [x] verification and commit. Verified: unit 190/190, equivalence 49/49 identical (no retries), map-flow 51/51, motion
+      33/33 (WebKit launched and passed), roleplay 32/32, roleplay-audio 54/54, no page errors; export dry run 128
+      runtime files; no name lost against the reference `book.js` (347 top-level names there, 263 now). Committed with
+      `docs/BACKEND_INTEGRATION.md` and `docs/AUDIO_ENGINE.md`.
+
+### Batch G: documentation, final regression, standalone export, handover: IN PROGRESS
 
 ## Blockers and open items
 
@@ -221,24 +222,22 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 
 ## Next safe operation
 
-Batch E and the type contracts are committed (unit 164/164; `tsc -p contracts/tsconfig.json` exit 0). Next, in this
-order:
+Batches A–F are committed. Batch G remains. No extraction script is left to run: do not rerun any script in
+`tools/phase7/` (each one stops with "anchor … found 0 times" if it was already applied).
 
-1. **Batch F step 1**, from the prototype folder in the worktree:
-
-   ```powershell
-   node tools/phase7/extract-batch-f1.mjs .
-   ```
-
-   Expect `book.js` 1513 → 1408 lines and `features/audio-settings.js` 155 lines. Wire it right after
-   `features/marker.js` in `index.html` and `tools/export-allowlist.mjs`, add it to `ALL_MODULES` in
-   `tests/unit/load.mjs` and `'features/audio-settings'` to `tests/unit/namespace.unit.mjs`, and add
-   `tests/unit/audio-settings.unit.mjs` (16) and `tests/unit/audio-engine.unit.mjs` (10). Expect unit 190/190 and an
-   export dry run of 128 runtime files, run `tools/phase7/lost-names-check.mjs` against the reference `book.js`,
-   then the full verification, and commit with `docs/BACKEND_INTEGRATION.md` and `docs/AUDIO_ENGINE.md`.
-2. **Batch G**: the remaining docs (`START_HERE`, `ARCHITECTURE`, `GAME_ENGINE`, `PERFORMANCE`, `ONBOARDING`,
-   `REFACTOR_REPORT`; `EDITING_GUIDE` and `CODEBASE_MAP` are drafted), final regression, standalone export to a
-   new folder outside the repository, and the report.
-
-If a script reports "anchor … found 0 times", it has already been applied: check `git log` and the files before
-doing anything else.
+1. **Contract tests and line endings:** `tests/unit/contracts.unit.mjs` must split files on `/\r?\n/` (a Git for
+   Windows checkout with `core.autocrlf=true` has CRLF files, and 5 of its 6 tests failed on such a copy). Commit
+   on its own.
+2. **Performance:** `node tools/measure-load.mjs --runs 7` and `--cpu 4` with `POD_REF_APP` set, nothing else
+   running; write `docs/PERFORMANCE.md` from the measured medians.
+3. **Documentation:** finish `START_HERE`, `ARCHITECTURE`, `CODEBASE_MAP`, `EDITING_GUIDE`, `GAME_ENGINE`,
+   `ONBOARDING`, `TESTING`, `PERFORMANCE`, `REFACTOR_REPORT` (drafts are in the worktree), the D-034 entry in
+   `DECISIONS.md` and the Phase 7 entry in `PROGRESS.md` (both drafted), and short pointers in `AGENTS.md` and
+   `CLAUDE.md`. Commit.
+4. **Standalone export** from a clean tree to a new folder outside the repository
+   (`D:\Development\POD-backups\20261212-phase7-standalone-export\`), a second export to compare hashes, then the
+   full suite against the export served over HTTP (`tools/serve.mjs --root <export>`,
+   `POD_APP=http://127.0.0.1:8080/mockups/concept-a-book-dragon-opus/index.html`).
+5. **Integrity checks:** the original checkout and `main` unchanged, `design/mockups/shared/` unchanged since
+   `phase-7-baseline`, the reference copy matches its manifest, no secrets in the branch, nothing pushed.
+6. Record the results in `docs/REFACTOR_REPORT.md` and this file, and commit.
