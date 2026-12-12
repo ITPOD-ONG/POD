@@ -45,6 +45,7 @@ line(dir - 2, '  RP.anchor = anchor;');
 line(dir + 1, '  const RUN = { tok: 0 };');
 line(aud - 2, '  RP.director = director;');
 expect(ed.lines[reg - 2].startsWith('  RP.store = { key: STORE_KEY, load, save, reset: '), 'persistence ends with RP.store');
+line(reg - 3, '  function save(d) { try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch (e) { /* private mode */ } }');
 line(uis + 1, '  const UI = { root: null };');
 line(uis + 2, '  RP.UI = UI;');
 line(uis + 3, '  const TXT = {');
@@ -58,7 +59,9 @@ const rigB = ed.take(rig, prp - 2);
 const propsB = ed.take(prp, scn - 2);
 const sceneB = ed.take(scn, dir - 2);
 const dirB = ed.take(dir, aud - 2);
-const perB = ed.take(per, reg - 2);
+// load() and save(). The `RP.store = …` line stays in rp-engine.js: it publishes PODRP.store right after
+// PODRP.director, as before, so window.PODRP keeps its member order.
+const perB = ed.take(per, reg - 3);
 // UI: the TXT table and the icon table are data; they go to rp-ui-text.js
 let txtClose = uis + 4; while (ed.lines[txtClose] !== '  };') txtClose++;
 expect(ed.lines[txtClose + 1].startsWith('  const tx = (k, ...a) => '), 'TXT is followed by tx');
@@ -101,7 +104,7 @@ ed.checkDeps('scene', sceneB.join('\n'), ['RP', 'M', 'clamp', 'Rig', 'Prop'], SC
 // function declarations of the audio section (hoisted).
 ed.checkDeps('director', dirB.join('\n'), ['RP', 'CANCEL', 'M', 'clamp', 'rd', 'clock', 'tw', 'sleep', 'SC', 'anchor', 'UI', 'playCue', 'playVoice'], DIRN,
   [['P', /const T0 = anchor\(target\), P = Object\.assign\(/]]);
-ed.checkDeps('store', [...storeKey, ...perB].join('\n'), ['RP'], STORE);
+ed.checkDeps('store', [...storeKey, ...perB].join('\n'), [], STORE);
 ed.checkDeps('interface text', [...txtB, ...icB].join('\n'), [], TEXT);
 const UI_DEPS = ['RP', 'esc', 'clamp', 'rd', 'M', 'clock', 'stopClock', 'SC', 'mountScene', 'measureView', 'applyCam', 'load', 'save', 'TXT', 'IC',
   'CTL', 'LINK', 'SCEN', 'P', 'lang', 'calm', 'lite', 'choose', 'exitScene', 'skipIntro', 'startScenario'];
@@ -201,9 +204,10 @@ const storeText = header('roleplay progress in the browser.', [
   '',
   '  STORE_KEY     the localStorage key',
   '  load()        { v: 1, done: { <scenario id>: { n, at } }, brand: null | "concept" | "neutral", tr: boolean }',
-  '  save(state)   write it back; RP.store = { key, load, save, reset } for the Design Lab'
+  '  save(state)   write it back',
+  'rp-engine.js publishes them as PODRP.store = { key, load, save, reset } (the Design Lab reset uses it).'
 ], { name: 'roleplay/store', exports: '{ STORE_KEY, load, save }' }) +
-  `\n${req('roleplay/kernel', ['RP'])}\n${storeKey.join('\n')}\n\n${perB.slice(1).join('\n')}\n\n` + define('roleplay/store', STORE);
+  `\n${storeKey.join('\n')}\n\n${perB.slice(1).join('\n')}\n\n` + define('roleplay/store', STORE);
 out.add('roleplay/rp-store.js', storeText);
 
 // rp-ui-text.js
@@ -246,7 +250,7 @@ ed.replace(uis, hst - 2, [
   '  /* ================================================================== UI: roleplay/rp-ui.js (interface text and icons: roleplay/rp-ui-text.js) */',
   "  const { UI, tx, L, rootEl, onEscCapture } = PODBOOK.require('roleplay/ui').create({ host: () => P, CTL, LINK, SCEN, lang, calm, lite, choose, exitScene, skipIntro, startScenario });"
 ]);
-ed.replace(per, reg - 2, ['  /* ================================================================== persistence (roleplay only): roleplay/rp-store.js */']);
+ed.replace(per, reg - 3, ['  /* ================================================================== persistence (roleplay only): roleplay/rp-store.js */']);
 ed.replace(dir, aud - 2, [
   '  /* ================================================================== director (the action vocabulary): roleplay/rp-director.js */',
   "  const { RUN, director } = PODBOOK.require('roleplay/director').create({ ui: () => UI, playCue, playVoice });   // UI: created below; playCue, playVoice: audio, below"

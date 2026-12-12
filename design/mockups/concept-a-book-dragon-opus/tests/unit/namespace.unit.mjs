@@ -32,7 +32,8 @@ test('every module loads in index.html order and registers exactly the expected 
     'ui/icons', 'art/draw-kit', 'art/scene-kit', 'art/landmarks', 'art/inhabitants', 'art/atmosphere',
     'features/treasure', 'features/checkpoints', 'features/nameplates', 'features/avatar-studio',
     'features/companion-growth', 'features/bridge-cinematic', 'features/marker',
-    'ui/hud', 'ui/progress-cards', 'ui/world-select']);
+    'ui/hud', 'ui/progress-cards', 'ui/world-select',
+    'roleplay/kernel', 'roleplay/rig', 'roleplay/scene', 'roleplay/director', 'roleplay/store', 'roleplay/ui-text', 'roleplay/ui']);
 });
 
 test('index.html loads every PODBOOK module, namespace first and before book.js', () => {

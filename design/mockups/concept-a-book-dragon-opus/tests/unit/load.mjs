@@ -42,5 +42,15 @@ export const ALL_MODULES = [
   'art/draw-kit.js', 'art/scene-kit.js', 'art/landmarks.js', 'art/inhabitants.js', 'art/atmosphere.js',
   'features/treasure.js', 'features/checkpoints.js', 'features/nameplates.js', 'features/avatar-studio.js',
   'features/companion-growth.js', 'features/bridge-cinematic.js', 'features/marker.js',
-  'ui/hud.js', 'ui/progress-cards.js', 'ui/world-select.js'
+  'ui/hud.js', 'ui/progress-cards.js', 'ui/world-select.js',
+  'roleplay/rp-kernel.js', 'roleplay/rp-rig.js', 'roleplay/rp-scene.js', 'roleplay/rp-director.js', 'roleplay/rp-store.js',
+  'roleplay/rp-ui-text.js', 'roleplay/rp-ui.js'
 ];
+
+/** The roleplay layers in index.html order (namespace first), without the engine, art and scenario files. */
+export const RP_LAYERS = ['app/namespace.js', ...ALL_MODULES.filter(f => f.startsWith('roleplay/'))];
+
+/** Every roleplay script index.html loads (layers, engine, art, every scenario), in that order, namespace first. The
+ *  engine registers two listeners when it loads (Escape, page visibility); RP_GLOBALS() accepts them. */
+export const RP_ALL = ['app/namespace.js', ...[...source('index.html').matchAll(/<script src="(roleplay\/[^"]+)"><\/script>/g)].map(m => m[1])];
+export const RP_GLOBALS = () => ({ addEventListener: () => {}, document: { addEventListener: () => {} } });

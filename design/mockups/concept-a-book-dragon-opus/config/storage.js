@@ -19,8 +19,8 @@
   const AUDIO_SETTINGS_KEY = 'pod.audio-settings.v1';
   /** Prototype only, owned by audio.js: '1' once the learner turned sound on, so it can resume after a reload. */
   const AUDIO_OPTIN_KEY = 'pod.design-lab.audio-optin.v1';
-  /** Roleplay completion, owned by roleplay/rp-engine.js (PODRP.store.key):
-   *  JSON { v: 1, done: { <scenarioId>: { n: times completed, at: timestamp } }, brand, tr }. */
+  /** Roleplay completion, owned by roleplay/rp-store.js (published as PODRP.store.key):
+   *  JSON { v: 1, done: { <scenarioId>: { n: times completed, at: date "YYYY-MM-DD" } }, brand, tr }. */
   const ROLEPLAY_KEY = 'pod.design-lab.book-dragon.roleplay.v1';
 
   PODBOOK.define('config/storage', { DETAIL_KEY, MOTION_KEY, AUDIO_SETTINGS_KEY, AUDIO_OPTIN_KEY, ROLEPLAY_KEY });

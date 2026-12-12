@@ -52,7 +52,7 @@ const VOLATILE = [
 const PIXEL_RETRIES = process.env.POD_EQ_PIXEL_RETRIES != null ? +process.env.POD_EQ_PIXEL_RETRIES : 2;
 const normalize = (html, scenario) => (html == null ? null : scenario.volatile ? VOLATILE.reduce((s, v) => s.replace(v.re, v.to), html) : html);
 /**
- * Blinks: every roleplay rig closes its eyes for 120 ms at random moments (roleplay/rp-engine.js, `blinkAt`), so a
+ * Blinks: every roleplay rig closes its eyes for 120 ms at random moments (roleplay/rp-rig.js, `blinkAt`), so a
  * capture can catch one rig mid-blink (data-eyes="closed" on one side only). When that is the only markup difference,
  * both sides are captured again on fresh pages, at most BLINK_RETRIES times. A real eye-state difference persists
  * through every attempt and still fails; a recovered attempt is reported, not hidden.
