@@ -216,9 +216,11 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 - [x] contract tests made independent of line endings (`c538ec9`): 190/190 with LF and with CRLF files.
 - [x] load measurement (`tools/measure-load.mjs`, new): 7 runs per screen and copy against the reference, full CPU
       speed and 4× slowdown; raw samples in the evidence folder (`performance\`). Written up in `docs/PERFORMANCE.md`.
-- [ ] docs finished and committed: `START_HERE`, `ARCHITECTURE`, `CODEBASE_MAP`, `EDITING_GUIDE`, `GAME_ENGINE`,
-      `ONBOARDING`, `PERFORMANCE`, `TESTING`, `REFACTOR_REPORT`; `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-034),
-      `PROGRESS.md`. Every file path the docs mention was checked to exist.
+- [x] developer guides committed (`f394aef`): `START_HERE`, `ARCHITECTURE`, `CODEBASE_MAP`, `EDITING_GUIDE`,
+      `GAME_ENGINE`, `ONBOARDING`, `TESTING`; `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-034), `PROGRESS.md`. Every
+      file path the docs mention was checked to exist; every line count in `CODEBASE_MAP` matches its file.
+- [x] `PERFORMANCE` (full-speed and 4× slowdown tables) and the `REFACTOR_REPORT` draft committed with this update.
+      The report's export, HTTP, screenshot, integrity and launch sections are filled after the export.
 - [ ] standalone export outside the repository, reproducibility check, full verification over HTTP, evidence screenshots
 - [ ] integrity checks and the final report
 
@@ -236,15 +238,9 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 Batches A–F are committed. Batch G remains. No extraction script is left to run: do not rerun any script in
 `tools/phase7/` (each one stops with "anchor … found 0 times" if it was already applied).
 
-1. **Contract tests and line endings:** `tests/unit/contracts.unit.mjs` must split files on `/\r?\n/` (a Git for
-   Windows checkout with `core.autocrlf=true` has CRLF files, and 5 of its 6 tests failed on such a copy). Commit
-   on its own.
-2. **Performance:** `node tools/measure-load.mjs --runs 7` and `--cpu 4` with `POD_REF_APP` set, nothing else
-   running; write `docs/PERFORMANCE.md` from the measured medians.
-3. **Documentation:** finish `START_HERE`, `ARCHITECTURE`, `CODEBASE_MAP`, `EDITING_GUIDE`, `GAME_ENGINE`,
-   `ONBOARDING`, `TESTING`, `PERFORMANCE`, `REFACTOR_REPORT` (drafts are in the worktree), the D-034 entry in
-   `DECISIONS.md` and the Phase 7 entry in `PROGRESS.md` (both drafted), and short pointers in `AGENTS.md` and
-   `CLAUDE.md`. Commit.
+1. Done: contract tests and line endings (`c538ec9`).
+2. Done: performance measured and written up in `docs/PERFORMANCE.md`.
+3. Done: developer guides and the project docs (`f394aef`); `PERFORMANCE` and the report draft committed after it.
 4. **Standalone export** from a clean tree to a new folder outside the repository
    (`D:\Development\POD-backups\20261212-phase7-standalone-export\`), a second export to compare hashes, then the
    full suite against the export served over HTTP (`tools/serve.mjs --root <export>`,
