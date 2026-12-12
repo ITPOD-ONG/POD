@@ -53,7 +53,9 @@ Useful start addresses (append to `index.html`):
 6. **Talk** (the Podi button). Opens the roleplay: a six-step restaurant conversation in Romanian.
 7. **The Design Lab panel** (below the map on phones, in the right column on desktop). A review tool, not part of
    the learner's experience: time of day, weather and season, the story moment, Podi's growth stage, detail level
-   (Rich, Lite), the sound settings and a replay of the bridge cinematic.
+   (Rich, Lite), the sound settings and a replay of the bridge cinematic. Its three comparison links open the older
+   Flat and Soft 3D variants in `design/mockups/concept-a-evolution/`, which is not part of this branch or of a
+   standalone export: there they lead to a missing page.
 
 ## Read next
 

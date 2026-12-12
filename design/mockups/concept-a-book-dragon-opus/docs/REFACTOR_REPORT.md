@@ -23,8 +23,9 @@ Status: **ready for review, not merged**. Everything is on a local branch. Nothi
 - Worktree `D:\Development\POD-phase7-refactor`, branch `refactor/phase-7-modular-architecture`, started from `main`
   at `29169bd`. The baseline commit `f4a0ddb` (tag `phase-7-baseline`) snapshots the prototype, `design/mockups/shared/`,
   the brand assets and the working copies of `DECISIONS.md` and `PROGRESS.md`.
-- The original checkout `D:\Development\POD` was not modified. Its own uncommitted work is unchanged (see section 9,
-  integrity).
+- The original checkout `D:\Development\POD` was not modified: `main` and every working file, including its own
+  uncommitted work, are unchanged. Its `.git` folder, which a worktree shares, now also stores the branch, its commits
+  and the tag (section 9, integrity).
 - Commits, oldest first:
 
 | Commit | What |
@@ -47,7 +48,8 @@ Status: **ready for review, not merged**. Everything is on a local branch. Nothi
 | `696c808` | Batch F: sound and animation settings; audio and backend guides |
 | `c538ec9` | Fix: contract tests independent of line endings |
 | `f394aef` | Batch G: developer guides, `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-034), `PROGRESS.md` |
-| PENDING | Batch G: performance guide, this report |
+| `9a370f0` | Batch G: performance guide, report draft (the standalone export was made from this commit) |
+| last commit | Batch G: export, HTTP verification and integrity results; launch, review and rollback instructions |
 
 ## 3. Findings of the audit
 
@@ -126,6 +128,9 @@ Left as they are, on purpose:
 - **The shared core is frozen.** It has no lesson-event hooks, so `features/audio-settings.js` reads the lesson state
   around each click to play answer sounds. It also accepts `postMessage` commands (language, calm, reload) without an
   origin check. Neither was changed, because `design/mockups/shared/` is out of scope.
+- **The Design Lab's three comparison links** open `design/mockups/concept-a-evolution/`, which is not on this branch
+  or in an export (only the original checkout's untracked `design/` folder has it). There they lead to a missing page,
+  in the reference copy too. Changing the links or adding that variant is outside Phase 7.
 
 Limits of the verification:
 
@@ -134,7 +139,11 @@ Limits of the verification:
 - **Pixel noise:** a few scenarios sometimes differ by a few anti-aliased pixels on a first capture. The comparison
   captures again only when markup and geometry already match, and every recovered attempt is logged (section 9).
 - **The nameplate solver** places one plaque differently after a window resize in some runs, in the reference too.
-  This was not fixed, because fixing it would change behaviour.
+  Served over HTTP it also varies from load to load: at 1366 px the plaque of lesson 6 lands left or right of its
+  checkpoint. The reference compared with itself over HTTP differed in 3 of 5 runs; over `file://` both copies were
+  alike in 8 of 8 loads. The likely cause, from the code (not proven), is that the solver measures moving villagers
+  and solves again when the font arrives. This was not fixed, because fixing it would change behaviour; the
+  equivalence check is exact over `file://`.
 - **WebKit** sometimes fails to launch on this Windows machine. Headless WebKit is not Safari, and nothing was tested
   on a real phone.
 - **No Lighthouse run and no real-device measurement** (`docs/PERFORMANCE.md`).
@@ -166,8 +175,10 @@ Limits of the verification:
 ## 9. Test results
 
 Every batch was verified the same way before its commit: unit tests, the A/B equivalence check against the reference
-copy (49 scenarios), and the four browser suites. **All checks passed in every committed batch.** The full logs are
-in `D:\Development\POD-backups\20261212-phase7-evidence\logs\`.
+copy (49 scenarios), and the four browser suites. **Every committed batch passed all of them, with one exception in
+batch C:** one roleplay capture caught a random eye blink; after the test fix (`8b23ccf`) the six roleplay scenarios
+were identical in two runs, but the full equivalence check was not repeated for that batch. Batch D step 1 and every
+later batch passed it in full. The full logs are in `D:\Development\POD-backups\20261212-phase7-evidence\logs\`.
 
 | Batch | Unit | Equivalence | map-flow | motion | roleplay | roleplay-audio |
 |---|--:|--:|--:|--:|--:|--:|
@@ -180,10 +191,16 @@ in `D:\Development\POD-backups\20261212-phase7-evidence\logs\`.
 | E step 3 | 158/158 | 49/49 (one pixel retry) | 51/51 | 33/33 | 32/32 | 54/54 |
 | Contracts | 164/164 | – | – | – | – | – |
 | F | 190/190 | 49/49 | 51/51 | 33/33 | 32/32 | 54/54 |
-| Final, on the export over HTTP | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
+| Final: the export, served over HTTP | 190/190 | 48/49 (see below) | 51/51 | 33/33 | 32/32 | 54/54 |
+| Final: the export folder, over `file://` | – | 49/49 | – | – | – | – |
 
-No run had a page error. The Next.js baseline (lint, type check, Vitest 84/84) was recorded before Phase 7. Phase 7
-changed no file it checks.
+The two final runs tested the standalone export itself (section 14). Served over HTTP, every browser suite passed;
+the unit tests read the branch's source files, which are byte-identical to the export. The equivalence check found
+one difference, the side of one nameplate, which varies over HTTP in the reference too (last row below); one other
+scenario needed a second capture for 2 pixels of rendering noise. Compared over `file://`, where that placement is
+stable, the export folder was identical to the reference in all 49 scenarios, with no second captures. No run had a
+page error. The Next.js baseline (lint, type check, Vitest 84/84) was recorded before Phase 7. Phase 7 changed no
+file it checks.
 
 Problems found on the way, and what was done:
 
@@ -196,14 +213,51 @@ Problems found on the way, and what was done:
 | `worlds-390` passed on a second capture (E step 3) | Rasterization noise under load (19 px) | Re-measured without retries: identical 8 of 8, reference 4 of 4 |
 | 5 contract tests failed on a CRLF copy (G) | The test split files on `\n` only | Fixed (`c538ec9`); 190/190 with LF and CRLF |
 | WebKit did not launch (A–D step 1) | Local Playwright WebKit build (exit `0xC0E90002`) | Reported as skipped, never as passed; it launched from D step 2 on |
+| `map-done3-day-1366` differed in the final run over HTTP (G) | Served over HTTP, the nameplate solver puts lesson 6's plaque left or right of its checkpoint from load to load, in the reference too: compared with itself over HTTP the reference differed in 3 of 5 runs, and 8 loads of each copy found both sides in both. Over `file://` all 8 loads of each copy were alike. | Recorded as a limitation (section 7, `docs/TESTING.md`). The export folder compared over `file://`: 49/49 identical |
 
-Integrity checks at the end: PENDING.
+Integrity checks at the end, all passed (`scripts\integrity.mjs` in the evidence folder; its output is
+`integrity.txt` there):
+
+- `main` is still at `29169bd`. The original checkout's `git status` shows the same four entries as before Phase 7,
+  and all 550 of its working files match the SHA-256 list taken before Phase 7. Of the 625 files inside its `.git`
+  in that list, three were changed or replaced: `gk\config` and two commit-graph files, which Git and Git clients
+  update on their own.
+- No Git remote is configured; nothing was pushed.
+- `design/mockups/shared/` is unchanged since `phase-7-baseline`; no file checked by the Next.js lint, type check or
+  tests changed; every change since the baseline is inside the Opus folder or the four root documents; nothing under
+  `/reference` is tracked.
+- No secrets or personal data in the 217 files the branch adds or changes against `main` (e-mail addresses,
+  credential assignments, private keys, user-folder paths, the local account name).
+- The reference copy still matches its manifest (97 files).
+- The export matches its manifest (128 files), holds nothing else besides its start page and the manifest, contains
+  no docs, tests, tools, contracts or Git data, and was made from a clean commit (`9a370f0`). Every exported file
+  equals its source on the branch, and no exported file changed after that commit.
+- Served over HTTP, the export answered 404 for the prototype's docs, tools, tests and contracts, for `.git` and for
+  the missing `concept-a-evolution` variant. Ten attempts to read a file next to the export folder, with raw,
+  percent-encoded and backslash paths, were all refused (403 or 404; `logs\batch-g-export-http-paths.txt`).
 
 ## 10. Visual evidence
 
 The equivalence check compares 49 scenarios pixel by pixel (viewport screenshots, animations frozen). It saves
-images only when something differs, and in the committed batches nothing did. Side-by-side screenshots of the key
-screens, reference and refactored: PENDING.
+images only when something differs, and in the committed batches nothing did.
+
+For a human look, nine key screens were captured from the reference and from the export in headless Chromium (390 px
+wide unless stated), once over `file://` (`screenshots\`) and once over HTTP (`screenshots-http\`), both in
+`D:\Development\POD-backups\20261212-phase7-evidence\`:
+
+1. world selection
+2. the map at the start
+3. the map after six lessons
+4. the map after nine lessons, on a snowy winter night
+5. the map after nine lessons, 1440 px
+6. the map in Romanian, 360 px
+7. the bridge cinematic's final frame
+8. the roleplay scene
+9. the live-weather switch turned on
+
+In both runs 8 of 9 pairs are pixel-identical. The roleplay scene differs because its characters move on their own
+clock; the equivalence check compares its markup after removing that motion. `RESULTS.txt` in each folder lists every
+pair, the requests each page made and its page errors (none).
 
 ## 11. Performance
 
@@ -217,6 +271,9 @@ alternating the reference and the refactored copy:
   larger.
 - **CPU slowed down four times:** the world selection paints about 200 ms later (712 → 916 ms). On the heavy screens
   the loads vary by 1–2 s from run to run in both copies, and the medians (−5% to +17%) do not separate them.
+- **Over HTTP** (the export and the reference served from this machine, 5 loads): first paint 20–56 ms later, and 56–57
+  requests instead of 25–26, all to the local server. Over a real network the extra requests cost more
+  (assumption, not measured).
 - **Cause:** 31 more classic scripts to read and compile before the first render. After load the same logic runs.
 - **Not measured:** real phones, Lighthouse, frame rate during animation, memory over a long session.
 
@@ -250,20 +307,121 @@ and format is unchanged. `docs/BACKEND_INTEGRATION.md` maps each piece of protot
 `ProgressStore` (schema version 3) and lists six open decisions. No fake authentication, API placeholder or
 tracking was added.
 
-## 14. Launch
+The shared weather code contains a prepared Open-Meteo provider. It is built with network access off and rejects
+before any request: with the live-weather switch turned on, the page falls back to simulated weather and says that
+live data is not available. In the evidence runs (section 10) every page, including that one, requested files only
+from its own origin: 57–58 local requests for the export and 26–27 for the reference, none to another host.
 
-PENDING (export location and the HTTP check).
+## 14. Launch, export and review
+
+Commands are for PowerShell on Windows; on macOS use the same commands with `/` paths.
+
+### Open the validated export (no repository needed)
+
+The export made for this review is `D:\Development\POD-backups\20261212-phase7-standalone-export\`: 128 runtime files
+(2,572 KB) from commit `9a370f0`, with a SHA-256 for every file in `EXPORT-MANIFEST.json`.
+
+- **Double-click its `index.html`.** It forwards to the prototype, which runs from `file://`.
+- **Or serve it over HTTP** (Node.js needed):
+
+  ```powershell
+  node D:\Development\POD-phase7-refactor\design\mockups\concept-a-book-dragon-opus\tools\serve.mjs --root D:\Development\POD-backups\20261212-phase7-standalone-export
+  ```
+
+  Then open <http://127.0.0.1:8080/>, which forwards to the prototype. The server listens on this computer only,
+  serves the folder read-only and stops with Ctrl+C.
+- **To compare side by side**, open the pre-Phase 7 reference the same way:
+  `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\reference-app\index.html`, or serve that folder with
+  `--port 8081`. It is the immutable baseline of the equivalence check: do not change it.
+
+Quick checks: append `?world=ro0&done=6` (map after six lessons), `?world=ro0&done=9&time=night&wx=snow` (all lessons,
+snowy night), `?world=ro0&rp=mama-manu` (the conversation) or `?world=ro0&lang=ro` (Romanian) to the prototype's
+address. The bridge cinematic replays from the Design Lab panel. `docs/START_HERE.md` has a five-minute tour.
+
+### Open the branch itself
+
+Double-click `D:\Development\POD-phase7-refactor\design\mockups\concept-a-book-dragon-opus\index.html`, or:
+
+```powershell
+cd D:\Development\POD-phase7-refactor
+node design\mockups\concept-a-book-dragon-opus\tools\serve.mjs
+```
+
+and open <http://127.0.0.1:8080/mockups/concept-a-book-dragon-opus/index.html>.
+
+### Make a new export
+
+Commit first: the manifest records the commit and how many files under `design/` were uncommitted.
+
+```powershell
+cd D:\Development\POD-phase7-refactor
+node design\mockups\concept-a-book-dragon-opus\tools\export-standalone.mjs --out D:\Development\POD-backups\<new folder>
+```
+
+The folder must be outside the repository and must not exist yet (`--force` replaces only an earlier export;
+`--dry-run` validates without writing). The tool copies only the runtime files listed in `tools/export-allowlist.mjs`,
+byte for byte, and refuses the export if a listed file is missing, a link in `index.html` or a stylesheet points
+outside the export, or a runtime file contains an email address, a credential-like assignment, a Windows drive path or
+a `/reference/` path. Two exports of the same commit are identical: a second export of `9a370f0` gave the same 128
+SHA-256 hashes. To check an export over HTTP with the full suite, follow `docs/TESTING.md` ("Testing a standalone
+export over HTTP").
+
+### Review the work
+
+```powershell
+cd D:\Development\POD-phase7-refactor
+git log --oneline main..refactor/phase-7-modular-architecture             # the baseline snapshot and every Phase 7 commit
+git diff --stat phase-7-baseline refactor/phase-7-modular-architecture    # everything Phase 7 changed
+git show --stat <commit>                                                  # one batch
+```
+
+Suggested reading order: this report, `docs/START_HERE.md`, `docs/ARCHITECTURE.md`, then D-034 in `DECISIONS.md`. To
+repeat the checks against the reference (Playwright comes from the original checkout's `node_modules`, read-only):
+
+```powershell
+cd D:\Development\POD-phase7-refactor\design\mockups\concept-a-book-dragon-opus
+$env:POD_NODE_MODULES = 'D:\Development\POD\node_modules'
+$env:POD_REF_APP = 'file:///D:/Development/POD-backups/20261211-171418-pre-phase7-modular/reference-app/mockups/concept-a-book-dragon-opus/index.html'
+node tests/run-all.mjs --out "$env:TEMP\pod-phase7-check"    # about 16 minutes; --only unit takes seconds
+```
+
+### Before a merge (owner decision; nothing was merged)
+
+- The branch adds 217 files to `main`: the Opus prototype (130 files, with its docs, tests and tools),
+  `design/mockups/shared/` (81 files, 69 of them plush images) and two brand files, and it changes the four root
+  documents. `design/` is not tracked on `main` today, and `AGENTS.md` keeps private design files out of Git by
+  default. Which of these files belong in the main history is for the owner to decide.
+- The original checkout `D:\Development\POD` has uncommitted edits to `DECISIONS.md` and `PROGRESS.md` and an
+  untracked `design/` folder. The branch holds copies of them (snapshotted in `f4a0ddb`) plus the Phase 7 additions.
+  Commit, move or back up that local work before merging there, or the merge will collide with it.
 
 ## 15. Rollback
 
 Nothing outside the branch changed, so rolling back is a choice of how much to keep:
 
-- **Keep nothing:** do not merge the branch. `main` and `D:\Development\POD` are as they were.
-- **Undo one step:** each batch is its own commit. `git revert <commit>` on the branch undoes it (later batches that
-  build on it must be reverted first, newest first).
-- **Restore the pre-Phase 7 state anywhere:** `RESTORE.md` in the backup folder (copy back, Git bundle, hashes).
-- **Remove the worktree** once a decision is made: `git worktree remove D:\Development\POD-phase7-refactor` from the
-  original checkout. Git refuses if the worktree has uncommitted changes. The branch stays until it is deleted.
+- **Keep nothing:** do not merge the branch. `main` (`29169bd`) and the working files of `D:\Development\POD` are as
+  they were (section 9).
+- **Undo one batch:** each batch is its own commit. `git revert <commit>` on the branch undoes it; revert later
+  batches that build on it first, newest first. After a merge, `git revert -m 1 <merge commit>` on `main` undoes the
+  whole merge.
+- **Archive the branch, then remove it**, once a decision is made:
+
+  ```powershell
+  cd D:\Development\POD
+  git bundle create D:\Development\POD-backups\phase7-branch.bundle refactor/phase-7-modular-architecture phase-7-baseline
+  git bundle verify D:\Development\POD-backups\phase7-branch.bundle
+  git worktree remove D:\Development\POD-phase7-refactor    # refuses if the worktree has uncommitted changes
+  git branch -D refactor/phase-7-modular-architecture
+  git tag -d phase-7-baseline
+  ```
+
+  The bundle keeps the work recoverable:
+  `git clone -b refactor/phase-7-modular-architecture D:\Development\POD-backups\phase7-branch.bundle <folder>`.
+- **Remove the folders outside the repository** when they are no longer needed: the export
+  (`D:\Development\POD-backups\20261212-phase7-standalone-export\`) and the evidence
+  (`D:\Development\POD-backups\20261212-phase7-evidence\`). Keep `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\`
+  (the backup and the reference copy) until the decision is final.
+- **Restore the pre-Phase 7 state anywhere:** `RESTORE.md` in that backup folder (copy back, Git bundle, hashes).
 
 ## 16. Next steps (proposed)
 

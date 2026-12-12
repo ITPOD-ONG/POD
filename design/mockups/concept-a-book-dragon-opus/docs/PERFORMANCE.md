@@ -15,14 +15,17 @@ does **not** predict how fast the prototype is on a phone: that needs real devic
   the world-selection screen paints about 200 ms later (712 → 916 ms); on the heavy screens the loads vary by 1 to
   2 seconds from run to run in both copies, and the medians do not separate them. The cause is reading and compiling
   31 more small files before the page can render: each classic `<script>` must load before the parser continues.
-- **No change after load.** The same code runs once the page has loaded, so animation, interaction and sound
-  behave as before. The equivalence check proves the rendered result is identical.
+- **Over HTTP** (both copies served from this machine) the cost is of the same size, and the page makes 31 more
+  requests: 56–57 instead of 25–26.
+- **No change after load.** The same logic runs once the page has loaded, so animation, interaction and sound
+  behave as before (the browser suites check them; frame rate was not measured). The equivalence check found the
+  rendered result identical in all 49 scenarios.
 
 ## Measurements
 
-`node tools/measure-load.mjs`, 7 loads per screen and copy, alternating the reference and the refactored copy,
-3 s settle time, both opened from `file://`. Medians, in milliseconds unless noted. "Reference" is the pre-Phase 7
-copy, "now" the refactored one.
+`node tools/measure-load.mjs`, alternating the reference and the refactored copy, 3 s settle time. Unless stated
+otherwise: 7 loads per screen and copy, both opened from `file://`. Medians, in milliseconds unless noted.
+"Reference" is the pre-Phase 7 copy, "now" the refactored one.
 
 ### Full CPU speed
 
@@ -51,8 +54,24 @@ faster on the maps and 17% slower in the roleplay scene, so these screens show n
 resolve. The heap also varies with garbage-collection timing (5.4–8.4 MB on one screen). The world-selection screen
 does show the cost: every refactored load (first paint 844–1,136 ms) was slower than the reference median (712 ms).
 
+### Over HTTP, full CPU speed
+
+The standalone export and the reference, each served by `tools/serve.mjs` on this machine (HTTP/1.1, no network
+latency), 5 loads per screen and copy:
+
+| Screen | First paint (reference → now) | DOMContentLoaded | Load event | Requests |
+|---|--:|--:|--:|--:|
+| World selection, 390 px | 220 → 240 | 121 → 153 | 203 → 227 | 25 → 56 |
+| Map after 3 lessons, 390 px | 700 → 748 | 523 → 592 | 589 → 650 | 26 → 57 |
+| Map after 9 lessons, 1440 px | 764 → 820 | 561 → 615 | 636 → 691 | 26 → 57 |
+| Roleplay scene, 390 px | 672 → 728 | 515 → 574 | 666 → 720 | 26 → 57 |
+
+The cost is of the same size as from `file://`: first paint 20–56 ms later. Every request went to the local server
+(`docs/REFACTOR_REPORT.md`, section 10). Over a real network each of the 31 extra requests costs more, so a hosted
+copy will show a larger gap than this (assumption, not measured; HTTP/2 reduces it).
+
 Raw samples: `D:\Development\POD-backups\20261212-phase7-evidence\performance\` (`file-cpu1.json`,
-`file-cpu4.json`).
+`file-cpu4.json`, `http-cpu1.json`).
 
 ## What the prototype already does to stay light
 

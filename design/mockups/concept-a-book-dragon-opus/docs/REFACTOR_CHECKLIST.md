@@ -13,6 +13,9 @@ should read it first and continue from **Next safe operation**.
 | Read-only reference app | `D:\Development\POD-backups\20261211-171418-pre-phase7-modular\reference-app\` |
 | Baseline tag | `phase-7-baseline` → `f4a0ddb` |
 | Audit | `docs/PHASE7_AUDIT.md` |
+| Final report | `docs/REFACTOR_REPORT.md` |
+| Validated standalone export (of `9a370f0`) | `D:\Development\POD-backups\20261212-phase7-standalone-export\` |
+| Test evidence: logs, screenshots, measurements, check scripts | `D:\Development\POD-backups\20261212-phase7-evidence\` |
 
 ## How to verify a batch (Windows PowerShell)
 
@@ -209,7 +212,7 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
       runtime files; no name lost against the reference `book.js` (347 top-level names there, 263 now). Committed with
       `docs/BACKEND_INTEGRATION.md` and `docs/AUDIO_ENGINE.md`.
 
-### Batch G: documentation, final regression, standalone export, handover: IN PROGRESS
+### Batch G: documentation, final regression, standalone export, handover: DONE
 
 - [x] test evidence preserved outside the repository: `D:\Development\POD-backups\20261212-phase7-evidence\logs\` (the full
       verification log of every batch; the local user-profile path redacted).
@@ -219,32 +222,40 @@ mutual dependencies; splitting it needs a shared world-state object, which is a 
 - [x] developer guides committed (`f394aef`): `START_HERE`, `ARCHITECTURE`, `CODEBASE_MAP`, `EDITING_GUIDE`,
       `GAME_ENGINE`, `ONBOARDING`, `TESTING`; `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md` (D-034), `PROGRESS.md`. Every
       file path the docs mention was checked to exist; every line count in `CODEBASE_MAP` matches its file.
-- [x] `PERFORMANCE` (full-speed and 4× slowdown tables) and the `REFACTOR_REPORT` draft committed with this update.
-      The report's export, HTTP, screenshot, integrity and launch sections are filled after the export.
-- [ ] standalone export outside the repository, reproducibility check, full verification over HTTP, evidence screenshots
-- [ ] integrity checks and the final report
+- [x] `PERFORMANCE` (full-speed and 4× slowdown tables) and the `REFACTOR_REPORT` draft committed (`9a370f0`).
+- [x] standalone export of `9a370f0`: `D:\Development\POD-backups\20261212-phase7-standalone-export\` (128 runtime
+      files, 2,572 KB). A second export gave the same 128 SHA-256 hashes. Served over HTTP: the root redirects to the
+      prototype; docs, tools, tests, contracts, `.git` and traversal paths answer 404.
+- [x] full verification of the export over HTTP: unit 190/190, map-flow 51/51, motion 33/33 (WebKit ran), roleplay
+      32/32, roleplay-audio 54/54, no page errors; equivalence 48/49. The difference (`map-done3-day-1366`, lesson 6's
+      plaque left or right) is the nameplate solver's load-to-load variation over HTTP, shown by the reference
+      compared with itself over HTTP (3 of 5 runs differ) and by 8 probe loads per copy. The export folder compared
+      over `file://`: 49/49 identical, no second captures. Logs in the evidence folder (`logs\batch-g-*`).
+- [x] evidence screenshots: nine key screens, reference and export, over `file://` and over HTTP: 8 of 9 pairs
+      pixel-identical in both (the roleplay scene animates on its own clock). No request left the page's origin, also
+      with the live-weather switch on; no page errors. A load measurement over HTTP (request counts) is in
+      `performance\`.
+- [x] integrity checks (`scripts\integrity.mjs` in the evidence folder): all passed. Final report written; Batch G
+      committed.
 
 ## Blockers and open items
 
-- WebKit does not launch reliably on this machine (exit 0xC0E90002 in earlier runs; it launched in the Batch D step 2
-  run). When it does not launch, iPhone-class coverage is reported as SKIPPED, not passed. A reinstall needs the
-  owner's approval.
+- WebKit did not launch in the early runs (exit 0xC0E90002); it launched in every run from Batch D step 2 on,
+  including the final run over HTTP. When it does not launch, iPhone-class coverage is reported as SKIPPED, not
+  passed. A reinstall needs the owner's approval.
 - Roleplay snapshots are compared after removing per-frame transforms, and re-captured when a capture caught a blink.
   A frozen, seeded clock would let them be compared exactly (not in Phase 7 scope: it would change the engine).
 - The nameplate re-solve after a resize is not deterministic in the reference either (see the resize note, Batch C).
+  Over HTTP the solver also varies from load to load (`map-done3-day-1366`, lesson 6 left or right; the reference
+  compared with itself over HTTP differed in 3 of 5 runs). Over `file://` both copies are stable. Not fixed: it would
+  change behaviour.
 
 ## Next safe operation
 
-Batches A–F are committed. Batch G remains. No extraction script is left to run: do not rerun any script in
-`tools/phase7/` (each one stops with "anchor … found 0 times" if it was already applied).
+Phase 7 is complete: Batches A–G are committed on the local branch, nothing was merged, pushed or deployed. No
+extraction script is left to run: do not rerun any script in `tools/phase7/` (each one stops with "anchor … found
+0 times" if it was already applied).
 
-1. Done: contract tests and line endings (`c538ec9`).
-2. Done: performance measured and written up in `docs/PERFORMANCE.md`.
-3. Done: developer guides and the project docs (`f394aef`); `PERFORMANCE` and the report draft committed after it.
-4. **Standalone export** from a clean tree to a new folder outside the repository
-   (`D:\Development\POD-backups\20261212-phase7-standalone-export\`), a second export to compare hashes, then the
-   full suite against the export served over HTTP (`tools/serve.mjs --root <export>`,
-   `POD_APP=http://127.0.0.1:8080/mockups/concept-a-book-dragon-opus/index.html`).
-5. **Integrity checks:** the original checkout and `main` unchanged, `design/mockups/shared/` unchanged since
-   `phase-7-baseline`, the reference copy matches its manifest, no secrets in the branch, nothing pushed.
-6. Record the results in `docs/REFACTOR_REPORT.md` and this file, and commit.
+The next step is the owner's: review the branch and decide on D-034 (`docs/REFACTOR_REPORT.md`, sections 14–16,
+has the launch, review, merge and rollback instructions). Until that decision, do not change the branch. After an
+accepted merge, make a new reference copy from the merged commit before the next refactor (`docs/TESTING.md`).
