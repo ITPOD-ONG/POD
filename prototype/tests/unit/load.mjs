@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Absolute path of the prototype folder (concept-a-book-dragon-opus). */
+/** Absolute path of the prototype folder (prototype/). */
 export const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Reads a prototype file as UTF-8 text (path relative to the prototype folder). */

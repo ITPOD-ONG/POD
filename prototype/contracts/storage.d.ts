@@ -1,6 +1,6 @@
 /**
  * POD Design Lab · Opus prototype · browser storage contract. Types only: no page loads this file, the standalone export
- * never copies it, and the Next.js app does not compile it (the root tsconfig.json excludes design/mockups).
+ * never copies it, and the Next.js app does not compile it (the root tsconfig.json excludes prototype/).
  *
  * The prototype stores exactly five values in localStorage; config/storage.js lists their keys. Everything else (lesson
  * progress, XP, streak, treasures, the bridge, Podi's growth, the learner's name and avatar) lives in memory only and

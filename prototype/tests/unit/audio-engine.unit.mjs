@@ -25,7 +25,7 @@ function loadAudio({ saved = {}, hidden = false, denied = false } = {}) {
   const ctx = { console, localStorage, document, addEventListener: (t, fn) => { page[t] = fn; } };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(source('audio.js'), ctx, { filename: 'audio.js' });
+  vm.runInContext(source('engines/audio.js'), ctx, { filename: 'engines/audio.js' });
   return { A: ctx.PODAUDIO, store, writes, page, document };
 }
 const { A } = loadAudio();

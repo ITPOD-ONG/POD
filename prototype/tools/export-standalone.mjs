@@ -2,19 +2,20 @@
 /**
  * Standalone export of the Opus prototype (Concept A · Living Picture-Book Dragon · Opus).
  *
- * Copies the allowlisted runtime files (export-allowlist.mjs) from a `design/` folder into a self-contained
- * static folder that runs from file:// or from any static web server. The Design Lab layout is kept, so no
- * file is rewritten: every exported runtime file is byte-identical to its source. A root index.html
- * redirects to the prototype.
+ * Copies the allowlisted runtime files (export-allowlist.mjs) from the prototype folder into a self-contained
+ * static folder that runs from file:// or from any static web server. The prototype's layout is kept, so no
+ * file is rewritten: every exported runtime file is byte-identical to its source, and the export's index.html is
+ * the prototype itself.
  *
  * Usage (from the repository root, Windows or macOS):
- *   node design/mockups/concept-a-book-dragon-opus/tools/export-standalone.mjs --out <folder> [options]
+ *   node prototype/tools/export-standalone.mjs --out <folder> [options]
  *
  * Options:
  *   --out <dir>        Export folder (required). Must be outside the repository.
- *   --source <dir>     The design/ folder to read. Default: the design/ folder this tool lives in.
- *   --query <string>   Query string the root page opens with, e.g. "world=ro0&lang=ro". Default: none
- *                      (the prototype starts on its world-selection screen, in Hungarian).
+ *   --source <dir>     The prototype folder to read. Default: this repository's prototype/ folder.
+ *   --query <string>   Also write start.html, which opens the prototype with this query string, e.g.
+ *                      "world=ro0&lang=ro". Default: none (index.html starts on the world-selection screen,
+ *                      in Hungarian).
  *   --force            Replace an existing export. Refused unless the folder holds only a previous export.
  *   --readonly         Mark the exported files read-only (immutable reference copies).
  *   --dry-run          Build and validate in a temporary folder only; write nothing to --out.
@@ -34,10 +35,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const TOOL_VERSION = 1;
+const TOOL_VERSION = 2;   // v2: prototype/ layout (Phase 7.1); v1 exported the Design Lab layout
 const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_SOURCE = path.resolve(TOOL_DIR, '..', '..', '..');   // design/
+const DEFAULT_SOURCE = path.resolve(TOOL_DIR, '..');   // prototype/
 const MANIFEST_NAME = 'EXPORT-MANIFEST.json';
+const START_PAGE = 'start.html';   // only with --query
 
 const FORBIDDEN = [
   ['email address', /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(?:com|net|org|ro|hu|io)\b/g],
@@ -138,7 +140,7 @@ function validate(stage, files, allow) {
     }
   }
   if (!set.has(allow.entry)) problems.push(`entry page is not in the allowlist: ${allow.entry}`);
-  const stray = walk(stage).filter(rel => !set.has(rel) && rel !== 'index.html' && rel !== MANIFEST_NAME);
+  const stray = walk(stage).filter(rel => !set.has(rel) && rel !== START_PAGE && rel !== MANIFEST_NAME);
   for (const rel of stray) problems.push(`file outside the allowlist: ${rel}`);
   return problems;
 }
@@ -180,7 +182,7 @@ function assertReplaceable(out, force) {
   if (!fs.existsSync(manifestPath)) fail(`${out} is not empty and is not a previous export (no ${MANIFEST_NAME}); refusing to touch it`);
   if (!force) fail(`${out} already holds an export; pass --force to replace it`);
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const known = new Set([...Object.keys(manifest.files || {}), 'index.html', MANIFEST_NAME]);
+  const known = new Set([...Object.keys(manifest.files || {}), 'index.html', START_PAGE, MANIFEST_NAME]);
   const stray = walk(out).filter(rel => !known.has(rel));
   if (stray.length) fail(`${out} contains files that are not part of the previous export; refusing to replace it:\n  ${stray.join('\n  ')}`);
 }
@@ -201,7 +203,7 @@ function makeWritable(p) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (!fs.existsSync(path.join(opts.source, 'mockups'))) fail(`not a design/ folder: ${opts.source}`);
+  if (!fs.existsSync(path.join(opts.source, 'index.html')) || !fs.existsSync(path.join(opts.source, 'shared', 'core.js'))) fail(`not a prototype folder (index.html and shared/core.js expected): ${opts.source}`);
   const allow = (await import(pathToFileURL(path.join(TOOL_DIR, 'export-allowlist.mjs')).href)).default;
 
   const repo = repoRootOf(opts.source);
@@ -226,7 +228,7 @@ async function main() {
       fs.writeFileSync(dest, buf);
       manifest.files[rel] = { bytes: buf.length, sha256: sha256(buf) };
     }
-    fs.writeFileSync(path.join(stage, 'index.html'), redirectPage(allow.entry, opts.query));
+    if (opts.query) fs.writeFileSync(path.join(stage, START_PAGE), redirectPage(allow.entry, opts.query));
 
     const problems = validate(stage, files, allow);
     if (problems.length) fail(`validation problems:\n  ${problems.join('\n  ')}`);

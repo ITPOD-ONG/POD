@@ -3,7 +3,7 @@
  *
  *   POD_APP           URL of the prototype's index.html (file:// or http://). Default: the index.html of this
  *                     working copy. Point it at a standalone export to test that export instead, e.g.
- *                     file:///<export folder>/mockups/concept-a-book-dragon-opus/index.html
+ *                     file:///<export folder>/index.html
  *   POD_REF_APP       Second URL for the A/B equivalence suite (the reference copy). No default.
  *   POD_NODE_MODULES  A node_modules folder that contains @playwright/test, for checkouts without their own
  *                     install (for example a Git worktree). Default: normal Node resolution from this folder.

@@ -38,13 +38,16 @@ the Phase 7 worktree are only read; every runtime change is compared with the ba
       ran), roleplay 32, roleplay-audio 54, 0 page errors (`logs\batch-a-prototype-baseline.txt` in the evidence folder).
 - [x] Archive copies made and cross-checked against the backup (design lab, reviews, reference, prompt, scripts, export).
 
-## Batch B: runtime relocation
+## Batch B: runtime relocation (done)
 
-- [ ] `design/mockups/concept-a-book-dragon-opus/` → `prototype/`, `design/mockups/shared/` → `prototype/shared/`,
+- [x] `design/mockups/concept-a-book-dragon-opus/` → `prototype/`, `design/mockups/shared/` → `prototype/shared/`,
       brand files → `prototype/assets/brand/`, the six engine scripts → `prototype/engines/`
-      (script `p71-batch-b.mjs` in the evidence folder).
-- [ ] Verify: unit tests, the 49-scenario equivalence check against the baseline, the four browser suites, export dry run.
-- [ ] Commit.
+      (script `p71-batch-b.mjs` in the evidence folder; 59 edits in 14 files; the empty `design/` folders removed).
+      `index.html` gains `<html data-brand="assets/brand/">`, the shared core's own setting for the logo folder.
+- [x] Verify: unit 190/190; equivalence 49 of 49 the same against the baseline (the logo folder mapped on all 49, every
+      logo loaded); map-flow 51, motion 33 (WebKit ran), roleplay 32, roleplay-audio 54, 0 page errors; export
+      validation 128 files; Next.js lint and typecheck pass (logs `batch-b-*` in the evidence folder).
+- [x] Commit.
 
 ## Batch C: assets and styles
 

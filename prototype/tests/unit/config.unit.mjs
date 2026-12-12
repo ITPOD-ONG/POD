@@ -125,8 +125,8 @@ test('keys owned by the audio and roleplay engines match the registry', () => {
     assert.ok(m, `${name} not found in ${file}`);
     return m[1];
   };
-  assert.equal(literal('audio.js', 'SETTINGS_KEY'), STORE.AUDIO_SETTINGS_KEY);
-  assert.equal(literal('audio.js', 'OPTIN_KEY'), STORE.AUDIO_OPTIN_KEY);
+  assert.equal(literal('engines/audio.js', 'SETTINGS_KEY'), STORE.AUDIO_SETTINGS_KEY);
+  assert.equal(literal('engines/audio.js', 'OPTIN_KEY'), STORE.AUDIO_OPTIN_KEY);
   assert.equal(literal('roleplay/rp-store.js', 'STORE_KEY'), STORE.ROLEPLAY_KEY);
 });
 

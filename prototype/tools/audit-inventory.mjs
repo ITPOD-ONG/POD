@@ -4,7 +4,7 @@
  * Prints Markdown tables (sizes, line density, globals, listeners, timers, loops, storage keys, CSS cost signals),
  * used for the architecture audit and to compare the codebase before and after a refactoring batch.
  *
- *   node design/mockups/concept-a-book-dragon-opus/tools/audit-inventory.mjs [--json]
+ *   node prototype/tools/audit-inventory.mjs [--json]
  *
  * Counts are lexical (regular expressions over the source), so treat them as indicators, not exact call counts.
  */
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SHARED = path.resolve(APP, '..', 'shared');
+const SHARED = path.join(APP, 'shared');
 const asJson = process.argv.includes('--json');
 
 /** Runtime files in index.html load order (CSS first), then anything else under the app folder. */

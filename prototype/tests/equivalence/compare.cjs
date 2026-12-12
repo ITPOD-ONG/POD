@@ -14,8 +14,9 @@
  *   1. markup    #app and #pod-overlay innerHTML, html/body classes, document language, scroll position
  *   2. geometry  rounded bounding boxes of checkpoints, plaques, number badges, chests, reactions, HUD, dock, marker
  *   3. pixels    a viewport screenshot with CSS animations frozen (Playwright `animations: 'disabled'`)
- * A scenario passes only if all three match exactly. The only normalization is listed in VOLATILE below; each entry
- * names the time-driven attribute it removes and why. When markup and geometry match but pixels do not, both sides
+ * A scenario passes only if all three match exactly. The only normalizations are VOLATILE (time-driven roleplay
+ * attributes, each entry says why) and RELOCATION (the folder of the logo, when the two copies use different folder
+ * layouts), both below. Every logo must also have loaded on both sides. When markup and geometry match but pixels do not, both sides
  * are captured again (PIXEL_RETRIES): a pass on a later attempt is printed with the first attempt's numbers. In a
  * roleplay scene, a capture that caught a rig mid-blink is taken again the same way (BLINK_RETRIES).
  * Exit code 1 on any difference.
@@ -50,6 +51,17 @@ const VOLATILE = [
 /** Extra captures allowed when only pixels differ (markup and geometry identical). See the comment in the main loop.
  *  POD_EQ_PIXEL_RETRIES=0 turns retries off, to measure how noisy a scenario really is. */
 const PIXEL_RETRIES = process.env.POD_EQ_PIXEL_RETRIES != null ? +process.env.POD_EQ_PIXEL_RETRIES : 2;
+/**
+ * RELOCATION (Phase 7.1). The logo is the one relative URL the page writes into its markup: the shared core builds it
+ * from <html data-brand>, or without that attribute from its default "../../assets/brand/" (the Design Lab layout).
+ * The consolidated prototype (prototype/index.html) sets data-brand="assets/brand/", so a reference copy in the Design
+ * Lab layout names the same files through another folder. When the two copies' logos come from different folders, the
+ * candidate's folder is written as the reference's before the markup is compared, and the result line says so. Nothing
+ * else is rewritten. Each logo must have loaded on its side, and the pixels are still compared.
+ */
+const brandFolder = snap => { const b = (snap.brand || [])[0]; return b ? b.src.replace(/[^/]*$/, '') : null; };
+const relocation = (A, B) => { const from = brandFolder(B.snap), to = brandFolder(A.snap); return from && to && from !== to ? { from, to } : null; };
+const relocate = (html, r) => (html == null || !r ? html : html.split(`src="${r.from}`).join(`src="${r.to}`));
 const normalize = (html, scenario) => (html == null ? null : scenario.volatile ? VOLATILE.reduce((s, v) => s.replace(v.re, v.to), html) : html);
 /**
  * Blinks: every roleplay rig closes its eyes for 120 ms at random moments (roleplay/rp-rig.js, `blinkAt`), so a
@@ -88,7 +100,8 @@ async function capture(browser, base, sc) {
     for (const s of sels) boxes[s] = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 2) / 2).join(','); });
     return { app: (document.getElementById('app') || {}).innerHTML || null, overlay: ov && !ov.hidden ? ov.innerHTML : null, boxes,
       htmlClass: document.documentElement.className, bodyClass: document.body.className, lang: document.documentElement.lang,
-      scroll: [Math.round(scrollX), Math.round(scrollY)], docH: document.documentElement.scrollHeight };
+      scroll: [Math.round(scrollX), Math.round(scrollY)], docH: document.documentElement.scrollHeight,
+      brand: [...document.querySelectorAll('img.brand-icon, img.brand-logo')].map(i => ({ src: i.getAttribute('src'), loaded: i.complete && i.naturalWidth > 0 })) };
   }, GEOMETRY);
   const png = pixels && !sc.noPixels ? await page.screenshot({ animations: 'disabled', caret: 'hide' }) : null;
   await ctx.close();
@@ -128,7 +141,7 @@ async function pixelDiff(browser, a, b) {
   let failed = 0;
   for (const sc of list) {
     let A = await capture(browser, ref, sc), B = await capture(browser, cand, sc), blinkNote = '';
-    const blinked = () => sc.volatile && ['app', 'overlay'].some(k => blinkOnly(normalize(A.snap[k], sc), normalize(B.snap[k], sc)));
+    const blinked = () => sc.volatile && ['app', 'overlay'].some(k => blinkOnly(normalize(A.snap[k], sc), normalize(relocate(B.snap[k], relocation(A, B)), sc)));
     for (let attempt = 1; attempt <= BLINK_RETRIES && blinked(); attempt++) {
       A = await capture(browser, ref, sc); B = await capture(browser, cand, sc);
       blinkNote = `, eyes matched on attempt ${attempt + 1} (an earlier capture caught a blink)`;
@@ -136,8 +149,15 @@ async function pixelDiff(browser, a, b) {
     const problems = [];
     if (A.errors.length) problems.push('reference page errors: ' + A.errors.join(' | '));
     if (B.errors.length) problems.push('candidate page errors: ' + B.errors.join(' | '));
+    const moved = relocation(A, B);
+    for (const [side, S] of [['reference', A], ['candidate', B]]) {
+      const missing = (S.snap.brand || []).filter(b => !b.loaded).map(b => b.src);
+      if (missing.length) problems.push(`${side} logo did not load: ${missing.join(', ')}`);
+    }
+    const logoNames = S => JSON.stringify((S.snap.brand || []).map(b => b.src.replace(/^.*\//, '')));
+    if (logoNames(A) !== logoNames(B)) problems.push(`logos: ${logoNames(A)} vs ${logoNames(B)}`);
     for (const k of ['app', 'overlay']) {
-      const a = normalize(A.snap[k], sc), b = normalize(B.snap[k], sc);
+      const a = normalize(A.snap[k], sc), b = normalize(relocate(B.snap[k], moved), sc);
       if (a !== b) { const d = firstDiff(a || '', b || ''); problems.push(`${k} markup differs at char ${d.at}\n      ref : …${d.ref}…\n      cand: …${d.cand}…`); }
     }
     for (const k of ['htmlClass', 'bodyClass', 'lang', 'scroll', 'docH']) if (JSON.stringify(A.snap[k]) !== JSON.stringify(B.snap[k])) problems.push(`${k}: ${JSON.stringify(A.snap[k])} vs ${JSON.stringify(B.snap[k])}`);
@@ -165,7 +185,7 @@ async function pixelDiff(browser, a, b) {
     }
     const markupLen = (A.snap.app || '').length + (A.snap.overlay || '').length;
     if (problems.length) { failed++; console.log(`DIFF ${sc.name}\n  - ${problems.join('\n  - ')}`); }
-    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}${blinkNote}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? (note || ', pixels identical') : ''})`);
+    else console.log(`SAME ${sc.name}  (markup ${markupLen} chars${sc.volatile ? ', roleplay rig motion normalized' : ''}${moved ? `, logo folder ${moved.from} read as ${moved.to}` : ''}${blinkNote}, ${Object.values(A.snap.boxes).reduce((n, b) => n + b.length, 0)} boxes${px ? (note || ', pixels identical') : ''})`);
   }
   await browser.close();
   console.log(`SUMMARY equivalence: ${list.length - failed} same, ${failed} different (of ${list.length} scenarios)`);

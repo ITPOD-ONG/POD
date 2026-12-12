@@ -55,7 +55,7 @@ test('audio.d.ts describes window.PODAUDIO', () => {
   const ctx = { console, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: { hidden: false, addEventListener() {} }, addEventListener() {} };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(source('audio.js'), ctx, { filename: 'audio.js' });
+  vm.runInContext(source('engines/audio.js'), ctx, { filename: 'engines/audio.js' });
   agrees('PodAudio', members('audio.d.ts', 'PodAudio'), Object.getOwnPropertyNames(ctx.PODAUDIO));
   agrees('Soundscape', members('audio.d.ts', 'Soundscape'), Object.keys(ctx.PODAUDIO.soundscape({})));
   agrees('AudioStats', members('audio.d.ts', 'AudioStats'), Object.keys(ctx.PODAUDIO.stats()));

@@ -4,10 +4,9 @@
  * No dependencies. Listens on 127.0.0.1 only, serves files read-only and never lists folders.
  *
  * Usage (from the repository root):
- *   node design/mockups/concept-a-book-dragon-opus/tools/serve.mjs [--root <folder>] [--port 8080]
+ *   node prototype/tools/serve.mjs [--root <folder>] [--port 8080]
  *
- * --root defaults to the design/ folder, so the prototype is at
- *   http://127.0.0.1:8080/mockups/concept-a-book-dragon-opus/index.html
+ * --root defaults to the prototype folder, so the prototype is at http://127.0.0.1:8080/
  * For an export, pass its folder and open http://127.0.0.1:8080/
  */
 import fs from 'node:fs';
@@ -18,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const arg = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : fallback; };
-const root = path.resolve(arg('--root', path.resolve(TOOL_DIR, '..', '..', '..')));
+const root = path.resolve(arg('--root', path.resolve(TOOL_DIR, '..')));
 const port = Number(arg('--port', 8080));
 
 const TYPES = {
