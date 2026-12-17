@@ -9,6 +9,7 @@ import {
   ContentValidationError,
   type TemplateSources,
 } from '../src/validators/content.validator.ts';
+import { permissiveEdits } from './contentFixtures.ts';
 import { testPool } from './helpers.ts';
 
 // The real schema (sql/) and the real content files, imported into a private schema of pod_test.
@@ -72,6 +73,23 @@ describe('content import', () => {
        JOIN accepted_answers a ON a.exercise_id = e.id AND a.is_primary`,
     );
     expect(rows).toEqual([{ xp: 100, bridge: 1, region: 'ro_zero_village', text: 'Bună ziua' }]);
+  });
+
+  it('stores files the former importer accepted, including repeated sequence numbers and IDs', async () => {
+    const report = await service.import(
+      { ...sources, ...permissiveEdits(sources) },
+      worldStructure,
+    );
+    expect(report.warnings).toHaveLength(1);
+    const { rows } = await pool.query<{ key: string; position: number }>(
+      `SELECT e.key, ev.position FROM exercise_vocabulary ev JOIN exercises e ON e.id = ev.exercise_id
+       ORDER BY e.sequence_no, e.sort_order, ev.position`,
+    );
+    expect(rows).toEqual([
+      { key: 'example_exercise_greeting_choice_001', position: 0 },
+      { key: 'example_exercise_greeting_choice_001', position: 1 },
+      { key: 'example_exercise_greeting_typed_002', position: 0 },
+    ]);
   });
 
   it('removes content that left the files', async () => {

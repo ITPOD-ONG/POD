@@ -276,6 +276,7 @@ export class ContentImportService {
         reviewerHu: row.reviewer_hu,
         isExample: row.is_example,
         notes: row.notes,
+        sortOrder: row.sortOrder,
       })),
       client,
     );

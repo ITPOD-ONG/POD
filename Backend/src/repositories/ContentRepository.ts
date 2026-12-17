@@ -148,6 +148,7 @@ export type ExerciseRecord = {
   reviewerHu: string;
   isExample: boolean;
   notes: string;
+  sortOrder: number;
 };
 export type ExerciseOptionRecord = {
   id: string;
@@ -472,19 +473,20 @@ export class ContentRepository {
          instruction_hu, prompt_ro, prompt_hu, evaluation_rule, accepted_answer_group_key, max_attempts,
          audio_asset_id, image_asset_key, feedback_correct_ro, feedback_correct_hu, feedback_incorrect_ro,
          feedback_incorrect_hu, difficulty, case_sensitive, punctuation_handling, review_status, reviewer_ro,
-         reviewer_hu, is_example, notes)
+         reviewer_hu, is_example, notes, sort_order)
        SELECT r."id", r."key", r."contentVersion", r."lessonId", r."sequenceNo", r."exerciseType", r."instructionRo",
          r."instructionHu", r."promptRo", r."promptHu", r."evaluationRule", r."acceptedAnswerGroupKey",
          r."maxAttempts", r."audioAssetId", r."imageAssetKey", r."feedbackCorrectRo", r."feedbackCorrectHu",
          r."feedbackIncorrectRo", r."feedbackIncorrectHu", r."difficulty", r."caseSensitive",
-         r."punctuationHandling", r."reviewStatus", r."reviewerRo", r."reviewerHu", r."isExample", r."notes"
+         r."punctuationHandling", r."reviewStatus", r."reviewerRo", r."reviewerHu", r."isExample", r."notes",
+         r."sortOrder"
        FROM jsonb_to_recordset($1::jsonb) AS r("id" uuid, "key" text, "contentVersion" text, "lessonId" uuid,
          "sequenceNo" int, "exerciseType" text, "instructionRo" text, "instructionHu" text, "promptRo" text,
          "promptHu" text, "evaluationRule" text, "acceptedAnswerGroupKey" text, "maxAttempts" int,
          "audioAssetId" uuid, "imageAssetKey" text, "feedbackCorrectRo" text, "feedbackCorrectHu" text,
          "feedbackIncorrectRo" text, "feedbackIncorrectHu" text, "difficulty" text, "caseSensitive" boolean,
          "punctuationHandling" text, "reviewStatus" text, "reviewerRo" text, "reviewerHu" text,
-         "isExample" boolean, "notes" text)
+         "isExample" boolean, "notes" text, "sortOrder" int)
        ON CONFLICT (key) DO UPDATE SET
          content_version = EXCLUDED.content_version, lesson_id = EXCLUDED.lesson_id,
          sequence_no = EXCLUDED.sequence_no, exercise_type = EXCLUDED.exercise_type,
@@ -497,7 +499,8 @@ export class ContentRepository {
          feedback_incorrect_hu = EXCLUDED.feedback_incorrect_hu, difficulty = EXCLUDED.difficulty,
          case_sensitive = EXCLUDED.case_sensitive, punctuation_handling = EXCLUDED.punctuation_handling,
          review_status = EXCLUDED.review_status, reviewer_ro = EXCLUDED.reviewer_ro,
-         reviewer_hu = EXCLUDED.reviewer_hu, is_example = EXCLUDED.is_example, notes = EXCLUDED.notes`,
+         reviewer_hu = EXCLUDED.reviewer_hu, is_example = EXCLUDED.is_example, notes = EXCLUDED.notes,
+         sort_order = EXCLUDED.sort_order`,
       [json(records)],
     );
   }

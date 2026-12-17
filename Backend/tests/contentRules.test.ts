@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readContentSources } from '../scripts/import-content.ts';
+import { permissiveEdits } from './contentFixtures.ts';
 import { ContentImportService } from '../src/services/ContentImportService.ts';
 import {
   ContentValidationError,
@@ -185,6 +186,52 @@ describe('content validation', () => {
     );
     expect(issues).toContain(
       'lesson placement example_lesson_greetings_001: region school_start is not in world ro_zero',
+    );
+  });
+});
+
+describe('equivalence with the former importer', () => {
+  it('accepts what it accepted: repeated sequence numbers and IDs, malformed ignored cells, blank side text', () => {
+    const edits = permissiveEdits(sources);
+    expect(edits.lessons).not.toBe(sources.lessons);
+    const { bundle, warnings } = validate(edits);
+    expect(warnings).toEqual([
+      'lessons.csv row 2: estimated_minutes "six" is malformed; stored empty',
+    ]);
+    expect(bundle.lessons[0]?.estimated_minutes).toBeNull();
+    expect(bundle.lessons.map(({ sequence_no }) => sequence_no)).toEqual([1, 1]);
+    expect(bundle.lessons[1]?.title_ro).toBe('  ');
+    expect(bundle.exercises.map(({ sequence_no, sortOrder }) => [sequence_no, sortOrder])).toEqual([
+      [1, 0],
+      [1, 1],
+    ]);
+    expect(bundle.exercises[0]?.vocabularyKeys).toEqual([
+      'example_vocab_buna_ziua_001',
+      'example_vocab_buna_ziua_001',
+    ]);
+  });
+
+  it('rejects what it rejected: a blank development lesson title and a blank hint', () => {
+    const lessons = sources.lessons.replace('Saluturi de bază,', '   ,');
+    expect(issuesOf(() => validate({ lessons }))).toEqual([
+      'lesson example_lesson_greetings_001: the development lesson needs a title and summary in both languages',
+    ]);
+    const conversation_steps = sources.conversation_steps.replace(
+      'Formula este folosită după o mulțumire.,A kifejezést köszönet után használjuk.',
+      ' , ',
+    );
+    expect(issuesOf(() => validate({ conversation_steps }))).toEqual([
+      'conversation example_conversation_waiter_001: Step example_step_waiter_retry_004 hint cannot be blank',
+    ]);
+  });
+
+  it('still rejects a malformed value in a column the former importer checked', () => {
+    const exercises = sources.exercises.replace(
+      'example_lesson_greetings_001,2,typed_answer',
+      'example_lesson_greetings_001,two,typed_answer',
+    );
+    expect(issuesOf(() => validate({ exercises }))[0]).toMatch(
+      /^exercises\.csv row 3: sequence_no:/,
     );
   });
 });

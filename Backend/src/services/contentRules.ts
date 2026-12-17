@@ -33,6 +33,8 @@ export type BundleExercise = ExerciseRow &
     vocabularyKeys: readonly string[];
     caseSensitive: boolean;
     punctuation: Punctuation;
+    /** CSV row order: breaks sequence_no ties as the former stable sort did. */
+    sortOrder: number;
   }>;
 
 export type BundleConversation = ConversationRow &
@@ -243,13 +245,6 @@ export function buildContentBundle(rows: TemplateRows, structure: WorldStructure
     visited.add(lessonId);
   };
   for (const lessonId of lessons.keys()) visit(lessonId);
-  // content/templates/README.md: sequence_no is unique inside a level.
-  for (const [key, group] of groupBy(
-    rows.lessons.filter((row) => row.level_id !== null && row.sequence_no !== null),
-    (row) => `${row.level_id ?? ''} ${String(row.sequence_no)}`,
-  )) {
-    if (group.length > 1) issue(`lessons: sequence_no repeats inside level (${key})`);
-  }
 
   // Vocabulary.
   for (const row of rows.vocabulary) {
@@ -264,7 +259,7 @@ export function buildContentBundle(rows: TemplateRows, structure: WorldStructure
 
   // Exercises.
   const exerciseBundles: BundleExercise[] = [];
-  for (const row of rows.exercises) {
+  for (const [sortOrder, row] of rows.exercises.entries()) {
     const label = `exercise ${row.exercise_id}`;
     const type = row.exercise_type;
     if (!lessons.has(row.lesson_id)) issue(`${label}: missing lesson`);
@@ -321,13 +316,8 @@ export function buildContentBundle(rows: TemplateRows, structure: WorldStructure
         : correct.map((key) => ({ side: type === 'matching' ? 'right' : 'choice', key })),
       vocabularyKeys,
       ...answerPolicy(row),
+      sortOrder,
     });
-  }
-  for (const [key, group] of groupBy(
-    rows.exercises,
-    (row) => `${row.lesson_id} ${String(row.sequence_no)}`,
-  )) {
-    if (group.length > 1) issue(`exercises: sequence_no repeats inside lesson (${key})`);
   }
 
   // Accepted answers.
@@ -511,6 +501,19 @@ export function buildContentBundle(rows: TemplateRows, structure: WorldStructure
       'development lesson and its answers must be explicitly illustrative',
     ]);
   }
+  // LessonSchema applied to the development lesson only: its title and summary need real text.
+  if (
+    [
+      developmentLesson.title_ro,
+      developmentLesson.title_hu,
+      developmentLesson.summary_ro,
+      developmentLesson.summary_hu,
+    ].some(blank)
+  ) {
+    throw new ContentValidationError([
+      `lesson ${developmentLesson.lesson_id}: the development lesson needs a title and summary in both languages`,
+    ]);
+  }
   if (
     !structure.lessonPlacements.some(
       (placement) => placement.lessonKey === developmentLesson.lesson_id,
@@ -644,6 +647,10 @@ function conversationShapeIssues(
     const id = step.conversation_step_id;
     if (blank(step.text_ro) || blank(step.text_hu))
       problems.push(`Step ${id} text cannot be blank`);
+    // A Romanian grammar note makes a bilingual hint, which needs real text in both languages.
+    if (step.grammar_note_ro && (blank(step.grammar_note_ro) || blank(step.grammar_note_hu))) {
+      problems.push(`Step ${id} hint cannot be blank`);
+    }
     if (step.step_type !== 'choice' && step.step_type !== 'completion' && !step.next_step_id) {
       problems.push(`Step ${id} needs a next step`);
     }

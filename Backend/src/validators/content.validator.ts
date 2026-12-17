@@ -64,12 +64,12 @@ export const LessonRowSchema = z.object({
   lesson_id: contentKey,
   ...common,
   track_id: contentKey,
-  level_id: blankOr(contentKey),
+  level_id: blankOr(z.string()),
   sequence_no: blankOr(positiveInt),
-  title_ro: text,
-  title_hu: text,
-  summary_ro: text,
-  summary_hu: text,
+  title_ro: required,
+  title_hu: required,
+  summary_ro: required,
+  summary_hu: required,
   estimated_minutes: blankOr(positiveInt),
   prerequisite_lesson_ids: z.string(),
   hero_asset_id: free,
@@ -225,7 +225,7 @@ export const AudioRowSchema = z.object({
   pronunciation_notes: free,
   recording_take: blankOr(positiveInt),
   source_filename: free,
-  delivery_filename: text,
+  delivery_filename: required,
   audio_format: free,
   sample_rate_hz: blankOr(positiveInt),
   channels: blankOr(positiveInt),
@@ -248,6 +248,28 @@ export const ROW_SCHEMAS = {
   conversation_steps: ConversationStepRowSchema,
   audio_recording_manifest: AudioRowSchema,
 } as const;
+
+/**
+ * Typed optional columns the former importer ignored entirely. A malformed value there does not reject the file, as
+ * before: it is reported as a warning and stored empty.
+ */
+export const LENIENT_COLUMNS: Readonly<Record<TemplateName, readonly string[]>> = {
+  lessons: ['sequence_no', 'estimated_minutes'],
+  vocabulary: ['sequence_no'],
+  exercises: ['max_attempts'],
+  accepted_answers: ['reviewed_at'],
+  conversations: ['estimated_minutes'],
+  conversation_steps: ['sequence_no'],
+  audio_recording_manifest: [
+    'script_revision',
+    'recording_take',
+    'sample_rate_hz',
+    'channels',
+    'duration_seconds',
+    'checksum_sha256',
+    'reviewed_at',
+  ],
+};
 
 export type TemplateRows = { [K in TemplateName]: z.output<(typeof ROW_SCHEMAS)[K]>[] };
 export type LessonRow = TemplateRows['lessons'][number];
@@ -321,7 +343,8 @@ export type ParsedTemplates = { rows: TemplateRows; warnings: string[] };
 
 /**
  * Parses and validates every template. Columns a template does not define are reported as warnings and ignored, as
- * the former importer ignored them; a missing required column or an invalid value is an error.
+ * the former importer ignored them. A malformed value in a LENIENT_COLUMNS column is a warning; any other missing
+ * required column or invalid value is an error.
  */
 export function parseTemplates(sources: TemplateSources): ParsedTemplates {
   const issues: string[] = [];
@@ -344,15 +367,28 @@ export function parseTemplates(sources: TemplateSources): ParsedTemplates {
     const known = new Set(Object.keys(schema.shape));
     const unknown = Object.keys(records[0] ?? {}).filter((column) => !known.has(column));
     if (unknown.length) warnings.push(`${name}.csv: ignored unknown columns ${unknown.join(', ')}`);
+    const lenient = new Set(LENIENT_COLUMNS[name]);
     const parsed: unknown[] = [];
     records.forEach((record, index) => {
-      const result = schema.safeParse(record);
+      const where = `${name}.csv row ${String(index + 2)}`;
+      let result = schema.safeParse(record);
+      if (!result.success) {
+        const columns = result.error.issues.map(({ path }) => String(path[0] ?? ''));
+        if (columns.every((column) => lenient.has(column))) {
+          const cleared = { ...record };
+          for (const column of new Set(columns)) {
+            warnings.push(
+              `${where}: ${column} "${record[column] ?? ''}" is malformed; stored empty`,
+            );
+            cleared[column] = '';
+          }
+          result = schema.safeParse(cleared);
+        }
+      }
       if (result.success) parsed.push(result.data);
       else
         for (const issue of result.error.issues) {
-          issues.push(
-            `${name}.csv row ${index + 2}: ${issue.path.join('.') || 'row'}: ${issue.message}`,
-          );
+          issues.push(`${where}: ${issue.path.join('.') || 'row'}: ${issue.message}`);
         }
     });
     rows[name] = parsed;
