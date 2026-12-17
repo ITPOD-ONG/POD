@@ -1,6 +1,6 @@
 # ADR-0001: One root Next.js application
 
-- Status: Accepted
+- Status: Superseded by ADR-0003 (2026-12-17)
 - Date: 2026-12-06
 - Deciders: project owner through Phase 0.1 direction
 

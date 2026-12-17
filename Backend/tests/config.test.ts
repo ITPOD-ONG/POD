@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { ConfigError, parseConfig } from '../src/config.ts';
+
+const valid = {
+  NODE_ENV: 'development',
+  DATABASE_URL: 'postgres://pod:local-dev-password@127.0.0.1:5433/pod',
+  CORS_ORIGINS: 'http://localhost:4200, http://127.0.0.1:4200',
+};
+
+function problemsOf(env: Record<string, string | undefined>): readonly string[] {
+  try {
+    parseConfig(env);
+  } catch (error) {
+    if (error instanceof ConfigError) return error.problems;
+    throw error;
+  }
+  return [];
+}
+
+describe('parseConfig', () => {
+  it('accepts a complete development environment and applies defaults', () => {
+    expect(parseConfig(valid)).toEqual({
+      env: 'development',
+      host: '127.0.0.1',
+      port: 4000,
+      databaseUrl: valid.DATABASE_URL,
+      corsOrigins: ['http://localhost:4200', 'http://127.0.0.1:4200'],
+      trustProxy: 0,
+    });
+  });
+
+  it('fails fast when a required variable is missing', () => {
+    expect(problemsOf({ ...valid, DATABASE_URL: undefined })).toEqual([
+      expect.stringMatching(/^DATABASE_URL:/),
+    ]);
+    expect(problemsOf({ ...valid, CORS_ORIGINS: undefined })).toEqual([
+      expect.stringMatching(/^CORS_ORIGINS:/),
+    ]);
+  });
+
+  it('rejects a non-PostgreSQL URL and a database URL without a password', () => {
+    expect(problemsOf({ ...valid, DATABASE_URL: 'mysql://pod:x@localhost/pod' })).toHaveLength(1);
+    expect(problemsOf({ ...valid, DATABASE_URL: 'postgres://pod@localhost/pod' })).toEqual([
+      'DATABASE_URL: must include a password',
+    ]);
+  });
+
+  it('rejects placeholder passwords in every environment', () => {
+    expect(
+      problemsOf({ ...valid, DATABASE_URL: 'postgres://pod:CHANGE_ME@localhost/pod' }),
+    ).toEqual(['DATABASE_URL: uses a placeholder password']);
+  });
+
+  it('requires a long password and https origins in production', () => {
+    const problems = problemsOf({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://pod:short-pass@db/pod',
+      CORS_ORIGINS: 'http://pod.example',
+    });
+    expect(problems).toEqual([
+      'DATABASE_URL: password must be at least 16 characters in production',
+      'CORS_ORIGINS: "http://pod.example" must use https in production',
+    ]);
+  });
+
+  it('rejects a wildcard or a path in CORS origins', () => {
+    expect(problemsOf({ ...valid, CORS_ORIGINS: '*' })).toEqual([
+      'CORS_ORIGINS: must list explicit origins, not *',
+    ]);
+    expect(problemsOf({ ...valid, CORS_ORIGINS: 'http://localhost:4200/app' })).toHaveLength(1);
+  });
+
+  it('never puts a secret value in its messages', () => {
+    const secret = 'short-secret';
+    const problems = problemsOf({
+      NODE_ENV: 'production',
+      DATABASE_URL: `postgres://pod:${secret}@db/pod`,
+      CORS_ORIGINS: 'https://pod.example',
+    });
+    expect(problems.join(' ')).not.toContain(secret);
+  });
+});

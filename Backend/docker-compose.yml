@@ -1,0 +1,21 @@
+# Local development and test database only. Production databases are provisioned separately.
+name: pod
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: pod
+      POSTGRES_PASSWORD: ${POD_DB_PASSWORD:?Set POD_DB_PASSWORD in Backend/.env}
+      POSTGRES_DB: pod
+    ports:
+      - '127.0.0.1:${POD_DB_PORT:-5433}:5432'
+    volumes:
+      - pod-db:/var/lib/postgresql
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pod -d pod']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pod-db:

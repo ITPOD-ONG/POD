@@ -1,0 +1,2 @@
+CREATE TABLE gadgets (id UUID PRIMARY KEY);
+INSERT INTO missing_table VALUES (1);

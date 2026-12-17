@@ -28,7 +28,7 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 
 ### D-002 — TypeScript modular monolith
 
-- Status: Accepted by explicit Phase 0.1 direction on 2026-12-06. See `docs/adr/0001-single-nextjs-application.md`.
+- Status: Superseded by D-037 on 2026-12-17. Previously accepted by explicit Phase 0.1 direction on 2026-12-06. See `docs/adr/0001-single-nextjs-application.md`.
 - Decision: Use one Next.js App Router application at the repository root with React, TypeScript, Tailwind CSS, and internal `src/` modules. Do not create a monorepo or workspace packages.
 - Rationale: One application/runtime minimizes solo-developer overhead while preserving domain boundaries and future adapter replacement.
 - Revisit when: independent clients need a public API, background workloads dominate, teams split ownership, or measured scaling requires separate services.
@@ -322,3 +322,16 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - **Decision:** the code is hosted in the private GitHub repository `borsosdenisz-dotcom/POD` (`https://github.com/borsosdenisz-dotcom/POD`), the only remote (`origin`). Only `main` is pushed. The local refactor branches, the tag `phase-7-baseline`, stashes, worktrees, `/reference`, internal prompts, the archive and the backups stay local. The owner invites collaborators; the contributor workflow is in `README.md`.
 - **Checked before the first push:** a security audit of all 38 commits then reachable from `main` found no secrets or credentials, personal data, confidential reference material, internal prompts, generated files or dependencies. Commits use the owner's GitHub noreply address. The logo files' provenance record is still pending.
 - **Not decided here:** CI (GitHub Actions), branch protection, GitHub MCP access and deployment. Application hosting remains D-007 (Open).
+
+### D-037: Angular, Express and PostgreSQL replace Next.js (restructure)
+
+- **Status:** **Accepted** (2026-12-17) by the project owner. In progress on the local branch `restructure`. Not pushed, not deployed. Supersedes D-002 and ADR-0001; see `docs/adr/0003-angular-express-postgresql.md`.
+- **Decision:**
+  - **Stack:** an Angular 22 frontend (`Frontend/`: strict TypeScript, standalone components, signals, plain CSS with design tokens, no SSR) and an Express 5 API (`Backend/`: strict TypeScript, ES modules, `pg` with parameterized SQL, zod, no ORM) on PostgreSQL 18. Node.js 26.14.0 LTS. npm, with two independent projects (no workspace).
+  - **A migration, not a redesign:** behaviour, design and data stay the same; nothing is added, dropped or improved without the owner's approval. The reset button keeps working without a confirmation dialog, and there is no dark mode (`DESIGN_SYSTEM.md`).
+  - **Saving stays local:** learning progress stays in the browser (`pod.progress.v1`, schema version 3, and the prototype's five keys, unchanged). PostgreSQL holds the versioned content. Full accounts are planned for later; authentication, roles and server-side progress are not built until they are approved, and D-009 stays open.
+  - **The prototype is ported:** the Opus prototype (`prototype/`) is rebuilt in Angular with the same look, sound and behaviour, proven against a read-only reference export. The owner's approval of the port covers rewriting the frozen shared core (`prototype/shared/`) in Angular; the original files stay unchanged until cleanup. Unavoidable: the Angular version opens through a web server, not from `file://`.
+  - **Unused logic is deleted:** only the logic the pages use is ported. `src/` modules that no page uses (conversation, statistics, outfits, world navigation, travel, cinematics, environment, weather, the audio engine) are not ported; the prototype's own versions provide what is visible and audible.
+  - **Cleanup last:** the Next.js application, `src/`, `prototype/`, `tests/prototype/` and `tools/prototype/` stay unchanged and runnable until the owner confirms parity. Then they are removed (the prototype and its tests, tools and docs are first copied to an archive outside the repository), and the Next.js-specific documentation is rewritten.
+  - **Local database:** PostgreSQL runs in Docker (`Backend/docker-compose.yml`) on host port 5433, because a native PostgreSQL already uses 5432 on the development computer.
+- **Changes to earlier decisions:** D-002 and ADR-0001 are superseded. D-005 and ADR-0002 stay in force for progress (browser, synthetic, resettable); the deferral of PostgreSQL ends for content only. The React and Tailwind rules in `AGENTS.md` and `CLAUDE.md` are rewritten at cleanup.

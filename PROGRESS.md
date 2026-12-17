@@ -1,6 +1,13 @@
 # POD progress
 
-Last updated: 2026-12-12
+Last updated: 2026-12-17
+
+## Restructure to Angular, Express and PostgreSQL (D-037, branch `restructure`)
+
+- **Phase 0 (analysis):** done; the owner approved the plan on 2026-12-17.
+- **Phase 1 (scaffold):** `Frontend/` (Angular 22.3, Vitest, Playwright, ESLint boundaries) and `Backend/` (Express 5.3, `pg`, zod, helmet, CORS, rate limiting, error middleware, migration runner, `GET /api/v1/health`), PostgreSQL 18.7 in Docker on port 5433. No product behaviour is migrated yet.
+- **Next:** Phase 2, the content schema and the data import.
+- The Next.js application and the prototype below are unchanged and remain the reference until parity is confirmed.
 
 ## Status
 

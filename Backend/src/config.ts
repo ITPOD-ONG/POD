@@ -1,0 +1,104 @@
+import { z } from 'zod';
+
+// The only module that reads process.env. Everything else receives an AppConfig.
+
+const PLACEHOLDER_SECRETS = new Set(['change_me', 'changeme', 'password', 'postgres', 'secret']);
+const MIN_PRODUCTION_PASSWORD_LENGTH = 16;
+
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    HOST: z.string().trim().min(1).default('127.0.0.1'),
+    PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    CORS_ORIGINS: z
+      .string()
+      .trim()
+      .min(1)
+      .transform((value) =>
+        value
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      ),
+    TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+  })
+  .superRefine((env, context) => {
+    const issue = (path: string, message: string) => {
+      context.addIssue({ code: 'custom', path: [path], message });
+    };
+
+    const password = decodeURIComponent(new URL(env.DATABASE_URL).password);
+    if (!password) issue('DATABASE_URL', 'must include a password');
+    else if (PLACEHOLDER_SECRETS.has(password.toLowerCase()))
+      issue('DATABASE_URL', 'uses a placeholder password');
+    else if (env.NODE_ENV === 'production' && password.length < MIN_PRODUCTION_PASSWORD_LENGTH)
+      issue(
+        'DATABASE_URL',
+        `password must be at least ${MIN_PRODUCTION_PASSWORD_LENGTH} characters in production`,
+      );
+
+    for (const origin of env.CORS_ORIGINS) {
+      if (origin === '*') {
+        issue('CORS_ORIGINS', 'must list explicit origins, not *');
+        continue;
+      }
+      let url: URL;
+      try {
+        url = new URL(origin);
+      } catch {
+        issue('CORS_ORIGINS', `"${origin}" is not a valid origin`);
+        continue;
+      }
+      if (url.origin !== origin)
+        issue('CORS_ORIGINS', `"${origin}" must be a bare origin without a path`);
+      else if (env.NODE_ENV === 'production' && url.protocol !== 'https:')
+        issue('CORS_ORIGINS', `"${origin}" must use https in production`);
+    }
+  });
+
+export type AppConfig = Readonly<{
+  env: 'development' | 'test' | 'production';
+  host: string;
+  port: number;
+  databaseUrl: string;
+  corsOrigins: readonly string[];
+  trustProxy: number;
+}>;
+
+export class ConfigError extends Error {
+  readonly problems: readonly string[];
+
+  constructor(problems: readonly string[]) {
+    super(`Invalid configuration:\n  - ${problems.join('\n  - ')}`);
+    this.name = 'ConfigError';
+    this.problems = problems;
+  }
+}
+
+/** Validates an environment record. Pure, so tests can pass their own values. */
+export function parseConfig(env: Readonly<Record<string, string | undefined>>): AppConfig {
+  const result = EnvSchema.safeParse(env);
+  if (!result.success) {
+    // Messages name the variable and the rule, never the value, so secrets are not logged.
+    throw new ConfigError(
+      result.error.issues.map(
+        (issue) => `${issue.path.join('.') || 'environment'}: ${issue.message}`,
+      ),
+    );
+  }
+  const value = result.data;
+  return Object.freeze({
+    env: value.NODE_ENV,
+    host: value.HOST,
+    port: value.PORT,
+    databaseUrl: value.DATABASE_URL,
+    corsOrigins: Object.freeze([...value.CORS_ORIGINS]),
+    trustProxy: value.TRUST_PROXY,
+  });
+}
+
+/** Reads and validates the process environment; throws ConfigError at startup when it is unsafe. */
+export function readConfig(): AppConfig {
+  return parseConfig(process.env);
+}
