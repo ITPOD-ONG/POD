@@ -1,0 +1,91 @@
+lang=hu
+html=
+body=is-worlds
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### .w-worlds (1)
+<div class="w-worlds">
+  <header class="w-worlds-top">
+    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="44" src="assets/brand/pod_logo.png" style="height:44px">
+    <div aria-label="A felület nyelve" class="seg" role="group">
+      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+  <main class="w-worlds-main" id="main">
+    <h1 class="w-worlds-h" tabindex="-1">
+      "Válassz világot"
+    <p class="w-worlds-sub">
+      "Három külön világ – ugyanaz a karakter, ugyanaz a Podi, ugyanaz a tanulási motor."
+    <ul class="w-wlist">
+      <li class="w-wcard w-wcard-ro0">
+        <div class="w-wcard-art">
+          <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
+            svg 370ec01f 1014
+          <span class="w-wcard-podi">
+            <svg aria-hidden="true" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="72" viewBox="0 0 120 120" width="72">
+              svg 5369f614 5655
+          <span class="w-wcard-av">
+            <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="60" viewBox="0 0 64 96" width="40">
+              svg 283a90a5 2988
+        <div class="w-wcard-body">
+          <div class="w-wcard-title">
+            <span class="w-wcard-ic">
+              <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
+                svg 529fa817 924
+            <h2 lang="ro">
+              "Română de la 0"
+            <span class="w-pill w-pill-on">
+              "3 / 8 lecke kész"
+          <p>
+            "Általános román nyelvtanulás a nulláról: falu, mezők, folyó és város."
+          <button class="btn btn-block btn-primary" data-action="enter" data-v="ro0" id="enter-ro0" type="button">
+            "Folytatás"
+            <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+              svg ae9ea161 39
+      <li class="is-soon w-wcard w-wcard-school">
+        <div class="w-wcard-art">
+          <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
+            svg 976d929a 786
+          <span class="w-wcard-podi">
+            <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="72" viewBox="0 0 120 120" width="72">
+              svg 63051394 5669
+        <div class="w-wcard-body">
+          <div class="w-wcard-title">
+            <span class="w-wcard-ic">
+              <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+                svg c0936d44 2413
+            <h2 lang="ro">
+              "Școală"
+            <span class="badge">
+              "Hamarosan"
+          <p>
+            "Iskolai tananyag és vizsgafelkészítés."
+          <button class="btn btn-block" disabled="" type="button">
+            <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+              svg 4e359737 1177
+            "Hamarosan"
+      <li class="is-soon w-wcard w-wcard-job">
+        <div class="w-wcard-art">
+          <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
+            svg df3efaf6 917
+          <span class="w-wcard-podi">
+            <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="72" viewBox="0 0 120 120" width="72">
+              svg bda22e06 5671
+        <div class="w-wcard-body">
+          <div class="w-wcard-title">
+            <span class="w-wcard-ic">
+              <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+                svg 4b9c8434 76
+            <h2 lang="ro">
+              "Job"
+            <span class="badge">
+              "Hamarosan"
+          <p>
+            "Szakmai román nyelv és munkahelyi helyzetek."
+          <button class="btn btn-block" disabled="" type="button">
+            <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+              svg 4e359737 1177
+            "Hamarosan"
+    <p class="a-note">
+      "Minden világ saját térképet és arculatot kap; az avatár, Podi és a tanulási motor közös. · Design-kísérlet · szintetikus adatok"

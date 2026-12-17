@@ -8,6 +8,12 @@ export const APP_TITLE = 'POD development foundation';
 export const routes: Routes = [
   // The former app redirected / to /hu, dropping any query string.
   { path: '', pathMatch: 'full', redirectTo: () => inject(Router).createUrlTree(['/hu']) },
+  // The learning map (the Design Lab prototype, ported). Declared before :locale, which would otherwise match it.
+  {
+    path: 'map',
+    title: 'POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction',
+    loadChildren: () => import('./features/map/map.routes'),
+  },
   {
     path: ':locale',
     canMatch: [localeGuard],

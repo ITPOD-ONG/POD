@@ -1,0 +1,23 @@
+import { mapCopy, translate } from './map.i18n';
+import { roleplayText, type RoleplayCopyKey } from './roleplay/roleplay.i18n';
+import mapGolden from './testing/map-copy.golden.json';
+import roleplayGolden from './testing/roleplay-copy.golden.json';
+
+// The goldens are every string as the running prototype returned it (testing/*.golden.json).
+describe('map interface text', () => {
+  it('has every prototype string, unchanged, in both languages', () => {
+    expect(mapCopy.hu).toEqual(mapGolden.hu);
+    expect(mapCopy.ro).toEqual(mapGolden.ro);
+  });
+
+  it('fills the placeholders in order', () => {
+    expect(translate('hu', 'lessonsOf', 3, 8)).toBe('3 / 8 lecke kész');
+    expect(translate('ro', 'planks', 7, 12)).toBe('7/12 scânduri');
+  });
+
+  it('has every roleplay interface string, unchanged', () => {
+    for (const lang of ['hu', 'ro'] as const)
+      for (const [key, text] of Object.entries(roleplayGolden[lang]))
+        expect(roleplayText(lang, key as RoleplayCopyKey, '{0}', '{1}')).toBe(text);
+  });
+});

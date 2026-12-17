@@ -1,0 +1,509 @@
+/* POD Design Lab · Living Picture-Book Dragon · OPUS art direction (variant-local, loaded last).
+ * Disposable design experiment. Built on the pre-Phase 4.2 Dragon baseline; the proven Phase 4.2/4.3 mechanics are
+ * ported (rain renderer, character anchoring, layer order, chest density, snow cover, festive mode); every visual
+ * surface below is new: palette, storybook typography, illustrated plaques, plinth materials, the cozy glass HUD and
+ * dock with the POD icon family (Phase 4.4), chests, mist and atmosphere. Motion uses transform / opacity (plus dash
+ * offsets on a few strokes). Calm mode, the device reduced-motion request and Lite detail mode get static versions. */
+
+/* =============================================================== tokens */
+.w-world {
+  --o-emerald-950: #042826; --o-emerald-900: #063634; --o-emerald-800: #0A4744; --o-emerald-700: #0B4F4A;
+  --o-teal: #127370; --o-teal-400: #2A9A8F; --o-turq: #3FC1B5; --o-mint: #A8E6D6; --o-mint-50: #E8F9F3;
+  --o-forest: #2E6B45; --o-sage: #9DB58A;
+  --o-gold: #FFC83D; --o-gold-hi: #FFF1B8; --o-honey: #F2A93B; --o-amber: #E58E26; --o-copper: #B8652F; --o-terra: #C8573F; --o-gold-deep: #9C6A0E; --o-gold-line: #E9B949;
+  --o-lav: #A69BD6; --o-lav-50: #F0EEF8; --o-frost: #CFE3F2;
+  --o-navy: #1E2A3B; --o-midnight: #121B2A; --o-cream: #FBF8F3; --o-parch: #F4E8CC;
+  --font-story: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Constantia, Georgia, 'Noto Serif', serif;
+  /* cozy UI (checkpoints, nameplates, primary CTA): a friendly humanist / rounded sans from the device, never downloaded.
+   * Apple: SF Pro Rounded via ui-rounded · Windows: Candara · elsewhere the system sans. All cover RO ă â î ș ț and HU ő ű. */
+  --font-cozy: ui-rounded, 'SF Pro Rounded', Candara, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  /* cozy palette around the brand four (teal #127370, yellow #FFC83D, navy #1E2A3B, cream #FBF8F3) */
+  --c-mint: #BFEBDD; --c-mint-50: #E6F8F1; --c-aqua: #4FC0AD; --c-sage: #CBD5BF; --c-sage-ink: #4F5E4C;
+  --c-honey: #F6BA45; --c-honey-50: #FFF1CC; --c-peach: #FFD9C2; --c-cream-warm: #FFF8EA;
+  --o-spring: cubic-bezier(.3, 1.55, .5, 1);
+  --o-jelly: cubic-bezier(.34, 1.8, .5, 1);
+  /* summer canopies: deep forest to sunlit leaf */
+  --tA: #2A6943; --tB: #46905A; --tC: #5A983D; --tD: #8DBF55;
+}
+@property --i { syntax: '<number>'; inherits: false; initial-value: 0; }
+body:has(.w-world) { background: linear-gradient(180deg, #E4EFE8 0, #F4EEDF 260px, #F4EEDF 100%); }
+
+/* =============================================================== map layer order (ported from Phase 4.2)
+ *  map art · atmosphere : auto · 2 plinths · 3 learner + Podi · 4 rain drops · 5 chests / reactions · 6 plaques · 7 map controls */
+.w-mapcard .map-nodes .cp, .w-mapcard .map-nodes .cp-flip { transform: none; left: -36px; right: auto; top: -44px; flex-direction: row; }
+.w-mapcard .map-nodes .cp-podium, .w-mapcard .map-nodes .cp-podium.cp-flip { left: -50px; top: -56px; }
+.w-mapcard .map-nodes .cp-art { position: relative; z-index: 2; }
+.w-world .pod-marker { transform: translate(-50%, calc(-100% - var(--lift, 5px))); transition: transform .38s var(--o-spring); }
+.w-world .pod-marker:is(.is-walking, .is-flying) { --lift: 0px; }
+.w-mapcard .w-spot, .w-mapcard .w-react { z-index: 5; }
+.w-mapcard :is(.w-timebtn, .w-wxpill, .w-soundbtn) { z-index: 7; }
+/* learner + Podi: no platform ring, a soft contact shadow only */
+.w-mapcard .w-mshadow { height: 10px; background: radial-gradient(closest-side, rgba(14, 32, 40, .34), rgba(14, 32, 40, .12) 62%, rgba(14, 32, 40, 0)); }
+.w-mapcard .pod-marker.on-bridge .w-mshadow { background: radial-gradient(closest-side, rgba(14, 32, 40, .4), rgba(14, 32, 40, .16) 62%, rgba(14, 32, 40, 0)); }
+
+/* =============================================================== lesson nameplates (cozy cloud glass)
+ * The plate art is drawn by book.js (plateSVG): a translucent cloud with a soft glowing edge, inner rim light, diffuse
+ * shadow and a jelly dot for the number. Here: text, spacing, the frosted backdrop and the drifting highlight.
+ * Every side gets the same total padding, so the solver's measurement holds wherever a plate lands. */
+.w-mapcard .map-nodes .cp-label {
+  position: absolute; z-index: 6; isolation: isolate; top: 50%; translate: var(--pdx, 0px) calc(-50% + var(--pdy, 0px));
+  display: grid; justify-items: center; align-content: center; row-gap: 1px;
+  width: max-content; max-width: none; min-height: 42px; margin: 0; padding: 9px 17px 6px 36px;
+  border-radius: 999px; background: none; box-shadow: none; color: #0B4F4A; text-align: center;
+}
+/* Placement is solved per plaque in book.js (placePlates): side + offset, written as data-pl / --pdx / --pdy. */
+.w-mapcard .cp[data-pl="r"] .cp-label { left: calc(100% - 4px); }
+.w-mapcard .cp[data-pl="l"] .cp-label { right: calc(100% - 4px); padding: 9px 36px 6px 17px; }
+.w-mapcard .cp[data-pl="b"] .cp-label { left: 50%; top: calc(100% - 12px); translate: calc(-50% + var(--pdx, 0px)) var(--pdy, 0px); }
+.w-mapcard .cp[data-pl="t"] .cp-label { left: 50%; top: auto; bottom: calc(100% - 20px); translate: calc(-50% + var(--pdx, 0px)) var(--pdy, 0px); }
+.w-mapcard .cp-current .cp-label { min-height: 46px; padding: 8px 19px 6px 40px; }
+.w-mapcard .cp-current[data-pl="l"] .cp-label { padding: 8px 40px 6px 19px; }
+/* narrow phones: a touch tighter (same width on every side) */
+@media (max-width: 370px) {
+  .w-mapcard .map-nodes .cp:not([data-pl="l"]) .cp-label { padding-right: 14px; }
+  .w-mapcard .map-nodes .cp[data-pl="l"] .cp-label { padding-left: 14px; }
+  .w-mapcard .map-nodes .cp-current:not([data-pl="l"]) .cp-label { padding-right: 15px; }
+  .w-mapcard .map-nodes .cp-current[data-pl="l"] .cp-label { padding-left: 15px; }
+}
+.cp-glass { position: absolute; inset: 0; z-index: -2; pointer-events: none; -webkit-backdrop-filter: blur(4px) saturate(1.2); backdrop-filter: blur(4px) saturate(1.2);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.cp-plate { position: absolute; z-index: -1; overflow: visible; pointer-events: none; }
+/* a soft highlight drifts across the glass now and then (its own masked layer: the art and the text stay still) */
+.cp-shine { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.cp-shine i { position: absolute; top: -10px; bottom: -10px; left: 0; width: 46px; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)); animation: pl-drift 8s ease-in-out var(--d, 0s) infinite; }
+.w-mapcard .cp-current .cp-shine i { width: 58px; background: radial-gradient(closest-side, rgba(255, 253, 240, .95), rgba(255, 236, 170, 0)); animation-duration: 5.6s; }
+@keyframes pl-drift { 0% { transform: translateX(-60px) skewX(-16deg); opacity: 0; } 14% { opacity: 1; } 70% { opacity: .9; } 84%, 100% { transform: translateX(var(--sw, 220px)) skewX(-16deg); opacity: 0; } }
+/* type: a friendly rounded humanist sans, sentence case, soft light halo so the ink stays crisp over the scenery */
+.w-mapcard .cp-name { font-family: var(--font-cozy); font-size: 16px; font-weight: 700; line-height: 1.02; letter-spacing: .004em; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 0 6px rgba(255, 255, 255, .6); }
+.w-mapcard .cp-state { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--font-cozy); font-size: 11.5px; font-weight: 700;
+  line-height: 1.1; letter-spacing: .02em; text-transform: none; white-space: nowrap; color: #17807A; text-shadow: 0 0 5px rgba(255, 255, 255, .7); }
+.w-mapcard .cp-state .ic { width: 12px; height: 12px; stroke-width: 2.6; }
+.w-mapcard .cp-num { position: absolute; z-index: 1; top: calc(50% + 2.5px); left: 6px; width: 25px; translate: 0 -50%; font-family: var(--font-cozy); font-size: 13.5px; font-weight: 700;
+  letter-spacing: 0; line-height: 1; text-align: center; color: #0E5F5A; text-shadow: 0 1px 0 rgba(255, 255, 255, .65); }
+.w-mapcard .cp[data-pl="l"] .cp-num { left: auto; right: 6px; }
+.w-mapcard .cp-current .cp-num { width: 28px; font-size: 16px; color: #0B4A45; text-shadow: 0 1px 0 rgba(255, 248, 222, .8); }
+.w-mapcard .cp-podium .cp-num { clip-path: inset(50%); }
+/* completed: mint and warm cream, deep-teal ink, a gentle teal check */
+.w-mapcard .cp-done .cp-name { color: #0B4F4A; }
+/* current: honey glass, deep-teal title, the state in a small teal pill (the play mark stays: shape, not colour) */
+.w-mapcard .cp-current .cp-name { font-size: 17px; color: #0B4A45; text-shadow: 0 1px 0 rgba(255, 250, 232, .85), 0 0 7px rgba(255, 246, 214, .75); }
+.w-mapcard .cp-current .cp-state { padding: 1px 9px 1px 8px; border-radius: 999px; color: #FFF8E4; font-size: 11px; letter-spacing: .03em; text-shadow: none;
+  background: linear-gradient(180deg, #25998D, #127370); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 2px 5px -2px rgba(8, 60, 56, .55); }
+.w-mapcard .cp-current .cp-state::before { margin-right: 0; }
+/* locked: quiet translucent sage, soft green-slate ink */
+.w-mapcard .cp-locked .cp-name { color: #4F5E4C; }
+.w-mapcard .cp-locked .cp-state { color: #64745F; }
+.w-mapcard .cp-locked .cp-num { color: #64745F; }
+/* overrides of the earlier label treatments */
+.w-mapcard .cp-current .cp-label, .w-mapcard[data-time="night"] .cp-label { box-shadow: none; }
+.w-mapcard .map-nodes .cp:focus-visible .cp-label { outline: 3px solid #127370; outline-offset: 4px; }
+/* dusk and night: the clouds gain a little body so the ink stays crisp (they read as softly lit lanterns) */
+.w-mapcard[data-time="dusk"] .cp-plate .pl-body { opacity: .8; }
+.w-mapcard[data-time="night"] .cp-plate .pl-body { opacity: .86; }
+
+/* =============================================================== checkpoint pebbles: state-specific motion */
+.w-mapcard .cp-current .cp-art::before { display: none; }
+/* current: the golden stone breathes slowly (1.00–1.04) in a pool of honey light; its face glows; motes drift up */
+.w-mapcard .cp-current .cp-art > svg { transform-origin: 50% 62%; animation: cp-breathe 4s ease-in-out infinite; }
+@keyframes cp-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.cp-glow { transform-box: fill-box; transform-origin: center; animation: cp-glow 4s ease-in-out infinite; }
+@keyframes cp-glow { 0%, 100% { opacity: .45; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
+.cp-facelight { animation: cp-facelight 4s ease-in-out infinite; }
+@keyframes cp-facelight { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.w-mapcard .cp-mote { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cp-mote 4.4s ease-out var(--d, 0s) infinite; }
+@keyframes cp-mote { 0% { opacity: 0; transform: translateY(2px) scale(.5); } 22% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px) scale(1); } }
+/* chest sparkles share this twinkle */
+@keyframes cp-twinkle { 0%, 58%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 70% { opacity: 1; transform: scale(1.15) rotate(30deg); } 84% { opacity: 0; transform: scale(.5) rotate(45deg); } }
+/* done: now and then a soft reflection drifts across the enamel */
+.cp-glint { opacity: 0; animation: cp-glint 10s ease-in-out var(--d, 0s) infinite; }
+@keyframes cp-glint { 0%, 78% { transform: translateX(0); opacity: 0; } 82% { opacity: .9; } 94% { transform: translateX(var(--gx)); opacity: .55; } 95%, 100% { transform: translateX(var(--gx)); opacity: 0; } }
+/* press: a soft squash with an elastic release; hover lifts a little; locked stones answer with a small "not yet" wobble */
+.w-mapcard .map-nodes .cp-art { transition: transform .55s var(--o-jelly);
+  transition: transform .7s linear(0, .2 4%, .58 10%, .92 17%, 1.08 24%, 1.11 28%, 1.05 36%, .99 46%, .978 53%, 1 65%, 1.006 77%, 1); }
+.w-mapcard .map-nodes .cp:active .cp-art { transform: translateY(2px) scale(.96, .92); transition: transform .08s ease-out; }
+.w-mapcard .map-nodes .cp-locked:active .cp-art { transform: none; animation: cp-nudge .42s ease; }
+@keyframes cp-nudge { 25% { transform: translateX(-1.6px) rotate(-1.6deg); } 60% { transform: translateX(1.4px) rotate(1.2deg); } 85% { transform: translateX(-.5px); } }
+@media (hover: hover) {
+  .w-mapcard .map-nodes .cp:hover:not(:active) .cp-art { transform: translateY(-3px); }
+  .w-mapcard .map-nodes .cp-locked:hover:not(:active) .cp-art { transform: translateY(-1px); }
+}
+
+/* =============================================================== discovery chests */
+.w-mapcard .w-spot-core, .w-mapcard .w-spot:not(.is-found) .w-spot-core { width: 44px; height: 40px; border-radius: 0; background: none; box-shadow: none; animation: none; color: inherit; }
+.w-mapcard .w-spot.is-found .w-spot-core { width: 24px; height: 24px; box-shadow: none; }
+.w-mapcard .w-spot.is-found.is-opening .w-spot-core { width: 44px; height: 40px; }
+.w-mapcard .w-spot::before { display: none; }
+.w-chest { display: block; width: 100%; height: 100%; overflow: visible; }
+.w-chest .is-gone { display: none; }
+.w-chest.is-token { filter: drop-shadow(0 1px 1px rgba(30, 42, 59, .2)); }
+.w-chest-aura { transform-box: fill-box; transform-origin: center; animation: w-aura 4.2s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-aura { 0%, 100% { opacity: .45; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
+.w-chest-seam { animation: w-seam 4.2s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-seam { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.w-spot:not(.is-found) .w-chest-body { transform-box: view-box; transform-origin: 24px 38px; animation: w-chest-idle 7.5s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-chest-idle { 0%, 82%, 100% { transform: none; } 86% { transform: translateY(-2px) rotate(-2.5deg); } 90% { transform: rotate(2deg); } 94% { transform: none; } }
+.w-spot:not(.is-found) .w-chest-lid { transform-box: view-box; transform-origin: 24px 21px; animation: w-lid-peek 7.5s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-lid-peek { 0%, 83%, 100% { transform: none; } 87% { transform: translateY(-1.4px) rotate(-3deg); } 91% { transform: none; } }
+.w-chest-spk { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cp-twinkle 5.6s ease-in-out var(--d, 0s) infinite; }
+.w-chest-spk.is-b { animation-delay: calc(var(--d, 0s) - 2.8s); animation-duration: 7.2s; }
+.w-chest-glow { opacity: .85; }
+.w-chest-burst { opacity: 0; }
+.w-spot.is-opening .w-chest-lid { transform-box: fill-box; transform-origin: 50% 100%; animation: w-lid .65s var(--o-spring) both; }
+@keyframes w-lid { 0% { transform: translateY(10px) scaleY(.2); } 60% { transform: translateY(-1px) scaleY(1.1); } 100% { transform: none; } }
+.w-spot.is-opening .w-chest-body { transform-box: view-box; transform-origin: 24px 38px; animation: w-chest-pop .55s var(--o-spring) both; }
+@keyframes w-chest-pop { 0% { transform: scale(.9, 1.08); } 50% { transform: scale(1.08, .94); } 100% { transform: none; } }
+.w-chest-rays { transform-box: fill-box; transform-origin: 50% 100%; }
+.w-spot.is-opening .w-chest-rays { animation: w-rays 1.5s ease-out .15s both; }
+@keyframes w-rays { 0% { opacity: 0; transform: scaleY(.2); } 40% { opacity: .85; transform: scaleY(1.06); } 100% { opacity: .55; transform: none; } }
+.w-spot.is-opening .w-chest-burst { opacity: 1; }
+.w-spot.is-opening .w-chest-burst path { transform-box: fill-box; transform-origin: center; animation: w-burst .95s ease-out .2s both; }
+@keyframes w-burst { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: translateY(-5px) scale(.6); } }
+.w-spot.is-opening .w-chest-glow { animation: w-glowin 1s ease both; }
+@keyframes w-glowin { from { opacity: 0; } }
+.w-mapcard .w-spot-core { transition: transform .2s var(--o-spring); }
+.w-mapcard .w-spot:active .w-spot-core { transform: scale(.92); }
+@media (hover: hover) { .w-mapcard .w-spot:hover .w-spot-core { transform: translateY(-2px) scale(1.05); } }
+/* river chest: half-sunk in the shallows */
+.w-mapcard { --wtr: #56B2B8; }
+.w-mapcard[data-season="spring"] { --wtr: #58B8B8; } .w-mapcard[data-season="autumn"] { --wtr: #57A4A6; } .w-mapcard[data-season="winter"] { --wtr: #4E9FB0; }
+.w-chest-under { animation: w-waver 3.4s ease-in-out infinite; }
+@keyframes w-waver { 0%, 100% { transform: translate(0, .8px) skewX(0); } 50% { transform: translate(.6px, 1.2px) skewX(-2deg); } }
+.w-chest-ripple { transform-box: fill-box; transform-origin: center; animation: w-chest-ripple 4.2s ease-out var(--d, 0s) infinite; }
+.w-chest-ripple.is-b { animation-delay: calc(var(--d, 0s) - 2.1s); }
+@keyframes w-chest-ripple { 0% { transform: scale(.6); opacity: .85; } 100% { transform: scale(1.18); opacity: 0; } }
+.w-chest-glint { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cp-twinkle 6s ease-in-out var(--d, 0s) infinite; }
+.w-chest-glint.is-b { animation-delay: calc(var(--d, 0s) - 3s); }
+.w-chest-bubbles { fill: rgba(255, 255, 255, .9); opacity: 0; }
+.w-spot.is-opening .w-chest-bubbles { opacity: 1; }
+.w-spot.is-opening .w-chest-bubbles circle { transform-box: fill-box; animation: w-bubble 1.5s ease-out both; }
+.w-spot.is-opening .w-chest-bubbles circle:nth-child(2) { animation-delay: .25s; } .w-spot.is-opening .w-chest-bubbles circle:nth-child(3) { animation-delay: .45s; } .w-spot.is-opening .w-chest-bubbles circle:nth-child(4) { animation-delay: .7s; }
+@keyframes w-bubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } }
+
+/* =============================================================== weather (Opus): layered rain and snow */
+.w-rainmist { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(206, 218, 234, .3), rgba(206, 218, 234, .1) 45%, rgba(206, 218, 234, .16)); animation: w-wxin 1.4s ease both; }
+.w-wxfront { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; contain: strict; animation: w-wxin 1.4s ease both; }
+@keyframes w-wxin { from { opacity: 0; } }
+/* rain: pale streaks with a faint cool edge (they read on light meadows and on snow), each falling along its own slant;
+   far streaks are fine and short, near streaks long and soft */
+.w-wxfront i { --f: 86px; position: absolute; width: 1.2px; height: var(--h); border-radius: 1px; opacity: 0; rotate: 12deg;
+  background: linear-gradient(180deg, rgba(236, 243, 252, 0), rgba(236, 243, 252, .98) 70%); box-shadow: .8px .4px 0 rgba(40, 70, 115, .3);
+  animation: w-drop var(--t) linear var(--d) infinite; }
+.w-wxfront .rd-m { --f: 112px; width: 1.5px; }
+.w-wxfront .rd-n { --f: 156px; width: 2.2px; filter: blur(.3px); box-shadow: 1px .5px 0 rgba(40, 70, 115, .24); }
+.w-wxfront.is-storm i { rotate: 19deg; }
+.w-mapcard[data-time="night"] .w-wxfront i { background: linear-gradient(180deg, rgba(196, 212, 244, 0), rgba(210, 224, 250, .85)); box-shadow: none; }
+@keyframes w-drop { 0% { transform: translateY(-30px); opacity: 0; } 14%, 80% { opacity: var(--o); } 100% { transform: translateY(var(--f)); opacity: 0; } }
+/* splash rings popping open on the ground */
+.w-wxfront .rs { position: absolute; width: 10px; height: 3.6px; margin: -1.8px 0 0 -5px; border-radius: 50%; border: 1.2px solid rgba(242, 248, 254, .98); box-shadow: 0 .8px 0 rgba(40, 70, 115, .28); opacity: 0; animation: w-splash var(--t) ease-out var(--d) infinite; }
+.w-wxfront .rs::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(240, 247, 253, .7); transform: scale(.5); }
+@keyframes w-splash { 0%, 58% { transform: scale(.2); opacity: 0; } 64% { opacity: .95; } 100% { transform: scale(1.75); opacity: 0; } }
+/* eaves: drops gather, fall to the ground and ring out */
+.w-drip { transform-box: fill-box; transform-origin: center; animation: w-drip var(--t, 1.6s) cubic-bezier(.5, 0, .9, .4) var(--d, 0s) infinite; }
+@keyframes w-drip { 0%, 30% { transform: translateY(0) scale(.5); opacity: 0; } 44% { transform: translateY(0) scale(1); opacity: 1; } 86% { transform: translateY(var(--f, 10px)) scale(.9, 1.3); opacity: 1; } 90%, 100% { transform: translateY(var(--f, 10px)); opacity: 0; } }
+.w-dripring { transform-box: fill-box; transform-origin: center; animation: w-dripring var(--t, 1.6s) ease-out var(--d, 0s) infinite; }
+@keyframes w-dripring { 0%, 86% { transform: scale(.2); opacity: 0; } 90% { opacity: .95; } 100% { transform: scale(1.25); opacity: 0; } }
+.w-mapcard .w-ripple { animation-duration: var(--t, 2.8s); }
+.w-mapcard .w-stormglow { animation: w-stormsoft 14s ease-in-out infinite; }
+@keyframes w-stormsoft { 0%, 100% { opacity: 0; } 50% { opacity: .12; } }
+/* snow: three depths of round flakes with a cool rim (visible on white land) plus slowly turning crystals; each flake
+   wobbles down its own path */
+.w-snowfront { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; animation: w-wxin 1.4s ease both; }
+.w-snowfront :is(i, b) { position: absolute; opacity: 0; animation: w-flake var(--t) ease-in-out var(--d) infinite; }
+.w-snowfront i { width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #fff 0 54%, rgba(255, 255, 255, .85) 64%, rgba(255, 255, 255, 0) 72%);
+  box-shadow: 0 .8px 1.4px rgba(62, 78, 148, .42), 0 0 .6px rgba(62, 78, 148, .4); }
+.w-mapcard[data-time="night"] .w-snowfront i { box-shadow: 0 0 3px rgba(226, 234, 255, .55); }
+.w-snowfront .sf-n { filter: blur(.45px); }
+.w-snowfront .sf-x { width: 11px; height: 11px; color: #fff; filter: drop-shadow(0 .6px .5px rgba(64, 82, 150, .55)); }
+.w-snowfront .sf-x svg { display: block; width: 100%; height: 100%; animation: sf-turn 6s linear infinite; }
+@keyframes sf-turn { to { rotate: 60deg; } }
+.w-mapcard[data-time="night"] .w-snowfront .sf-x { color: #EEF3FF; filter: drop-shadow(0 0 2px rgba(200, 215, 255, .65)); }
+.w-mapcard[data-detail="lite"] .w-snowfront :is(.sf-n, .sf-x, .sf-m:nth-child(2n)) { display: none; }
+.w-mapcard[data-detail="lite"] .w-wxfront :is(.rd-n, .rs, .rd-f:nth-child(2n)) { display: none; }
+/* snow glints: tiny four-point sparkles on the ground that twinkle at their own times */
+.w-glint { transform-box: fill-box; transform-origin: center; animation: w-glint 5s ease-in-out var(--d) infinite; }
+@keyframes w-glint { 0%, 64%, 100% { transform: scale(.35); opacity: .35; } 78% { transform: scale(1.15); opacity: 1; } }
+.w-mapcard[data-detail="lite"] .w-glints { display: none; }
+.w-mapcard[data-time="night"] .w-snowfront i { background: radial-gradient(circle at 46% 40%, #F2F5FF 0 44%, rgba(226, 234, 255, .62) 58%, rgba(226, 234, 255, 0) 75%); }
+@keyframes w-flake { 0% { transform: translate(0, -20px); opacity: 0; } 12% { opacity: var(--o); }
+  30% { transform: translate(calc(var(--w) * .45), calc(var(--f) * .28)); } 55% { transform: translate(calc(var(--w) * -.15), calc(var(--f) * .55)); }
+  80% { transform: translate(calc(var(--w) * .7), calc(var(--f) * .8)); } 88% { opacity: var(--o); } 100% { transform: translate(var(--w), var(--f)); opacity: 0; } }
+/* drifting clouds: soft organic puffs (no hard edges) */
+.w-mapcard .w-cloud-track .w-cloud { --c: 251, 248, 243; border-radius: 0; box-shadow: none; filter: none; opacity: .75;
+  background: radial-gradient(26% 34% at 30% 58%, rgba(var(--c), .85), rgba(var(--c), 0)), radial-gradient(28% 40% at 50% 46%, rgba(var(--c), .9), rgba(var(--c), 0)), radial-gradient(26% 34% at 70% 58%, rgba(var(--c), .8), rgba(var(--c), 0)); }
+.w-mapcard .w-cloud-track .w-cloud-shadow { border-radius: 0; filter: none; background: radial-gradient(48% 48% at 50% 50%, rgba(30, 42, 59, .08), rgba(30, 42, 59, 0)); }
+.w-mapcard:is([data-wx="rain"], [data-wx="storm"]) .w-cloud-track .w-cloud { --c: 196, 205, 217; opacity: .8; }
+.w-mapcard[data-time="night"] .w-cloud-track .w-cloud { opacity: .25; }
+
+/* =============================================================== atmosphere: colour stays true */
+.w-world .w-mapcard .w-snowcover { display: none; }                                   /* snow is painted into the land */
+.w-world .w-mapcard[data-wx="snow"] .w-wxtint { opacity: 0; }
+.w-world .w-mapcard[data-wx="cloudy"] .w-wxtint { background: #C6D2E2; opacity: .2; }
+.w-world .w-mapcard[data-wx="fog"] .w-wxtint { opacity: .14; }
+.w-world .w-mapcard[data-season="winter"] .w-win { fill: #FFD36A; }                    /* cosy homes: warm windows all day */
+.w-world .w-mapcard[data-time="day"][data-season="winter"] .l-wash { opacity: 1; background: radial-gradient(120% 60% at 15% 0%, rgba(255, 246, 214, .28), transparent 60%), linear-gradient(180deg, rgba(196, 212, 255, .14), rgba(196, 212, 255, 0) 60%); }
+/* night: a moonlit indigo-violet illustration (deeper at the far edge), not a uniformly darkened screenshot */
+.w-world .w-mapcard[data-time="night"] .w-tint { background: linear-gradient(180deg, #232C66 0%, #2E3A78 45%, #3A3B76 100%); opacity: .7; }
+.w-world .w-mapcard[data-time="night"] .l-wash { opacity: 1; mix-blend-mode: soft-light; background: radial-gradient(70% 22% at 70% 37%, rgba(170, 190, 255, .55), transparent 70%), radial-gradient(60% 16% at 30% 88%, rgba(255, 190, 110, .5), transparent 70%); }
+.w-world .w-mapcard[data-season="winter"][data-time="night"] .w-tint { background: linear-gradient(180deg, #24306E 0%, #31407F 50%, #3B3F7E 100%); opacity: .64; }
+/* warm lamplight pooled on the ground in front of lit homes and lanterns — dusk to dawn only (static, no motion) */
+.w-mapcard[data-time="day"] .l-pools { display: none; }
+.w-world .w-mapcard[data-season="winter"][data-time="dusk"] .w-tint { background: #C99FC6; opacity: .42; }
+.w-world .w-mapcard[data-season="winter"][data-time="dawn"] .w-tint { background: #EBC2D2; opacity: .38; }
+/* mist over regions not yet open: drifting depth inside the veil */
+.w-mistpuff { transform-box: fill-box; transform-origin: center; animation: w-mist 22s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes w-mist { from { transform: translateX(-14px) scale(1); } to { transform: translateX(16px) scale(1.08); } }
+/* ground-fog wisps on foggy mornings: separate soft patches drifting a little — never a full-width band */
+.p-fogwisp { animation: p-fogwisp 24s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes p-fogwisp { from { translate: calc(var(--dx, 9px) * -1) 0; } to { translate: var(--dx, 9px) 0; } }
+/* fog weather: staggered soft fog banks of different sizes instead of three full-width stripes */
+.w-world .w-fogbands i { left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-radius: 50%; animation: w-fogwisp var(--dur) ease-in-out var(--d) infinite alternate;
+  background: radial-gradient(closest-side, rgba(251, 248, 243, .6), rgba(251, 248, 243, .24) 62%, rgba(251, 248, 243, 0)); }
+@keyframes w-fogwisp { from { translate: -14px 0; } to { translate: 16px 0; } }
+/* wind: curling gusts that sweep a short way and fade (replaces the full-width wind lines) */
+.w-world .w-windlines i { left: auto; width: 64px; height: 16px; border-radius: 0; background: none; opacity: 0; filter: drop-shadow(0 .6px .4px rgba(40, 70, 115, .25)); animation: w-gust 4.2s ease-in-out var(--d) infinite; }
+.w-world .w-windlines svg { display: block; width: 100%; height: 100%; }
+@keyframes w-gust { 0% { transform: translateX(-30px) scaleX(.6); opacity: 0; } 25% { opacity: .85; } 70% { opacity: .7; } 100% { transform: translateX(70px) scaleX(1.05); opacity: 0; } }
+/* weather light: rain and snow cool the scene and deepen the far (sky) edge so falling drops and flakes read — a cool
+   blue / periwinkle atmosphere, never a grey veil */
+.w-world .w-mapcard[data-wx="rain"] .w-wxtint { background: #BACBE0; opacity: .32; }
+.w-world .w-mapcard[data-wx="storm"] .w-wxtint { background: #97A9C6; opacity: .42; }
+.w-world .w-mapcard[data-time="day"][data-wx="rain"] .l-wash { opacity: 1; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(118, 142, 178, .34), rgba(150, 170, 200, .1) 45%, rgba(150, 170, 200, .14)); }
+.w-world .w-mapcard[data-time="day"][data-wx="storm"] .l-wash { opacity: 1; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(88, 106, 150, .42), rgba(120, 138, 176, .16) 45%, rgba(120, 138, 176, .2)); }
+.w-world .w-mapcard[data-wx="snow"] .w-wxtint { opacity: .3; background: #D3DAF2; }
+.w-world .w-mapcard[data-time="day"][data-wx="snow"] .l-wash { opacity: 1; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(168, 180, 226, .34), rgba(196, 206, 238, .1) 50%, rgba(196, 206, 238, .14)); }
+
+/* seasonal canopies */
+.w-mapcard[data-season="spring"] { --tA: #4A8C48; --tB: #78B65A; --tC: #8CBF5D; --tD: #B8DC80; }
+.w-mapcard[data-season="autumn"] { --tA: #9A4325; --tB: #D9722D; --tC: #C68320; --tD: #F2B33D; }
+.w-mapcard[data-season="winter"] { --tA: #3B5E52; --tB: #5C7F6F; --tC: #7A9485; --tD: #AEC2B6; }
+.w-mapcard[data-wx="snow"] { --tB: #F4F7FB; --tD: #FFFFFF; }
+
+/* =============================================================== winter storytelling (ported) */
+.w-fairy.is-tw { animation: w-twinkle 3.2s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+.w-xstar { transform-box: fill-box; transform-origin: center; animation: w-xstar 5s ease-in-out infinite; }
+@keyframes w-xstar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14) rotate(6deg); } }
+.w-festglow { animation: w-twinkle 4.6s ease-in-out infinite; }
+.w-hare .w-ears { transform-box: fill-box; transform-origin: 50% 100%; animation: w-ears 7s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-ears { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-10deg); } 96% { transform: rotate(4deg); } }
+.w-hare > g { transform-box: fill-box; }
+.w-hare { animation: w-harehop 11s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-harehop { 0%, 80%, 100% { transform: none; } 84% { transform: translateY(-2px); } 88% { transform: none; } 91% { transform: translateY(-1.4px); } 94% { transform: none; } }
+.w-foxtail { transform-box: fill-box; transform-origin: 100% 80%; animation: w-foxtail 6s ease-in-out infinite; }
+@keyframes w-foxtail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+.w-robin { animation: w-peck 5.4s ease-in-out var(--d, 0s) infinite; }
+@keyframes w-peck { 0%, 70%, 100% { transform: none; } 76% { transform: translate(.6px, .9px) rotate(14deg); } 82% { transform: none; } 88% { transform: translateY(-1.2px); } 92% { transform: none; } }
+.w-robin, .w-hare { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* =============================================================== HUD (Phase 4.4): a soft floating cream–mint glass bar
+ * Translucent so the scenery stays alive behind it; a delicate top reflection, a gentle contact shadow, no metal. The
+ * same glass, chips, selection jelly and picture-book icons are shared by the dock and the desktop rail. */
+.w-world .a-top {
+  top: calc(6px + env(safe-area-inset-top)); margin: 6px 8px 0; padding: 5px 6px 5px 5px; gap: 6px;
+  border-radius: 24px 26px 28px 26px / 22px 24px 30px 28px;
+  background: linear-gradient(180deg, rgba(255, 253, 247, .8), rgba(224, 245, 237, .74));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(18, 115, 112, .08), 0 0 0 1px rgba(18, 115, 112, .13),
+    0 10px 22px -12px rgba(14, 72, 66, .5), 0 2px 6px -3px rgba(14, 72, 66, .2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+}
+/* the glass reflection sits under the content (both bars are stacking contexts) */
+.w-world :is(.a-top, .a-bottom)::before { content: ""; position: absolute; z-index: -1; top: 2px; left: 9%; width: 40%; height: 8px; border-radius: 999px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)); }
+.w-world .a-top .a-brand { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.w-world .a-top .a-brand img { width: 38px; height: 38px; border-radius: 22%; box-shadow: 0 0 0 1px rgba(18, 115, 112, .12), 0 5px 10px -5px rgba(14, 72, 66, .5); }
+.w-world .a-top .a-chips { gap: 6px; }
+/* counters: a mint pocket for the bridge, a honey pocket for XP; navy numbers in the cozy face */
+.w-world :is(.a-top, .a-side) .chip { position: relative; overflow: visible; height: 36px; padding: 0 12px 0 3px; gap: 4px; border-radius: 999px;
+  font-family: var(--font-cozy); font-size: 16.5px; font-weight: 700; letter-spacing: .01em; color: #1E2A3B; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgba(18, 115, 112, .12), inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 8px -5px rgba(14, 72, 66, .4); }
+.w-world :is(.a-top, .a-side) .chip-streak { background: linear-gradient(180deg, rgba(234, 250, 244, .95), rgba(194, 236, 222, .86)); }
+.w-world :is(.a-top, .a-side) .chip-xp { background: linear-gradient(180deg, rgba(255, 251, 236, .96), rgba(255, 233, 172, .86)); }
+.w-world .chip .uic { width: 30px; height: 30px; flex: none; transform-origin: 50% 58%; }
+/* HU/RO: a translucent pocket with a small honey jelly knob (the same slime as the dock) */
+.w-world .w-lang { position: relative; padding: 3px; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .3)); box-shadow: inset 0 0 0 1px rgba(18, 115, 112, .14), inset 0 1px 2px rgba(14, 72, 66, .1); }
+.w-world .w-lang button { position: relative; z-index: 1; min-width: 44px; min-height: 36px; padding: 0 8px; border-radius: 999px; font-family: var(--font-cozy); font-size: 14px; font-weight: 700; letter-spacing: .05em; color: #2D6E68; background: none !important; box-shadow: none !important; transition: color .25s; }
+.w-world .w-lang button::after { content: ""; position: absolute; inset: -4px 0; }   /* 44 px tall hit area inside the bar */
+.w-world .w-lang button[aria-pressed="true"] { color: #1E2A3B; }
+.w-world .lang-knob { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; translate: calc(var(--i) * 100%) 0; transform-origin: 0 50%;
+  background: radial-gradient(110% 80% at 32% 12%, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #FFD862, #FFC83D 55%, #F8B935);
+  box-shadow: inset 0 -2px 4px -1px rgba(201, 128, 12, .38), inset 0 1px 0 rgba(255, 255, 255, .85), 0 3px 7px -3px rgba(170, 104, 8, .55); }
+/* a real gain (JS counts up): the chip swells softly, the star / bridge answers elastically, sparkles and a small +XP */
+.w-world .chip.is-gain { animation: chip-pop .6s var(--o-spring); }
+.w-world .chip-xp.is-gain .uic { animation: uic-star .8s ease-out; }
+.w-world .chip-streak.is-gain .uic { animation: uic-bridge .8s ease-out; }
+@keyframes chip-pop { 0% { transform: scale(1); } 30% { transform: scale(1.06); } 60% { transform: scale(.985); } 100% { transform: scale(1); } }
+@keyframes uic-star { 0% { transform: none; } 22% { transform: rotate(-16deg) scale(1.3); } 48% { transform: rotate(9deg) scale(.9); } 70% { transform: rotate(-4deg) scale(1.06); } 86% { transform: rotate(1deg) scale(.98); } 100% { transform: none; } }
+@keyframes uic-bridge { 0% { transform: none; } 25% { transform: translateY(1.5px) scale(1.16, .82); } 50% { transform: translateY(-2px) scale(.92, 1.1); } 72% { transform: translateY(0) scale(1.04, .97); } 100% { transform: none; } }
+.w-world .chip-plus { position: absolute; right: -4px; top: -9px; padding: 1px 6px; border-radius: 999px; font-family: var(--font-cozy); font-size: 12px; font-weight: 700; color: #7A4A08;
+  background: #FFF4CC; box-shadow: 0 0 0 1px rgba(201, 128, 12, .35), 0 3px 6px -3px rgba(120, 76, 8, .5); pointer-events: none; animation: chip-plus 1.4s ease-out both; }
+@keyframes chip-plus { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 20% { opacity: 1; transform: translateY(-4px) scale(1.06); } 75% { opacity: 1; transform: translateY(-9px); } 100% { opacity: 0; transform: translateY(-14px); } }
+.w-world .chip-spark { position: absolute; left: 14px; top: 14px; width: 9px; height: 9px; pointer-events: none; background: #FFD45E; opacity: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: chip-spark .85s ease-out calc(var(--n) * 70ms) both; }
+@keyframes chip-spark { 0% { opacity: 0; transform: rotate(calc(var(--n) * 105deg - 150deg)) translateX(6px) scale(.3); } 35% { opacity: 1; transform: rotate(calc(var(--n) * 105deg - 150deg)) translateX(17px) scale(1); } 100% { opacity: 0; transform: rotate(calc(var(--n) * 105deg - 150deg)) translateX(22px) scale(.4); } }
+
+/* =============================================================== dock (Phase 4.4): floating cream–mint glass
+ * An extension of the cloud plaques: translucent, softly rounded, a gentle contact shadow. The resting dock is calm —
+ * nothing loops; motion only answers the learner (press, arrival, the slime travelling between tabs). */
+.w-world .a-bottom {
+  left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 5px; isolation: isolate;
+  border-radius: 28px 28px 30px 30px / 26px 26px 32px 32px;
+  background: linear-gradient(180deg, rgba(255, 253, 247, .84), rgba(226, 246, 239, .8));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(18, 115, 112, .08), 0 0 0 1px rgba(18, 115, 112, .13),
+    0 14px 26px -14px rgba(14, 72, 66, .55), 0 3px 8px -4px rgba(14, 72, 66, .22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+}
+.w-world .a-bottom .nav-item { position: relative; z-index: 2; flex: 1 1 0; min-width: 0; min-height: 56px; gap: 1px; padding: 4px 0 3px; border-radius: 22px; background: none;
+  color: #2B6A64; font-family: var(--font-cozy); font-size: 11.5px; font-weight: 700; letter-spacing: 0; transition: color .3s; -webkit-tap-highlight-color: transparent; }
+.w-world .a-bottom .nav-item > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
+.w-world .a-bottom .nav-item.is-on { background: none; color: #173840; }
+@media (max-width: 370px) { .w-world .a-bottom .nav-item { font-size: 11px; } }
+.w-world .a-bottom .nav-item .uic { width: 30px; height: 30px; margin: -1px 0 -2px; }
+/* icons: a soft lift when selected, a squash on press, an elastic hello on arrival */
+.w-world .nav-item :is(.uic, .nav-face, .nav-podi) { transition: transform .55s var(--o-jelly); }
+.w-world .nav-item.is-on :is(.uic, .nav-face) { transform: translateY(-1px) scale(1.06); }
+.w-world .nav-item:active :is(.uic, .nav-face, .nav-podi) { transform: scale(.86, .8); transition: transform .08s ease-out; }
+.w-world .nav-item.is-arrive :is(.uic, .nav-face) { animation: uic-arrive .6s ease-out; }
+@keyframes uic-arrive { 0% { transform: scale(.84, .78); } 40% { transform: translateY(-3px) scale(1.12, 1.1); } 70% { transform: translateY(-1px) scale(1.02, 1.05); } 100% { transform: translateY(-1px) scale(1.06); } }
+/* the yellow slime: the selected tab's honey jelly (book.js slime() stretches it between slots; rest = plain CSS) */
+.w-world .a-bottom .nav-slime { position: absolute; z-index: 1; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); translate: calc(var(--i) * 100%) 0; transform-origin: 0 50%; pointer-events: none; }
+.w-world .nav-slime::before { content: ""; position: absolute; inset: 0 2px; border-radius: 22px 22px 25px 25px / 21px 21px 27px 27px;
+  background: radial-gradient(90% 60% at 34% 14%, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #FFD862, #FFC83D 52%, #F8B935);
+  box-shadow: inset 0 -3px 6px -2px rgba(201, 128, 12, .4), inset 0 1px 0 rgba(255, 255, 255, .85), 0 5px 10px -6px rgba(170, 104, 8, .6); }
+/* Profile: the learner's own avatar as a small round portrait with the family's teal contour */
+.w-world .nav-face { display: grid; place-items: end center; width: 28px; height: 28px; flex: none; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 38% 30%, #FFFFFF, #DDF4EC 60%, #B9E5D8); box-shadow: 0 0 0 1.7px #0F5853, 0 2px 4px -1px rgba(14, 72, 66, .35); }
+.w-world .nav-face svg { display: block; width: 32px; height: 32px; margin-bottom: -4px; }
+/* Podi: the learner's dragon at its current stage; a press gets an in-character reaction (book.js bindPoke) */
+.w-world .nav-podi { display: grid; place-items: end center; width: 32px; height: 28px; overflow: visible; }
+.w-world .nav-podi svg { overflow: visible; transform-origin: 50% 90%; filter: drop-shadow(0 0 .5px rgba(14, 72, 66, .75)) drop-shadow(0 1.5px 1px rgba(14, 72, 66, .22)); }
+.w-world .nav-podi.is-poke svg { animation: podi-wiggle .7s ease-in-out; }
+.w-world .nav-podi:is(.ds-3, .ds-4, .ds-5).is-poke svg { animation: podi-tilt .7s ease-out; }
+.w-world .nav-podi.is-poke .dragon.d-anim-still .d-eyes { animation: podi-blink .45s .12s ease-in-out !important; }
+.w-world .nav-podi.ds-5.is-poke .dragon.d-anim-still .d-wing-l { animation: podi-flap-l .22s ease-in-out 2 alternate !important; }
+.w-world .nav-podi.ds-5.is-poke .dragon.d-anim-still .d-wing-r { animation: podi-flap-r .22s ease-in-out 2 alternate !important; }
+@keyframes podi-wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-11deg); } 42% { transform: rotate(9deg); } 64% { transform: rotate(-5deg); } 84% { transform: rotate(2deg); } }
+@keyframes podi-tilt { 0%, 100% { transform: none; } 30% { transform: translateY(-2.5px) rotate(-10deg); } 62% { transform: rotate(4deg); } }
+@keyframes podi-blink { 0%, 100% { transform: scaleY(1); } 45%, 60% { transform: scaleY(.12); } }
+@keyframes podi-flap-l { to { transform: rotate(16deg); } }
+@keyframes podi-flap-r { to { transform: rotate(-16deg); } }
+
+/* =============================================================== cards above the map: parchment + enamel */
+.w-world .a-card { background: linear-gradient(180deg, #FFFDF7, #FAF1DE); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(201, 160, 80, .32), 0 8px 18px -12px rgba(60, 44, 10, .35); }
+.w-world .a-kicker { color: #2A8478; letter-spacing: .12em; }
+.w-world :is(.a-h1, .a-msg, .w-worldbtn b) { font-family: var(--font-story); }
+/* the big moments share the plaque serif (overlays live outside .w-world, so the stack is spelled out as the fallback) */
+.w-evo #evo-title, .pod-done .done-title { font-family: var(--font-story, 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Constantia, Georgia, 'Noto Serif', serif); letter-spacing: 0; }
+.w-world .a-h1 { font-size: 22px; color: #0A4642; }
+.w-world .a-pct { font-family: var(--font-story); color: #0B5550; }
+.w-world .a-bar { height: 12px; background: linear-gradient(180deg, #0A4744, #0F5B57); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), 0 0 0 1px rgba(233, 185, 73, .5); }
+.w-world .a-bar i { background: linear-gradient(180deg, #FFE38A, #FFC83D 55%, #E5A325); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+.w-world .w-worldbtn { background: linear-gradient(180deg, #FFFDF7, #F7ECD3); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(201, 160, 80, .32), 0 6px 14px -10px rgba(60, 44, 10, .35); }
+.w-world .w-worldbtn > .ic:first-child { background: radial-gradient(circle at 36% 28%, #2A9A8F, #0B4F4A); box-shadow: 0 0 0 1.5px #E9B949; }
+.w-world .w-worldbtn b { color: #0A4642; font-size: 19px; }
+.w-world .a-mini-ic { background: radial-gradient(circle at 36% 28%, #E8FBF5, #A8E6D6); color: #0B4F4A; box-shadow: 0 0 0 1px rgba(18, 115, 112, .25); }
+/* the map as an illustrated plate: gold line, deep-teal mat, gold hairline */
+.w-world .a-mapcard { border: 0; border-radius: 28px; box-shadow: 0 0 0 1.5px #E9B949, 0 0 0 5px #0B4F4A, 0 0 0 6.5px rgba(233, 185, 73, .6), 0 22px 40px -18px rgba(6, 34, 34, .55); }
+/* map controls join the HUD family */
+/* (Phase 4.4: the same light glass as the HUD; materials only — their boxes are placement obstacles, see PL_UI) */
+.w-world .w-mapcard :is(.w-timebtn, .w-wxpill) { color: #17504B; font-family: var(--font-cozy); font-weight: 700;
+  background: linear-gradient(180deg, rgba(255, 253, 247, .86), rgba(226, 246, 239, .8));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 1px rgba(18, 115, 112, .14), 0 8px 16px -9px rgba(14, 72, 66, .5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); }
+.w-world .w-mapcard .w-timebtn::after { content: ""; position: absolute; inset: -2px 0; }   /* 44 px hit area, same visual box */
+.w-world .w-mapcard .w-timebtn .ic { color: #D9901A; }
+.w-world .w-mapcard[data-time="night"] .w-timebtn .ic { color: #5A6DB5; }
+.w-world .w-mapcard .w-wxpill .ic { color: #127370; }
+.w-world .w-mapcard .w-soundbtn { color: #17504B; background: radial-gradient(circle at 36% 28%, #FFFFFF, #E2F6EF 62%, #C6EBDF);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(18, 115, 112, .16), 0 8px 16px -9px rgba(14, 72, 66, .5); }
+/* "jump to today" — the approved soft floating capsule of teal-mint jelly glass (Phase 4.4: a touch more compact and
+ * contextual). It floats above the dock only while today's lesson is out of the usable map view (book.js ctaCheck); the
+ * chubby arrow points to the lesson. Entrance: fade, rise and a jelly expansion; exit: fade and a small contraction.
+ * Hidden = visibility hidden, so it never takes taps or keyboard focus. The surface breathes (1.00–1.03) with a mint halo;
+ * a press squashes to .96 and springs back. Surface and halo are pseudo-elements, so the label never scales while idle. */
+.w-world .uic { display: block; width: 26px; height: 26px; flex: none; }
+.w-world .a-jump { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; padding: 0; pointer-events: none; }
+.w-world .a-jump .jump { position: relative; isolation: isolate; min-height: 48px; padding: 0 20px 0 8px; gap: 9px; border-radius: 999px;
+  color: #FFFDF6; font-family: var(--font-cozy); font-size: 16px; font-weight: 700; letter-spacing: .01em; text-shadow: 0 1px 1px rgba(4, 60, 56, .4);
+  background: none; box-shadow: none; visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(12px) scale(.84);
+  transition: opacity .18s ease-in, transform .24s cubic-bezier(.5, 0, .9, .6), visibility 0s linear .24s; }
+.w-world .a-jump.is-on .jump { visibility: visible; opacity: 1; pointer-events: auto; transform: none;
+  transition: opacity .22s ease-out, transform .6s var(--o-jelly), visibility 0s;
+  transition: opacity .22s ease-out, transform .75s linear(0, .2 4%, .58 10%, .92 17%, 1.08 24%, 1.11 28%, 1.05 36%, .99 46%, .978 53%, 1 65%, 1.006 77%, 1), visibility 0s; }
+:root.pod-locked .w-world .a-jump .jump, .w-world:has(.pod-marker:is(.is-walking, .is-moving, .is-flying)) .a-jump .jump {
+  visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(6px) scale(.9); transition: opacity .15s ease-in, transform .2s ease-in, visibility 0s linear .2s; }
+.w-world .a-jump:not(.is-on) .jump *, .w-world .a-jump:not(.is-on) .jump::before, .w-world .a-jump:not(.is-on) .jump::after { animation-play-state: paused; }
+.w-world .a-jump .jump::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 95% at 28% 0%, rgba(255, 255, 255, .46), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, rgba(78, 198, 180, .93), rgba(20, 124, 118, .95) 58%, rgba(14, 98, 94, .97));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -6px 12px -6px rgba(2, 52, 48, .5), 0 0 0 1px rgba(255, 255, 255, .32),
+    0 16px 26px -14px rgba(5, 48, 46, .7), 0 5px 12px -6px rgba(5, 48, 46, .4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3); animation: cta-breathe 4.2s ease-in-out infinite; }
+.w-world .a-jump .jump::after { content: ""; position: absolute; inset: -9px -16px; z-index: -2; border-radius: inherit; pointer-events: none; opacity: .6;
+  background: radial-gradient(closest-side, rgba(138, 234, 214, .65), rgba(138, 234, 214, 0)); animation: cta-halo 4.2s ease-in-out infinite; }
+@keyframes cta-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes cta-halo { 0%, 100% { opacity: .3; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.05); } }
+.w-world .a-jump .jump-arrow { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; transition: scale .5s var(--o-jelly);
+  background: radial-gradient(circle at 38% 30%, #FFFFFF, #D6F7EE 68%, #B2EADC); box-shadow: 0 2px 5px -2px rgba(2, 52, 48, .55), inset 0 -1px 2px rgba(18, 115, 112, .22); }
+.w-world .a-jump[data-dir="up"] .jump-arrow { scale: 1 -1; }   /* a vertical flip keeps the arrow's light top-left */
+.w-world .a-jump .jump-arrow .uic { width: 22px; height: 22px; animation: jump-nudge 2.8s ease-in-out infinite; }
+@keyframes jump-nudge { 0%, 60%, 100% { transform: none; } 72% { transform: translateY(3px); } 84% { transform: translateY(-1px); } }
+.w-world .a-jump.is-on .jump:active { transform: scale(.96); transition: transform .09s ease-out; }
+.w-world:has(.w-mapcard[data-detail="lite"]) .a-jump .jump::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, #4EC6B4, #147C76 58%, #0E625E); }
+.w-world:has(.w-mapcard[data-detail="lite"]) .a-jump .jump::after { animation: none; opacity: .5; }
+
+/* desktop: the side rail in the same family (same information architecture; light glass, icons, vertical slime) */
+@media (min-width: 960px) {
+  .w-world .a-side { background: linear-gradient(180deg, rgba(255, 253, 247, .88), rgba(228, 246, 239, .84)); border-right: 0;
+    box-shadow: inset -1px 0 0 rgba(18, 115, 112, .14), 8px 0 26px -20px rgba(14, 72, 66, .45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .w-world .a-side .a-brand { padding: 8px 10px; border-radius: 20px; background: rgba(255, 255, 255, .62); box-shadow: inset 0 0 0 1px rgba(18, 115, 112, .1), 0 6px 14px -10px rgba(14, 72, 66, .4); }
+  .w-world .a-sidenav { position: relative; }
+  .w-world .a-sidenav .nav-item { position: relative; z-index: 1; color: #2B6A64; background: none; font-family: var(--font-cozy); font-size: 16px; font-weight: 700; }
+  .w-world .a-sidenav .nav-item.is-on { color: #173840; background: none; box-shadow: none; }
+  .w-world .a-sidenav .nav-item .uic { width: 30px; height: 30px; }
+  .w-world .a-sidenav .nav-slime { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 48px; translate: 0 calc(var(--i) * 52px); transform-origin: 50% 0; pointer-events: none; }
+  .w-world .a-sidenav .nav-slime::before { inset: 0; border-radius: 18px 20px 20px 18px / 18px 18px 22px 22px; }
+  .w-world .a-sidenav .nav-podi { width: 30px; height: 28px; }
+  .w-world .a-side .a-sub { color: #4F6B66; }
+  .w-world .a-side-foot .w-lang { justify-self: start; }   /* content width, so the 50% knob covers one label */
+}
+/* restrained adaptive tints: warmer glass at sunset, a cool moonlit glass at night (never simply darker) */
+.w-world:has(.w-mapcard[data-time="dusk"]) :is(.a-top, .a-bottom) { background: linear-gradient(180deg, rgba(255, 250, 243, .84), rgba(252, 233, 222, .78)); }
+.w-world:has(.w-mapcard[data-time="night"]) :is(.a-top, .a-bottom) { background: linear-gradient(180deg, rgba(242, 246, 252, .86), rgba(214, 233, 236, .8));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 0 0 1px rgba(160, 180, 226, .34), 0 14px 28px -14px rgba(6, 12, 34, .75), 0 3px 8px -4px rgba(6, 12, 34, .4); }
+
+/* =============================================================== Lite detail mode + no backdrop support */
+.w-mapcard[data-detail="lite"] :is(.cp-glass, .cp-shine) { display: none; }
+.w-mapcard[data-detail="lite"] .cp-plate .pl-body { opacity: .9; }
+.w-mapcard[data-detail="lite"] :is(.cp-mote, .w-mistpuff, .w-chest-under, .w-fairy, .w-xstar, .w-festglow, .w-hare, .w-hare .w-ears, .w-foxtail, .w-robin, .cp-glint, .w-chest-spk, .w-chest-glint) { animation: none; }
+.w-world:has(.w-mapcard[data-detail="lite"]) :is(.a-top, .a-bottom) { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(255, 253, 247, .96), rgba(232, 247, 241, .95)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .w-world :is(.a-top, .a-bottom) { background: linear-gradient(180deg, rgba(255, 253, 247, .97), rgba(232, 247, 241, .96)); }
+}
+
+/* =============================================================== calm mode and reduced motion: static versions */
+.is-calm :is(.cp-glow, .cp-facelight, .cp-glint, .cp-mote, .cp-shine i, .w-mistpuff, .w-chest-aura, .w-chest-seam, .w-chest-rays, .w-chest-body, .w-chest-lid, .w-chest-spk, .w-chest-glow, .w-chest-burst path, .w-chest-under, .w-chest-ripple, .w-chest-glint, .w-chest-bubbles circle, .w-wxfront, .w-wxfront i, .w-rainmist, .w-fairy, .w-xstar, .w-festglow, .w-hare, .w-hare .w-ears, .w-foxtail, .w-robin),
+.is-calm .w-mapcard .cp-current .cp-art > svg, .is-calm .w-world .a-jump .jump-arrow .uic, .is-calm .w-world .a-jump .jump::before, .is-calm .w-world .a-jump .jump::after, .is-calm .w-world :is(.chip, .chip .uic, .chip-plus, .chip-spark, .nav-item .uic, .nav-face, .nav-podi svg) { animation: none !important; }
+.is-calm .w-wxfront i { opacity: var(--o); transform: translateY(20px); }
+.is-calm .w-snowfront :is(i, b), .is-calm .w-snowfront .sf-x svg { animation: none !important; opacity: var(--o); transform: translateY(24px); }
+.is-calm :is(.w-wxfront .rs, .w-drips) { display: none; }
+.is-calm .w-glint { animation: none !important; transform: scale(.75); opacity: .75; }
+.is-calm :is(.p-fogwisp, .w-fogbands i) { animation: none !important; }
+.is-calm :is(.cp-glow) { opacity: .8; }
+.is-calm .w-world .pod-marker { transition: none; }
+.is-calm .w-world :is(.nav-item, .nav-item .uic, .nav-face, .nav-podi, .w-lang button, .cp-art, .a-jump .jump, .a-jump .jump-arrow) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion) :is(.cp-glow, .cp-facelight, .cp-glint, .cp-mote, .cp-shine i, .w-mistpuff, .w-chest-aura, .w-chest-seam, .w-chest-rays, .w-chest-body, .w-chest-lid, .w-chest-spk, .w-chest-glow, .w-chest-burst path, .w-chest-under, .w-chest-ripple, .w-chest-glint, .w-chest-bubbles circle, .w-wxfront, .w-wxfront i, .w-rainmist, .w-fairy, .w-xstar, .w-festglow, .w-hare, .w-hare .w-ears, .w-foxtail, .w-robin),
+  :root:not(.pod-motion) .w-mapcard .cp-current .cp-art > svg, :root:not(.pod-motion) .w-world .a-jump .jump-arrow .uic, :root:not(.pod-motion) .w-world .a-jump .jump::before, :root:not(.pod-motion) .w-world .a-jump .jump::after, :root:not(.pod-motion) .w-world :is(.chip, .chip .uic, .chip-plus, .chip-spark, .nav-item .uic, .nav-face, .nav-podi svg) { animation: none !important; }
+  :root:not(.pod-motion) .w-wxfront i { opacity: var(--o); transform: translateY(20px); }
+  :root:not(.pod-motion) .w-snowfront :is(i, b), :root:not(.pod-motion) .w-snowfront .sf-x svg { animation: none !important; opacity: var(--o); transform: translateY(24px); }
+  :root:not(.pod-motion) :is(.w-wxfront .rs, .w-drips) { display: none; }
+  :root:not(.pod-motion) .w-glint { animation: none !important; transform: scale(.75); opacity: .75; }
+  :root:not(.pod-motion) :is(.p-fogwisp, .w-fogbands i) { animation: none !important; }
+  :root:not(.pod-motion) .cp-glow { opacity: .8; }
+  :root:not(.pod-motion) .w-world .pod-marker { transition: none; }
+  :root:not(.pod-motion) .w-world :is(.nav-item, .nav-item .uic, .nav-face, .nav-podi, .w-lang button, .cp-art, .a-jump .jump, .a-jump .jump-arrow) { transition: none !important; }
+}

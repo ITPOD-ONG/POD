@@ -1,0 +1,7 @@
+/*
+ * The map page adds no box of its own (its host is display: contents); the application root stands in for the
+ * prototype's <div id="app">, a plain block. Everything else is the prototype's stylesheet (styles/map.css).
+ */
+html.pod-map pod-root {
+  display: block;
+}

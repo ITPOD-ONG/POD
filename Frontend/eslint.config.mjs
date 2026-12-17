@@ -129,6 +129,15 @@ export default defineConfig([
   },
   { files: ['src/**/*.ts'], ...architecture },
   {
+    // The map's artwork builders are the prototype's SVG string functions, ported verbatim and proved equal to it by
+    // golden tests: they interpolate coordinates throughout, and their 0 / '' fallbacks (size || 96) are deliberate.
+    files: ['src/app/features/map/art/**/*.ts'],
+    rules: {
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/prefer-nullish-coalescing': 'off',
+    },
+  },
+  {
     // Only services call the API: components, directives and pipes never touch HttpClient.
     files: ['src/**/*.component.ts', 'src/**/*.directive.ts', 'src/**/*.pipe.ts'],
     rules: {

@@ -1,0 +1,135 @@
+import { TestBed } from '@angular/core/testing';
+import type { Params } from '@angular/router';
+import { MAP_LESSONS } from '../../core/domain/map/testing/map-lessons';
+import { MapPageComponent } from './map-page.component';
+import { MAP_STYLESHEET_HREF } from './services/map-document.service';
+import { mapVisit } from './services/testing';
+
+async function render(query: Params = {}, loaded = true) {
+  const visit = mapVisit(query);
+  TestBed.configureTestingModule({ providers: [{ provide: MAP_STYLESHEET_HREF, useValue: null }] });
+  const fixture = TestBed.createComponent(MapPageComponent);
+  const element = fixture.nativeElement as HTMLElement;
+  const stable = async () => {
+    await fixture.whenStable();
+    return element;
+  };
+  if (loaded) visit.lessons.next(MAP_LESSONS);
+  await stable();
+  const click = async (selector: string) => {
+    element.querySelector<HTMLElement>(selector)?.click();
+    await stable();
+  };
+  return { element, visit, stable, click };
+}
+
+const text = (root: HTMLElement, selector: string) => root.querySelector(selector)?.textContent;
+const all = (root: HTMLElement, selector: string) =>
+  [...root.querySelectorAll(selector)].map((el) => el.textContent);
+
+describe('MapPageComponent', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('says the map is loading, then shows the world selection', async () => {
+    const { element, visit, stable } = await render({}, false);
+    expect(text(element, '[role="status"].sr-only')).toBe('A térkép betöltése…');
+    expect(element.querySelector('.w-worlds')).toBeNull();
+    visit.lessons.next(MAP_LESSONS);
+    await stable();
+    expect(text(element, 'h1.w-worlds-h')).toBe('Válassz világot');
+    expect(all(element, '.w-wcard h2')).toEqual(['Română de la 0', 'Școală', 'Job']);
+    expect(text(element, '.w-pill-on')).toBe('3 / 8 lecke kész');
+    expect(element.querySelectorAll('.w-wcard [data-action="enter"]')).toHaveLength(1);
+    expect(element.querySelectorAll('.w-wcard button[disabled]')).toHaveLength(2);
+  });
+
+  it('says when the map cannot be loaded and tries again', async () => {
+    const { element, visit, click, stable } = await render({ lang: 'ro' }, false);
+    visit.lessons.error(new Error('offline'));
+    await stable();
+    expect(text(element, '[role="alert"] .panel-text')).toBe('Harta nu a putut fi încărcată.');
+    expect(text(element, '[role="alert"] button')).toBe('Încearcă din nou');
+    await click('[role="alert"] button');
+    expect(visit.requests.count).toBe(2);
+  });
+
+  it('enters the world and moves between the tabs', async () => {
+    const { element, click } = await render();
+    await click('[data-action="enter"][data-v="ro0"]');
+    expect(element.querySelector('.a-app.w-world')).not.toBeNull();
+    expect(text(element, '.a-main h1')).toBe('Utad a táborig');
+    expect(element.querySelector('.a-bottom [data-v="learn"]')?.getAttribute('aria-current')).toBe(
+      'page',
+    );
+
+    await click('.a-bottom [data-action="tab"][data-v="practice"]');
+    expect(text(element, '.a-main h1')).toBe('Ismétlésre vár');
+    expect(
+      element.querySelector('.a-bottom [data-v="practice"]')?.getAttribute('aria-current'),
+    ).toBe('page');
+    expect(element.querySelector('.a-bottom [data-v="learn"]')?.hasAttribute('aria-current')).toBe(
+      false,
+    );
+    expect(element.querySelector('.a-bottom .nav-slime')?.getAttribute('style')).toBe('--i:1');
+
+    await click('.a-sidenav [data-action="tab"][data-v="opps"]');
+    expect(text(element, '.a-main .panel-kicker')).toBe('2027');
+
+    await click('[data-action="worlds"]');
+    expect(element.querySelector('.w-worlds')).not.toBeNull();
+  });
+
+  it('shows the header meters, the goal and the talk item', async () => {
+    const { element } = await render({ world: 'ro0' });
+    const meters = element.querySelectorAll('.a-top .g-meter');
+    expect(meters[0]?.getAttribute('title')).toBe('7/12 palló');
+    expect(meters[1]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
+    expect(text(element, '.a-rail .a-goal small')).toBe('Mai lecke: Színek');
+    const talk = element.querySelector('.a-bottom .nav-talk');
+    expect(talk?.getAttribute('data-action')).toBe('rphub');
+    expect(talk?.getAttribute('aria-label')).toBe('Beszélgetés Podival');
+    expect(talk?.querySelector('.nav-podi')?.classList.contains('ds-3')).toBe(true);
+  });
+
+  it('switches the interface language from the header', async () => {
+    const { element, click } = await render({ world: 'ro0' });
+    await click('.a-top [data-action="lang"][data-v="ro"]');
+    expect(text(element, '.a-main h1')).toBe('Drumul tău spre tabără');
+    expect(element.querySelector('.a-top [data-v="ro"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(element.querySelector('.a-top .lang-knob')?.getAttribute('style')).toBe('--i:1');
+  });
+
+  it('runs the Profile settings: calm switch and wardrobe', async () => {
+    const { element, click } = await render({ world: 'ro0' });
+    await click('.a-bottom [data-v="profile"]');
+    expect(text(element, '.w-profile-char .a-msg')).toBe('Bence · Tinédzser · Nincs megadva');
+    expect(all(element, '.stat-grid dd')).toEqual(['340', '4', '3/8']);
+    const calm = () => element.querySelector('[data-action="calm"]');
+    expect(calm()?.getAttribute('aria-checked')).toBe('false');
+    await click('[data-action="calm"]');
+    expect(calm()?.getAttribute('aria-checked')).toBe('true');
+    expect(text(element, '.pod-toast')).toBe('Nyugodt mód: ON');
+    expect(element.querySelector('.pod-toast')?.classList.contains('is-on')).toBe(true);
+
+    await click('[data-action="outfit"][data-v="doctor"]');
+    expect(
+      element
+        .querySelector('[data-action="outfit"][data-v="doctor"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      element.querySelector('[data-action="outfit"][data-v="none"]')?.getAttribute('aria-pressed'),
+    ).toBe('false');
+  });
+
+  it('answers the review button with the concept note', async () => {
+    const { element, click } = await render({ world: 'ro0' });
+    await click('.a-bottom [data-v="practice"]');
+    await click('[data-action="concept"]');
+    expect(text(element, '.pod-toast')).toBe('Koncepció – nem része ennek a kísérletnek.');
+  });
+});

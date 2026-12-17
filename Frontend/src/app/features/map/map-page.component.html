@@ -1,0 +1,42 @@
+@switch (view()) {
+  @case ('worlds') {
+    <pod-worlds-screen [lang]="store.lang()" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [avatar]="store.avatar()" [podiStage]="store.podiStage()" (chooseLang)="chooseLang($event)" (enter)="enter($event)" />
+  }
+  @case ('world') {
+    <div class="a-app w-world">
+      <header class="a-top"><div class="a-brand"><pod-brand-logo kind="icon" [height]="38" /></div><div class="a-chips"><pod-hud-meters [lang]="store.lang()" [planks]="store.bridge().built" [xp]="progress().xp" [today]="progress().today" [goal]="progress().goal" /><pod-lang-toggle [lang]="store.lang()" [knob]="true" (choose)="chooseLang($event)" /><pod-sound-button [lang]="store.lang()" [state]="store.sound()" buttonId="sound-btn" /></div></header>
+      <aside class="a-side">
+        <div class="a-brand"><pod-brand-logo kind="full" [height]="60" /></div>
+        <nav class="a-sidenav" [attr.aria-label]="copy().navLabel"><pod-dock [lang]="store.lang()" [tab]="store.tab()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [arrive]="motion.arrive()" [still]="store.reduced()" (selectTab)="selectTab($event)" /></nav>
+        <div class="a-side-foot"><div class="a-chips"><pod-hud-meters [lang]="store.lang()" [planks]="store.bridge().built" [xp]="progress().xp" [today]="progress().today" [goal]="progress().goal" /></div><div class="g-side-row"><pod-lang-toggle [lang]="store.lang()" [knob]="true" (choose)="chooseLang($event)" /><pod-sound-button [lang]="store.lang()" [state]="store.sound()" buttonId="sound-btn-d" /></div><p class="a-sub">{{ copy().synthetic }}</p></div>
+      </aside>
+      <main class="a-main" id="main">
+        <pod-world-bar [lang]="store.lang()" (worlds)="showWorlds()" />
+        @switch (store.tab()) {
+          @case ('learn') {
+            <pod-learn-tab [lang]="store.lang()" [percent]="store.progressPercent()" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [today]="progress().today" [goal]="progress().goal" [planks]="store.bridge().built" [streak]="progress().streak" [motionNote]="store.motionNote()" (motionOn)="allowMotion()" />
+          }
+          @case ('practice') {
+            <pod-practice-tab [lang]="store.lang()" [podiStage]="store.podiStage()" (review)="store.conceptOnly()" />
+          }
+          @case ('opps') {
+            <pod-opps-tab [lang]="store.lang()" [podiStage]="store.podiStage()" />
+          }
+          @case ('profile') {
+            <pod-profile-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [name]="store.name()" [age]="store.age()" [job]="store.job()" [xp]="progress().xp" [streak]="progress().streak" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [still]="store.reduced()" [outfit]="store.outfit()" (chooseLang)="chooseLang($event)" (toggleCalm)="toggleCalm()" (chooseOutfit)="chooseOutfit($event)" />
+          }
+        }
+      </main>
+      <aside class="a-rail" [attr.aria-label]="copy().journeyTitle"><pod-goal-card [lang]="store.lang()" [today]="progress().today" [goal]="progress().goal" [currentLesson]="store.currentLesson()" /></aside>
+      <nav class="a-bottom" [attr.aria-label]="copy().navLabel"><pod-dock [lang]="store.lang()" [tab]="store.tab()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [arrive]="motion.arrive()" [still]="store.reduced()" (selectTab)="selectTab($event)" /></nav>
+    </div>
+  }
+  @case ('failed') {
+    <main class="a-main" id="main"><section class="panel" role="alert"><p class="panel-text">{{ status().failed }}</p><button type="button" class="btn btn-primary" (click)="store.retry()">{{ status().retry }}</button></section></main>
+  }
+  @default {
+    <p class="sr-only" role="status">{{ status().loading }}</p>
+  }
+}
+<div id="pod-overlay" hidden></div>
+<div class="pod-toast" role="status" [class.is-on]="toastOn()">{{ toastText() }}</div>

@@ -58,7 +58,14 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": [
+              "src/styles.css",
+              {
+                "input": "src/app/features/map/styles/map.css",
+                "bundleName": "map",
+                "inject": false
+              }
+            ]
           },
           "configurations": {
             "production": {

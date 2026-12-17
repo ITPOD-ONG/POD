@@ -1,0 +1,20 @@
+/*
+ * The learning map's stylesheet: the prototype's stylesheets, byte for byte, in the prototype's order (index.html).
+ * Built as its own bundle (angular.json "map", not injected); the map page links it while it is open, together with
+ * html.pod-map, which switches the other pages' global styles off (src/styles.css).
+ *
+ *   core.css        shared/core.css            shell, panels, sheets, lesson player
+ *   talk.css        shared/talk.css            scripted talk
+ *   concept-a.css   index.html <style>         Concept A base layout (header, dock, side rail, desktop grid)
+ *   book.css … game-ui.css  styles/*.css       the Living Picture-Book world, Opus art direction, game UI
+ *   rp.css          roleplay/rp.css            roleplay
+ */
+@import './core.css';
+@import './talk.css';
+@import './concept-a.css';
+@import './book.css';
+@import './plus.css';
+@import './dragon.css';
+@import './opus.css';
+@import './game-ui.css';
+@import './rp.css';

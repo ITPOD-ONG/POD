@@ -1,0 +1,261 @@
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import type { Locale } from '../../../core/domain/locale';
+import {
+  applyDone,
+  applyStagePreset,
+  bridgeCount,
+  clearedCount,
+  currentIndex,
+  doneCount,
+  initialProgress,
+  lessonCount,
+  progressPercent,
+  STAGE_PRESETS,
+  type MapLesson,
+  type MapProgress,
+  type StagePreset,
+} from '../../../core/domain/map/map-progress';
+import { initialGrowth, syncGrowth, type PodiGrowth } from '../../../core/domain/map/podi-growth';
+import { clean, DEFAULT, type AvatarConfig } from '../art/avatar';
+import { translate, type MapCopyKey } from '../map.i18n';
+import { MapLessonsApiService } from './map-lessons-api.service';
+import { readDetail, readMotion, saveMotion, type MapDetail } from './map-preferences';
+
+/*
+ * One visit to the learning map: the state of the prototype's shared core (S) and world (W), and its rules. Provided
+ * by the map page, so every visit starts from the seed (progress is not stored, D-037) or from the Design Lab preview
+ * in the address. Only the page's document service touches the DOM.
+ */
+
+export const MAP_TABS = ['learn', 'practice', 'opps', 'profile'] as const;
+export type MapTab = (typeof MAP_TABS)[number];
+export type MapScreen = 'worlds' | 'world';
+export const OUTFITS = [
+  'none',
+  'explorer',
+  'student',
+  'police',
+  'doctor',
+  'waiter',
+  'builder',
+  'electrician',
+  'camp',
+] as const;
+export type Outfit = (typeof OUTFITS)[number];
+export const AGES = ['kid', 'teen', 'adult'] as const;
+export type LearnerAge = (typeof AGES)[number];
+export const JOBS = [
+  'none',
+  'student',
+  'doctor',
+  'builder',
+  'electrician',
+  'shop',
+  'waiter',
+  'police',
+] as const;
+export type LearnerJob = (typeof JOBS)[number];
+/** Sound state of the header gear: 'off' until the learner turns sound on (sound settings, a later slice). */
+export type SoundState = 'on' | 'muted' | 'off';
+
+export type LoadState = 'loading' | 'ready' | 'failed';
+export type Toast = Readonly<{ text: string; on: boolean; seq: number }>;
+
+const TOAST_MS = 2400;
+const isTab = (v: string): v is MapTab => (MAP_TABS as readonly string[]).includes(v);
+const isOutfit = (v: string): v is Outfit => (OUTFITS as readonly string[]).includes(v);
+const isPreset = (v: string | null): v is StagePreset =>
+  v !== null && (STAGE_PRESETS as readonly string[]).includes(v);
+
+@Injectable()
+export class MapStore {
+  readonly #api = inject(MapLessonsApiService);
+  readonly #destroyRef = inject(DestroyRef);
+  readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
+
+  readonly #load = signal<LoadState>('loading');
+  readonly #lessons = signal<readonly MapLesson[]>([]);
+  readonly #lang = signal<Locale>(this.#query.get('lang') === 'ro' ? 'ro' : 'hu');
+  readonly #screen = signal<MapScreen>(this.#query.get('world') === 'ro0' ? 'world' : 'worlds');
+  readonly #tab = signal<MapTab>('learn');
+  readonly #progress = signal<MapProgress | null>(null);
+  /** The Design Lab progress preview selected (W.stage); null after a ?done= preview. */
+  readonly #labStage = signal<StagePreset | null>('today');
+  readonly #growth = signal<PodiGrowth>(initialGrowth);
+  readonly #calm = signal(this.#query.has('calm') || readMotion() === 'calm');
+  readonly #motionOn = signal(readMotion() === 'on');
+  readonly #deviceReduce = signal(false);
+  readonly #outfit = signal<Outfit>('none');
+  readonly #avatar = signal<AvatarConfig>(clean(DEFAULT));
+  readonly #name = signal('Bence');
+  readonly #age = signal<LearnerAge>('teen');
+  readonly #job = signal<LearnerJob>('none');
+  readonly #detail = signal<MapDetail>(readDetail());
+  readonly #sound = signal<SoundState>('off');
+  readonly #toast = signal<Toast | null>(null);
+  /** The ?done= / ?stage= preview is applied once, the first time the world is shown. */
+  #previewApplied = false;
+  #toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+  readonly load = this.#load.asReadonly();
+  readonly lessons = this.#lessons.asReadonly();
+  readonly lang = this.#lang.asReadonly();
+  readonly screen = this.#screen.asReadonly();
+  readonly tab = this.#tab.asReadonly();
+  readonly labStage = this.#labStage.asReadonly();
+  readonly calm = this.#calm.asReadonly();
+  readonly motionOn = this.#motionOn.asReadonly();
+  readonly deviceReduce = this.#deviceReduce.asReadonly();
+  readonly outfit = this.#outfit.asReadonly();
+  readonly avatar = this.#avatar.asReadonly();
+  readonly name = this.#name.asReadonly();
+  readonly age = this.#age.asReadonly();
+  readonly job = this.#job.asReadonly();
+  readonly detail = this.#detail.asReadonly();
+  readonly sound = this.#sound.asReadonly();
+  readonly toast = this.#toast.asReadonly();
+
+  /** The progress; the seed until the lessons arrive. */
+  readonly progress = computed(() => this.#progress() ?? initialProgress(this.#lessons()));
+  /** Calm mode, or the device's reduced-motion request unless the learner turned animations on. */
+  readonly reduced = computed(() => this.#calm() || (this.#deviceReduce() && !this.#motionOn()));
+  /** The form of Podi the learner has seen (the egg before the world was first shown). */
+  readonly podiStage = computed(() => this.#growth().seen ?? 0);
+  readonly doneCount = computed(() => doneCount(this.#lessons(), this.progress()));
+  readonly lessonCount = computed(() => lessonCount(this.#lessons()));
+  readonly progressPercent = computed(() => progressPercent(this.#lessons(), this.progress()));
+  readonly bridge = computed(() => bridgeCount(this.#lessons(), this.progress()));
+  /** The note on the Learn tab: the device's reduced-motion request alone keeps the map still. */
+  readonly motionNote = computed(() => this.#deviceReduce() && !this.#motionOn() && !this.#calm());
+  readonly currentLesson = computed(
+    () => this.#lessons()[currentIndex(this.#lessons(), this.progress())] ?? null,
+  );
+
+  constructor() {
+    this.#destroyRef.onDestroy(() => {
+      clearTimeout(this.#toastTimer);
+    });
+    this.#fetch();
+  }
+
+  /** The interface text in the current language. */
+  t(key: MapCopyKey, ...args: readonly (string | number)[]): string {
+    return translate(this.#lang(), key, ...args);
+  }
+
+  retry(): void {
+    this.#fetch();
+  }
+
+  /** The device's reduced-motion request (the document service follows the media query). */
+  setDeviceReduce(reduce: boolean): void {
+    this.#deviceReduce.set(reduce);
+  }
+
+  setLang(lang: string): boolean {
+    if (lang !== 'hu' && lang !== 'ro') return false;
+    this.#lang.set(lang);
+    return true;
+  }
+
+  setTab(tab: string): void {
+    if (isTab(tab)) this.#tab.set(tab);
+  }
+
+  showWorlds(): void {
+    this.#screen.set('worlds');
+    this.#tab.set('learn');
+  }
+
+  /** Enters a world; only Română de la 0 is open. Returns whether it was entered. */
+  enterWorld(id: string): boolean {
+    if (id !== 'ro0') return false;
+    this.#screen.set('world');
+    this.#showWorld();
+    return true;
+  }
+
+  setOutfit(outfit: string): void {
+    if (isOutfit(outfit)) this.#outfit.set(outfit);
+  }
+
+  /**
+   * The Profile tab's Calm switch, which shows the effective state: turning it off while the device asks for less
+   * motion is the learner's explicit "animations on". The choice is saved.
+   */
+  toggleCalm(): void {
+    if (this.reduced()) {
+      this.#calm.set(false);
+      if (this.#deviceReduce()) this.#motionOn.set(true);
+    } else this.#calm.set(true);
+    saveMotion(this.#calm() ? 'calm' : this.#motionOn() ? 'on' : 'auto');
+    this.showToast(`${this.t('calm')}: ${this.reduced() ? 'ON' : 'OFF'}`);
+  }
+
+  /** The map note's "animations on": the learner overrides the device's reduced-motion request. Saved. */
+  allowMotion(): void {
+    this.#calm.set(false);
+    this.#motionOn.set(true);
+    saveMotion('on');
+    this.showToast(`${this.t('calm')}: OFF`);
+  }
+
+  /** The Design Lab frame's calm switch (not saved, as before). */
+  setCalm(calm: boolean): void {
+    this.#calm.set(calm);
+  }
+
+  /** The concept-only buttons: "coming in the real product". */
+  conceptOnly(): void {
+    this.showToast(this.t('conceptToast'));
+  }
+
+  showToast(text: string): void {
+    clearTimeout(this.#toastTimer);
+    this.#toast.update((toast) => ({ text, on: true, seq: (toast?.seq ?? 0) + 1 }));
+    this.#toastTimer = setTimeout(() => {
+      this.#toast.update((toast) => toast && { ...toast, on: false });
+    }, TOAST_MS);
+  }
+
+  /** Each time the world is shown: the address preview (once), then Podi catches up with the progress. */
+  #showWorld(): void {
+    const lessons = this.#lessons();
+    if (!lessons.length) return;
+    if (!this.#previewApplied) {
+      this.#previewApplied = true;
+      const done = this.#query.get('done') ?? '';
+      const stage = this.#query.get('stage');
+      if (/^[0-9]$/.test(done)) {
+        this.#progress.set(applyDone(lessons, this.progress(), Number(done)));
+        this.#labStage.set(null);
+        this.#growth.update((g) => ({ ...g, stageJump: true }));
+      } else if (isPreset(stage)) {
+        this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
+        this.#labStage.set(stage);
+        this.#growth.update((g) => ({ ...g, stageJump: true }));
+      }
+    }
+    this.#growth.update((g) => syncGrowth(g, clearedCount(lessons, this.progress())));
+  }
+
+  #fetch(): void {
+    this.#load.set('loading');
+    this.#api
+      .getLessons()
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe({
+        next: (lessons) => {
+          this.#lessons.set(lessons);
+          this.#progress.set(initialProgress(lessons));
+          if (this.#screen() === 'world') this.#showWorld();
+          this.#load.set('ready');
+        },
+        error: () => {
+          this.#load.set('failed');
+        },
+      });
+  }
+}

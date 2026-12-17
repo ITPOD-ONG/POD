@@ -5,7 +5,9 @@ import { parseArgs } from 'node:util';
 import { ConfigError, readConfig } from '../src/config.ts';
 import { createPool } from '../src/db.ts';
 import { ContentRepository } from '../src/repositories/ContentRepository.ts';
+import { MapLessonRepository } from '../src/repositories/MapLessonRepository.ts';
 import { ContentImportService } from '../src/services/ContentImportService.ts';
+import { MapLessonImportService } from '../src/services/MapLessonService.ts';
 import {
   ContentValidationError,
   TEMPLATE_NAMES,
@@ -13,7 +15,8 @@ import {
 } from '../src/validators/content.validator.ts';
 import { describeError, logger } from '../src/utils/logger.ts';
 
-// Imports content/templates/*.csv and content/world-structure.json into the configured database.
+// Imports content/templates/*.csv, content/world-structure.json and content/map-lessons.json into the configured
+// database.
 //   npm run content:check          validate the files only; no database is contacted
 //   npm run content:import         validate, then write in one transaction (.env)
 //   npm run content:import:test    the same against pod_test (.env.test)
@@ -23,7 +26,7 @@ export const DEFAULT_CONTENT_DIR = fileURLToPath(new URL('../../content/', impor
 
 export async function readContentSources(
   contentDir: string = DEFAULT_CONTENT_DIR,
-): Promise<{ sources: TemplateSources; worldStructure: string }> {
+): Promise<{ sources: TemplateSources; worldStructure: string; mapLessons: string }> {
   const entries = await Promise.all(
     TEMPLATE_NAMES.map(
       async (name) =>
@@ -31,12 +34,13 @@ export async function readContentSources(
     ),
   );
   const worldStructure = await readFile(path.join(contentDir, 'world-structure.json'), 'utf8');
-  return { sources: Object.fromEntries(entries) as TemplateSources, worldStructure };
+  const mapLessons = await readFile(path.join(contentDir, 'map-lessons.json'), 'utf8');
+  return { sources: Object.fromEntries(entries) as TemplateSources, worldStructure, mapLessons };
 }
 
 async function main(): Promise<void> {
   const { values } = parseArgs({ options: { check: { type: 'boolean', default: false } } });
-  const { sources, worldStructure } = await readContentSources();
+  const { sources, worldStructure, mapLessons } = await readContentSources();
 
   if (values.check) {
     const { bundle, warnings } = ContentImportService.validate(sources, worldStructure);
@@ -47,6 +51,9 @@ async function main(): Promise<void> {
       conversations: bundle.conversations.length,
       steps: bundle.steps.length,
       developmentLesson: bundle.developmentLessonKey,
+    });
+    logger.info('map_lessons.valid', {
+      lessons: MapLessonImportService.validate(mapLessons).lessons.length,
     });
     return;
   }
@@ -67,6 +74,10 @@ async function main(): Promise<void> {
       removed: report.removed,
       developmentLesson: report.developmentLessonKey,
     });
+    const mapReport = await new MapLessonImportService(pool, new MapLessonRepository(pool)).import(
+      mapLessons,
+    );
+    logger.info('map_lessons.imported', mapReport);
   } finally {
     await pool.end();
   }

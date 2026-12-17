@@ -1,0 +1,121 @@
+import type { Locale } from '../../../core/domain/locale';
+
+/*
+ * The roleplay hub and scene interface text (the prototype's roleplay/rp-ui-text.js), unchanged. The conversation
+ * itself is content (the API). Placeholders {0}, {1} are filled in order by roleplayText().
+ */
+const hu = {
+  hubKicker: 'Podi',
+  hubTitle: 'Beszélgetés Podival',
+  hubLede: 'Valódi helyzetek, románul. Lépj be a jelenetbe, és beszélj Podival!',
+  start: 'Indítás',
+  replay: 'Újrajátszás',
+  done: 'Teljesítve',
+  doneN: 'Teljesítve · {0}×',
+  steps: '{0} lépés',
+  mins: 'kb. {0} perc',
+  close: 'Bezárás',
+  back: 'Vissza',
+  help: 'Segítség',
+  tr: 'Magyar fordítás',
+  skip: 'Átugrás',
+  answerAsk: 'Válaszolj Podinak románul:',
+  you: 'Te',
+  podi: 'Podi',
+  narrator: 'Mesélő',
+  stepOf: '{0}. lépés / {1}',
+  progress: 'Haladás',
+  retryTag: 'Próbáld újra',
+  okTag: 'Jó válasz',
+  tipTitle: 'Tipp',
+  wordsTitle: 'Szavak',
+  hintLvl2: 'Figyeld ezt:',
+  hintLvl3: 'Podi segít: a kiemelt válasz illik ide.',
+  exitQ: 'Kilépsz a jelenetből?',
+  exitBody: 'A beszélgetés nem mentődik – legközelebb elölről kezded.',
+  stay: 'Maradok',
+  exit: 'Kilépés',
+  completeKicker: 'Beszélgetés teljesítve',
+  timesN: '{0}×',
+  phrases: 'Hasznos kifejezések',
+  again: 'Újra',
+  toHub: 'Beszélgetések',
+  toMap: 'Vissza a térképre',
+  legacyTitle: 'Írásos párbeszédek',
+  legacyDesc: 'Bolt, orvos, rendőrség – válassz választ, vagy írj románul.',
+  labBrand: 'Helyszín (Design Lab)',
+  brandConcept: 'Mama Manu – koncepció',
+  brandNeutral: 'Márka nélkül',
+  labReset: 'Beszélgetések nullázása',
+  resetDone: 'A beszélgetések állapota törölve.',
+  hurry: 'Koppints a jelenetre a gyorsításhoz',
+  sceneLabel: 'Jelenet: {0}',
+  youSaid: 'Te mondtad',
+  podiSaid: 'Podi mondta',
+  noXp: 'Gyakorló jelenet: nem ad XP-t, és nem változtat a térképen.',
+} as const;
+
+export type RoleplayCopyKey = keyof typeof hu;
+
+const ro: Readonly<Record<RoleplayCopyKey, string>> = {
+  hubKicker: 'Podi',
+  hubTitle: 'Conversații cu Podi',
+  hubLede: 'Situații reale, în limba română. Intră în scenă și vorbește cu Podi!',
+  start: 'Începe',
+  replay: 'Joacă din nou',
+  done: 'Finalizat',
+  doneN: 'Finalizat · de {0} ori',
+  steps: '{0} pași',
+  mins: 'cca {0} minute',
+  close: 'Închide',
+  back: 'Înapoi',
+  help: 'Ajutor',
+  tr: 'Traducere în maghiară',
+  skip: 'Sari peste',
+  answerAsk: 'Răspunde-i lui Podi în română:',
+  you: 'Tu',
+  podi: 'Podi',
+  narrator: 'Narator',
+  stepOf: 'Pasul {0} din {1}',
+  progress: 'Progres',
+  retryTag: 'Mai încearcă',
+  okTag: 'Răspuns bun',
+  tipTitle: 'Indiciu',
+  wordsTitle: 'Cuvinte',
+  hintLvl2: 'Fii atent la:',
+  hintLvl3: 'Podi te ajută: răspunsul evidențiat se potrivește aici.',
+  exitQ: 'Ieși din scenă?',
+  exitBody: 'Conversația nu se salvează – data viitoare începi de la capăt.',
+  stay: 'Rămân',
+  exit: 'Ieșire',
+  completeKicker: 'Conversație finalizată',
+  timesN: 'de {0} ori',
+  phrases: 'Expresii utile',
+  again: 'Din nou',
+  toHub: 'Conversații',
+  toMap: 'Înapoi la hartă',
+  legacyTitle: 'Dialoguri în scris',
+  legacyDesc: 'Magazin, doctor, poliție – alege un răspuns sau scrie în română.',
+  labBrand: 'Locație (Design Lab)',
+  brandConcept: 'Mama Manu – concept',
+  brandNeutral: 'Fără marcă',
+  labReset: 'Resetează conversațiile',
+  resetDone: 'Starea conversațiilor a fost ștearsă.',
+  hurry: 'Atinge scena ca să accelerezi',
+  sceneLabel: 'Scenă: {0}',
+  youSaid: 'Tu ai spus',
+  podiSaid: 'Podi a spus',
+  noXp: 'Scenă de exersare: nu oferă XP și nu schimbă harta.',
+};
+
+const copy = { hu, ro } as const;
+
+/** The text for `key` in `locale`, with {0}, {1}… filled in. */
+export function roleplayText(
+  locale: Locale,
+  key: RoleplayCopyKey,
+  ...args: readonly (string | number)[]
+): string {
+  const text: string = copy[locale][key];
+  return text.replace(/\{(\d)\}/g, (_match, i: string) => String(args[Number(i)]));
+}

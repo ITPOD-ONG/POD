@@ -1,0 +1,418 @@
+{
+  "done=0": {
+    "state": {
+      "status": {
+        "l1": "current",
+        "l2": "locked",
+        "l3": "locked",
+        "l4": "locked",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 0,
+      "today": 0,
+      "goal": 30,
+      "streak": 0,
+      "week": [0, 0, 0, 0, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 0,
+    "stage": 0,
+    "pct": "0%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Tojás · a következő lecke után nő</span></p>"
+  },
+  "done=1": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "current",
+        "l3": "locked",
+        "l4": "locked",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 340,
+      "today": 0,
+      "goal": 30,
+      "streak": 4,
+      "week": [1, 1, 1, 1, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 5,
+    "stage": 1,
+    "pct": "13%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Kukucskáló · a következő lecke után nő</span></p>"
+  },
+  "done=2": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "current",
+        "l4": "locked",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 340,
+      "today": 0,
+      "goal": 30,
+      "streak": 4,
+      "week": [1, 1, 1, 1, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 6,
+    "stage": 2,
+    "pct": "25%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Totyogó tojás · a következő lecke után nő</span></p>"
+  },
+  "done=3": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "current",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 340,
+      "today": 0,
+      "goal": 30,
+      "streak": 4,
+      "week": [1, 1, 1, 1, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 7,
+    "stage": 3,
+    "pct": "38%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Sárkányfióka · még 2 lecke a következő növekedésig</span></p>"
+  },
+  "done=4": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "current",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 430,
+      "today": 30,
+      "goal": 30,
+      "streak": 6,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 10,
+    "stage": 3,
+    "pct": "50%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Sárkányfióka · a következő lecke után nő</span></p>"
+  },
+  "done=5": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "current",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 430,
+      "today": 30,
+      "goal": 30,
+      "streak": 6,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 11,
+    "stage": 4,
+    "pct": "63%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i></span><span>Podi: Ifjú sárkány · még 2 lecke a következő növekedésig</span></p>"
+  },
+  "done=6": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "current",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 430,
+      "today": 30,
+      "goal": 30,
+      "streak": 6,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 11,
+    "stage": 4,
+    "pct": "75%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i></span><span>Podi: Ifjú sárkány · a következő lecke után nő</span></p>"
+  },
+  "done=7": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "done",
+        "l7": "current",
+        "l8": "locked"
+      },
+      "xp": 520,
+      "today": 30,
+      "goal": 30,
+      "streak": 9,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": "silver"
+    },
+    "planks": 12,
+    "stage": 5,
+    "pct": "75%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i></span><span>Podi: Szárnyas sárkány · teljesen kifejlődött</span></p>"
+  },
+  "done=8": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "done",
+        "l7": "done",
+        "l8": "current"
+      },
+      "xp": 640,
+      "today": 30,
+      "goal": 30,
+      "streak": 14,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": "gold"
+    },
+    "planks": 12,
+    "stage": 5,
+    "pct": "88%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i></span><span>Podi: Szárnyas sárkány · teljesen kifejlődött</span></p>"
+  },
+  "done=9": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "done",
+        "l7": "done",
+        "l8": "done"
+      },
+      "xp": 640,
+      "today": 30,
+      "goal": 30,
+      "streak": 14,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": "gold"
+    },
+    "planks": 12,
+    "stage": 5,
+    "pct": "100%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i></span><span>Podi: Szárnyas sárkány · teljesen kifejlődött</span></p>"
+  },
+  "seed": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "current",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 340,
+      "today": 0,
+      "goal": 30,
+      "streak": 4,
+      "week": [1, 1, 1, 1, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 7,
+    "stage": 3,
+    "pct": "38%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Sárkányfióka · még 2 lecke a következő növekedésig</span></p>"
+  },
+  "stage=bridge": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "current",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 430,
+      "today": 30,
+      "goal": 30,
+      "streak": 6,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 11,
+    "stage": 4,
+    "pct": "75%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i></span><span>Podi: Ifjú sárkány · a következő lecke után nő</span></p>"
+  },
+  "stage=end": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "done",
+        "l7": "done",
+        "l8": "done"
+      },
+      "xp": 640,
+      "today": 30,
+      "goal": 30,
+      "streak": 14,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": "gold"
+    },
+    "planks": 12,
+    "stage": 5,
+    "pct": "100%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i></span><span>Podi: Szárnyas sárkány · teljesen kifejlődött</span></p>"
+  },
+  "stage=start": {
+    "state": {
+      "status": {
+        "l1": "current",
+        "l2": "locked",
+        "l3": "locked",
+        "l4": "locked",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 0,
+      "today": 0,
+      "goal": 30,
+      "streak": 0,
+      "week": [0, 0, 0, 0, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 0,
+    "stage": 0,
+    "pct": "0%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Tojás · a következő lecke után nő</span></p>"
+  },
+  "stage=today": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "current",
+        "l5": "locked",
+        "l6": "locked",
+        "p1": "locked",
+        "l7": "locked",
+        "l8": "locked"
+      },
+      "xp": 340,
+      "today": 0,
+      "goal": 30,
+      "streak": 4,
+      "week": [1, 1, 1, 1, 0, 0, 0],
+      "todayIdx": 4,
+      "tier": null
+    },
+    "planks": 7,
+    "stage": 3,
+    "pct": "38%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i><i class=\"\"></i><i class=\"\"></i></span><span>Podi: Sárkányfióka · még 2 lecke a következő növekedésig</span></p>"
+  },
+  "stage=town": {
+    "state": {
+      "status": {
+        "l1": "done",
+        "l2": "done",
+        "l3": "done",
+        "l4": "done",
+        "l5": "done",
+        "l6": "done",
+        "p1": "done",
+        "l7": "current",
+        "l8": "locked"
+      },
+      "xp": 520,
+      "today": 30,
+      "goal": 30,
+      "streak": 9,
+      "week": [1, 1, 1, 1, 1, 0, 0],
+      "todayIdx": 4,
+      "tier": "silver"
+    },
+    "planks": 12,
+    "stage": 5,
+    "pct": "75%",
+    "grow": "<p class=\"w-wears w-grow\"><span class=\"w-grow-pips\" aria-hidden=\"true\"><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-past\"></i><i class=\"is-now\"></i></span><span>Podi: Szárnyas sárkány · teljesen kifejlődött</span></p>"
+  }
+}
