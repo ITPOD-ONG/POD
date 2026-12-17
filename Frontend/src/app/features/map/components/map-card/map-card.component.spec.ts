@@ -10,8 +10,16 @@ const VIEW: MapSceneView = {
   detail: 'lite',
   source: 'fallback',
   tempC: -3,
-  art: '<g class="w-vig" data-region="village"></g>',
+  art: '<g class="w-vig" data-region="village"></g><g id="r-mill" class="w-react-t"></g>',
   layers: '<div class="w-tint" aria-hidden="true"></div>',
+  reactions: [
+    { id: 'mill', at: [338, 790] },
+    { id: 'cat', at: [296, 1338] },
+  ],
+  podi: 'yawn',
+  gear: 'sunny',
+  life: { out: 0, shelter: 0, in: 0, weather: null, night: true, rows: [] },
+  announce: { opened: [], bridge: false },
 };
 
 describe('MapCardComponent', () => {
@@ -63,6 +71,55 @@ describe('MapCardComponent', () => {
     expect(map?.querySelector('svg.map-art')?.getAttribute('viewBox')).toBe('0 0 400 1400');
     expect(map?.querySelector('svg.map-art .w-vig')).not.toBeNull();
     expect(map?.querySelector(':scope > .w-tint')).not.toBeNull();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('places the tappable reactions on the map, named for screen readers', () => {
+    const buttons = [...element.querySelectorAll('.map > .w-spots > .w-react')];
+    expect(buttons.map((b) => b.getAttribute('data-id'))).toEqual(['mill', 'cat']);
+    expect(buttons[0]?.getAttribute('style')).toBe('left:84.5%;top:56.4%');
+    expect(buttons[0]?.getAttribute('aria-label')).toBe('Szélmalom – koppints rá');
+    expect(buttons[0]?.getAttribute('data-action')).toBe('react');
+  });
+
+  it('bounces a tapped reaction and shows its sign for a moment', () => {
+    vi.useFakeTimers();
+    element.querySelector<HTMLButtonElement>('[data-id="mill"]')?.click();
+    fixture.detectChanges();
+    const mill = element.querySelector('#r-mill');
+    expect(mill?.classList.contains('is-poked')).toBe(true);
+    const emote = element.querySelector('.map > .w-emote');
+    expect([...(emote?.classList ?? [])].sort()).toEqual(['is-wind', 'w-emote']);
+    expect(emote?.getAttribute('aria-hidden')).toBe('true');
+    expect((emote as HTMLElement | null)?.style.left).toBe('84.5%');
+    expect(emote?.querySelector('svg')).not.toBeNull();
+    vi.advanceTimersByTime(1500);
+    fixture.detectChanges();
+    expect(element.querySelector('.w-emote')).toBeNull();
+    expect(mill?.classList.contains('is-poked')).toBe(true);
+    vi.advanceTimersByTime(100);
+    expect(mill?.classList.contains('is-poked')).toBe(false);
+  });
+
+  it('shows no sign for a reaction whose drawing is not on the map', async () => {
+    element.querySelector<HTMLButtonElement>('[data-id="cat"]')?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.w-emote')).toBeNull();
+  });
+
+  it('settles the map in when a region opened', () => {
+    vi.useFakeTimers();
+    const map = () => element.querySelector('.map');
+    expect(map()?.classList.contains('is-regionin')).toBe(false);
+    ref.setInput('arrivals', 1);
+    fixture.detectChanges();
+    expect(map()?.classList.contains('is-regionin')).toBe(true);
+    vi.advanceTimersByTime(1700);
+    fixture.detectChanges();
+    expect(map()?.classList.contains('is-regionin')).toBe(false);
   });
 
   it('asks for the next time of day', () => {

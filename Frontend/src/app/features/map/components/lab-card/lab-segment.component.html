@@ -1,0 +1,1 @@
+<div class="seg w-seg" role="group" [attr.aria-label]="segment().label">@for (b of segment().buttons; track b.v) {<button type="button" [attr.data-action]="segment().action" [attr.data-v]="b.v" [attr.aria-pressed]="b.on" (click)="choose.emit(b.v)">{{ b.text }}</button>}</div>

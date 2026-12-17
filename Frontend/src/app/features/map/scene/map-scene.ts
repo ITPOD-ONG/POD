@@ -74,6 +74,53 @@ type Push = (
 type Add = (y: number, svg: string, reg?: RegionId) => void;
 /** Podi's seasonal reaction when nothing else is going on (Plus). */
 const SEASON_PODI: Partial<Record<Season, life.PodiContext>> = { autumn: 'leaf', spring: 'bloom' };
+
+/** The map's tappable reactions (Living Picture-Book): small, optional delights that never block learning. */
+export const REACT_IDS = [
+  'mill',
+  'bell',
+  'stork',
+  'ducks',
+  'kids',
+  'dog',
+  'cat',
+  'birds',
+  'cow',
+  'rabbit',
+  'fish',
+  'bloom',
+  'lamp',
+  'wave',
+] as const;
+export type ReactId = (typeof REACT_IDS)[number];
+/** A reaction shown on the map: which one, and where (map units). */
+export type Reaction = Readonly<{ id: ReactId; at: Point }>;
+type React = Readonly<{
+  id: ReactId;
+  reg: RegionId;
+  min: number;
+  at: Point | (() => Point);
+  when?: () => boolean;
+}>;
+
+/** Where the yard cat can be tapped, by where it is (CAT draws it there). */
+const CAT_AT: Readonly<Record<life.Ambient['cat'], Point>> = {
+  window: [338, 1382],
+  sun: [296, 1338],
+  porch: [296, 1338],
+  prowl: [272, 1386],
+};
+
+/** The villagers' whereabouts for the Design Lab readout: how many are out, sheltering or in, and each listed one. */
+export type LifeReadout = Readonly<{
+  out: number;
+  shelter: number;
+  in: number;
+  /** The weather that sent someone under a roof or indoors, if any. */
+  weather: life.Why | null;
+  night: boolean;
+  rows: readonly Readonly<{ label: string; place: life.Place; act: string }>[];
+}>;
 type Critter = { flip?: boolean; d?: number; hat?: boolean };
 
 export function createMapScene(deps: SceneDeps) {
@@ -2026,5 +2073,90 @@ export function createMapScene(deps: SceneDeps) {
    * Lighting, night sky, fauna and weather effects drawn over the map. */
   const { mapLayers } = createAtmosphere({ W, reduced, festiveGlow, trees });
 
-  return { mapArt, mapLayers, simulate };
+  /* Tappable reactions: each only while its subject is there; no XP, achievements or progression. */
+  const REACT: readonly React[] = [
+    { id: 'mill', at: [MILL[0], MILL[1] - 22], reg: 'fields', min: 1 },
+    { id: 'bell', at: [TOWER[0], TOWER[1] - 22], reg: 'town', min: 1 },
+    {
+      id: 'stork',
+      at: [NEST[0], NEST[1] - 34],
+      reg: 'village',
+      min: 1,
+      when: () => sceneLife(W).amb.storkNest,
+    },
+    { id: 'ducks', at: [96, 518], reg: 'river', min: 1, when: () => sceneLife(W).amb.ducks },
+    {
+      id: 'kids',
+      at: [204, 1344],
+      reg: 'village',
+      min: 2,
+      when: () => isVisible(sceneLife(W).res.kidA) || isVisible(sceneLife(W).res.kidB),
+    },
+    {
+      id: 'dog',
+      reg: 'village',
+      min: 1,
+      at: () => (dogOut() ? [228, 1268] : [340, 1176]),
+      when: () => dogOut() || sceneLife(W).amb.kennelDog,
+    },
+    { id: 'cat', reg: 'village', min: 1, at: () => CAT_AT[sceneLife(W).amb.cat] },
+    {
+      id: 'birds',
+      reg: 'village',
+      min: 1,
+      at: () => (sceneLife(W).amb.sparrows === 'feeder' ? [284, 1374] : [318, 1296]),
+      when: () => !!sceneLife(W).amb.sparrows,
+    },
+    { id: 'cow', reg: 'fields', min: 2, at: [246, 836], when: () => sceneLife(W).amb.cows },
+    { id: 'rabbit', reg: 'fields', min: 1, at: [348, 994], when: () => sceneLife(W).amb.rabbits },
+    { id: 'fish', reg: 'river', min: 1, at: [266, 498], when: () => sceneLife(W).amb.fishJump },
+    {
+      id: 'bloom',
+      reg: 'village',
+      min: 1,
+      at: [40, 1302],
+      when: () => !snowy() && (sceneLife(W).amb.tulips || W.wx.season === 'summer'),
+    },
+    {
+      id: 'lamp',
+      reg: 'town',
+      min: 1,
+      at: [224, 412],
+      when: () => sceneLife(W).ctx.phase === 'dusk' || sceneLife(W).ctx.phase === 'night',
+    },
+    {
+      id: 'wave',
+      reg: 'village',
+      min: 1,
+      at: [44, 1248],
+      when: () => isVisible(sceneLife(W).res.veg),
+    },
+  ];
+  /** The reactions on the map now (book.js mapExtras): in a region grown far enough, while their subject is there. */
+  function reactions(): Reaction[] {
+    return REACT.filter((r) => W.R[r.reg].stage >= r.min && (!r.when || r.when())).map((r) => ({
+      id: r.id,
+      at: typeof r.at === 'function' ? r.at() : r.at,
+    }));
+  }
+
+  /** Design Lab readout of the living world (book.js lifePanel): who is where, and why. */
+  function lifeReadout(): LifeReadout {
+    const L = sceneLife(W),
+      n = { out: 0, shelter: 0, in: 0 },
+      rows: { label: string; place: life.Place; act: string }[] = [];
+    let weather: life.Why | null = null;
+    LIFE.forEach((s) => {
+      const r = L.res[s.id];
+      if (r.place === 'absent') return;
+      n[r.place]++;
+      if (['storm', 'wind', 'rain', 'snow', 'fog'].includes(r.why) && r.place !== 'out')
+        weather = weather || r.why;
+      if (s.label === null) return;
+      rows.push({ label: s.label || 'role_' + s.role, place: r.place, act: r.act });
+    });
+    return { ...n, weather, night: L.ctx.phase === 'night', rows };
+  }
+
+  return { mapArt, mapLayers, simulate, reactions, lifeReadout };
 }

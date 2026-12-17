@@ -66,4 +66,43 @@ describe('MapSceneService', () => {
     expect(s.view().art).not.toContain('is-growing');
     expect(store.doneCount()).toBe(0);
   });
+
+  it('offers the reactions whose subject is there, in regions grown far enough', () => {
+    const day = scene({ time: 'day', wx: 'sunny', season: 'summer', done: '7' }).scene.view();
+    const ids = day.reactions.map((r) => r.id);
+    expect(ids).toEqual(expect.arrayContaining(['mill', 'bell', 'cat', 'cow', 'bloom']));
+    expect(ids).not.toContain('lamp');
+    expect(day.reactions.find((r) => r.id === 'mill')?.at).toEqual([338, 790]);
+    TestBed.resetTestingModule();
+    const start = scene({ time: 'night', stage: 'start' }).scene.view();
+    expect(start.reactions.map((r) => r.id)).not.toContain('bell');
+    expect(start.reactions.map((r) => r.id)).not.toContain('mill');
+  });
+
+  it("gives Podi's state and the characters' weather gear", () => {
+    const winter = scene({ time: 'night', wx: 'cloudy', season: 'winter' }).scene.view();
+    expect(winter.podi).toBe('yawn');
+    expect(winter.gear).toBe('snow');
+    TestBed.resetTestingModule();
+    const spring = scene({ time: 'dusk', wx: 'sunny', season: 'spring' }).scene.view();
+    expect(spring.podi).toBe('bloom');
+    expect(spring.gear).toBe('sunny');
+  });
+
+  it('reads out the villagers for the Design Lab', () => {
+    const v = scene({ time: 'day', wx: 'storm' }).scene.view();
+    expect(v.life.weather).toBe('storm');
+    expect(v.life.out + v.life.shelter + v.life.in).toBeGreaterThan(0);
+    expect(v.life.rows.every((r) => r.place !== 'absent')).toBe(true);
+  });
+
+  it('announces the regions a new drawing opened, and a completed bridge', () => {
+    const { store, scene: s } = scene({ stage: 'start' });
+    expect(s.view().announce).toEqual({ opened: [], bridge: false });
+    store.previewStage('town');
+    expect(s.view().announce).toEqual({ opened: ['fields', 'river', 'town'], bridge: true });
+    expect(s.view().announce).toEqual({ opened: ['fields', 'river', 'town'], bridge: true });
+    store.setLang('ro');
+    expect(s.view().announce).toEqual({ opened: [], bridge: false });
+  });
 });

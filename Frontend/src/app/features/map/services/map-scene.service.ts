@@ -11,9 +11,11 @@ import {
   type Phase,
   type Season,
 } from '../../../core/domain/map/weather';
+import type { PodiContext } from '../../../core/domain/map/life';
+import { PLANKS } from '../../../core/domain/map/map-progress';
 import { REGIONS, type Region, type RegionId } from '../../../core/domain/map/world-map';
-import { createMapScene } from '../scene/map-scene';
-import type { SceneWorld } from '../scene/scene-world';
+import { createMapScene, type LifeReadout, type Reaction } from '../scene/map-scene';
+import { sceneLife, type SceneWorld } from '../scene/scene-world';
 import { MapStore } from './map-store.service';
 import type { MapDetail } from './map-preferences';
 
@@ -31,6 +33,16 @@ export type MapSceneView = Readonly<{
   art: string;
   /** The light, weather and sky layers over the picture. */
   layers: string;
+  /** The tappable reactions on the map now. */
+  reactions: readonly Reaction[];
+  /** Podi's companion behaviour for the time, season and weather. */
+  podi: PodiContext;
+  /** The characters' weather gear: winter cold counts as snow gear even under a grey sky. */
+  gear: Condition;
+  /** The Design Lab's readout of the villagers. */
+  life: LifeReadout;
+  /** What this drawing opened since the one before it (book.js W.announce). */
+  announce: Readonly<{ opened: readonly RegionId[]; bridge: boolean }>;
 }>;
 
 type Snapshot = Readonly<{
@@ -97,6 +109,12 @@ export class MapSceneService {
       }
       if (now.cur > p.cur) W.fresh.burst = lessons[p.cur]?.key ?? null;
     }
+    const announce = p
+      ? {
+          opened: REGIONS.filter((r) => now.open[r.id] && !p.open[r.id]).map((r) => r.id),
+          bridge: p.built < PLANKS && now.built >= PLANKS,
+        }
+      : { opened: [], bridge: false };
     W.prevStages = p ? p.stages : null;
     this.#prev = now;
 
@@ -111,6 +129,17 @@ export class MapSceneService {
       tempC: Math.round(W.life?.ctx.tempC ?? wx.tempC),
       art,
       layers,
+      reactions: scene.reactions(),
+      podi: sceneLife(W).podi,
+      gear:
+        wx.season === 'winter' &&
+        wx.tempC <= 3 &&
+        wx.condition !== 'rain' &&
+        wx.condition !== 'storm'
+          ? 'snow'
+          : wx.condition,
+      life: scene.lifeReadout(),
+      announce,
     };
   });
 

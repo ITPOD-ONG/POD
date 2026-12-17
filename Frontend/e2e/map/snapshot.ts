@@ -54,6 +54,9 @@ export function mapSnapshot(regions: readonly string[]): string {
       return;
     }
     if (!(node instanceof Element)) return;
+    // The Design Lab's links to the prototype's former art styles were not ported (approved in Phase 0): their row is
+    // left out.
+    if (node.matches('.w-lab > .w-labrow:has(.w-cmp-txt)')) return;
     const tag = node.tagName.toLowerCase();
     if (tag.startsWith('pod-')) {
       for (const child of node.childNodes) ser(child, depth);

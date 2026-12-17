@@ -1053,3 +1053,17 @@ export function translate(
   const text = mapCopy[locale][key];
   return text.replace(/\{(\d)\}/g, (_match, i: string) => String(args[Number(i)]));
 }
+
+const isCopyKey = (key: string): key is MapCopyKey => Object.hasOwn(hu, key);
+
+/**
+ * The text for a key put together at run time from the living world's results (an activity, a villager, Podi's
+ * state). As in the prototype's t(), a key without text falls back to the key itself.
+ */
+export function translateAny(
+  locale: Locale,
+  key: string,
+  ...args: readonly (string | number)[]
+): string {
+  return isCopyKey(key) ? translate(locale, key, ...args) : key;
+}

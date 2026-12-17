@@ -21,6 +21,7 @@ for (const scenario of MAP_SCENARIOS) {
     await page.goto(`/map${scenario.query ? `?${scenario.query}` : ''}`);
     await page.locator('.w-world, .w-worlds').first().waitFor();
     for (const selector of scenario.clicks ?? []) await page.locator(selector).first().click();
+    if (scenario.select) await page.locator(scenario.select[0]).selectOption(scenario.select[1]);
     // Checked out with CRLF on Windows; the snapshot uses LF.
     const golden = readFileSync(join(__dirname, 'golden', `${scenario.name}.txt`), 'utf8').replace(
       /\r\n/g,

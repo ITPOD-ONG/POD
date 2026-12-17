@@ -10,9 +10,9 @@ import { MapCardComponent } from '../map-card/map-card.component';
 import { mapCopy, translate } from '../../map.i18n';
 
 /**
- * The Learn tab around the map (book.js render()): the level, today's goal and bridge on mobile, and the note
- * shown while the device's reduced-motion request keeps the map still, and the map card. Podi's greeting, the jump
- * button and the cards below the map arrive with their slices.
+ * The Learn tab around the map (book.js render()): Podi's greeting (projected), the level, today's goal and bridge on
+ * mobile, the note shown while the device's reduced-motion request keeps the map still, the map card, and below it on
+ * mobile the Design Lab card (projected). The jump button and the progress cards arrive with their slices.
  */
 @Component({
   selector: 'pod-learn-tab',
@@ -37,6 +37,8 @@ export class LearnTabComponent {
   readonly scene = input.required<MapSceneView>();
   /** The map card's time button. */
   readonly cycleTime = output();
+  /** Counts the drawings that opened a region (the map's arrival animation). */
+  readonly arrivals = input.required<number>();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly text = computed(() => {

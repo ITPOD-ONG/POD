@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { MapStore } from './map-store.service';
-import { MOTION_KEY } from './map-preferences';
+import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
 import { mapVisit } from './testing';
 
 function visit(query: Params = {}, loaded = true) {
@@ -232,6 +232,82 @@ describe('MapStore', () => {
       store.enterWorld('ro0');
       expect(store.visit()).toBe(2);
     });
+  });
+
+  describe('Design Lab', () => {
+    it('sets the time of day, or back to the sun', () => {
+      vi.useFakeTimers({ now: new Date(2026, 3, 15, 10, 30), toFake: ['Date'] });
+      const { store } = visit({ world: 'ro0' });
+      store.setTime('night');
+      expect(store.time()).toBe('night');
+      expect(store.timeNow()).toBe('night');
+      store.setTime('noon');
+      expect(store.time()).toBe('night');
+      store.setTime('auto');
+      expect(store.timeNow()).toBe(store.weatherNow().phase);
+      vi.useRealTimers();
+    });
+
+    it('chooses the weather, season, city and live weather', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.setCondition('snow');
+      store.setSeason('winter');
+      expect(store.weather().mode).toBe('manual');
+      expect(store.weatherNow()).toMatchObject({ condition: 'snow', season: 'winter' });
+      store.setWeatherMode('auto');
+      expect(store.weatherNow().source).toBe('simulated');
+      store.setCity('oradea');
+      expect(store.weather().cityId).toBe('oradea');
+      // As in the prototype, an unknown city is the first one.
+      store.setCity('atlantis');
+      expect(store.weather().cityId).toBe('cluj');
+      store.toggleLiveWeather();
+      expect(store.weather()).toMatchObject({ liveOptIn: true, status: 'fallback' });
+      store.toggleLiveWeather();
+      expect(store.weather().liveOptIn).toBe(false);
+    });
+
+    it('sets the festive decorations and the detail level, saving the detail', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.setFestive('on');
+      expect(store.festive()).toBe('on');
+      store.setFestive('maybe');
+      expect(store.festive()).toBe('on');
+      store.setDetail('lite');
+      expect(store.detail()).toBe('lite');
+      expect(localStorage.getItem(DETAIL_KEY)).toBe('lite');
+      store.setDetail('ultra');
+      expect(store.detail()).toBe('rich');
+    });
+
+    it('previews a point of progress, with Podi at its form and no milestone cinematic', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.takeQuietMilestone()).toBe(false);
+      store.previewStage('town');
+      expect(store.labStage()).toBe('town');
+      expect(store.progress()).toMatchObject({ xp: 520, tier: 'silver', streak: 9 });
+      expect(store.podiStage()).toBe(5);
+      expect(store.takeQuietMilestone()).toBe(true);
+      expect(store.takeQuietMilestone()).toBe(false);
+      store.previewStage('later');
+      expect(store.labStage()).toBe('town');
+    });
+  });
+
+  it("counts the presses on Podi and gives Podi's line", () => {
+    const { store } = visit({ world: 'ro0' });
+    // Lesson l4 is the next one: Podi's own line for it.
+    expect(store.podiLine()).toBe('Ma a színek jönnek. Nagyjából három perc.');
+    store.pokePodi();
+    store.pokePodi();
+    expect(store.poke()).toBe(2);
+    TestBed.resetTestingModule();
+    const mid = visit({ world: 'ro0', done: '5' }).store;
+    expect(mid.podiLine()).toBe(mid.t('podiNext', mid.currentLesson()?.title.hu ?? ''));
+    TestBed.resetTestingModule();
+    const end = visit({ world: 'ro0', done: '9' }).store;
+    expect(end.podiLine()).toBe(end.t('podiAllDone'));
+    expect(end.cleared()).toBe(9);
   });
 
   it('reports a failed load and loads again on retry', () => {

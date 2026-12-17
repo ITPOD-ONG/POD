@@ -1,12 +1,14 @@
 // The map states compared with the prototype. Each opens /map?<query>, clicks the selectors in order and snapshots
 // the regions (mapSnapshot). The goldens (golden/<name>.txt) were captured from the prototype at 390 × 844, in the
 // Europe/Bucharest time zone. The map's weather, season and time of day follow the clock: a scenario with a clock
-// fixes it (local time), and may preset the browser's storage (the map's detail setting).
+// fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
+// may choose an option in a select (selector, value).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
 export type MapScenario = Readonly<{
   name: string;
   query: string;
   clicks?: readonly string[];
+  select?: readonly [string, string];
   regions: readonly string[];
   width?: number;
   clock?: string;
@@ -23,14 +25,22 @@ const SHELL = [
   '#pod-overlay',
   '.pod-toast',
 ];
-/** The map card: its own tag, the time button and weather pill, and the picture with its layers. The checkpoints,
- * the marker and the tappable spots arrive with their slices. */
+/** The map card: its own tag, the time button and weather pill, the picture with its layers, the tappable reactions
+ * and their signs; Podi's greeting and the Design Lab card (in the rail, and below the map on mobile). The
+ * checkpoints, the marker, the treasure chests and the other cards below the map arrive with their slices. */
 const MAP_CARD = [
   '@.a-main .w-mapcard',
   '.a-main .w-mapcard > .w-timebtn',
   '.a-main .w-mapcard > .w-wxpill',
   '@.a-main .w-mapcard > .map',
   '.a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots)',
+  '@.a-main .w-mapcard .w-spots',
+  '.a-main .w-mapcard .w-spots > .w-react',
+  '.a-main .w-hello',
+  '@.a-main .w-below',
+  '.a-main .w-below .w-lab',
+  '.a-rail .w-lab',
+  '.pod-toast',
 ];
 const SPRING = '2026-04-15T10:30:00';
 const DETAIL_KEY = 'pod.design-lab.book-dragon.detail';
@@ -42,6 +52,9 @@ const map = (name: string, query: string, extra: Partial<MapScenario> = {}): Map
   ...extra,
 });
 const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
+/** A Design Lab control: in the rail on desktop, below the map on mobile. */
+const lab = (action: string, v: string, desk = false) =>
+  `${desk ? '.a-rail' : '.a-main .w-below'} [data-action="${action}"][data-v="${v}"]`;
 
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
@@ -49,7 +62,8 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'learn',
     query: WORLD,
-    // The map, Podi's greeting and the cards below the map arrive with their slices.
+    // The map card, Podi's greeting and the Design Lab are compared in the map scenarios below; the jump button
+    // and the progress cards arrive with their slices.
     regions: [
       '.a-top',
       '.a-side',
@@ -127,4 +141,37 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('timecycle-night', 'done=3&time=day&wx=sunny&season=summer', {
     clicks: ['#time-btn', '#time-btn'],
   }),
+  map('poke', 'done=3&time=day&wx=sunny', { clicks: ['.w-poke'] }),
+  map('poke-3', 'done=3&time=dusk&wx=rain', { clicks: ['.w-poke', '.w-poke', '.w-poke'] }),
+  map('react-mill', 'done=3&time=day&wx=sunny', {
+    clicks: ['[data-action="react"][data-id="mill"]'],
+  }),
+  map('react-cat', 'done=7&time=day&wx=sunny&season=summer', {
+    clicks: ['[data-action="react"][data-id="cat"]'],
+  }),
+  map('lab-time-night', 'done=3&time=day&wx=sunny', { clicks: [lab('time', 'night')] }),
+  map('lab-time-auto', 'done=3&time=day&wx=sunny', { clicks: [lab('time', 'auto')] }),
+  map('lab-weather', 'done=3&time=day', {
+    width: 1280,
+    clicks: [
+      lab('wxmode', 'manual', true),
+      lab('wxcond', 'snow', true),
+      lab('season', 'winter', true),
+      lab('festive', 'on', true),
+    ],
+  }),
+  map('lab-weather-auto', 'done=3&time=day&wx=storm&season=summer', {
+    clicks: [lab('wxmode', 'auto'), lab('season', 'auto')],
+  }),
+  map('lab-live', 'done=3&time=day&wx=sunny', { clicks: ['#wx-live-m'] }),
+  map('lab-city', 'done=3', { select: ['#w-city-m', 'oradea'], clock: '2026-04-15T19:40:00' }),
+  map('lab-detail-lite', 'done=3&time=day&wx=sunny', { clicks: [lab('detail', 'lite')] }),
+  map('lab-stage-town', 'done=3&time=day&wx=sunny', {
+    width: 1280,
+    clicks: [lab('stage', 'town', true)],
+  }),
+  map('lab-stage-steps', 'stage=start&time=dusk&wx=cloudy', {
+    clicks: [lab('stage', 'today'), lab('stage', 'bridge')],
+  }),
+  map('lab-stage-calm', 'stage=start&time=day&wx=sunny&calm', { clicks: [lab('stage', 'end')] }),
 ];

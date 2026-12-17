@@ -71,6 +71,64 @@ describe('MapPageComponent', () => {
     expect(card()).toBeNull();
   });
 
+  it('greets the learner above the map, and Podi answers a press', async () => {
+    const { element, click } = await render({
+      world: 'ro0',
+      time: 'night',
+      wx: 'cloudy',
+      season: 'winter',
+    });
+    // Between the world bar and the level card, as in the prototype.
+    const [bar, hello, level] = ['.w-worldbtn', '.w-hello', '.a-level'].map((s) =>
+      element.querySelector(`.a-main ${s}`),
+    );
+    if (!bar || !hello || !level) throw new Error('not rendered');
+    expect(bar.compareDocumentPosition(hello) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hello.compareDocumentPosition(level) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(text(element, '.w-hello .a-kicker')).toBe('Szia, Bence!');
+    expect(text(element, '.w-podictx')).toBe('Podi ásít, de éjjel is szívesen tanul veled.');
+    await click('.w-poke');
+    expect(element.querySelector('.w-poke svg.dragon')?.getAttribute('class')).toContain(
+      'podi-anim-nod',
+    );
+    expect(element.ownerDocument.activeElement?.classList.contains('w-poke')).toBe(true);
+  });
+
+  it('shows the Design Lab in the rail and below the map, and previews a stage with its announcement', async () => {
+    const { element, click } = await render({
+      world: 'ro0',
+      stage: 'start',
+      time: 'day',
+      wx: 'sunny',
+    });
+    expect(element.querySelector('.a-rail .w-lab')).not.toBeNull();
+    expect(element.querySelector('.a-main .w-below.a-only-mobile .w-lab')).not.toBeNull();
+    expect(element.querySelector('#w-city')).not.toBeNull();
+    expect(element.querySelector('#w-city-m')).not.toBeNull();
+    await click('.w-below [data-action="stage"][data-v="bridge"]');
+    expect(text(element, '.pod-toast')).toBe(
+      'Új régió nyílt meg: Mezők · Új régió nyílt meg: Folyópart',
+    );
+    expect(element.querySelector('.pod-toast')?.classList.contains('is-on')).toBe(true);
+    expect(element.querySelector('.w-mapcard .map')?.classList.contains('is-regionin')).toBe(true);
+    expect(
+      element
+        .querySelector('.a-rail [data-action="stage"][aria-pressed="true"]')
+        ?.getAttribute('data-v'),
+    ).toBe('bridge');
+  });
+
+  it('changes the world from the Design Lab: time, weather and detail', async () => {
+    const { element, click } = await render({ world: 'ro0', time: 'day', wx: 'sunny' });
+    const card = () => element.querySelector('.a-main .w-mapcard');
+    await click('.w-below [data-action="time"][data-v="night"]');
+    expect(card()?.getAttribute('data-time')).toBe('night');
+    await click('.w-below [data-action="wxcond"][data-v="snow"]');
+    expect(card()?.getAttribute('data-wx')).toBe('snow');
+    await click('.w-below [data-action="detail"][data-v="lite"]');
+    expect(card()?.getAttribute('data-detail')).toBe('lite');
+  });
+
   it('enters the world and moves between the tabs', async () => {
     const { element, click } = await render();
     await click('[data-action="enter"][data-v="ro0"]');

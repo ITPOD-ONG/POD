@@ -1,4 +1,4 @@
-import { mapCopy, translate } from './map.i18n';
+import { mapCopy, translate, translateAny } from './map.i18n';
 import { roleplayText, type RoleplayCopyKey } from './roleplay/roleplay.i18n';
 import mapGolden from './testing/map-copy.golden.json';
 import roleplayGolden from './testing/roleplay-copy.golden.json';
@@ -13,6 +13,13 @@ describe('map interface text', () => {
   it('fills the placeholders in order', () => {
     expect(translate('hu', 'lessonsOf', 3, 8)).toBe('3 / 8 lecke kész');
     expect(translate('ro', 'planks', 7, 12)).toBe('7/12 scânduri');
+  });
+
+  it('names a key built at run time, or shows the key itself as the prototype did', () => {
+    expect(translateAny('hu', 'role_baker')).toBe('Pék');
+    expect(translateAny('ro', 'lifeCounts', 1, 2, 3)).toBe(translate('ro', 'lifeCounts', 1, 2, 3));
+    expect(translateAny('hu', 'podi_bloom')).toBe('podi_bloom');
+    expect(translateAny('ro', 'toString')).toBe('toString');
   });
 
   it('has every roleplay interface string, unchanged', () => {

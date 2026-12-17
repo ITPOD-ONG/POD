@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  signal,
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
@@ -12,6 +13,8 @@ import type { WorldId } from './art/world-art';
 import { BrandLogoComponent } from './components/brand-logo/brand-logo.component';
 import { DockComponent } from './components/dock/dock.component';
 import { GoalCardComponent } from './components/goal-card/goal-card.component';
+import { HelloCardComponent } from './components/hello-card/hello-card.component';
+import { LabCardComponent, type LabAction } from './components/lab-card/lab-card.component';
 import { HudMetersComponent } from './components/hud-meters/hud-meters.component';
 import { LangToggleComponent } from './components/lang-toggle/lang-toggle.component';
 import { LearnTabComponent } from './components/learn-tab/learn-tab.component';
@@ -24,7 +27,7 @@ import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.
 import { mapCopy } from './map.i18n';
 import { MapDocumentService } from './services/map-document.service';
 import { MapMotionService } from './services/map-motion.service';
-import { MapSceneService } from './services/map-scene.service';
+import { MapSceneService, type MapSceneView } from './services/map-scene.service';
 import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
 
 /**
@@ -58,7 +61,9 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
     BrandLogoComponent,
     DockComponent,
     GoalCardComponent,
+    HelloCardComponent,
     HudMetersComponent,
+    LabCardComponent,
     LangToggleComponent,
     LearnTabComponent,
     OppsTabComponent,
@@ -91,6 +96,9 @@ export class MapPageComponent {
   protected readonly progress = this.store.progress;
   protected readonly toastOn = computed(() => this.store.toast()?.on ?? false);
   protected readonly toastText = computed(() => this.store.toast()?.text ?? '');
+  /** Counts the drawings that opened a region, for the map's arrival animation. */
+  readonly #arrivals = signal(0);
+  protected readonly arrivals = this.#arrivals.asReadonly();
 
   constructor() {
     effect(() => {
@@ -98,6 +106,14 @@ export class MapPageComponent {
         untracked(() => {
           this.motion.shown();
         });
+    });
+    // Each drawing of the world announces what it opened since the one before (book.js afterRender()).
+    effect(() => {
+      if (this.view() !== 'world') return;
+      const announce = this.scene.view().announce;
+      untracked(() => {
+        this.#announce(announce);
+      });
     });
   }
 
@@ -146,6 +162,64 @@ export class MapPageComponent {
       this.store.cycleTime();
     });
     this.#document.refocus('#time-btn');
+  }
+
+  protected pokePodi(): void {
+    this.motion.change(() => {
+      this.store.pokePodi();
+    });
+    this.#document.refocus('.w-poke');
+  }
+
+  /** The Design Lab's controls (book.js actions); each keeps focus on the pressed control. */
+  protected labAct({ action, value }: LabAction): void {
+    const store = this.store;
+    this.motion.change(() => {
+      switch (action) {
+        case 'time':
+          store.setTime(value);
+          break;
+        case 'wxmode':
+          store.setWeatherMode(value);
+          break;
+        case 'wxcond':
+          store.setCondition(value);
+          break;
+        case 'season':
+          store.setSeason(value);
+          break;
+        case 'festive':
+          store.setFestive(value);
+          break;
+        case 'city':
+          store.setCity(value);
+          break;
+        case 'wxlive':
+          store.toggleLiveWeather();
+          break;
+        case 'detail':
+          store.setDetail(value);
+          break;
+        case 'stage':
+          store.previewStage(value);
+          break;
+      }
+    });
+  }
+
+  /**
+   * Opened regions get a toast and the map settles in; the completed bridge says so. A real milestone (the bridge
+   * completed by learning, not by a preview) plays the bridge cinematic instead, which arrives with its slice.
+   */
+  #announce(announce: MapSceneView['announce']): void {
+    const store = this.store,
+      major = announce.bridge && !store.takeQuietMilestone();
+    const msgs = announce.opened
+      .filter((id) => !(major && id === 'town'))
+      .map((id) => store.t('regionOpened', store.t(`r_${id}`)));
+    if (announce.bridge && !major) msgs.unshift(store.t('bridgeComplete'));
+    if (msgs.length) store.showToast(msgs.join(' · '));
+    if (announce.opened.length && !major && !store.reduced()) this.#arrivals.update((n) => n + 1);
   }
 
   protected allowMotion(): void {

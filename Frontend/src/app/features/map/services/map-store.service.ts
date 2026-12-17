@@ -26,7 +26,10 @@ import {
   isCondition,
   isSeason,
   refresh,
+  setCity,
   setCondition,
+  setLiveOptIn,
+  setMode,
   setSeason,
   type Phase,
   type WeatherState,
@@ -34,7 +37,7 @@ import {
 import { clean, DEFAULT, type AvatarConfig } from '../art/avatar';
 import { translate, type MapCopyKey } from '../map.i18n';
 import { MapLessonsApiService } from './map-lessons-api.service';
-import { readDetail, readMotion, saveMotion, type MapDetail } from './map-preferences';
+import { readDetail, readMotion, saveDetail, saveMotion, type MapDetail } from './map-preferences';
 
 /*
  * One visit to the learning map: the state of the prototype's shared core (S) and world (W), and its rules. Provided
@@ -119,6 +122,10 @@ export class MapStore {
   readonly #festive = signal<Festive>(this.#startFestive());
   /** Counts the times the world was entered: each visit draws the map afresh, without the growth of the last one. */
   readonly #visit = signal(0);
+  /** Presses on Podi in the greeting card (W.poke): each one plays the next animation. */
+  readonly #poke = signal(0);
+  /** A progress preview is not a milestone: the next drawing announces opened regions but plays no cinematic. */
+  #quietMilestone = false;
   /** The ?done= / ?stage= preview is applied once, the first time the world is shown. */
   #previewApplied = false;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -143,6 +150,9 @@ export class MapStore {
   readonly weather = this.#weather.asReadonly();
   readonly festive = this.#festive.asReadonly();
   readonly visit = this.#visit.asReadonly();
+  readonly poke = this.#poke.asReadonly();
+  /** The time of day chosen in the Design Lab or with the time button ('auto' follows the sun). */
+  readonly time = this.#time.asReadonly();
 
   /** The weather now: simulated, or the condition and season chosen in the Design Lab, with the time of day. */
   readonly weatherNow = computed(() => current(this.#weather(), this.#now()));
@@ -167,6 +177,15 @@ export class MapStore {
   readonly currentLesson = computed(
     () => this.#lessons()[currentIndex(this.#lessons(), this.progress())] ?? null,
   );
+  /** Checkpoints cleared, the level test included (Podi grows with them). */
+  readonly cleared = computed(() => clearedCount(this.#lessons(), this.progress()));
+  /** Podi's line on the greeting card (core.js podiLine): home, the next lesson, or all done. */
+  readonly podiLine = computed(() => {
+    const status = this.progress().status;
+    if (status['l4'] === 'current') return this.t('podiHome');
+    const next = this.#lessons().find((l) => status[l.key] === 'current');
+    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+  });
 
   constructor() {
     this.#destroyRef.onDestroy(() => {
@@ -250,6 +269,67 @@ export class MapStore {
     this.#time.set(nth(PHASES, (PHASES.indexOf(shown) + 1) % PHASES.length));
   }
 
+  /** The Design Lab's time of day: 'auto' or one of the four. */
+  setTime(time: string): void {
+    if (time === 'auto') this.#time.set('auto');
+    else {
+      const phase = PHASES.find((p) => p === time);
+      if (phase) this.#time.set(phase);
+    }
+  }
+
+  /** The Design Lab's weather controls: automatic or chosen weather, condition, season, city and live weather. */
+  setWeatherMode(mode: string): void {
+    this.#updateWeather((st, now) => setMode(st, mode, now));
+  }
+  setCondition(condition: string): void {
+    this.#updateWeather((st, now) => setCondition(st, condition, now));
+  }
+  setSeason(season: string): void {
+    this.#updateWeather((st, now) => setSeason(st, season, now));
+  }
+  setCity(id: string): void {
+    this.#updateWeather((st, now) => setCity(st, id, now));
+  }
+  toggleLiveWeather(): void {
+    this.#updateWeather((st, now) => setLiveOptIn(st, !st.liveOptIn, now));
+  }
+
+  setFestive(festive: string): void {
+    if (festive === 'auto' || festive === 'on' || festive === 'off') this.#festive.set(festive);
+  }
+
+  /** The map's detail level; saved. */
+  setDetail(detail: string): void {
+    const d: MapDetail = detail === 'lite' ? 'lite' : 'rich';
+    this.#detail.set(d);
+    saveDetail(d);
+  }
+
+  /** The Design Lab's progress preview (book.js applyStage): the progress of that point, Podi at its form. */
+  previewStage(stage: string): void {
+    const lessons = this.#lessons();
+    if (!isPreset(stage) || !lessons.length) return;
+    this.#quietMilestone = true;
+    this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
+    this.#labStage.set(stage);
+    this.#growth.update((g) =>
+      syncGrowth({ ...g, stageJump: true }, clearedCount(lessons, this.progress())),
+    );
+  }
+
+  /** Whether the drawing just made follows a preview (no cinematic for it); read once per drawing. */
+  takeQuietMilestone(): boolean {
+    const quiet = this.#quietMilestone;
+    this.#quietMilestone = false;
+    return quiet;
+  }
+
+  /** A press on Podi in the greeting card. */
+  pokePodi(): void {
+    this.#poke.update((n) => n + 1);
+  }
+
   /** The weather service's refresh (every 30 minutes while the page is visible): the simulation for now. */
   refreshWeather(): void {
     const now = new Date();
@@ -284,10 +364,12 @@ export class MapStore {
       const done = this.#query.get('done') ?? '';
       const stage = this.#query.get('stage');
       if (/^[0-9]$/.test(done)) {
+        this.#quietMilestone = true;
         this.#progress.set(applyDone(lessons, this.progress(), Number(done)));
         this.#labStage.set(null);
         this.#growth.update((g) => ({ ...g, stageJump: true }));
       } else if (isPreset(stage)) {
+        this.#quietMilestone = true;
         this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
         this.#labStage.set(stage);
         this.#growth.update((g) => ({ ...g, stageJump: true }));
@@ -305,6 +387,12 @@ export class MapStore {
     if (isCondition(wx)) st = setCondition(st, wx, now);
     if (isSeason(season)) st = setSeason(st, season, now);
     return st;
+  }
+
+  #updateWeather(change: (st: WeatherState, now: Date) => WeatherState): void {
+    const now = new Date();
+    this.#now.set(now);
+    this.#weather.update((st) => change(st, now));
   }
 
   #startTime(): MapTime {
