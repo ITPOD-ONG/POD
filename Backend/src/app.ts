@@ -2,12 +2,16 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { AppConfig } from './config.ts';
+import { DevelopmentLessonController } from './controllers/DevelopmentLessonController.ts';
 import { HealthController } from './controllers/HealthController.ts';
 import type { Queryable } from './db.ts';
 import { errorHandler, notFoundHandler } from './middleware/error.ts';
 import { createRateLimiter, GENERAL_LIMIT, type RateLimitOptions } from './middleware/rateLimit.ts';
 import { HealthRepository } from './repositories/HealthRepository.ts';
+import { LessonRepository } from './repositories/LessonRepository.ts';
+import { developmentLessonRoutes } from './routes/developmentLesson.routes.ts';
 import { healthRoutes } from './routes/health.routes.ts';
+import { DevelopmentLessonService } from './services/DevelopmentLessonService.ts';
 import { HealthService } from './services/HealthService.ts';
 import type { Logger } from './utils/logger.ts';
 
@@ -46,6 +50,10 @@ export function createApp({
 
   const health = new HealthController(new HealthService(new HealthRepository(db), logger));
   app.use(`${API_PREFIX}/health`, healthRoutes(health));
+  const developmentLesson = new DevelopmentLessonController(
+    new DevelopmentLessonService(new LessonRepository(db)),
+  );
+  app.use(`${API_PREFIX}/development-lesson`, developmentLessonRoutes(developmentLesson));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

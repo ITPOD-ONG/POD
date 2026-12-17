@@ -1,0 +1,13 @@
+/* Visually hidden, with the exact inline styles of the Next.js announcer. */
+.route-announcer {
+  position: absolute;
+  border: 0;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  width: 1px;
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+  white-space: nowrap;
+  word-wrap: normal;
+}

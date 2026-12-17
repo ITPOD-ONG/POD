@@ -11,21 +11,9 @@ import {
   type ProgressLocks,
   type ProgressStorage,
 } from './progress-store.service';
+import { MemoryStorage } from './testing/memory-storage';
 
 // Ported from the former src/storage/progress-store.test.ts, plus the Web Lock and signal behaviour.
-
-class MemoryStorage implements ProgressStorage {
-  readonly #values = new Map<string, string>();
-  getItem(key: string) {
-    return this.#values.get(key) ?? null;
-  }
-  setItem(key: string, value: string) {
-    this.#values.set(key, value);
-  }
-  removeItem(key: string) {
-    this.#values.delete(key);
-  }
-}
 
 function createStore(
   storage: ProgressStorage,

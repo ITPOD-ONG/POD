@@ -91,7 +91,9 @@ export function list(value: string): string[] {
   return value ? value.split('|').map((part) => part.trim()) : [];
 }
 
-export const isTextExercise = (type: string): boolean => TEXT_TYPES.has(type);
+export type TextExerciseType =
+  'typed_answer' | 'translation_hu_ro' | 'translation_ro_hu' | 'missing_words';
+export const isTextExercise = (type: string): type is TextExerciseType => TEXT_TYPES.has(type);
 export const exerciseAnswerLocale = (type: string): 'ro' | 'hu' =>
   type === 'translation_ro_hu' ? 'hu' : 'ro';
 

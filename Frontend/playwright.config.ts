@@ -22,10 +22,20 @@ export default defineConfig({
       use: { ...devices['iPhone 13'], viewport: { width: 375, height: 812 } },
     },
   ],
-  webServer: {
-    command: 'npm run start -- --port 4300',
-    url: 'http://localhost:4300/',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 120_000,
-  },
+  // The API needs the database with content imported (Backend: npm run db:up, migrate, content:import).
+  webServer: [
+    {
+      command: 'node --env-file-if-exists=.env src/server.ts',
+      cwd: '../Backend',
+      url: 'http://127.0.0.1:4000/api/v1/health',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run start -- --port 4300',
+      url: 'http://localhost:4300/',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+    },
+  ],
 });

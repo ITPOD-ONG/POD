@@ -1,0 +1,160 @@
+{
+  "lesson": {
+    "id": "example_lesson_greetings_001",
+    "version": "1.0.0",
+    "worldId": "ro_zero",
+    "regionId": "ro_zero_village",
+    "title": {
+      "ro": "Saluturi de bază",
+      "hu": "Alapvető köszönések"
+    },
+    "summary": {
+      "ro": "Învață să saluți și să răspunzi politicos.",
+      "hu": "Tanulj meg köszönni és udvariasan válaszolni."
+    },
+    "xpReward": 100,
+    "bridgeUnits": 1,
+    "prerequisiteLessonIds": [],
+    "exercises": [
+      {
+        "id": "example_exercise_greeting_choice_001",
+        "lessonId": "example_lesson_greetings_001",
+        "instruction": {
+          "ro": "Alege răspunsul potrivit.",
+          "hu": "Válaszd ki a megfelelő választ."
+        },
+        "prompt": {
+          "ro": "Cum saluți politicos în timpul zilei?",
+          "hu": "Hogyan köszönsz udvariasan napközben?"
+        },
+        "feedbackCorrect": {
+          "ro": "Corect: „Bună ziua” este un salut potrivit.",
+          "hu": "Helyes: a „Jó napot” megfelelő köszönés."
+        },
+        "feedbackIncorrect": {
+          "ro": "Mai încearcă o dată.",
+          "hu": "Próbáld meg még egyszer."
+        },
+        "vocabularyIds": ["example_vocab_buna_ziua_001"],
+        "difficulty": "foundation",
+        "options": [
+          {
+            "id": "option_a",
+            "text": {
+              "ro": "Bună ziua",
+              "hu": "Jó napot"
+            }
+          },
+          {
+            "id": "option_b",
+            "text": {
+              "ro": "La revedere",
+              "hu": "Viszontlátásra"
+            }
+          }
+        ],
+        "correctChoiceIds": ["option_a"],
+        "type": "single_choice"
+      },
+      {
+        "id": "example_exercise_greeting_typed_002",
+        "lessonId": "example_lesson_greetings_001",
+        "instruction": {
+          "ro": "Scrie salutul în limba română.",
+          "hu": "Írd le románul a köszönést."
+        },
+        "prompt": {
+          "ro": "Jó napot!",
+          "hu": "Bună ziua!"
+        },
+        "feedbackCorrect": {
+          "ro": "Corect.",
+          "hu": "Helyes."
+        },
+        "feedbackIncorrect": {
+          "ro": "Verifică diacriticele și încearcă din nou.",
+          "hu": "Ellenőrizd az ékezeteket és próbáld újra."
+        },
+        "vocabularyIds": ["example_vocab_buna_ziua_001"],
+        "difficulty": "practice",
+        "acceptedAnswerGroupId": "example_answer_group_greeting_001",
+        "acceptedAnswers": ["Bună ziua", "Buna ziua"],
+        "normalizationRule": "unicode_casefold_trim_punctuation",
+        "answerPolicy": {
+          "caseSensitive": false,
+          "punctuation": "ignore_terminal"
+        },
+        "type": "typed_answer"
+      }
+    ],
+    "illustrative": true
+  },
+  "worlds": [
+    {
+      "id": "ro_zero",
+      "name": {
+        "ro": "Română de la 0",
+        "hu": "Román nulláról"
+      },
+      "available": true,
+      "regions": [
+        {
+          "id": "ro_zero_village",
+          "worldId": "ro_zero",
+          "name": {
+            "ro": "Satul începuturilor",
+            "hu": "A kezdetek faluja"
+          },
+          "unlockXp": 0
+        },
+        {
+          "id": "ro_zero_town",
+          "worldId": "ro_zero",
+          "name": {
+            "ro": "Orașul conversațiilor",
+            "hu": "A beszélgetések városa"
+          },
+          "unlockXp": 100
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "name": {
+        "ro": "Școală",
+        "hu": "Iskola"
+      },
+      "available": false,
+      "regions": [
+        {
+          "id": "school_start",
+          "worldId": "school",
+          "name": {
+            "ro": "Curtea școlii",
+            "hu": "Iskolaudvar"
+          },
+          "unlockXp": 0
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "name": {
+        "ro": "Job",
+        "hu": "Munka"
+      },
+      "available": false,
+      "regions": [
+        {
+          "id": "job_start",
+          "worldId": "job",
+          "name": {
+            "ro": "Piața meseriilor",
+            "hu": "Szakmák tere"
+          },
+          "unlockXp": 0
+        }
+      ]
+    }
+  ]
+}
