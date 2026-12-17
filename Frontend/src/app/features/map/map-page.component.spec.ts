@@ -55,6 +55,22 @@ describe('MapPageComponent', () => {
     expect(visit.requests.count).toBe(2);
   });
 
+  it('shows the map card on the Learn tab and changes the time of day', async () => {
+    const { element, click } = await render({ world: 'ro0', time: 'day', wx: 'rain' });
+    const card = () => element.querySelector('.a-main .w-mapcard');
+    expect(card()?.getAttribute('data-time')).toBe('day');
+    expect(card()?.getAttribute('data-wx')).toBe('rain');
+    expect(element.querySelector('.w-mapcard svg.map-art')?.innerHTML).toContain('w-vig');
+    expect(element.querySelector('.w-mapcard .map > svg.w-lights')).not.toBeNull();
+    expect(text(element, '#time-btn span')).toBe('Nappal');
+    await click('#time-btn');
+    expect(card()?.getAttribute('data-time')).toBe('dusk');
+    expect(text(element, '#time-btn span')).toBe('Alkony');
+    expect(element.ownerDocument.activeElement?.id).toBe('time-btn');
+    await click('.a-bottom [data-action="tab"][data-v="profile"]');
+    expect(card()).toBeNull();
+  });
+
   it('enters the world and moves between the tabs', async () => {
     const { element, click } = await render();
     await click('[data-action="enter"][data-v="ro0"]');

@@ -15,7 +15,7 @@ import { MapStore } from './map-store.service';
  * Everything the learning map does to the document outside its own view, as the prototype did it: the theme colour
  * and icon (the route sets the title), the <html> lang, the html.pod-map / html.pod-motion / body.is-calm / body.is-worlds classes,
  * the map's stylesheet, the reduced-motion media query, focus after a screen change, and the Design Lab's messages
- * from a parent frame. All of it is undone when the map closes.
+ * from a parent frame, and the weather's refresh while the page is visible. All of it is undone when the map closes.
  */
 
 /** The map's stylesheet: the "map" bundle in angular.json (not injected), linked while the map is open. */
@@ -25,6 +25,8 @@ export const MAP_STYLESHEET_HREF = new InjectionToken<string | null>('MAP_STYLES
 });
 
 const THEME_COLOR = '#0B4F4A';
+/** The weather service's refresh interval (shared/weather.js ttlMs). */
+const WEATHER_REFRESH_MS = 30 * 60 * 1000;
 const FAVICON = 'assets/brand/pod_logo_icon.svg';
 
 @Injectable()
@@ -103,6 +105,18 @@ export class MapDocumentService {
 
     // The Design Lab frame drives the language, the calm mode and a reset from outside.
     if (window) {
+      const timer = window.setInterval(() => {
+        if (!doc.hidden) this.#store.refreshWeather();
+      }, WEATHER_REFRESH_MS);
+      const onVisible = () => {
+        if (!doc.hidden) this.#store.wakeWeather();
+      };
+      doc.addEventListener('visibilitychange', onVisible);
+      restore.push(() => {
+        window.clearInterval(timer);
+        doc.removeEventListener('visibilitychange', onVisible);
+      });
+
       const onMessage = (e: MessageEvent<unknown>) => {
         this.#onMessage(e.data);
       };

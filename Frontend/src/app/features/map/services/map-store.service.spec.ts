@@ -171,6 +171,69 @@ describe('MapStore', () => {
     vi.useRealTimers();
   });
 
+  describe('weather and time of day', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('simulates the weather of the clock, the season from the date', () => {
+      vi.useFakeTimers({ now: new Date(2026, 6, 10, 14, 0), toFake: ['Date'] });
+      const { store } = visit({ world: 'ro0' });
+      expect(store.weather()).toMatchObject({ mode: 'auto', status: 'simulated' });
+      expect(store.weatherNow()).toMatchObject({ season: 'summer', source: 'simulated' });
+      expect(store.timeNow()).toBe(store.weatherNow().phase);
+      expect(store.festive()).toBe('auto');
+    });
+
+    it('reads the weather, season, time and festive preview from the address', () => {
+      const { store } = visit({ wx: 'snow', season: 'winter', time: 'night', festive: 'on' });
+      expect(store.weatherNow()).toMatchObject({
+        condition: 'snow',
+        season: 'winter',
+        source: 'manual',
+      });
+      expect(store.timeNow()).toBe('night');
+      expect(store.festive()).toBe('on');
+    });
+
+    it('ignores unknown weather, season, time and festive values', () => {
+      vi.useFakeTimers({ now: new Date(2026, 3, 15, 10, 30), toFake: ['Date'] });
+      const { store } = visit({ wx: 'hail', season: 'monsoon', time: 'noon', festive: 'yes' });
+      expect(store.weather().mode).toBe('auto');
+      expect(store.weatherNow().season).toBe('spring');
+      expect(store.timeNow()).toBe(store.weatherNow().phase);
+      expect(store.festive()).toBe('auto');
+    });
+
+    it('cycles the time of day from the one shown', () => {
+      const { store } = visit({ time: 'dusk' });
+      store.cycleTime();
+      expect(store.timeNow()).toBe('night');
+      store.cycleTime();
+      expect(store.timeNow()).toBe('dawn');
+    });
+
+    it('refreshes the simulation for the new time', () => {
+      vi.useFakeTimers({ now: new Date(2026, 3, 15, 10, 30), toFake: ['Date'] });
+      const { store } = visit();
+      expect(store.weatherNow().season).toBe('spring');
+      vi.setSystemTime(new Date(2026, 6, 15, 10, 30));
+      store.wakeWeather();
+      expect(store.weatherNow().season).toBe('spring');
+      store.refreshWeather();
+      expect(store.weatherNow().season).toBe('summer');
+    });
+
+    it('counts the visits to the world', () => {
+      const { store } = visit();
+      expect(store.visit()).toBe(0);
+      store.enterWorld('ro0');
+      store.showWorlds();
+      store.enterWorld('ro0');
+      expect(store.visit()).toBe(2);
+    });
+  });
+
   it('reports a failed load and loads again on retry', () => {
     const { store, lessons, requests } = visit({}, false);
     expect(store.load()).toBe('loading');

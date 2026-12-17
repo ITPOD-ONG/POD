@@ -1,0 +1,69 @@
+import { TestBed } from '@angular/core/testing';
+import type { Params } from '@angular/router';
+import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import { MapSceneService } from './map-scene.service';
+import { MapStore } from './map-store.service';
+import { mapVisit } from './testing';
+
+function scene(query: Params = {}) {
+  const { lessons } = mapVisit({
+    world: 'ro0',
+    time: 'day',
+    wx: 'sunny',
+    season: 'spring',
+    ...query,
+  });
+  TestBed.configureTestingModule({ providers: [MapStore, MapSceneService] });
+  const store = TestBed.inject(MapStore);
+  lessons.next(MAP_LESSONS);
+  return { store, scene: TestBed.inject(MapSceneService) };
+}
+
+describe('MapSceneService', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('draws the map for the weather, time and progress', () => {
+    const { scene: s } = scene();
+    const v = s.view();
+    expect(v).toMatchObject({
+      time: 'day',
+      condition: 'sunny',
+      season: 'spring',
+      detail: 'rich',
+      source: 'manual',
+    });
+    expect(v.tempC).toBeGreaterThanOrEqual(4);
+    expect(v.art).toContain('data-region="village"');
+    expect(v.art).toContain('>FALU</text>');
+    expect(v.layers).toContain('class="w-lights"');
+  });
+
+  it('redraws in the chosen language and time of day', () => {
+    const { store, scene: s } = scene();
+    store.setLang('ro');
+    store.cycleTime();
+    const v = s.view();
+    expect(v.time).toBe('dusk');
+    expect(v.art).toContain('>SAT</text>');
+  });
+
+  it('lets people walk home when the evening comes, unless motion is reduced', () => {
+    const { store, scene: s } = scene();
+    expect(s.view().art).not.toContain('is-going-in');
+    store.cycleTime();
+    store.cycleTime();
+    expect(s.view().art).toContain('is-going-in');
+    store.setCalm(true);
+    store.cycleTime();
+    expect(s.view().art).not.toContain('l-move');
+  });
+
+  it('marks regions that grew since the last drawing', () => {
+    const { store, scene: s } = scene({ stage: 'start' });
+    store.enterWorld('ro0');
+    expect(s.view().art).not.toContain('is-growing');
+    expect(store.doneCount()).toBe(0);
+  });
+});

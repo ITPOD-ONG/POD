@@ -14,7 +14,7 @@
         <pod-world-bar [lang]="store.lang()" (worlds)="showWorlds()" />
         @switch (store.tab()) {
           @case ('learn') {
-            <pod-learn-tab [lang]="store.lang()" [percent]="store.progressPercent()" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [today]="progress().today" [goal]="progress().goal" [planks]="store.bridge().built" [streak]="progress().streak" [motionNote]="store.motionNote()" (motionOn)="allowMotion()" />
+            <pod-learn-tab [lang]="store.lang()" [percent]="store.progressPercent()" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [today]="progress().today" [goal]="progress().goal" [planks]="store.bridge().built" [streak]="progress().streak" [motionNote]="store.motionNote()" (motionOn)="allowMotion()" [scene]="scene.view()" (cycleTime)="cycleTime()" />
           }
           @case ('practice') {
             <pod-practice-tab [lang]="store.lang()" [podiStage]="store.podiStage()" (review)="store.conceptOnly()" />

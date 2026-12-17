@@ -130,8 +130,13 @@ export default defineConfig([
   { files: ['src/**/*.ts'], ...architecture },
   {
     // The map's artwork builders are the prototype's SVG string functions, ported verbatim and proved equal to it by
-    // golden tests: they interpolate coordinates throughout, and their 0 / '' fallbacks (size || 96) are deliberate.
-    files: ['src/app/features/map/art/**/*.ts'],
+    // golden tests: they interpolate coordinates throughout, and their 0 / '' fallbacks (size || 96) are deliberate. The
+    // living-world rules (life.ts) keep the prototype's falsy fallbacks too (windKmh || 8 also replaces NaN).
+    files: [
+      'src/app/features/map/art/**/*.ts',
+      'src/app/features/map/scene/**/*.ts',
+      'src/app/core/domain/map/life.ts',
+    ],
     rules: {
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/prefer-nullish-coalescing': 'off',

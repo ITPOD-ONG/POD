@@ -1,0 +1,6485 @@
+{
+  "timeZone": "Europe/Bucharest",
+  "cases": [
+    {
+      "input": { "city": "cluj", "at": [2026, 0, 3, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 8,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 0, 3, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 55,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 0, 3, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 49,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 0, 3, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 6,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 1, 8, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 18,
+          "sunrise": 449,
+          "sunset": 1042,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 1, 8, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 16,
+          "sunrise": 449,
+          "sunset": 1042,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 1, 8, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 7,
+          "sunrise": 449,
+          "sunset": 1042,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 1, 8, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 5,
+          "sunrise": 449,
+          "sunset": 1042,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 2, 13, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 5,
+          "windKmh": 5,
+          "sunrise": 396,
+          "sunset": 1095,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 2, 13, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 58,
+          "sunrise": 396,
+          "sunset": 1095,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 2, 13, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 16,
+          "sunrise": 396,
+          "sunset": 1095,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 2, 13, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 14,
+          "sunrise": 396,
+          "sunset": 1095,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 3, 18, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 45,
+          "sunrise": 395,
+          "sunset": 1216,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 3, 18, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 12,
+          "sunrise": 395,
+          "sunset": 1216,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 3, 18, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 6,
+          "sunrise": 395,
+          "sunset": 1216,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 3, 18, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 8,
+          "sunrise": 395,
+          "sunset": 1216,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 4, 23, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 43,
+          "sunrise": 346,
+          "sunset": 1265,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 4, 23, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 11,
+          "sunrise": 346,
+          "sunset": 1265,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 4, 23, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 17,
+          "sunrise": 346,
+          "sunset": 1265,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 4, 23, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 15,
+          "sunrise": 346,
+          "sunset": 1265,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 5, 3, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 11,
+          "sunrise": 336,
+          "sunset": 1275,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 5, 3, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 20,
+          "windKmh": 13,
+          "sunrise": 336,
+          "sunset": 1275,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 5, 3, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 15,
+          "sunrise": 336,
+          "sunset": 1275,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 5, 3, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 17,
+          "sunrise": 336,
+          "sunset": 1275,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 6, 8, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 19,
+          "windKmh": 52,
+          "sunrise": 335,
+          "sunset": 1276,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 6, 8, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 29,
+          "windKmh": 10,
+          "sunrise": 335,
+          "sunset": 1276,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 6, 8, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 16,
+          "sunrise": 335,
+          "sunset": 1276,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 6, 8, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 14,
+          "sunrise": 335,
+          "sunset": 1276,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 7, 13, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 12,
+          "sunrise": 377,
+          "sunset": 1234,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 7, 13, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 10,
+          "sunrise": 377,
+          "sunset": 1234,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 7, 13, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 16,
+          "sunrise": 377,
+          "sunset": 1234,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 7, 13, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 14,
+          "sunrise": 377,
+          "sunset": 1234,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 8, 18, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 18,
+          "sunrise": 436,
+          "sunset": 1175,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 8, 18, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 5,
+          "windKmh": 16,
+          "sunrise": 436,
+          "sunset": 1175,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 8, 18, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 14,
+          "sunrise": 436,
+          "sunset": 1175,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 8, 18, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 12,
+          "sunrise": 436,
+          "sunset": 1175,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 9, 23, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 5,
+          "sunrise": 495,
+          "sunset": 1116,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 9, 23, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 18,
+          "sunrise": 495,
+          "sunset": 1116,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 9, 23, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 16,
+          "sunrise": 495,
+          "sunset": 1116,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 9, 23, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 12,
+          "windKmh": 14,
+          "sunrise": 495,
+          "sunset": 1116,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 10, 3, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 5,
+          "windKmh": 13,
+          "sunrise": 451,
+          "sunset": 1040,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 10, 3, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 15,
+          "sunrise": 451,
+          "sunset": 1040,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 10, 3, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 9,
+          "sunrise": 451,
+          "sunset": 1040,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 10, 3, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 11,
+          "sunrise": 451,
+          "sunset": 1040,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 11, 8, 2, 14] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 11,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 11, 8, 7, 49] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 43,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 11, 8, 13, 31] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 57,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "cluj", "at": [2026, 11, 8, 19, 13] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 9,
+          "sunrise": 486,
+          "sunset": 1005,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 0, 10, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 12,
+          "sunrise": 477,
+          "sunset": 1006,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 0, 10, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 14,
+          "sunrise": 477,
+          "sunset": 1006,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 0, 10, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 8,
+          "sunrise": 477,
+          "sunset": 1006,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 0, 10, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 55,
+          "sunrise": 477,
+          "sunset": 1006,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 1, 15, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 15,
+          "sunrise": 434,
+          "sunset": 1049,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 1, 15, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 17,
+          "sunrise": 434,
+          "sunset": 1049,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 1, 15, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 11,
+          "sunrise": 434,
+          "sunset": 1049,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 1, 15, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 13,
+          "sunrise": 434,
+          "sunset": 1049,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 2, 20, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 14,
+          "sunrise": 380,
+          "sunset": 1103,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 2, 20, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 16,
+          "windKmh": 16,
+          "sunrise": 380,
+          "sunset": 1103,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 2, 20, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 58,
+          "sunrise": 380,
+          "sunset": 1103,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 2, 20, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 5,
+          "sunrise": 380,
+          "sunset": 1103,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 3, 25, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 57,
+          "sunrise": 380,
+          "sunset": 1223,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 3, 25, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 9,
+          "sunrise": 380,
+          "sunset": 1223,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 3, 25, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 18,
+          "sunrise": 380,
+          "sunset": 1223,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 3, 25, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 5,
+          "sunrise": 380,
+          "sunset": 1223,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 4, 5, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 14,
+          "sunrise": 365,
+          "sunset": 1238,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 4, 5, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 51,
+          "sunrise": 365,
+          "sunset": 1238,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 4, 5, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 45,
+          "sunrise": 365,
+          "sunset": 1238,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 4, 5, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 12,
+          "sunrise": 365,
+          "sunset": 1238,
+          "city": "targu-mures"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 5, 10, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 20,
+          "windKmh": 7,
+          "sunrise": 329,
+          "sunset": 1274,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 5, 10, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 9,
+          "sunrise": 329,
+          "sunset": 1274,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 5, 10, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 11,
+          "sunrise": 329,
+          "sunset": 1274,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 5, 10, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 13,
+          "sunrise": 329,
+          "sunset": 1274,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 6, 15, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 46,
+          "sunrise": 338,
+          "sunset": 1266,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 6, 15, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 8,
+          "sunrise": 338,
+          "sunset": 1266,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 6, 15, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 17,
+          "sunrise": 338,
+          "sunset": 1266,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 6, 15, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 19,
+          "sunrise": 338,
+          "sunset": 1266,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 7, 20, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 15,
+          "sunrise": 384,
+          "sunset": 1219,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 7, 20, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 17,
+          "sunrise": 384,
+          "sunset": 1219,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 7, 20, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 11,
+          "sunrise": 384,
+          "sunset": 1219,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 7, 20, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 13,
+          "sunrise": 384,
+          "sunset": 1219,
+          "city": "targu-mures"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 8, 25, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 6,
+          "sunrise": 445,
+          "sunset": 1159,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 8, 25, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 19,
+          "sunrise": 445,
+          "sunset": 1159,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 8, 25, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 5,
+          "windKmh": 10,
+          "sunrise": 445,
+          "sunset": 1159,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 8, 25, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 8,
+          "sunrise": 445,
+          "sunset": 1159,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 9, 5, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 11,
+          "sunrise": 461,
+          "sunset": 1142,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 9, 5, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 14,
+          "windKmh": 48,
+          "sunrise": 461,
+          "sunset": 1142,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 9, 5, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 15,
+          "sunrise": 461,
+          "sunset": 1142,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 9, 5, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 17,
+          "sunrise": 461,
+          "sunset": 1142,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 10, 10, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 15,
+          "sunrise": 456,
+          "sunset": 1027,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 10, 10, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 17,
+          "sunrise": 456,
+          "sunset": 1027,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 10, 10, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 11,
+          "sunrise": 456,
+          "sunset": 1027,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 10, 10, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 13,
+          "sunrise": 456,
+          "sunset": 1027,
+          "city": "targu-mures"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 11, 15, 2, 27] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 6,
+          "sunrise": 484,
+          "sunset": 999,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 11, 15, 7, 2] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 49,
+          "sunrise": 484,
+          "sunset": 999,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 11, 15, 13, 44] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 55,
+          "sunrise": 484,
+          "sunset": 999,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "targu-mures", "at": [2026, 11, 15, 19, 26] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 8,
+          "sunrise": 484,
+          "sunset": 999,
+          "city": "targu-mures"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 0, 17, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 16,
+          "sunrise": 466,
+          "sunset": 1008,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 0, 17, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 14,
+          "sunrise": 466,
+          "sunset": 1008,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 0, 17, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 12,
+          "sunrise": 466,
+          "sunset": 1008,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 0, 17, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 10,
+          "sunrise": 466,
+          "sunset": 1008,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 1, 22, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 16,
+          "sunrise": 418,
+          "sunset": 1055,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 1, 22, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 18,
+          "sunrise": 418,
+          "sunset": 1055,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 1, 22, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 5,
+          "sunrise": 418,
+          "sunset": 1055,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 1, 22, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 7,
+          "sunrise": 418,
+          "sunset": 1055,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 2, 27, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 12,
+          "sunrise": 364,
+          "sunset": 1110,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 2, 27, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 45,
+          "sunrise": 364,
+          "sunset": 1110,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 2, 27, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 8,
+          "sunrise": 364,
+          "sunset": 1110,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 2, 27, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 6,
+          "sunrise": 364,
+          "sunset": 1110,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 3, 7, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 15,
+          "sunrise": 405,
+          "sunset": 1189,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 3, 7, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 17,
+          "sunrise": 405,
+          "sunset": 1189,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 3, 7, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 11,
+          "sunrise": 405,
+          "sunset": 1189,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 3, 7, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 43,
+          "sunrise": 405,
+          "sunset": 1189,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 4, 12, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 8,
+          "sunrise": 352,
+          "sunset": 1242,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 4, 12, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 6,
+          "sunrise": 352,
+          "sunset": 1242,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 4, 12, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 12,
+          "sunrise": 352,
+          "sunset": 1242,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 4, 12, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 45,
+          "sunrise": 352,
+          "sunset": 1242,
+          "city": "miercurea-ciuc"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 5, 17, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 29,
+          "windKmh": 13,
+          "sunrise": 323,
+          "sunset": 1271,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 5, 17, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 11,
+          "sunrise": 323,
+          "sunset": 1271,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 5, 17, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 17,
+          "sunrise": 323,
+          "sunset": 1271,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 5, 17, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 19,
+          "windKmh": 50,
+          "sunrise": 323,
+          "sunset": 1271,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 6, 22, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 29,
+          "windKmh": 16,
+          "sunrise": 340,
+          "sunset": 1253,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 6, 22, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 19,
+          "windKmh": 48,
+          "sunrise": 340,
+          "sunset": 1253,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 6, 22, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 5,
+          "sunrise": 340,
+          "sunset": 1253,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 6, 22, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 7,
+          "sunrise": 340,
+          "sunset": 1253,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 7, 27, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 29,
+          "windKmh": 13,
+          "sunrise": 391,
+          "sunset": 1203,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 7, 27, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 11,
+          "sunrise": 391,
+          "sunset": 1203,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 7, 27, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 17,
+          "sunrise": 391,
+          "sunset": 1203,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 7, 27, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 19,
+          "windKmh": 50,
+          "sunrise": 391,
+          "sunset": 1203,
+          "city": "miercurea-ciuc"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 8, 7, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 17,
+          "sunrise": 409,
+          "sunset": 1184,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 8, 7, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 15,
+          "sunrise": 409,
+          "sunset": 1184,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 8, 7, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 6,
+          "sunrise": 409,
+          "sunset": 1184,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 8, 7, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 14,
+          "windKmh": 54,
+          "sunrise": 409,
+          "sunset": 1184,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 9, 12, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 8,
+          "sunrise": 468,
+          "sunset": 1126,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 9, 12, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 6,
+          "sunrise": 468,
+          "sunset": 1126,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 9, 12, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 44,
+          "sunrise": 468,
+          "sunset": 1126,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 9, 12, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 17,
+          "sunrise": 468,
+          "sunset": 1126,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 10, 17, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 11,
+          "sunrise": 459,
+          "sunset": 1015,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 10, 17, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 9,
+          "sunrise": 459,
+          "sunset": 1015,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 10, 17, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 52,
+          "sunrise": 459,
+          "sunset": 1015,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 10, 17, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 5,
+          "sunrise": 459,
+          "sunset": 1015,
+          "city": "miercurea-ciuc"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 11, 22, 2, 40] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 47,
+          "sunrise": 479,
+          "sunset": 995,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 11, 22, 7, 15] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 5,
+          "sunrise": 479,
+          "sunset": 995,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 11, 22, 13, 57] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 11,
+          "sunrise": 479,
+          "sunset": 995,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "miercurea-ciuc", "at": [2026, 11, 22, 19, 39] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 9,
+          "sunrise": 479,
+          "sunset": 995,
+          "city": "miercurea-ciuc"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 0, 24, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 5,
+          "sunrise": 457,
+          "sunset": 1017,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 0, 24, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 47,
+          "sunrise": 457,
+          "sunset": 1017,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 0, 24, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 9,
+          "sunrise": 457,
+          "sunset": 1017,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 0, 24, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 11,
+          "sunrise": 457,
+          "sunset": 1017,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 1, 4, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 18,
+          "sunrise": 444,
+          "sunset": 1030,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 1, 4, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 41,
+          "sunrise": 444,
+          "sunset": 1030,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 1, 4, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 14,
+          "sunrise": 444,
+          "sunset": 1030,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 1, 4, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 12,
+          "sunrise": 444,
+          "sunset": 1030,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 2, 9, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 18,
+          "sunrise": 394,
+          "sunset": 1080,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 2, 9, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 5,
+          "sunrise": 394,
+          "sunset": 1080,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 2, 9, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 57,
+          "sunrise": 394,
+          "sunset": 1080,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 2, 9, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 9,
+          "sunrise": 394,
+          "sunset": 1080,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 3, 14, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 46,
+          "sunrise": 394,
+          "sunset": 1200,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 3, 14, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 8,
+          "sunrise": 394,
+          "sunset": 1200,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 3, 14, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 10,
+          "sunrise": 394,
+          "sunset": 1200,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 3, 14, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 52,
+          "sunrise": 394,
+          "sunset": 1200,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 4, 19, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 18,
+          "sunrise": 345,
+          "sunset": 1249,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 4, 19, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 41,
+          "sunrise": 345,
+          "sunset": 1249,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 4, 19, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 14,
+          "sunrise": 345,
+          "sunset": 1249,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 4, 19, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 12,
+          "sunrise": 345,
+          "sunset": 1249,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 5, 24, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 6,
+          "sunrise": 325,
+          "sunset": 1269,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 5, 24, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 8,
+          "sunrise": 325,
+          "sunset": 1269,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 5, 24, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 17,
+          "sunrise": 325,
+          "sunset": 1269,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 5, 24, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 19,
+          "sunrise": 325,
+          "sunset": 1269,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 6, 4, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 14,
+          "sunrise": 328,
+          "sunset": 1266,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 6, 4, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 16,
+          "sunrise": 328,
+          "sunset": 1266,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 6, 4, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 10,
+          "sunrise": 328,
+          "sunset": 1266,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 6, 4, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 12,
+          "sunrise": 328,
+          "sunset": 1266,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 7, 9, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 17,
+          "sunrise": 364,
+          "sunset": 1229,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 7, 9, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 19,
+          "sunrise": 364,
+          "sunset": 1229,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 7, 9, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 46,
+          "sunrise": 364,
+          "sunset": 1229,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 7, 9, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 8,
+          "sunrise": 364,
+          "sunset": 1229,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 8, 14, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 9,
+          "sunrise": 421,
+          "sunset": 1172,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 8, 14, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 5,
+          "windKmh": 7,
+          "sunrise": 421,
+          "sunset": 1172,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 8, 14, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 13,
+          "sunrise": 421,
+          "sunset": 1172,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 8, 14, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 12,
+          "windKmh": 11,
+          "sunrise": 421,
+          "sunset": 1172,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 9, 19, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 48,
+          "sunrise": 478,
+          "sunset": 1115,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 9, 19, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 11,
+          "sunrise": 478,
+          "sunset": 1115,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 9, 19, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 17,
+          "sunrise": 478,
+          "sunset": 1115,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 9, 19, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 15,
+          "sunrise": 478,
+          "sunset": 1115,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 10, 24, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 8,
+          "sunrise": 464,
+          "sunset": 1009,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 10, 24, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 10,
+          "sunrise": 464,
+          "sunset": 1009,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 10, 24, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 19,
+          "sunrise": 464,
+          "sunset": 1009,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 10, 24, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 6,
+          "sunrise": 464,
+          "sunset": 1009,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 11, 4, 2, 53] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 14,
+          "sunrise": 472,
+          "sunset": 1002,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 11, 4, 7, 28] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 51,
+          "sunrise": 472,
+          "sunset": 1002,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 11, 4, 13, 10] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 45,
+          "sunrise": 472,
+          "sunset": 1002,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "sfantu-gheorghe", "at": [2026, 11, 4, 19, 52] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 12,
+          "sunrise": 472,
+          "sunset": 1002,
+          "city": "sfantu-gheorghe"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 0, 6, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 15,
+          "sunrise": 492,
+          "sunset": 1012,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 0, 6, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 13,
+          "sunrise": 492,
+          "sunset": 1012,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 0, 6, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 19,
+          "sunrise": 492,
+          "sunset": 1012,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 0, 6, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 17,
+          "sunrise": 492,
+          "sunset": 1012,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 1, 11, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 8,
+          "sunrise": 452,
+          "sunset": 1053,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 1, 11, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 10,
+          "sunrise": 452,
+          "sunset": 1053,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 1, 11, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 19,
+          "sunrise": 452,
+          "sunset": 1053,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 1, 11, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 6,
+          "sunrise": 452,
+          "sunset": 1053,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 2, 16, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 16,
+          "sunrise": 398,
+          "sunset": 1107,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 2, 16, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 48,
+          "sunrise": 398,
+          "sunset": 1107,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 2, 16, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 42,
+          "sunrise": 398,
+          "sunset": 1107,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 2, 16, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 5,
+          "windKmh": 14,
+          "sunrise": 398,
+          "sunset": 1107,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 3, 21, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 18,
+          "sunrise": 396,
+          "sunset": 1228,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 3, 21, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 5,
+          "sunrise": 396,
+          "sunset": 1228,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 3, 21, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 57,
+          "sunrise": 396,
+          "sunset": 1228,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 3, 21, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 9,
+          "sunrise": 396,
+          "sunset": 1228,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 4, 26, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 42,
+          "sunrise": 349,
+          "sunset": 1276,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 4, 26, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 14,
+          "sunrise": 349,
+          "sunset": 1276,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 4, 26, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 16,
+          "windKmh": 16,
+          "sunrise": 349,
+          "sunset": 1276,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 4, 26, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 48,
+          "sunrise": 349,
+          "sunset": 1276,
+          "city": "oradea"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 5, 6, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 5,
+          "sunrise": 340,
+          "sunset": 1285,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 5, 6, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 7,
+          "sunrise": 340,
+          "sunset": 1285,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 5, 6, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 10,
+          "sunrise": 340,
+          "sunset": 1285,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 5, 6, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 52,
+          "sunrise": 340,
+          "sunset": 1285,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 6, 11, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 48,
+          "sunrise": 343,
+          "sunset": 1282,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 6, 11, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 16,
+          "sunrise": 343,
+          "sunset": 1282,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 6, 11, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 7,
+          "sunrise": 343,
+          "sunset": 1282,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 6, 11, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 5,
+          "sunrise": 343,
+          "sunset": 1282,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 7, 16, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 8,
+          "sunrise": 388,
+          "sunset": 1237,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 7, 16, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 10,
+          "sunrise": 388,
+          "sunset": 1237,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 7, 16, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 12,
+          "sunrise": 388,
+          "sunset": 1237,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 7, 16, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 14,
+          "sunrise": 388,
+          "sunset": 1237,
+          "city": "oradea"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 8, 21, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 18,
+          "sunrise": 448,
+          "sunset": 1176,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 8, 21, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 46,
+          "sunrise": 448,
+          "sunset": 1176,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 8, 21, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 52,
+          "sunrise": 448,
+          "sunset": 1176,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 8, 21, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 5,
+          "sunrise": 448,
+          "sunset": 1176,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 9, 26, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 15,
+          "sunrise": 447,
+          "sunset": 1058,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 9, 26, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 12,
+          "windKmh": 17,
+          "sunrise": 447,
+          "sunset": 1058,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 9, 26, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 11,
+          "sunrise": 447,
+          "sunset": 1058,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 9, 26, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 5,
+          "windKmh": 13,
+          "sunrise": 447,
+          "sunset": 1058,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 10, 6, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 11,
+          "sunrise": 463,
+          "sunset": 1042,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 10, 6, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 9,
+          "sunrise": 463,
+          "sunset": 1042,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 10, 6, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 15,
+          "sunrise": 463,
+          "sunset": 1042,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 10, 6, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 5,
+          "windKmh": 13,
+          "sunrise": 463,
+          "sunset": 1042,
+          "city": "oradea"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 11, 11, 2, 6] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 11,
+          "sunrise": 496,
+          "sunset": 1009,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 11, 11, 7, 41] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 9,
+          "sunrise": 496,
+          "sunset": 1009,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 11, 11, 13, 23] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 15,
+          "sunrise": 496,
+          "sunset": 1009,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "oradea", "at": [2026, 11, 11, 19, 5] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 13,
+          "sunrise": 496,
+          "sunset": 1009,
+          "city": "oradea"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 0, 13, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 51,
+          "sunrise": 486,
+          "sunset": 1011,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 0, 13, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 14,
+          "sunrise": 486,
+          "sunset": 1011,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 0, 13, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 12,
+          "sunrise": 486,
+          "sunset": 1011,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 0, 13, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 45,
+          "sunrise": 486,
+          "sunset": 1011,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 1, 18, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 12,
+          "sunrise": 439,
+          "sunset": 1058,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 1, 18, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 14,
+          "sunrise": 439,
+          "sunset": 1058,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 1, 18, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 16,
+          "sunrise": 439,
+          "sunset": 1058,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 1, 18, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 18,
+          "sunrise": 439,
+          "sunset": 1058,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 2, 23, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 5,
+          "sunrise": 382,
+          "sunset": 1115,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 2, 23, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 18,
+          "sunrise": 382,
+          "sunset": 1115,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 2, 23, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 51,
+          "sunrise": 382,
+          "sunset": 1115,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 2, 23, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 14,
+          "sunrise": 382,
+          "sunset": 1115,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 3, 3, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 6,
+          "sunrise": 422,
+          "sunset": 1195,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 3, 3, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 8,
+          "sunrise": 422,
+          "sunset": 1195,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 3, 3, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 45,
+          "sunrise": 422,
+          "sunset": 1195,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 3, 3, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 12,
+          "sunrise": 422,
+          "sunset": 1195,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 4, 8, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 54,
+          "sunrise": 364,
+          "sunset": 1253,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 4, 8, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 11,
+          "sunrise": 364,
+          "sunset": 1253,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 4, 8, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 5,
+          "windKmh": 5,
+          "sunrise": 364,
+          "sunset": 1253,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 4, 8, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 7,
+          "sunrise": 364,
+          "sunset": 1253,
+          "city": "satu-mare"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 5, 13, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 8,
+          "sunrise": 329,
+          "sunset": 1287,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 5, 13, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 10,
+          "sunrise": 329,
+          "sunset": 1287,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 5, 13, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 12,
+          "sunrise": 329,
+          "sunset": 1287,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 5, 13, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 14,
+          "sunrise": 329,
+          "sunset": 1287,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 6, 18, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 16,
+          "sunrise": 342,
+          "sunset": 1274,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 6, 18, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 29,
+          "windKmh": 13,
+          "sunrise": 342,
+          "sunset": 1274,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 6, 18, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 5,
+          "sunrise": 342,
+          "sunset": 1274,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 6, 18, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 58,
+          "sunrise": 342,
+          "sunset": 1274,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 7, 23, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 19,
+          "windKmh": 44,
+          "sunrise": 394,
+          "sunset": 1223,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 7, 23, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 29,
+          "windKmh": 7,
+          "sunrise": 394,
+          "sunset": 1223,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 7, 23, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 13,
+          "sunrise": 394,
+          "sunset": 1223,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 7, 23, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 11,
+          "sunrise": 394,
+          "sunset": 1223,
+          "city": "satu-mare"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 8, 3, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 6,
+          "sunrise": 412,
+          "sunset": 1204,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 8, 3, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 14,
+          "windKmh": 54,
+          "sunrise": 412,
+          "sunset": 1204,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 8, 3, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 11,
+          "sunrise": 412,
+          "sunset": 1204,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 8, 3, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 9,
+          "sunrise": 412,
+          "sunset": 1204,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 9, 8, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 17,
+          "sunrise": 474,
+          "sunset": 1143,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 9, 8, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 19,
+          "sunrise": 474,
+          "sunset": 1143,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 9, 8, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 6,
+          "sunrise": 474,
+          "sunset": 1143,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 9, 8, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 8,
+          "sunrise": 474,
+          "sunset": 1143,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 10, 13, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 6,
+          "sunrise": 470,
+          "sunset": 1027,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 10, 13, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 14,
+          "windKmh": 54,
+          "sunrise": 470,
+          "sunset": 1027,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 10, 13, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 40,
+          "sunrise": 470,
+          "sunset": 1027,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 10, 13, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 8,
+          "sunrise": 470,
+          "sunset": 1027,
+          "city": "satu-mare"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 11, 18, 2, 19] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 12,
+          "sunrise": 496,
+          "sunset": 1000,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 11, 18, 7, 54] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 10,
+          "sunrise": 496,
+          "sunset": 1000,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 11, 18, 13, 36] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 8,
+          "sunrise": 496,
+          "sunset": 1000,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "satu-mare", "at": [2026, 11, 18, 19, 18] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 6,
+          "sunrise": 496,
+          "sunset": 1000,
+          "city": "satu-mare"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 0, 20, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 15,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 0, 20, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 53,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 0, 20, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 11,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 0, 20, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 9,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 1, 25, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 19,
+          "sunrise": 413,
+          "sunset": 1062,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 1, 25, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 17,
+          "sunrise": 413,
+          "sunset": 1062,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 1, 25, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 15,
+          "sunrise": 413,
+          "sunset": 1062,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 1, 25, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 13,
+          "sunrise": 413,
+          "sunset": 1062,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 2, 5, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 44,
+          "sunrise": 401,
+          "sunset": 1075,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 2, 5, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 16,
+          "windKmh": 7,
+          "sunrise": 401,
+          "sunset": 1075,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 2, 5, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 5,
+          "sunrise": 401,
+          "sunset": 1075,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 2, 5, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 58,
+          "sunrise": 401,
+          "sunset": 1075,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 3, 10, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 17,
+          "sunrise": 402,
+          "sunset": 1194,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 3, 10, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 15,
+          "sunrise": 402,
+          "sunset": 1194,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 3, 10, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 43,
+          "sunrise": 402,
+          "sunset": 1194,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 3, 10, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 11,
+          "sunrise": 402,
+          "sunset": 1194,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 4, 15, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 42,
+          "sunrise": 351,
+          "sunset": 1244,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 4, 15, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 5,
+          "windKmh": 14,
+          "sunrise": 351,
+          "sunset": 1244,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 4, 15, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 16,
+          "sunrise": 351,
+          "sunset": 1244,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 4, 15, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 48,
+          "sunrise": 351,
+          "sunset": 1244,
+          "city": "brasov"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 5, 20, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 28,
+          "windKmh": 12,
+          "sunrise": 326,
+          "sunset": 1269,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 5, 20, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 14,
+          "sunrise": 326,
+          "sunset": 1269,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 5, 20, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 8,
+          "sunrise": 326,
+          "sunset": 1269,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 5, 20, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 10,
+          "sunrise": 326,
+          "sunset": 1269,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 6, 25, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 5,
+          "sunrise": 347,
+          "sunset": 1248,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 6, 25, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 7,
+          "sunrise": 347,
+          "sunset": 1248,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 6, 25, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 54,
+          "sunrise": 347,
+          "sunset": 1248,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 6, 25, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 11,
+          "sunrise": 347,
+          "sunset": 1248,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 7, 5, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 44,
+          "sunrise": 360,
+          "sunset": 1235,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 7, 5, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 7,
+          "sunrise": 360,
+          "sunset": 1235,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 7, 5, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 5,
+          "sunrise": 360,
+          "sunset": 1235,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 7, 5, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 19,
+          "windKmh": 58,
+          "sunrise": 360,
+          "sunset": 1235,
+          "city": "brasov"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 8, 10, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 6,
+          "sunrise": 415,
+          "sunset": 1180,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 8, 10, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 8,
+          "sunrise": 415,
+          "sunset": 1180,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 8, 10, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 17,
+          "sunrise": 415,
+          "sunset": 1180,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 8, 10, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 44,
+          "sunrise": 415,
+          "sunset": 1180,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 9, 15, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 9,
+          "sunrise": 472,
+          "sunset": 1123,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 9, 15, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 11,
+          "sunrise": 472,
+          "sunset": 1123,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 9, 15, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 13,
+          "sunrise": 472,
+          "sunset": 1123,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 9, 15, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 15,
+          "sunrise": 472,
+          "sunset": 1123,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 10, 20, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 11,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 10, 20, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 9,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 10, 20, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 52,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 10, 20, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 5,
+          "sunrise": 461,
+          "sunset": 1014,
+          "city": "brasov"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 11, 25, 2, 32] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 15,
+          "sunrise": 477,
+          "sunset": 998,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 11, 25, 7, 7] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 17,
+          "sunrise": 477,
+          "sunset": 998,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 11, 25, 13, 49] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 19,
+          "sunrise": 477,
+          "sunset": 998,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "brasov", "at": [2026, 11, 25, 19, 31] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 6,
+          "sunrise": 477,
+          "sunset": 998,
+          "city": "brasov"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 0, 27, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": 2,
+          "windKmh": 49,
+          "sunrise": 448,
+          "sunset": 1023,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 0, 27, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -5,
+          "windKmh": 6,
+          "sunrise": 448,
+          "sunset": 1023,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 0, 27, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -3,
+          "windKmh": 8,
+          "sunrise": 448,
+          "sunset": 1023,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 0, 27, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 55,
+          "sunrise": 448,
+          "sunset": 1023,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 1, 7, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 11,
+          "sunrise": 435,
+          "sunset": 1036,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 1, 7, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 43,
+          "sunrise": 435,
+          "sunset": 1036,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 1, 7, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 15,
+          "sunrise": 435,
+          "sunset": 1036,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 1, 7, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": 0,
+          "windKmh": 17,
+          "sunrise": 435,
+          "sunset": 1036,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 2, 12, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 5,
+          "sunrise": 387,
+          "sunset": 1085,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 2, 12, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 47,
+          "sunrise": 387,
+          "sunset": 1085,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 2, 12, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 9,
+          "sunrise": 387,
+          "sunset": 1085,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 2, 12, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 11,
+          "sunrise": 387,
+          "sunset": 1085,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 3, 17, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 41,
+          "sunrise": 390,
+          "sunset": 1201,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 3, 17, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 18,
+          "sunrise": 390,
+          "sunset": 1201,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 3, 17, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 12,
+          "sunrise": 390,
+          "sunset": 1201,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 3, 17, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 14,
+          "sunrise": 390,
+          "sunset": 1201,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 4, 22, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 49,
+          "sunrise": 345,
+          "sunset": 1246,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 4, 22, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 9,
+          "windKmh": 6,
+          "sunrise": 345,
+          "sunset": 1246,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 4, 22, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 15,
+          "sunrise": 345,
+          "sunset": 1246,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 4, 22, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 14,
+          "windKmh": 17,
+          "sunrise": 345,
+          "sunset": 1246,
+          "city": "bucuresti"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 5, 27, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 8,
+          "sunrise": 330,
+          "sunset": 1261,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 5, 27, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 6,
+          "sunrise": 330,
+          "sunset": 1261,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 5, 27, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 19,
+          "sunrise": 330,
+          "sunset": 1261,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 5, 27, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 17,
+          "sunrise": 330,
+          "sunset": 1261,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 6, 7, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 28,
+          "windKmh": 15,
+          "sunrise": 334,
+          "sunset": 1257,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 6, 7, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 17,
+          "sunrise": 334,
+          "sunset": 1257,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 6, 7, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 11,
+          "sunrise": 334,
+          "sunset": 1257,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 6, 7, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 23,
+          "windKmh": 13,
+          "sunrise": 334,
+          "sunset": 1257,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 7, 12, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 20,
+          "windKmh": 10,
+          "sunrise": 371,
+          "sunset": 1220,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 7, 12, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 12,
+          "sunrise": 371,
+          "sunset": 1220,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 7, 12, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 14,
+          "sunrise": 371,
+          "sunset": 1220,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 7, 12, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 16,
+          "sunrise": 371,
+          "sunset": 1220,
+          "city": "bucuresti"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 8, 17, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 14,
+          "windKmh": 40,
+          "sunrise": 425,
+          "sunset": 1166,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 8, 17, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 8,
+          "sunrise": 425,
+          "sunset": 1166,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 8, 17, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 6,
+          "sunrise": 425,
+          "sunset": 1166,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 8, 17, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 54,
+          "sunrise": 425,
+          "sunset": 1166,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 9, 22, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 15,
+          "sunrise": 479,
+          "sunset": 1112,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 9, 22, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 17,
+          "sunrise": 479,
+          "sunset": 1112,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 9, 22, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 6,
+          "windKmh": 11,
+          "sunrise": 479,
+          "sunset": 1112,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 9, 22, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 48,
+          "sunrise": 479,
+          "sunset": 1112,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 10, 27, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 14,
+          "sunrise": 461,
+          "sunset": 1010,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 10, 27, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 56,
+          "sunrise": 461,
+          "sunset": 1010,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 10, 27, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 18,
+          "sunrise": 461,
+          "sunset": 1010,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 10, 27, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 5,
+          "sunrise": 461,
+          "sunset": 1010,
+          "city": "bucuresti"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 11, 7, 2, 45] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 10,
+          "sunrise": 467,
+          "sunset": 1004,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 11, 7, 7, 20] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 12,
+          "sunrise": 467,
+          "sunset": 1004,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 11, 7, 13, 2] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 14,
+          "sunrise": 467,
+          "sunset": 1004,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "bucuresti", "at": [2026, 11, 7, 19, 44] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 16,
+          "sunrise": 467,
+          "sunset": 1004,
+          "city": "bucuresti"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 0, 9, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 13,
+          "sunrise": 483,
+          "sunset": 1009,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 0, 9, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 11,
+          "sunrise": 483,
+          "sunset": 1009,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 0, 9, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 9,
+          "sunrise": 483,
+          "sunset": 1009,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 0, 9, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 7,
+          "sunrise": 483,
+          "sunset": 1009,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 1, 14, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 12,
+          "sunrise": 440,
+          "sunset": 1051,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 1, 14, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 14,
+          "sunrise": 440,
+          "sunset": 1051,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 1, 14, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 41,
+          "sunrise": 440,
+          "sunset": 1051,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 1, 14, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -2,
+          "windKmh": 18,
+          "sunrise": 440,
+          "sunset": 1051,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 2, 19, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 11,
+          "windKmh": 14,
+          "sunrise": 386,
+          "sunset": 1105,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 2, 19, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 16,
+          "windKmh": 16,
+          "sunrise": 386,
+          "sunset": 1105,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 2, 19, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 10,
+          "windKmh": 10,
+          "sunrise": 386,
+          "sunset": 1105,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 2, 19, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 52,
+          "sunrise": 386,
+          "sunset": 1105,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 3, 24, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 12,
+          "windKmh": 6,
+          "sunrise": 385,
+          "sunset": 1226,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 3, 24, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "spring",
+          "tempC": 7,
+          "windKmh": 49,
+          "sunrise": 385,
+          "sunset": 1226,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 3, 24, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 17,
+          "sunrise": 385,
+          "sunset": 1226,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 3, 24, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 15,
+          "sunrise": 385,
+          "sunset": 1226,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 4, 4, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "spring",
+          "tempC": 13,
+          "windKmh": 19,
+          "sunrise": 370,
+          "sunset": 1241,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 4, 4, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 8,
+          "windKmh": 17,
+          "sunrise": 370,
+          "sunset": 1241,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 4, 4, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "spring",
+          "tempC": 5,
+          "windKmh": 8,
+          "sunrise": 370,
+          "sunset": 1241,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 4, 4, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "spring",
+          "tempC": 15,
+          "windKmh": 46,
+          "sunrise": 370,
+          "sunset": 1241,
+          "city": "cluj"
+        },
+        "season": "spring"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 5, 9, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 5,
+          "sunrise": 333,
+          "sunset": 1278,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 5, 9, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 7,
+          "sunrise": 333,
+          "sunset": 1278,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 5, 9, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 9,
+          "sunrise": 333,
+          "sunset": 1278,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 5, 9, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 11,
+          "sunrise": 333,
+          "sunset": 1278,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 6, 14, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 22,
+          "windKmh": 9,
+          "sunrise": 340,
+          "sunset": 1271,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 6, 14, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 11,
+          "sunrise": 340,
+          "sunset": 1271,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 6, 14, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "summer",
+          "tempC": 27,
+          "windKmh": 5,
+          "sunrise": 340,
+          "sunset": 1271,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 6, 14, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 7,
+          "sunrise": 340,
+          "sunset": 1271,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 7, 19, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "storm",
+          "season": "summer",
+          "tempC": 25,
+          "windKmh": 46,
+          "sunrise": 386,
+          "sunset": 1225,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 7, 19, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 21,
+          "windKmh": 8,
+          "sunrise": 386,
+          "sunset": 1225,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 7, 19, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 24,
+          "windKmh": 17,
+          "sunrise": 386,
+          "sunset": 1225,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 7, 19, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "summer",
+          "tempC": 26,
+          "windKmh": 19,
+          "sunrise": 386,
+          "sunset": 1225,
+          "city": "cluj"
+        },
+        "season": "summer"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 8, 24, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 3,
+          "windKmh": 8,
+          "sunrise": 447,
+          "sunset": 1164,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 8, 24, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "wind",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 40,
+          "sunrise": 447,
+          "sunset": 1164,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 8, 24, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "autumn",
+          "tempC": 10,
+          "windKmh": 12,
+          "sunrise": 447,
+          "sunset": 1164,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 8, 24, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 14,
+          "sunrise": 447,
+          "sunset": 1164,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 9, 4, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 19,
+          "sunrise": 464,
+          "sunset": 1147,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 9, 4, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 17,
+          "sunrise": 464,
+          "sunset": 1147,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 9, 4, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 15,
+          "sunrise": 464,
+          "sunset": 1147,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 9, 4, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 11,
+          "windKmh": 13,
+          "sunrise": 464,
+          "sunset": 1147,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 10, 9, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "autumn",
+          "tempC": 9,
+          "windKmh": 5,
+          "sunrise": 459,
+          "sunset": 1032,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 10, 9, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 7,
+          "windKmh": 18,
+          "sunrise": 459,
+          "sunset": 1032,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 10, 9, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "fog",
+          "season": "autumn",
+          "tempC": 13,
+          "windKmh": 9,
+          "sunrise": 459,
+          "sunset": 1032,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 10, 9, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "rain",
+          "season": "autumn",
+          "tempC": 8,
+          "windKmh": 7,
+          "sunrise": 459,
+          "sunset": 1032,
+          "city": "cluj"
+        },
+        "season": "autumn"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 11, 14, 2, 58] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -1,
+          "windKmh": 19,
+          "sunrise": 489,
+          "sunset": 1003,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 11, 14, 7, 33] },
+      "out": {
+        "sim": {
+          "condition": "sunny",
+          "season": "winter",
+          "tempC": 1,
+          "windKmh": 6,
+          "sunrise": 489,
+          "sunset": 1003,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 11, 14, 13, 15] },
+      "out": {
+        "sim": {
+          "condition": "snow",
+          "season": "winter",
+          "tempC": -6,
+          "windKmh": 8,
+          "sunrise": 489,
+          "sunset": 1003,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    },
+    {
+      "input": { "city": "nowhere", "at": [2026, 11, 14, 19, 57] },
+      "out": {
+        "sim": {
+          "condition": "cloudy",
+          "season": "winter",
+          "tempC": -4,
+          "windKmh": 10,
+          "sunrise": 489,
+          "sunset": 1003,
+          "city": "cluj"
+        },
+        "season": "winter"
+      }
+    }
+  ]
+}

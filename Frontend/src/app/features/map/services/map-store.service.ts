@@ -17,7 +17,20 @@ import {
   type MapProgress,
   type StagePreset,
 } from '../../../core/domain/map/map-progress';
+import { nth } from '../../../core/domain/map/geometry';
+import { PHASES } from '../../../core/domain/map/life';
 import { initialGrowth, syncGrowth, type PodiGrowth } from '../../../core/domain/map/podi-growth';
+import {
+  current,
+  initialWeather,
+  isCondition,
+  isSeason,
+  refresh,
+  setCondition,
+  setSeason,
+  type Phase,
+  type WeatherState,
+} from '../../../core/domain/map/weather';
 import { clean, DEFAULT, type AvatarConfig } from '../art/avatar';
 import { translate, type MapCopyKey } from '../map.i18n';
 import { MapLessonsApiService } from './map-lessons-api.service';
@@ -61,6 +74,10 @@ export type LearnerJob = (typeof JOBS)[number];
 export type SoundState = 'on' | 'muted' | 'off';
 
 export type LoadState = 'loading' | 'ready' | 'failed';
+/** The time of day the learner picked with the map's time button (?time=), or the weather's own. */
+export type MapTime = Phase | 'auto';
+/** Festive winter decorations: auto = 1 December – 6 January (?festive=on|off). */
+export type Festive = 'auto' | 'on' | 'off';
 export type Toast = Readonly<{ text: string; on: boolean; seq: number }>;
 
 const TOAST_MS = 2400;
@@ -95,6 +112,13 @@ export class MapStore {
   readonly #detail = signal<MapDetail>(readDetail());
   readonly #sound = signal<SoundState>('off');
   readonly #toast = signal<Toast | null>(null);
+  /** The clock the weather and the time of day were last read at (book.js read it at every render). */
+  readonly #now = signal(new Date());
+  readonly #weather = signal<WeatherState>(this.#startWeather());
+  readonly #time = signal<MapTime>(this.#startTime());
+  readonly #festive = signal<Festive>(this.#startFestive());
+  /** Counts the times the world was entered: each visit draws the map afresh, without the growth of the last one. */
+  readonly #visit = signal(0);
   /** The ?done= / ?stage= preview is applied once, the first time the world is shown. */
   #previewApplied = false;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -116,6 +140,17 @@ export class MapStore {
   readonly detail = this.#detail.asReadonly();
   readonly sound = this.#sound.asReadonly();
   readonly toast = this.#toast.asReadonly();
+  readonly weather = this.#weather.asReadonly();
+  readonly festive = this.#festive.asReadonly();
+  readonly visit = this.#visit.asReadonly();
+
+  /** The weather now: simulated, or the condition and season chosen in the Design Lab, with the time of day. */
+  readonly weatherNow = computed(() => current(this.#weather(), this.#now()));
+  /** The map's time of day: the learner's choice, else the simulated sunrise and sunset of the city. */
+  readonly timeNow = computed((): Phase => {
+    const time = this.#time();
+    return time !== 'auto' ? time : this.weatherNow().phase;
+  });
 
   /** The progress; the seed until the lessons arrive. */
   readonly progress = computed(() => this.#progress() ?? initialProgress(this.#lessons()));
@@ -173,6 +208,7 @@ export class MapStore {
   enterWorld(id: string): boolean {
     if (id !== 'ro0') return false;
     this.#screen.set('world');
+    this.#visit.update((n) => n + 1);
     this.#showWorld();
     return true;
   }
@@ -207,6 +243,25 @@ export class MapStore {
     this.#calm.set(calm);
   }
 
+  /** The map's time button: the next time of day after the one shown (dawn, day, dusk, night). */
+  cycleTime(): void {
+    this.#now.set(new Date());
+    const shown = this.timeNow();
+    this.#time.set(nth(PHASES, (PHASES.indexOf(shown) + 1) % PHASES.length));
+  }
+
+  /** The weather service's refresh (every 30 minutes while the page is visible): the simulation for now. */
+  refreshWeather(): void {
+    const now = new Date();
+    this.#now.set(now);
+    this.#weather.update((st) => refresh(st, now));
+  }
+
+  /** The page became visible again: an opt-in to live weather retries it, which falls back to the simulation. */
+  wakeWeather(): void {
+    if (this.#weather().liveOptIn) this.refreshWeather();
+  }
+
   /** The concept-only buttons: "coming in the real product". */
   conceptOnly(): void {
     this.showToast(this.t('conceptToast'));
@@ -239,6 +294,27 @@ export class MapStore {
       }
     }
     this.#growth.update((g) => syncGrowth(g, clearedCount(lessons, this.progress())));
+  }
+
+  /** The weather the visit starts with: simulated, or the condition and season in the address (?wx=, ?season=). */
+  #startWeather(): WeatherState {
+    const now = this.#now(),
+      wx = this.#query.get('wx'),
+      season = this.#query.get('season');
+    let st = initialWeather(now);
+    if (isCondition(wx)) st = setCondition(st, wx, now);
+    if (isSeason(season)) st = setSeason(st, season, now);
+    return st;
+  }
+
+  #startTime(): MapTime {
+    const time = this.#query.get('time');
+    return PHASES.find((p) => p === time) ?? 'auto';
+  }
+
+  #startFestive(): Festive {
+    const festive = this.#query.get('festive');
+    return festive === 'on' || festive === 'off' ? festive : 'auto';
   }
 
   #fetch(): void {

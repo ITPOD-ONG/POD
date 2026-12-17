@@ -24,6 +24,7 @@ import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.
 import { mapCopy } from './map.i18n';
 import { MapDocumentService } from './services/map-document.service';
 import { MapMotionService } from './services/map-motion.service';
+import { MapSceneService } from './services/map-scene.service';
 import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
 
 /**
@@ -70,7 +71,7 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
   templateUrl: './map-page.component.html',
   styleUrl: './map-page.component.css',
   encapsulation: ViewEncapsulation.None,
-  providers: [MapStore, MapDocumentService, MapMotionService],
+  providers: [MapStore, MapDocumentService, MapMotionService, MapSceneService],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -78,6 +79,7 @@ export class MapPageComponent {
   protected readonly store = inject(MapStore);
   readonly #document = inject(MapDocumentService);
   protected readonly motion = inject(MapMotionService);
+  protected readonly scene = inject(MapSceneService);
 
   protected readonly view = computed((): MapView => {
     if (!this.#document.stylesReady()) return 'loading';
@@ -137,6 +139,13 @@ export class MapPageComponent {
     this.motion.change(() => {
       this.store.toggleCalm();
     });
+  }
+
+  protected cycleTime(): void {
+    this.motion.change(() => {
+      this.store.cycleTime();
+    });
+    this.#document.refocus('#time-btn');
   }
 
   protected allowMotion(): void {

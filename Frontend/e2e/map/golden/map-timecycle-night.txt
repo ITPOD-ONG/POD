@@ -1,0 +1,67 @@
+lang=hu
+html=
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### @.a-main .w-mapcard (1)
+<section aria-label="Utad a táborig" class="a-mapcard w-mapcard" data-detail="rich" data-palette="moonlight" data-season="summer" data-style="book" data-time="night" data-wx="sunny">
+### .a-main .w-mapcard > .w-timebtn (1)
+<button aria-label="Napszak váltása · most: Éjjel" class="w-timebtn" data-action="timecycle" id="time-btn" type="button">
+  <svg aria-hidden="true" class="gi gi-moon ic" focusable="false" viewBox="0 0 32 32">
+    svg 32435412 848
+  <span>
+    "Éjjel"
+### .a-main .w-mapcard > .w-wxpill (1)
+<p aria-label="Időjárás: Napos, 16 °C. Forrás: Kézi" class="is-manual w-wxpill">
+  <span aria-hidden="true">
+    <svg aria-hidden="true" class="gi gi-moon ic" focusable="false" viewBox="0 0 32 32">
+      svg 32435412 848
+    "16°"
+  <em aria-hidden="true">
+    "Kézi"
+### @.a-main .w-mapcard > .map (1)
+<div class="map" style="aspect-ratio:400/1400">
+### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots) (9)
+<svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
+  svg 2764caa9 180003
+<div aria-hidden="true" class="w-snowcover">
+<div aria-hidden="true" class="w-wxtint">
+<div aria-hidden="true" class="w-tint">
+<div aria-hidden="true" class="l-wash">
+<div aria-hidden="true" class="l-sky">
+  <i style="--d:0.00s;--s:0.70;left:6%;top:1.4%">
+  <i style="--d:-0.73s;--s:0.95;left:14%;top:4.9%">
+  <i style="--d:-1.46s;--s:1.20;left:23%;top:2.1%">
+  <i style="--d:-2.19s;--s:0.70;left:31%;top:6.3%">
+  <i style="--d:-2.92s;--s:0.95;left:40%;top:2.8%">
+  <i style="--d:-3.65s;--s:1.20;left:52%;top:4.2%">
+  <i style="--d:-4.38s;--s:0.70;left:61%;top:1.4%">
+  <i style="--d:-5.11s;--s:0.95;left:70%;top:5.6%">
+  <i style="--d:-5.84s;--s:1.20;left:78%;top:2.8%">
+  <i style="--d:-6.57s;--s:0.70;left:88%;top:4.9%">
+  <i style="--d:-7.30s;--s:0.95;left:94%;top:2.1%">
+  <i style="--d:-8.03s;--s:1.20;left:46%;top:7.7%">
+  <i style="--d:-8.76s;--s:0.70;left:19%;top:8.4%">
+  <i style="--d:-9.49s;--s:0.95;left:84%;top:8.4%">
+  <b class="l-shoot" style="--d:-4s;left:22%;top:1.5%">
+  <b class="l-shoot" style="--d:-15s;left:60%;top:5%">
+<svg aria-hidden="true" class="is-switching w-lights" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
+  svg b20b84d2 8684
+<div aria-hidden="true" class="w-fauna">
+  <span class="w-cloud-track" style="--d:-10s;--dur:78s;top:6%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-60s;--dur:96s;top:36%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <div class="w-day-only">
+  <span class="w-leaf" style="--d:0s;left:30.4%;top:12.5%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-1.6s;left:98.2%;top:2.7%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-3.2s;left:99.2%;top:13.5%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+<div aria-hidden="true" class="w-wxfx">

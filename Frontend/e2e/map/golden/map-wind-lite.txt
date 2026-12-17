@@ -1,0 +1,105 @@
+lang=hu
+html=
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### @.a-main .w-mapcard (1)
+<section aria-label="Utad a táborig" class="a-mapcard w-mapcard" data-detail="lite" data-palette="daylight" data-season="autumn" data-style="book" data-time="day" data-wx="wind">
+### .a-main .w-mapcard > .w-timebtn (1)
+<button aria-label="Napszak váltása · most: Nappal" class="w-timebtn" data-action="timecycle" id="time-btn" type="button">
+  <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
+    svg dd8445a1 1128
+  <span>
+    "Nappal"
+### .a-main .w-mapcard > .w-wxpill (1)
+<p aria-label="Időjárás: Szél, 9 °C. Forrás: Kézi" class="is-manual w-wxpill">
+  <span aria-hidden="true">
+    <svg aria-hidden="true" class="gi gi-wind ic" focusable="false" viewBox="0 0 32 32">
+      svg 6bf8e8f1 384
+    "9°"
+  <em aria-hidden="true">
+    "Kézi"
+### @.a-main .w-mapcard > .map (1)
+<div class="map" style="aspect-ratio:400/1400">
+### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots) (8)
+<svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
+  svg 74898bcf 194324
+<div aria-hidden="true" class="w-snowcover">
+<div aria-hidden="true" class="w-wxtint">
+<div aria-hidden="true" class="w-tint">
+<div aria-hidden="true" class="l-wash">
+<svg aria-hidden="true" class="w-lights" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
+  svg eee62c5b 5355
+<div aria-hidden="true" class="w-fauna">
+  <span class="w-cloud-track" style="--d:-10s;--dur:78s;top:6%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-60s;--dur:96s;top:36%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-30s;--dur:84s;top:66%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-45s;--dur:88s;top:20%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <div class="w-day-only">
+    <span class="is-south is-vee w-flock" style="--d:-10s;top:14%">
+      <svg style="--i:0;margin-top:12px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+      <svg style="--i:1;margin-top:8px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+      <svg style="--i:2;margin-top:4px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+      <svg style="--i:3;margin-top:0px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+      <svg style="--i:4;margin-top:4px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+      <svg style="--i:5;margin-top:8px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+      <svg style="--i:6;margin-top:12px" viewBox="0 0 20 8">
+        svg 0a9c7a46 109
+  <span class="w-leaf" style="--d:0s;left:30.4%;top:12.5%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-1.6s;left:98.2%;top:2.7%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-3.2s;left:99.2%;top:13.5%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-4.800000000000001s;left:56%;top:81.5%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-6.4s;left:84.6%;top:87.7%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-8s;left:59.8%;top:80.4%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-9.600000000000001s;left:8.2%;top:87.3%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+  <span class="w-leaf" style="--d:-11.200000000000001s;left:51.9%;top:83.6%">
+    <svg viewBox="0 0 10 10">
+      svg 896d88bf 47
+<div aria-hidden="true" class="w-wxfx">
+  <div class="w-windlines">
+    <i style="--d:0.00s;left:8%;top:12%">
+      <svg viewBox="0 0 64 16">
+        svg 2f1470ef 263
+    <i style="--d:-1.15s;left:52%;top:27%">
+      <svg viewBox="0 0 64 16">
+        svg 2f1470ef 263
+    <i style="--d:-2.30s;left:18%;top:41%">
+      <svg viewBox="0 0 64 16">
+        svg 2f1470ef 263
+    <i style="--d:-3.45s;left:60%;top:58%">
+      <svg viewBox="0 0 64 16">
+        svg 2f1470ef 263
+    <i style="--d:-4.60s;left:6%;top:72%">
+      <svg viewBox="0 0 64 16">
+        svg 2f1470ef 263
+    <i style="--d:-5.75s;left:44%;top:86%">
+      <svg viewBox="0 0 64 16">
+        svg 2f1470ef 263

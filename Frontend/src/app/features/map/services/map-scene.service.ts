@@ -1,0 +1,147 @@
+import { computed, inject, Injectable } from '@angular/core';
+import {
+  bridgeCount,
+  currentIndex,
+  regionInfo,
+  type RegionInfo,
+} from '../../../core/domain/map/map-progress';
+import {
+  sourceKey,
+  type Condition,
+  type Phase,
+  type Season,
+} from '../../../core/domain/map/weather';
+import { REGIONS, type Region, type RegionId } from '../../../core/domain/map/world-map';
+import { createMapScene } from '../scene/map-scene';
+import type { SceneWorld } from '../scene/scene-world';
+import { MapStore } from './map-store.service';
+import type { MapDetail } from './map-preferences';
+
+/** What the map card shows: its data attributes, the weather pill's facts and the drawn picture. */
+export type MapSceneView = Readonly<{
+  time: Phase;
+  condition: Condition;
+  season: Season;
+  detail: MapDetail;
+  /** The weather's source as the pill names it. */
+  source: 'simulated' | 'manual' | 'fallback';
+  /** The temperature the living world uses (season-plausible), rounded. */
+  tempC: number;
+  /** The map picture (svg.map-art content). */
+  art: string;
+  /** The light, weather and sky layers over the picture. */
+  layers: string;
+}>;
+
+type Snapshot = Readonly<{
+  built: number;
+  stages: Readonly<Record<RegionId, number>>;
+  open: Readonly<Record<RegionId, boolean>>;
+  cur: number;
+}>;
+
+/** One value per region (REGIONS lists every region id once). */
+const record = <T>(of: (region: Region) => T): Record<RegionId, T> =>
+  Object.fromEntries(REGIONS.map((r) => [r.id, of(r)])) as Record<RegionId, T>;
+
+/*
+ * The map picture of the visit (book.js snapshot() and the map part of render()). It keeps the prototype's world
+ * object between drawings, so a change can be animated against the drawing before it: a region opening or growing,
+ * a plank landing, someone walking out of a door. Provided by the map page.
+ */
+@Injectable()
+export class MapSceneService {
+  readonly #store = inject(MapStore);
+  #world: SceneWorld | null = null;
+  #scene: ReturnType<typeof createMapScene> | null = null;
+  #prev: Snapshot | null = null;
+  #visit = -1;
+
+  /** The map card's picture, redrawn whenever the progress, weather, time, language or settings change. */
+  readonly view = computed((): MapSceneView => {
+    const store = this.#store,
+      lessons = store.lessons(),
+      progress = store.progress(),
+      wx = store.weatherNow(),
+      time = store.timeNow(),
+      reduced = store.reduced(),
+      detail = store.detail(),
+      visit = store.visit();
+    if (visit !== this.#visit) {
+      this.#visit = visit;
+      this.#prev = null;
+    }
+    const R: Record<RegionId, RegionInfo> = record((r) => regionInfo(lessons, progress, r));
+    const W = this.#worldFor(wx, R);
+    W.wx = wx;
+    W.R = R;
+    W.bridge = bridgeCount(lessons, progress);
+    W.detail = detail;
+    W.festive = store.festive();
+    const scene = this.#sceneFor(W);
+    scene.simulate();
+
+    const now: Snapshot = {
+      built: W.bridge.built,
+      stages: record((r) => R[r.id].stage),
+      open: record((r) => R[r.id].st === 'now' || R[r.id].st === 'done'),
+      cur: currentIndex(lessons, progress),
+    };
+    const p = this.#prev;
+    W.fresh = { planks: [], opened: [], grown: [], burst: null };
+    if (p && !reduced) {
+      for (let i = p.built; i < now.built; i++) W.fresh.planks.push(i);
+      for (const r of REGIONS) {
+        if (now.open[r.id] && !p.open[r.id]) W.fresh.opened.push(r.id);
+        if (now.stages[r.id] > p.stages[r.id]) W.fresh.grown.push(r.id);
+      }
+      if (now.cur > p.cur) W.fresh.burst = lessons[p.cur]?.key ?? null;
+    }
+    W.prevStages = p ? p.stages : null;
+    this.#prev = now;
+
+    const art = scene.mapArt();
+    const layers = scene.mapLayers();
+    return {
+      time,
+      condition: wx.condition,
+      season: wx.season,
+      detail,
+      source: sourceKey(store.weather()),
+      tempC: Math.round(W.life?.ctx.tempC ?? wx.tempC),
+      art,
+      layers,
+    };
+  });
+
+  #worldFor(wx: SceneWorld['wx'], R: SceneWorld['R']): SceneWorld {
+    this.#world ??= {
+      wx,
+      R,
+      bridge: { built: 0, daily: 0, lessons: 0, test: 0 },
+      life: null,
+      lifePrev: null,
+      fresh: { planks: [], opened: [], grown: [], burst: null },
+      prevStages: null,
+      detail: 'rich',
+      festive: 'auto',
+      shutOpening: false,
+      lastShut: null,
+      lanterns: [],
+      lastPhase: null,
+    };
+    return this.#world;
+  }
+
+  #sceneFor(W: SceneWorld): ReturnType<typeof createMapScene> {
+    const store = this.#store;
+    this.#scene ??= createMapScene({
+      W,
+      t: (key, ...args) => store.t(key, ...args),
+      reduced: () => store.reduced(),
+      timeNow: () => store.timeNow(),
+      currentIdx: () => currentIndex(store.lessons(), store.progress()),
+    });
+    return this.#scene;
+  }
+}

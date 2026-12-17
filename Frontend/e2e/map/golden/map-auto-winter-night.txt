@@ -1,0 +1,56 @@
+lang=hu
+html=
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### @.a-main .w-mapcard (1)
+<section aria-label="Utad a táborig" class="a-mapcard w-mapcard" data-detail="rich" data-palette="moonlight" data-season="winter" data-style="book" data-time="night" data-wx="cloudy">
+### .a-main .w-mapcard > .w-timebtn (1)
+<button aria-label="Napszak váltása · most: Éjjel" class="w-timebtn" data-action="timecycle" id="time-btn" type="button">
+  <svg aria-hidden="true" class="gi gi-moon ic" focusable="false" viewBox="0 0 32 32">
+    svg 32435412 848
+  <span>
+    "Éjjel"
+### .a-main .w-mapcard > .w-wxpill (1)
+<p aria-label="Időjárás: Felhős, 2 °C. Forrás: Szimulált" class="is-simulated w-wxpill">
+  <span aria-hidden="true">
+    <svg aria-hidden="true" class="gi gi-cloud ic" focusable="false" viewBox="0 0 32 32">
+      svg c2061b7d 751
+    "2°"
+  <em aria-hidden="true">
+    "Szimulált"
+### @.a-main .w-mapcard > .map (1)
+<div class="map" style="aspect-ratio:400/1400">
+### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots) (9)
+<svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
+  svg c038fcfc 383239
+<div aria-hidden="true" class="w-snowcover">
+<div aria-hidden="true" class="w-wxtint">
+<div aria-hidden="true" class="w-tint">
+<div aria-hidden="true" class="l-wash">
+<div aria-hidden="true" class="is-cloudy l-sky">
+  <i style="--d:0.00s;--s:0.70;left:6%;top:1.4%">
+  <i style="--d:-0.73s;--s:0.95;left:14%;top:4.9%">
+  <i style="--d:-1.46s;--s:1.20;left:23%;top:2.1%">
+  <i style="--d:-2.19s;--s:0.70;left:31%;top:6.3%">
+  <i style="--d:-2.92s;--s:0.95;left:40%;top:2.8%">
+<svg aria-hidden="true" class="w-lights" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
+  svg ea56dd49 8980
+<div aria-hidden="true" class="w-fauna">
+  <span class="w-cloud-track" style="--d:-10s;--dur:78s;top:6%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-60s;--dur:96s;top:36%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-30s;--dur:84s;top:66%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-45s;--dur:88s;top:20%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <span class="w-cloud-track" style="--d:-20s;--dur:70s;top:52%">
+    <span class="w-cloud">
+    <span class="w-cloud-shadow">
+  <div class="w-day-only">
+<div aria-hidden="true" class="w-wxfx">
