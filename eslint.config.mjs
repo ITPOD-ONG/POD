@@ -15,5 +15,7 @@ export default defineConfig([
     "tests/prototype/**",
     "tools/prototype/**",
     "reference/**",
+    "Frontend/**",
+    "Backend/**",
   ]),
 ]);
