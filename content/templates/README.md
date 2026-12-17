@@ -1,6 +1,6 @@
 # POD content CSV templates
 
-These UTF-8 CSV files are the content team's authoring and handoff format. They can be opened in Excel, LibreOffice, or Google Sheets. They are not the application's runtime database.
+These UTF-8 CSV files are the content team's authoring and handoff format. They can be opened in Excel, LibreOffice, or Google Sheets. They are not the application's runtime database: `npm run content:check` in `Backend/` validates them, and `npm run content:import` loads them, with `../world-structure.json`, into PostgreSQL in one transaction.
 
 ## Safe editing workflow
 

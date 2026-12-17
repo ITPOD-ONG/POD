@@ -19,10 +19,14 @@
     "db:down": "docker compose down",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
     "migrate:test": "node --env-file-if-exists=.env.test scripts/migrate.ts",
+    "content:check": "node scripts/import-content.ts --check",
+    "content:import": "node --env-file-if-exists=.env scripts/import-content.ts",
+    "content:import:test": "node --env-file-if-exists=.env.test scripts/import-content.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",

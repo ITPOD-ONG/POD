@@ -1,0 +1,52 @@
+{
+  "$comment": "Content the CSV templates do not cover: worlds and regions (from src/content/worlds.ts), Podi's companion journey with its lesson binding (src/content/companion-journeys.ts), and where a lesson sits and what it is worth (src/content/importer.ts). Imported by Backend/scripts/import-content.ts.",
+  "worlds": [
+    {
+      "key": "ro_zero",
+      "name": { "ro": "Română de la 0", "hu": "Román nulláról" },
+      "available": true,
+      "regions": [
+        { "key": "ro_zero_village", "name": { "ro": "Satul începuturilor", "hu": "A kezdetek faluja" }, "unlockXp": 0 },
+        { "key": "ro_zero_town", "name": { "ro": "Orașul conversațiilor", "hu": "A beszélgetések városa" }, "unlockXp": 100 }
+      ]
+    },
+    {
+      "key": "school",
+      "name": { "ro": "Școală", "hu": "Iskola" },
+      "available": false,
+      "regions": [{ "key": "school_start", "name": { "ro": "Curtea școlii", "hu": "Iskolaudvar" }, "unlockXp": 0 }]
+    },
+    {
+      "key": "job",
+      "name": { "ro": "Job", "hu": "Munka" },
+      "available": false,
+      "regions": [{ "key": "job_start", "name": { "ro": "Piața meseriilor", "hu": "Szakmák tere" }, "unlockXp": 0 }]
+    }
+  ],
+  "companionJourneys": [
+    {
+      "key": "ro_zero",
+      "worldKey": "ro_zero",
+      "checkpoints": [
+        { "key": "l1", "regionKey": "village", "stage": "intact_egg", "lessonKey": "example_lesson_greetings_001" },
+        { "key": "l2", "regionKey": "village", "stage": "cracked_egg", "lessonKey": null },
+        { "key": "l3", "regionKey": "village", "stage": "head_emerging", "lessonKey": null },
+        { "key": "l4", "regionKey": "fields", "stage": "legs_emerging", "lessonKey": null },
+        { "key": "l5", "regionKey": "fields", "stage": "baby_dragon", "lessonKey": null },
+        { "key": "l6", "regionKey": "fields", "stage": "juvenile_dragon", "lessonKey": null },
+        { "key": "p1", "regionKey": "river", "stage": "small_wings", "lessonKey": null },
+        { "key": "l7", "regionKey": "town", "stage": "rideable_dragon", "lessonKey": null },
+        { "key": "l8", "regionKey": "town", "stage": "flight_dragon", "lessonKey": null }
+      ]
+    }
+  ],
+  "lessonPlacements": [
+    {
+      "lessonKey": "example_lesson_greetings_001",
+      "worldKey": "ro_zero",
+      "regionKey": "ro_zero_village",
+      "xpReward": 100,
+      "bridgeUnits": 1
+    }
+  ]
+}
