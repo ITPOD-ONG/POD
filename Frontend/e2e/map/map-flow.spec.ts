@@ -191,3 +191,21 @@ test('refuses to start a locked lesson and closes its sheet with Escape', async 
   await expect(page.locator('#pod-overlay')).toBeHidden();
   await expect(page.locator('#node-l6')).toBeFocused();
 });
+
+test('finds a treasure from the keyboard, wears its item and returns to its chest', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.locator('#spot-hives').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#spot-title')).toBeFocused();
+  await page.getByRole('button', { name: 'Szuper' }).click();
+  await expect(page.locator('#spot-hives')).toBeFocused();
+  await expect(page.locator('#spot-hives')).toHaveClass(/is-found/);
+  await expect(page.locator('.a-main .w-surprises .w-h2')).toHaveText('1/8 megtalálva');
+  // The fields' next chest appears: the scarecrow's hat.
+  await page.locator('#spot-crow').click();
+  await page.getByRole('button', { name: 'Felveszem' }).click();
+  await expect(page.locator('.pod-toast')).toHaveText('Feloldva: Szalmakalap');
+  await expect(page.locator('#spot-crow')).toBeFocused();
+});

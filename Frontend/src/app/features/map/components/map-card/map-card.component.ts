@@ -21,6 +21,13 @@ import type { AvatarConfig } from '../../art/avatar';
 import { rd } from '../../art/draw-kit';
 import { icon, TIME_IC, WX_IC, type IconKey } from '../../art/icons';
 import { markerArt } from '../../art/marker';
+import { chestArt } from '../../art/treasure-art';
+import {
+  treasureById,
+  visibleTreasures,
+  type Treasure,
+} from '../../../../core/domain/map/treasures';
+import type { MapCamera } from '../../services/map-store.service';
 import { ArtDirective } from '../../directives/art.directive';
 import { MapIdleDirective } from '../../directives/map-idle.directive';
 import { NameplatesDirective } from '../../directives/nameplates.directive';
@@ -65,6 +72,13 @@ const EMOTE_MS = 1500;
 const POKED_MS = 1600;
 const REGION_IN_MS = 1700;
 const CHEER_MS = 1300;
+/** The chest's short anticipation wobble before it opens (book.js spot()). */
+const ANTICIPATE_MS = 260;
+const RETURN_MS = 1400;
+
+/** A chest's idle-animation offset, different per chest (book.js: -(id length × 1.9 mod 7) s). */
+const chestDelay = (id: string): string =>
+  `${String(-Number(((id.length * 1.9) % 7).toFixed(1)))}s`;
 
 const percent = (v: number, of: number): string => `${String(rd((v / of) * 100))}%`;
 
@@ -103,6 +117,12 @@ export class MapCardComponent {
   readonly cycleTime = output();
   /** A checkpoint was pressed. */
   readonly openLesson = output<string>();
+  /** Treasures found (the page's), the chest opening in this drawing, and the camera. */
+  readonly found = input<ReadonlySet<string>>(new Set());
+  readonly opening = input<string | null>(null);
+  readonly camera = input<MapCamera | null>(null);
+  /** A chest was pressed (after its wobble): its treasure's sheet opens; `focus` is the chest's id. */
+  readonly openSpot = output<Readonly<{ id: string; focus: string }>>();
 
   private readonly mapRef = viewChild.required<ElementRef<HTMLElement>>('map');
   readonly #emotes = signal<readonly Emote[]>([]);
@@ -131,6 +151,36 @@ export class MapCardComponent {
       for (const timer of this.#poked.values()) clearTimeout(timer);
       clearTimeout(this.#cheer);
     });
+    // A camera that leaned towards a chest eases back once the overlay closes (book.js afterClose(): the redrawn map is
+    // laid out at rest, its nameplates are placed, and then it takes the chest pose and eases back from it).
+    let peeking = false,
+      easing = false;
+    afterRenderEffect({
+      write: () => {
+        const peek = !!this.camera()?.peek;
+        easing = peeking && !peek;
+        peeking = peek;
+        if (!easing) return;
+        // At rest at once, before the nameplates are measured (the prototype's map was a new element).
+        const map = this.mapRef().nativeElement;
+        map.style.transition = 'none';
+        map.getBoundingClientRect();
+      },
+      read: () => {
+        this.camera();
+        if (!easing) return;
+        easing = false;
+        const map = this.mapRef().nativeElement;
+        map.classList.add('is-peek');
+        map.getBoundingClientRect(); // the pose applies before the transition comes back
+        map.style.transition = '';
+        map.classList.add('is-returning');
+        map.classList.remove('is-peek');
+        this.#later(RETURN_MS, () => {
+          map.classList.remove('is-returning');
+        });
+      },
+    });
     // A drawing that opened a region settles in; the next redraw ends it, as the prototype's re-render did.
     let seen = this.arrivals(),
       drawn = this.redraws();
@@ -143,6 +193,7 @@ export class MapCardComponent {
       drawn = redraws;
       if (!opened && !redrawn) return;
       untracked(() => {
+        if (redrawn) this.#clearPassing();
         this.#regionIn.set(opened);
         if (opened)
           this.#later(REGION_IN_MS, () => {
@@ -233,12 +284,8 @@ export class MapCardComponent {
 
   /** A tapped reaction (book.js poke()): the drawn thing bounces, and a sign rises from it for a moment. */
   protected react(r: Reaction): void {
-    const map = this.mapRef().nativeElement,
-      g = map.querySelector(`[id="r-${r.id}"]`);
-    if (!g) return;
-    g.classList.remove('is-poked');
-    g.getBoundingClientRect(); // restart the animation
-    g.classList.add('is-poked');
+    const map = this.mapRef().nativeElement;
+    if (!this.#poke(`r-${r.id}`)) return;
     const kind = EMOTE[r.id],
       key = ++this.#emoteKey;
     this.#emotes.update((list) => [
@@ -255,6 +302,70 @@ export class MapCardComponent {
       this.#emotes.update((list) => list.filter((e) => e.key !== key));
     });
     this.#podiNotice(map);
+  }
+
+  /** The chests on the map (features/treasure.js buttonsHTML()): the next unfound one per open region, and keepsakes. */
+  protected readonly chests = computed(() => {
+    const lang = this.lang(),
+      found = this.found(),
+      opening = this.opening();
+    return visibleTreasures(this.scene().regions, found).map((t: Treasure) => {
+      const f = found.has(t.id),
+        open = f && opening === t.id;
+      const cls = `w-spot${f ? ' is-found' : ''}${open ? ' is-opening' : ''}${t.wet ? ' is-wet' : ''}`;
+      return {
+        id: t.id,
+        domId: `spot-${t.id}`,
+        cls,
+        // A chest whose state changes is drawn afresh, as the prototype drew it.
+        track: `${t.id} ${cls}`,
+        style: `--d:${chestDelay(t.id)};left:${percent(t.btn[0], MW)};top:${percent(t.btn[1], MH)}`,
+        label: f ? translate(lang, 'foundLbl', t.title[lang]) : translate(lang, 'hidden'),
+        art: chestArt(f ? t.kind : null, open, !!t.wet),
+      };
+    });
+  });
+
+  /** The map style: its aspect, and where the camera leans (a discovered chest). */
+  protected readonly mapStyles = computed(() => {
+    const c = this.camera();
+    // The prototype set the camera with style.setProperty, after which the browser writes the style out in full.
+    return c
+      ? `aspect-ratio: ${String(MW)} / ${String(MH)}; --zx: ${c.zx}; --zy: ${c.zy};`
+      : this.mapStyle;
+  });
+
+  /**
+   * A chest pressed (book.js spot()): an unfound chest first wobbles a moment (not in calm mode); then the landmark it
+   * belongs to bounces, Podi cheers and the treasure's sheet opens.
+   */
+  protected spot(id: string, el: HTMLElement): void {
+    if (this.found().has(id) || this.still()) {
+      this.#spotNow(id, el);
+      return;
+    }
+    if (el.classList.contains('is-anticipate')) return;
+    el.classList.add('is-anticipate');
+    this.#later(ANTICIPATE_MS, () => {
+      el.classList.remove('is-anticipate');
+      this.#spotNow(id, el);
+    });
+  }
+
+  #spotNow(id: string, el: HTMLElement): void {
+    if (!treasureById(id)) return;
+    this.#poke(`b-${id}`);
+    this.#podiNotice(this.mapRef().nativeElement);
+    this.openSpot.emit({ id, focus: el.id });
+  }
+
+  /** The drawn thing bounces (book.js poke()). Returns whether it is on the map. */
+  #poke(id: string): boolean {
+    const g = this.mapRef().nativeElement.querySelector(`[id="${id}"]`);
+    if (!g) return false;
+    g.classList.remove('is-poked');
+    g.getBoundingClientRect(); // restart the animation
+    g.classList.add('is-poked');
     clearTimeout(this.#poked.get(g));
     this.#poked.set(
       g,
@@ -263,6 +374,17 @@ export class MapCardComponent {
         this.#poked.delete(g);
       }, POKED_MS),
     );
+    return true;
+  }
+
+  /** A redraw ends what a tap left on the map (signs, bounces), as the prototype's rebuilt map did. */
+  #clearPassing(): void {
+    this.#emotes.set([]);
+    for (const [g, timer] of this.#poked) {
+      clearTimeout(timer);
+      g.classList.remove('is-poked');
+    }
+    this.#poked.clear();
   }
 
   /** Podi notices what the learner tapped and cheers (book.js podiNotice()); not in calm mode. */

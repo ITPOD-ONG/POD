@@ -1,6 +1,5 @@
 // node slice4-pixels.mjs — slice 4a element screenshots, prototype vs /map (4301): the map card with its checkpoints,
-// nameplates and marker, the jump button, and the bridge and journey cards. Motion reduced, fixed clock, the
-// prototype's chests hidden (slice 5). Each element is moved onto a whole pixel before its screenshot.
+// nameplates and marker, the jump button, and the bridge, journey and Surprises cards. Motion reduced, fixed clock. Each element is moved onto a whole pixel before its screenshot.
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { OUT, REFERENCE } from './paths.mjs';
@@ -20,6 +19,8 @@ const CASES = [
   ['bridge-390', 'done=3&time=day&wx=sunny', 390, '.a-main .w-below .w-bridgecard'],
   ['journey-390', 'done=6&time=day&wx=sunny', 390, '.a-main .w-below .w-journey'],
   ['bridge-1440', 'stage=end&time=day&wx=sunny', 1440, '.a-rail .w-bridgecard'],
+  ['surprises-390', 'done=3&time=day&wx=sunny', 390, '.a-main .w-below .w-surprises'],
+  ['card-done9-390', 'done=9&time=day&wx=sunny', 390, '.a-main .w-mapcard'],
   ['journey-1440-ro', 'done=7&time=day&wx=sunny&lang=ro', 1440, '.a-rail .w-journey'],
 ];
 const browser = await chromium.launch();
@@ -31,15 +32,6 @@ async function shot(base, q, width, sel) {
     timezoneId: 'Europe/Bucharest',
   });
   const page = await ctx.newPage();
-  await page.addInitScript(() => {
-    const s = document.createElement('style');
-    s.textContent = '.w-spot { display: none !important; }';
-    const add = () => (document.head ? (document.head.appendChild(s), true) : false);
-    if (!add())
-      new MutationObserver((r, o) => {
-        if (add()) o.disconnect();
-      }).observe(document, { childList: true, subtree: true });
-  });
   await page.clock.setFixedTime(new Date('2026-04-15T10:30:00'));
   await page.goto(`${base}?world=ro0&noscroll&${q}`);
   const el = page.locator(sel);
@@ -66,11 +58,15 @@ async function shot(base, q, width, sel) {
   await page.evaluate((sel) => {
     const c = document.querySelector(sel);
     const f = c.getBoundingClientRect().top % 1;
-    if (f && getComputedStyle(c).position === 'static') {
+    if (f && ['static', 'relative'].includes(getComputedStyle(c).position) && !c.style.top) {
       c.style.position = 'relative';
       c.style.top = `${1 - f}px`;
     }
   }, sel);
+  // The floating jump button is compared on its own (jump-390); over the map card it is caught mid-update by the
+  // screenshot's scrolling.
+  if (sel.endsWith('.w-mapcard'))
+    await page.addStyleTag({ content: '.a-jump { display: none !important; }' });
   await page.waitForTimeout(100);
   const png = await el.screenshot({ animations: 'disabled' });
   await ctx.close();

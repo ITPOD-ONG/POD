@@ -422,4 +422,46 @@ describe('MapStore', () => {
       expect(store.markerFrom()).toBeNull();
     });
   });
+  describe('the treasures', () => {
+    it('finds a treasure, shows it on the page once its sheet closes, and opens its chest then', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.discover('bakery', 'spot-bakery')).toBe(true);
+      expect(store.overlay()?.overlay).toEqual({ type: 'spot', id: 'bakery' });
+      expect(store.found().has('bakery')).toBe(false);
+      expect(store.camera()).toEqual({ zx: '90.5%', zy: '87.6%', peek: true });
+      expect(store.overlayRedraws()).toBe(true);
+      expect(store.closeOverlay()).toEqual({ focus: 'spot-bakery', completed: false });
+      expect(store.found().has('bakery')).toBe(true);
+      expect(store.opening()).toBe('bakery');
+      expect(store.camera()?.peek).toBe(false);
+      // The next redraw: the chest is a keepsake, the camera leaves no trace.
+      store.settleMarker();
+      expect(store.opening()).toBeNull();
+      expect(store.camera()).toBeNull();
+      // A found treasure opens its sheet again, but its chest does not open again.
+      store.discover('bakery', 'spot-bakery');
+      store.closeOverlay();
+      expect(store.opening()).toBeNull();
+    });
+
+    it('refuses an unknown treasure, and does not move the camera in calm mode', () => {
+      const { store } = visit({ world: 'ro0', calm: '' });
+      expect(store.discover('nope', null)).toBe(false);
+      expect(store.overlay()).toBeNull();
+      store.discover('hives', 'spot-hives');
+      expect(store.camera()).toBeNull();
+    });
+
+    it('gives a cosmetic treasure’s item, and wears it on request', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.discover('crow', 'spot-crow');
+      expect(store.owned().has('strawhat')).toBe(true);
+      expect(store.avatar().hat).not.toBe('strawhat');
+      expect(store.wear('crow')).toBe(true);
+      expect(store.avatar().hat).toBe('strawhat');
+      expect(store.overlay()).toBeNull();
+      expect(store.toast()?.text).toBe('Feloldva: Szalmakalap');
+      expect(store.wear('bakery')).toBe(false);
+    });
+  });
 });

@@ -176,7 +176,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Teljesítve"
   <li class="cp-li" style="left:42%;top:43.7%">
-    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="r" id="node-p1" style="--pdx:0px;--pdy:-20px" type="button">
+    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="t" id="node-p1" style="--pdx:-36px;--pdy:0px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 100 100">
           svg 58558bb2 11369
@@ -246,6 +246,23 @@ theme=#0B4F4A
       svg be67be95 3939
 ### @.a-main .w-mapcard .w-spots (1)
 <div class="w-spots">
+### .a-main .w-mapcard .w-spots > .w-spot (4)
+<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="bakery" id="spot-bakery" style="--d:-4.4s;left:90.5%;top:87.6%" type="button">
+  <span class="w-spot-core">
+    <svg aria-hidden="true" class="w-chest" focusable="false" viewBox="0 0 48 44">
+      svg 6e12f1ff 3424
+<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="hives" id="spot-hives" style="--d:-2.5s;left:16%;top:67.9%" type="button">
+  <span class="w-spot-core">
+    <svg aria-hidden="true" class="w-chest" focusable="false" viewBox="0 0 48 44">
+      svg 6e12f1ff 3424
+<button aria-label="Rejtett meglepetés" class="is-wet w-spot" data-action="spot" data-id="boat" id="spot-boat" style="--d:-0.6s;left:74%;top:39%" type="button">
+  <span class="w-spot-core">
+    <svg aria-hidden="true" class="is-wet w-chest" focusable="false" viewBox="0 0 48 44">
+      svg 13336a16 7740
+<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="fountain" id="spot-fountain" style="--d:-1.2s;left:93%;top:14.3%" type="button">
+  <span class="w-spot-core">
+    <svg aria-hidden="true" class="w-chest" focusable="false" viewBox="0 0 48 44">
+      svg 6e12f1ff 3424
 ### .a-main .w-mapcard .w-spots > .w-react (13)
 <button aria-label="Szélmalom – koppints rá" class="w-react" data-action="react" data-id="mill" style="left:84.5%;top:56.4%" type="button">
   <span aria-hidden="true">
@@ -417,6 +434,60 @@ theme=#0B4F4A
         <i class="">
         <i class="">
         <i class="">
+### .a-main .w-below .w-surprises (1)
+<section class="a-card w-surprises">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Meglepetések"
+      <h2 class="w-h2">
+        "0/8 megtalálva"
+    <span class="w-spark-ic">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+  <ul class="w-found">
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+  <p class="a-sub">
+    "Keresd a csillogó pontokat a térkép felfedezett részein."
 ### .a-main .w-below .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">
@@ -859,6 +930,60 @@ theme=#0B4F4A
         <i class="">
         <i class="">
         <i class="">
+### .a-rail .w-surprises (1)
+<section class="a-card w-surprises">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Meglepetések"
+      <h2 class="w-h2">
+        "0/8 megtalálva"
+    <span class="w-spark-ic">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+  <ul class="w-found">
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+  <p class="a-sub">
+    "Keresd a csillogó pontokat a térkép felfedezett részein."
 ### .a-rail .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">

@@ -11,6 +11,8 @@ import { JumpButtonComponent } from '../jump-button/jump-button.component';
 import { MapCardComponent } from '../map-card/map-card.component';
 import { BridgeCardComponent } from '../progress-cards/bridge-card.component';
 import { JourneyCardComponent } from '../progress-cards/journey-card.component';
+import { TreasureCardComponent } from '../treasure-card/treasure-card.component';
+import type { MapCamera } from '../../services/map-store.service';
 import { mapCopy, translate } from '../../map.i18n';
 
 /**
@@ -27,6 +29,7 @@ import { mapCopy, translate } from '../../map.i18n';
     JourneyCardComponent,
     JumpButtonComponent,
     MapCardComponent,
+    TreasureCardComponent,
   ],
   templateUrl: './learn-tab.component.html',
   host: { style: 'display: contents' },
@@ -63,6 +66,12 @@ export class LearnTabComponent {
   readonly jump = output();
   /** A checkpoint was pressed. */
   readonly openLesson = output<string>();
+  /** Treasures found, the chest opening in this drawing, and the map's camera. */
+  readonly found = input<ReadonlySet<string>>(new Set());
+  readonly opening = input<string | null>(null);
+  readonly camera = input<MapCamera | null>(null);
+  /** A chest was pressed. */
+  readonly openSpot = output<Readonly<{ id: string; focus: string }>>();
   /** The lesson the marker walks from in this drawing, or null. */
   readonly markerFrom = input<number | null>(null);
 

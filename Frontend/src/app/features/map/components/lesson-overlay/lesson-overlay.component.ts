@@ -14,7 +14,11 @@ import {
 import type { Locale } from '../../../../core/domain/locale';
 import { question, type LessonSession } from '../../../../core/domain/map/lesson-session';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
+import { treasureById, treasureRegion } from '../../../../core/domain/map/treasures';
+import { clean, render as renderAvatar, type AvatarConfig } from '../../art/avatar';
 import { PEOPLE, person, ring, streakBridge } from '../../art/core-art';
+import { icon } from '../../art/icons';
+import { IC_KIND } from '../../art/treasure-art';
 import { gameCoreIcon } from '../../art/core-icons';
 import { checkpoint } from '../../art/checkpoints';
 import { render as renderDragon } from '../../art/dragon';
@@ -30,7 +34,7 @@ const COUNT_MS = 700;
 
 export type OverlayAction =
   | Readonly<{ action: 'close' | 'check' | 'next' }>
-  | Readonly<{ action: 'start'; id: string }>
+  | Readonly<{ action: 'start' | 'wear'; id: string }>
   | Readonly<{ action: 'pick'; v: string; byKey: boolean }>;
 
 /**
@@ -64,6 +68,8 @@ export class LessonOverlayComponent {
   readonly podiLine = input.required<string>();
   /** Calm mode or reduced motion: the XP does not count up. */
   readonly still = input.required<boolean>();
+  /** The learner's character (a treasure's item is tried on it). */
+  readonly avatar = input<AvatarConfig>(clean({}));
   readonly act = output<OverlayAction>();
   readonly typed = output<string>();
 
@@ -150,6 +156,48 @@ export class LessonOverlayComponent {
       startLabel: s === 'done' ? this.t('replay') : pod ? this.t('startTest') : this.t('start'),
     };
   });
+
+  /** A treasure's sheet (features/treasure.js sheetHTML()): its words, dialogue, fact or item, and "wear it". */
+  protected readonly spot = computed(() => {
+    const st = this.state(),
+      lang = this.lang();
+    if (st?.overlay.type !== 'spot') return null;
+    const t = treasureById(st.overlay.id);
+    if (!t) return null;
+    const other = lang === 'hu' ? 'ro' : 'hu',
+      avatar = this.avatar(),
+      item = t.item;
+    return {
+      enter: st.enter,
+      id: t.id,
+      cls: `pod-sheet w-spotsheet w-k-${t.kind}`,
+      badge: icon(IC_KIND[t.kind]),
+      kicker: `${this.t(`k_${t.kind}`)} · ${this.t(`r_${treasureRegion(t)}`)}`,
+      title: t.title[lang],
+      otherLang: other,
+      other: t.title[other],
+      kind: t.kind,
+      words: t.words ?? [],
+      lines: (t.lines ?? []).map((l, i) => ({
+        ro: l[0],
+        hu: l[1],
+        cls: i % 2 ? 'is-them' : 'is-you',
+      })),
+      text: t.body?.[lang] ?? '',
+      reward: item
+        ? {
+            art: renderAvatar(clean({ ...avatar, [item[0]]: item[1] }), {
+              bust: true,
+              size: 52,
+              anim: 'still',
+            }),
+            label: this.t('unlocked', this.t(`v_${item[1]}`)),
+          }
+        : null,
+      wear: !!item && avatar[item[0]] !== item[1],
+    };
+  });
+  protected readonly shirt = icon('shirt');
 
   /** The question on screen. */
   protected readonly lesson = computed(() => {

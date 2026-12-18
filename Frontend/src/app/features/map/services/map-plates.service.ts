@@ -5,6 +5,7 @@ import { GATE, HAY, LAMPS, MW, N, NEST, POPLARS, ROUTE } from '../../../core/dom
 import { coreIcon } from '../art/core-icons';
 import { rd } from '../art/draw-kit';
 import { plateAt, plateSVG, plNumX, PL_TOP, type PlateSide } from '../art/nameplates';
+import { MapStore } from './map-store.service';
 
 /*
  * Smart plaque placement (the prototype's features/nameplates.js placePlates() and plates()), verbatim. Every plaque
@@ -93,7 +94,14 @@ export class MapPlatesService {
   #width = 0;
   #current = 0;
   #fontWait = false;
+  /**
+   * In the prototype the display font started loading with its first drawing, so a visit that opened on the map
+   * always ended with a re-measure when the font arrived (loadingdone). Here the font can arrive before the map is
+   * first drawn; that first drawing then re-measures as if it had just arrived.
+   */
+  #firstOnMap = inject(MapStore, { optional: true })?.screen() === 'world';
   #awaitFont: () => void = () => undefined;
+  #fontArrived: () => void = () => undefined;
 
   constructor() {
     const view = this.#document.defaultView;
@@ -129,6 +137,10 @@ export class MapPlatesService {
       };
       face.loaded.then(done, done);
     };
+    this.#fontArrived = () => {
+      const face = fonts && [...fonts].find((f) => f.family.replace(/["']/g, '') === DISPLAY_FONT);
+      if (face?.status === 'loaded') onLoaded();
+    };
     const onLoaded = (): void => {
       clearTimeout(this.#timer);
       this.#timer = setTimeout(remeasure, FONTS_MS);
@@ -150,6 +162,10 @@ export class MapPlatesService {
     this.#card = card;
     this.#current = current;
     this.#plates(true);
+    if (this.#firstOnMap) {
+      this.#firstOnMap = false;
+      this.#fontArrived();
+    }
     this.#awaitFont();
   }
 

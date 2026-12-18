@@ -123,4 +123,24 @@ describe('LessonOverlayComponent', () => {
     element.querySelector<HTMLElement>('[data-action="tomap"]')?.click();
     expect(actions).toEqual([{ action: 'close' }]);
   });
+  it('shows a cosmetic treasure: the item tried on, the story, and "wear it" until it is worn', async () => {
+    await show({ overlay: { type: 'spot', id: 'crow' }, enter: true, cheer: false, draw: 4 });
+    expect(element.querySelector('.pod-sheet')?.className).toContain('w-k-cosmetic');
+    expect(element.querySelector('#spot-title')?.textContent).toBe('Szalmakalap');
+    expect(element.querySelector('.sheet-kicker')?.textContent).toBe('Új kiegészítő · Mezők');
+    expect(element.querySelector('.w-reward svg.avatar')).not.toBeNull();
+    element.querySelector<HTMLElement>('[data-action="wear"]')?.click();
+    expect(actions).toEqual([{ action: 'wear', id: 'crow' }]);
+  });
+
+  it('shows a treasure dialogue line by line', async () => {
+    await show({ overlay: { type: 'spot', id: 'boat' }, enter: true, cheer: false, draw: 5 });
+    const lines = [...element.querySelectorAll('.w-dialog li')];
+    expect(lines.map((l) => l.className)).toEqual(['is-you', 'is-them', 'is-you']);
+    expect(lines[1]?.querySelector('[lang="ro"]')?.textContent).toBe(
+      'Pescuiesc. E liniște la râu.',
+    );
+    element.querySelector<HTMLElement>('.sheet-foot [data-action="close"]')?.click();
+    expect(actions).toEqual([{ action: 'close' }]);
+  });
 });

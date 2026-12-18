@@ -7,6 +7,8 @@ import type {
 import { checkpoint, checkpointBase } from './checkpoints';
 import { plateSVG } from './nameplates';
 import { bridgeArt, regionMedal } from './progress-cards';
+import { chestArt } from './treasure-art';
+import type { TreasureKind } from '../../../core/domain/map/treasures';
 import golden from './testing/lesson-art.golden.json';
 import { goldenCases } from './testing/golden';
 
@@ -67,4 +69,10 @@ describe('the lesson art of the map', () => {
       expect(bridgeArt(input.built, input.fresh)).toBe(out);
     },
   );
+
+  it.each(
+    goldenCases<{ kind: TreasureKind | null; opening: boolean; wet: boolean }>(golden, 'chest:'),
+  )('%s matches the prototype', (_name, { input, out }) => {
+    expect(chestArt(input.kind, input.opening, input.wet)).toBe(out);
+  });
 });

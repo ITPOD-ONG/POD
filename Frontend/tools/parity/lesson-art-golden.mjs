@@ -78,6 +78,14 @@ const golden = await page.evaluate(() => {
       m = html.match(/<svg class="w-bridgesvg"[^>]*>([\s\S]*)<\/svg>/);
     g[`bridge:${built}:${fresh.join(',')}`] = { input: { built, fresh }, out: m[1] };
   }
+  const { chestArt } = PODBOOK.require('features/treasure');
+  for (const kind of [null, 'words', 'culture', 'dialog', 'cosmetic'])
+    for (const opening of [false, true])
+      for (const wet of [false, true])
+        g[`chest:${kind}:${opening}:${wet}`] = {
+          input: { kind, opening, wet },
+          out: chestArt(kind, opening, wet),
+        };
   return g;
 });
 writeFileSync(out, JSON.stringify(golden, null, 2) + '\n');

@@ -7,16 +7,12 @@ export const MAP_TIMEZONE = 'Europe/Bucharest';
 /** The nameplates are measured with the bundled web font: a scenario acts once the font has loaded and the plates'
  * re-measure after it (60 ms later) has run, so the order of the two never depends on how fast the page loaded. */
 export const FONT_SETTLE_MS = 150;
-/** CSS added to every scenario, in both apps, before the page draws:
- * - The map's animations are paused. The nameplates are placed around what is drawn on the map at the moment they are
- *   measured, and the sails, trees and smoke move, so the placement would depend on how fast the page loaded (in the
- *   prototype as much as here). Paused, both apps measure the same picture.
- * - Until the treasure chests arrive (slice 5), the prototype's chests are hidden. The plaques keep clear of them, and
- *   a hidden chest has no box, so they are placed as on a map without chests, which is what the port draws for now.
- *   No compared region contains a chest. */
+/** CSS added to every scenario, in both apps, before the page draws: the map's animations are paused. The nameplates
+ * are placed around what is drawn on the map at the moment they are measured, and the sails, trees and smoke move, so
+ * the placement would depend on how fast the page loaded (in the prototype as much as here). Paused, both apps measure
+ * the same picture. */
 export const SCENARIO_CSS =
-  '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; } ' +
-  '.w-spot { display: none !important; }';
+  '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; }';
 /** Differences from the prototype that the owner approved, as [prototype text, port text] per language. The goldens stay
  * the prototype's own capture; the spec applies these to them before comparing (snapshot text nodes are JSON strings).
  * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself. */
@@ -116,9 +112,9 @@ const SHELL = [
   '.pod-toast',
 ];
 /** The map card: its own tag, the time button and weather pill, the picture with its layers, the checkpoints with
- * their nameplates, the learner's marker, the tappable reactions and their signs; the jump button; Podi's greeting;
- * the bridge, journey and Design Lab cards (in the rail, and below the map on mobile). The treasure chests and card
- * arrive with their slice. */
+ * their nameplates, the learner's marker, the treasure chests, the tappable reactions and their signs; the jump
+ * button; Podi's greeting; the bridge, journey, Surprises and Design Lab cards (in the rail, and below the map on
+ * mobile). */
 const MAP_CARD = [
   '@.a-main .w-mapcard',
   '.a-main .w-mapcard > .w-timebtn',
@@ -128,15 +124,18 @@ const MAP_CARD = [
   '.a-main .w-mapcard .map-nodes',
   '.a-main .w-mapcard .pod-marker',
   '@.a-main .w-mapcard .w-spots',
+  '.a-main .w-mapcard .w-spots > .w-spot',
   '.a-main .w-mapcard .w-spots > .w-react',
   '.a-main .a-jump',
   '.a-main .w-hello',
   '@.a-main .w-below',
   '.a-main .w-below .w-bridgecard',
   '.a-main .w-below .w-journey',
+  '.a-main .w-below .w-surprises',
   '.a-main .w-below .w-lab',
   '.a-rail .w-bridgecard',
   '.a-rail .w-journey',
+  '.a-rail .w-surprises',
   '.a-rail .w-lab',
   '.pod-toast',
 ];
@@ -307,6 +306,7 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   }),
   map('lab-stage-calm', 'stage=start&time=day&wx=sunny&calm', {
     clicks: [lab('stage', 'end')],
+    wait: 1000,
   }),
   // Slice 4a: the checkpoints at every state and the level test's medal, the marker with Podi at each form, the jump
   // button, and the bridge and journey cards.
@@ -314,11 +314,13 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('done8-ro-1280', 'done=8&time=day&wx=sunny&lang=ro', { width: 1280 }),
   map('stage-end-1280', 'stage=end&time=dusk&wx=cloudy', { width: 1280 }),
   map('done6-360', 'done=6&time=day&wx=sunny', { width: 360 }),
-  map('scroll', 'done=5&time=day&wx=sunny', { scroll: true }),
-  map('jump', 'done=3&time=day&wx=sunny', { clicks: ['.a-jump.is-on .jump'] }),
+  // The jump button settles after a scroll (its re-check runs 450 ms after a drawing), so these wait for it.
+  map('scroll', 'done=5&time=day&wx=sunny', { scroll: true, wait: 1000 }),
+  map('jump', 'done=3&time=day&wx=sunny', { clicks: ['.a-jump.is-on .jump'], wait: 1000 }),
   // The finished lesson's burst and the new planks last one drawing: Podi's next animation redraws without them.
   map('stage-then-poke', 'stage=start&time=day&wx=sunny', {
     clicks: [lab('stage', 'bridge'), '.w-poke'],
+    wait: 1000,
   }),
   // Slice 4b: the lesson flow. Sheets (current, locked, done, the level test before and after), the lesson's
   // questions (pick, a miss with Podi's encouragement, two misses, right, a typed answer without its diacritic, the
@@ -432,8 +434,58 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
     wait: 2000,
   }),
+  // Slice 5: the treasures. A chest's wobble, the camera leaning in and the sheet of each kind (words, culture fact,
+  // the river chest's dialogue, cosmetics with "wear it"), the chest opening once its sheet closes and the next chest
+  // of the region appearing, a found chest pressed again, calm mode, the rail at 1280 px.
+  map('spot-open', 'done=3&time=day&wx=sunny', {
+    clicks: ['#spot-bakery'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
+  map('spot-opened', 'done=3&time=day&wx=sunny', {
+    clicks: ['#spot-bakery', '#pod-overlay .sheet-foot .btn'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
+  map('spot-calm', 'done=3&time=day&wx=sunny&calm', {
+    clicks: ['#spot-bakery'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  map('spot-again-ro', 'done=3&time=day&wx=sunny&lang=ro', {
+    clicks: [
+      '#spot-bakery',
+      '#pod-overlay .sheet-foot .btn',
+      '#spot-bakery',
+      { press: 'Escape' },
+      '#spot-well',
+    ],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
+  map('spot-wear', 'done=3&time=day&wx=sunny', {
+    clicks: [
+      '#spot-hives',
+      '#pod-overlay .sheet-foot .btn',
+      '#spot-crow',
+      '#pod-overlay [data-action="wear"]',
+    ],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
+  map('spot-river', 'done=6&time=day&wx=sunny', {
+    clicks: ['#spot-boat'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
+  map('spot-town-1280', 'stage=end&time=day&wx=sunny', {
+    width: 1280,
+    clicks: ['#spot-fountain'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,
     clicks: [tab('practice'), tab('learn')],
+    wait: 1000,
   }),
 ];

@@ -1,0 +1,169 @@
+import type { Point } from './geometry';
+import type { RegionInfo } from './map-progress';
+import {
+  BAKERY,
+  BOAT,
+  CROW,
+  FOUNTAIN,
+  HIVES,
+  regionAt,
+  SIGN,
+  STALLS,
+  WELL,
+  type RegionId,
+} from './world-map';
+
+/*
+ * The discoverable treasures on the world map (the prototype's config/treasures.js and features/treasure.js
+ * visibleSpots()), verbatim: bonus words, a short dialogue, culture facts and cosmetics for the learner's character.
+ * What was found and what is owned lasts the visit, as in the prototype.
+ */
+
+export type TreasureKind = 'words' | 'culture' | 'dialog' | 'cosmetic';
+type Text = Readonly<{ hu: string; ro: string }>;
+/** An avatar item a cosmetic treasure gives: the avatar slot and the item. */
+export type TreasureItem = readonly ['hat' | 'extra', 'strawhat' | 'bandana' | 'starpin'];
+
+export type Treasure = Readonly<{
+  /** The map button is #spot-<id>. */
+  id: string;
+  /** The landmark it belongs to (its region is the landmark's). */
+  at: Point;
+  /** The chest's position in map units (its 44 × 44 hit area is centred on it). */
+  btn: Point;
+  /** The chest half under water in the river. */
+  wet?: boolean;
+  kind: TreasureKind;
+  title: Text;
+  /** Text of culture and cosmetic treasures. */
+  body?: Text;
+  /** [ro, hu] pairs of word treasures. */
+  words?: readonly (readonly [string, string])[];
+  /** [ro, hu] lines of the dialogue treasure. */
+  lines?: readonly (readonly [string, string])[];
+  item?: TreasureItem;
+}>;
+
+export const TREASURES: readonly Treasure[] = [
+  {
+    id: 'bakery',
+    at: BAKERY,
+    btn: [362, 1226],
+    kind: 'words',
+    title: { hu: 'A pékségben', ro: 'La brutărie' },
+    words: [
+      ['brutărie', 'pékség'],
+      ['covrig', 'perec'],
+      ['cozonac', 'kalács'],
+    ],
+  },
+  {
+    id: 'well',
+    at: WELL,
+    btn: [256, 1312],
+    kind: 'culture',
+    title: { hu: 'Köszönés napszak szerint', ro: 'Salutul după momentul zilei' },
+    body: {
+      hu: 'Reggel: bună dimineața. Napközben: bună ziua. Este: bună seara. A „noapte bună” elköszönéskor, lefekvés előtt hangzik el.',
+      ro: 'Dimineața: bună dimineața. Ziua: bună ziua. Seara: bună seara. „Noapte bună” se spune la despărțire, înainte de culcare.',
+    },
+  },
+  {
+    id: 'hives',
+    at: HIVES,
+    btn: [64, 950],
+    kind: 'words',
+    title: { hu: 'A méhesnél', ro: 'La stupină' },
+    words: [
+      ['albină', 'méh'],
+      ['miere', 'méz'],
+      ['floare', 'virág'],
+    ],
+  },
+  {
+    id: 'crow',
+    at: CROW,
+    btn: [360, 884],
+    kind: 'cosmetic',
+    item: ['hat', 'strawhat'],
+    title: { hu: 'Szalmakalap', ro: 'Pălărie de paie' },
+    body: {
+      hu: 'A madárijesztő kölcsönadta a kalapját. Mostantól a karaktered is viselheti.',
+      ro: 'Sperietoarea ți-a împrumutat pălăria. De acum o poate purta și personajul tău.',
+    },
+  },
+  {
+    id: 'boat',
+    at: BOAT,
+    btn: [296, 546],
+    wet: true,
+    kind: 'dialog',
+    title: { hu: 'A horgásznál', ro: 'La pescar' },
+    lines: [
+      ['Bună ziua! Ce faceți aici?', 'Jó napot! Mit csinál itt?'],
+      ['Pescuiesc. E liniște la râu.', 'Horgászom. Csend van a folyónál.'],
+      ['Mult noroc!', 'Sok szerencsét!'],
+    ],
+  },
+  {
+    id: 'sign',
+    at: SIGN,
+    btn: [30, 606],
+    kind: 'cosmetic',
+    item: ['hat', 'bandana'],
+    title: { hu: 'A „pod” szó', ro: 'Cuvântul „pod”' },
+    body: {
+      hu: 'Románul a „pod” hidat jelent. A POD név így két dolgot mond: egy programot és egy hidat két nyelv között. Az építők neked adták a kendőjüket.',
+      ro: 'În maghiară, podul se numește „híd”. Numele POD spune deci două lucruri: un program și un pod între două limbi. Constructorii ți-au dat bandana lor.',
+    },
+  },
+  {
+    id: 'fountain',
+    at: FOUNTAIN,
+    btn: [372, 200],
+    kind: 'cosmetic',
+    item: ['extra', 'starpin'],
+    title: { hu: 'Csillagkitűző', ro: 'Insigna-stea' },
+    body: {
+      hu: 'Valaki egy csillagot hagyott a szökőkút peremén. Mostantól a tiéd.',
+      ro: 'Cineva a lăsat o stea pe marginea fântânii. De acum e a ta.',
+    },
+  },
+  {
+    id: 'market',
+    at: STALLS,
+    btn: [316, 266],
+    kind: 'culture',
+    title: { hu: 'Mărțișor', ro: 'Mărțișorul' },
+    body: {
+      hu: 'Március 1-jén Romániában mărțișort ajándékoznak: piros-fehér zsinórra kötött kis díszt, amely a tavasz érkezését köszönti.',
+      ro: 'Pe 1 martie, în România se oferă mărțișoare: mici obiecte legate cu șnur roșu-alb, care vestesc venirea primăverii.',
+    },
+  },
+];
+
+export const treasureById = (id: string): Treasure | undefined =>
+  TREASURES.find((t) => t.id === id);
+
+/** The region a treasure is in (its landmark's). */
+export const treasureRegion = (t: Treasure): RegionId => regionAt(t.at[1]).id;
+
+/**
+ * The discovery rule: chests appear only in open regions (current or done). In each region every found chest stays
+ * as a keepsake and only the next unfound chest, in the order above, is offered, so the map is never noisy.
+ */
+export function visibleTreasures(
+  regions: Readonly<Record<RegionId, RegionInfo>>,
+  found: ReadonlySet<string>,
+): Treasure[] {
+  const next = new Set<RegionId>();
+  return TREASURES.filter((t) => {
+    const r = treasureRegion(t),
+      st = regions[r].st;
+    if (st !== 'now' && st !== 'done') return false;
+    if (found.has(t.id)) return true;
+    if (next.has(r)) return false;
+    next.add(r);
+    return true;
+  });
+}

@@ -31,6 +31,7 @@ import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.
 import { mapCopy } from './map.i18n';
 import { BridgeCardComponent } from './components/progress-cards/bridge-card.component';
 import { JourneyCardComponent } from './components/progress-cards/journey-card.component';
+import { TreasureCardComponent } from './components/treasure-card/treasure-card.component';
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
 import { MapPlatesService } from './services/map-plates.service';
@@ -86,6 +87,7 @@ const OVERLAY_TITLE = '#pod-overlay [tabindex="-1"]';
     PracticeTabComponent,
     ProfileTabComponent,
     SoundButtonComponent,
+    TreasureCardComponent,
     WorldBarComponent,
     WorldsScreenComponent,
   ],
@@ -208,6 +210,11 @@ export class MapPageComponent {
     this.#document.refocus(OVERLAY_TITLE);
   }
 
+  /** A chest opens its treasure's sheet; the sheet's title takes focus (book.js spot()). */
+  protected openSpot({ id, focus }: Readonly<{ id: string; focus: string }>): void {
+    if (this.store.discover(id, focus)) this.#document.refocus(OVERLAY_TITLE);
+  }
+
   /** The overlay's actions (core.js actions), each moving focus where the prototype put it. */
   protected overlayAct(a: OverlayAction): void {
     const store = this.store;
@@ -236,6 +243,15 @@ export class MapPageComponent {
       case 'next':
         if (store.nextQuestion()) this.#document.refocus(OVERLAY_TITLE);
         return;
+      case 'wear': {
+        const focus = store.overlayFocus();
+        this.motion.change(() => {
+          store.wear(a.id);
+        });
+        this.#jump.watch();
+        if (focus) this.#document.refocus(`#${focus}`);
+        return;
+      }
     }
   }
 
@@ -245,7 +261,7 @@ export class MapPageComponent {
    */
   #closeOverlay(): void {
     let closed = { focus: null as string | null, completed: false };
-    if (this.store.session()?.done)
+    if (this.store.overlayRedraws())
       this.motion.change(() => {
         closed = this.store.closeOverlay();
       });

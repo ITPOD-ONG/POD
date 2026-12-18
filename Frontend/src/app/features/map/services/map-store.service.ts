@@ -18,6 +18,9 @@ import {
   type StagePreset,
 } from '../../../core/domain/map/map-progress';
 import { nth } from '../../../core/domain/map/geometry';
+import { treasureById } from '../../../core/domain/map/treasures';
+import { MH, MW } from '../../../core/domain/map/world-map';
+import { rd } from '../art/draw-kit';
 import {
   check,
   completeLesson,
@@ -94,7 +97,11 @@ export type MapTime = Phase | 'auto';
 export type Festive = 'auto' | 'on' | 'off';
 export type Toast = Readonly<{ text: string; on: boolean; seq: number }>;
 /** The sheet of a lesson (its words and its start button), or the lesson itself and then its reward. */
-export type MapOverlay = Readonly<{ type: 'sheet'; id: string } | { type: 'lesson' }>;
+export type MapOverlay = Readonly<
+  { type: 'sheet'; id: string } | { type: 'lesson' } | { type: 'spot'; id: string }
+>;
+/** The map's camera: leaning in towards a discovered chest (`peek`), and where it leans (CSS --zx, --zy). */
+export type MapCamera = Readonly<{ zx: string; zy: string; peek: boolean }>;
 /**
  * The overlay shown: `enter` while it has just appeared (its entrance motion plays once), `cheer` while Podi
  * encourages after a first miss. Both last until the overlay is drawn again, as in the prototype.
@@ -167,6 +174,14 @@ export class MapStore {
   #completedFrom: number | null = null;
   /** The checkpoint the marker walks from in this drawing (core.js S.markerFrom). */
   readonly #markerFrom = signal<number | null>(null);
+  /** Treasures found, as the page shows them (a discovery shows once its sheet closes), and items owned. */
+  readonly #found = signal<ReadonlySet<string>>(new Set());
+  readonly #foundNow = signal<ReadonlySet<string> | null>(null);
+  readonly #owned = signal<ReadonlySet<string>>(new Set());
+  /** The treasure just discovered (W.openedNow): its chest opens in the drawing after its sheet closes. */
+  #openedNow: string | null = null;
+  readonly #opening = signal<string | null>(null);
+  readonly #camera = signal<MapCamera | null>(null);
   /** The id of the element that opened the overlay, which gets focus back when it closes. */
   #lastFocus: string | null = null;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -193,6 +208,15 @@ export class MapStore {
   readonly visit = this.#visit.asReadonly();
   readonly poke = this.#poke.asReadonly();
   readonly overlay = this.#overlay.asReadonly();
+  readonly found = this.#found.asReadonly();
+  readonly owned = this.#owned.asReadonly();
+  /** The chest drawn opening in this drawing, or null. */
+  readonly opening = this.#opening.asReadonly();
+  readonly camera = this.#camera.asReadonly();
+  /** Closing the overlay redraws the page: after a reward screen, or a treasure's sheet (W.dirty). */
+  readonly overlayRedraws = computed(
+    () => !!this.#session()?.done || this.#overlay()?.overlay.type === 'spot',
+  );
   readonly overlayKind = this.#overlayKind.asReadonly();
   readonly session = this.#session.asReadonly();
   readonly markerFrom = this.#markerFrom.asReadonly();
@@ -257,8 +281,10 @@ export class MapStore {
   setLang(lang: string): boolean {
     if (lang !== 'hu' && lang !== 'ro') return false;
     this.#lang.set(lang);
-    // The prototype redrew the page and the overlay: the page shows a completed lesson's progress from now on.
+    // The prototype redrew the page and the overlay: the page shows a completed lesson's progress and the treasures
+    // found from now on.
     this.#commitCompleted(false);
+    this.#commitFound();
     this.#redrawOverlay();
     return true;
   }
@@ -328,16 +354,69 @@ export class MapStore {
    * just finished. Returns the element to focus and whether a lesson was completed.
    */
   closeOverlay(): { focus: string | null; completed: boolean } {
-    const completed = this.#session()?.done ?? false;
+    const completed = this.#session()?.done ?? false,
+      spot = this.#overlay()?.overlay.type === 'spot';
     this.#overlay.set(null);
     this.#session.set(null);
     this.#commitCompleted(true);
+    if (spot) {
+      this.#commitFound();
+      this.#opening.set(this.#openedNow);
+      this.#openedNow = null;
+      // The camera eases back from the chest.
+      this.#camera.update((c) => c && { ...c, peek: false });
+    }
     return { focus: this.#lastFocus, completed };
   }
 
-  /** Each redraw draws the marker where it stands; only the drawing after a lesson starts it walking. */
+  /**
+   * A chest was pressed (book.js spot()): the treasure is found (and its item owned), the map leans towards it and its
+   * sheet opens. A first discovery opens the chest once the sheet closes.
+   */
+  discover(id: string, focusId: string | null): boolean {
+    const t = treasureById(id);
+    if (!t) return false;
+    const found = this.#foundNow() ?? this.#found();
+    if (!found.has(id)) this.#openedNow = id;
+    this.#foundNow.set(new Set([...found, id]));
+    const item = t.item;
+    if (item) this.#owned.update((o) => new Set([...o, item[1]]));
+    if (!this.reduced() && !this.#camera()?.peek)
+      this.#camera.set({
+        zx: `${String(rd((t.btn[0] / MW) * 100))}%`,
+        zy: `${String(rd((t.btn[1] / MH) * 100))}%`,
+        peek: true,
+      });
+    this.#lastFocus = focusId;
+    this.#show({ type: 'spot', id });
+    return true;
+  }
+
+  /** The element that opened the overlay. */
+  overlayFocus(): string | null {
+    return this.#lastFocus;
+  }
+
+  /** "Wear it" on a cosmetic treasure's sheet: the item goes on, the sheet closes, a toast says so. */
+  wear(id: string): boolean {
+    const item = treasureById(id)?.item;
+    if (!item) return false;
+    const [slot, v] = item;
+    this.#owned.update((o) => new Set([...o, v]));
+    this.#avatar.update((a) => clean({ ...a, [slot]: v }));
+    this.closeOverlay();
+    this.showToast(this.t('unlocked', this.t(`v_${v}`)));
+    return true;
+  }
+
+  /**
+   * A redraw starts (the prototype rebuilt the page): the marker is drawn where it stands, a chest that opened is a
+   * keepsake now, and a camera that eased back leaves no trace.
+   */
   settleMarker(): void {
     this.#markerFrom.set(null);
+    this.#opening.set(null);
+    if (this.#camera()?.peek === false) this.#camera.set(null);
   }
 
   setTab(tab: string): void {
@@ -501,6 +580,13 @@ export class MapStore {
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
     return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+  }
+
+  #commitFound(): void {
+    const found = this.#foundNow();
+    if (!found) return;
+    this.#foundNow.set(null);
+    this.#found.set(found);
   }
 
   #show(overlay: MapOverlay): void {

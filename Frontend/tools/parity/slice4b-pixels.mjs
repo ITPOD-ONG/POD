@@ -18,6 +18,9 @@ const CASES = [
   ['lesson-typed-dia', '.pod-lesson'],
   ['lesson-done', '.pod-lesson'],
   ['lesson-test-gold', '.pod-lesson'],
+  ['map-spot-open', '.pod-sheet'],
+  ['map-spot-river', '.pod-sheet'],
+  ['map-spot-town-1280', '.pod-sheet'],
 ];
 const browser = await chromium.launch();
 async function shot(base, sc, sel) {
