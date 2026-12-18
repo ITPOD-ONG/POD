@@ -1,5 +1,5 @@
 import {
-  afterEveryRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -27,6 +27,8 @@ import { MapJumpService } from '../../services/map-jump.service';
 })
 export class JumpButtonComponent {
   readonly lang = input.required<Locale>();
+  /** Counts the page's redraws: the button is re-checked after each (book.js ctaWatch() in afterRender()). */
+  readonly redraws = input(0);
   readonly jump = output();
 
   protected readonly cta = inject(MapJumpService).cta;
@@ -35,8 +37,11 @@ export class JumpButtonComponent {
 
   constructor() {
     const service = inject(MapJumpService);
-    afterEveryRender(() => {
-      service.watch();
+    afterRenderEffect({
+      read: () => {
+        this.redraws();
+        service.watch();
+      },
     });
   }
 }

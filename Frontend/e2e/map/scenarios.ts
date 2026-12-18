@@ -181,6 +181,35 @@ const P1_GOLD: readonly Step[] = [
   MAIN_BTN,
   MAIN_BTN,
 ];
+/** Lesson 5 (current at done=4), right at the first attempt, to its reward screen: Podi grows to the young dragon. */
+const L5_RIGHT: readonly Step[] = [
+  '#node-l5',
+  START,
+  opt('carte'),
+  MAIN_BTN,
+  MAIN_BTN,
+  opt('scaun'),
+  MAIN_BTN,
+  MAIN_BTN,
+  fill('pix'),
+  MAIN_BTN,
+  MAIN_BTN,
+];
+/** Lesson 7 (current at done=7, Podi winged), right at the first attempt, to its reward screen. */
+const L7_RIGHT: readonly Step[] = [
+  '#node-l7',
+  START,
+  opt('pisică'),
+  MAIN_BTN,
+  MAIN_BTN,
+  opt('cal'),
+  MAIN_BTN,
+  MAIN_BTN,
+  fill('câine'),
+  MAIN_BTN,
+  MAIN_BTN,
+];
+const EVO_CLOSE = '#pod-overlay .w-evo .sheet-foot .btn';
 const OVERLAY = ['#pod-overlay', '.a-top', '.pod-toast'];
 const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
 /** A Design Lab control: in the rail on desktop, below the map on mobile. */
@@ -482,6 +511,53 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#spot-fountain'],
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
+  }),
+  // Slice 6: Podi's growth and travel. The Design Lab's forms, evolution replays and "replay the move"; a lesson that
+  // makes Podi grow (the evolution sheet first, then the walk in the new form; calm: at once and still); the winged
+  // form flying to the next lesson, and its victory lap once every lesson is done.
+  map('lab-dstage-winged', 'done=3&time=day&wx=sunny', { clicks: [lab('dstage', '5')] }),
+  map('lab-dstage-egg-1280', 'done=3&time=day&wx=sunny', {
+    width: 1280,
+    clicks: [lab('dstage', '0', true)],
+  }),
+  map('lab-evoplay-hatch', 'done=3&time=day&wx=sunny', {
+    clicks: [lab('evoplay', '3')],
+    wait: 1000,
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  map('lab-evoplay-closed', 'done=3&time=day&wx=sunny', {
+    clicks: [lab('evoplay', '5'), EVO_CLOSE],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  map('lesson-evolve', 'done=4&time=day&wx=sunny', {
+    clicks: [...L5_RIGHT, MAIN_BTN],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 2200,
+  }),
+  map('lesson-evolve-walk', 'done=4&time=day&wx=sunny', {
+    clicks: [...L5_RIGHT, MAIN_BTN, EVO_CLOSE],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 6000,
+  }),
+  map('lesson-evolve-calm', 'done=4&time=day&wx=sunny&calm', {
+    clicks: [...L5_RIGHT, MAIN_BTN],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 1000,
+  }),
+  map('lesson-fly', 'done=7&time=day&wx=sunny', {
+    clicks: [...L7_RIGHT, MAIN_BTN],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 7000,
+  }),
+  map('lab-dmove-fly', 'done=7&time=day&wx=sunny', {
+    clicks: ['#dmove-m'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 7000,
+  }),
+  map('lab-dmove-lap', 'done=9&time=day&wx=sunny', {
+    clicks: ['#dmove-m'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 9000,
   }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,

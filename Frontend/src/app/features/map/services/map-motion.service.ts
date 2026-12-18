@@ -53,6 +53,7 @@ export class MapMotionService {
     const from = world ? this.#measure() : {};
     this.#store.settleMarker();
     apply();
+    this.#store.afterRedraw();
     this.#redraws.update((n) => n + 1);
     if (this.#store.screen() !== 'world') return;
     const slot = this.#tabSlot(),

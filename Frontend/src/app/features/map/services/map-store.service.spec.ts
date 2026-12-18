@@ -464,4 +464,81 @@ describe('MapStore', () => {
       expect(store.wear('bakery')).toBe(false);
     });
   });
+  describe("Podi's growth", () => {
+    function finish(store: MapStore, key: string) {
+      store.openSheet(key, `node-${key}`);
+      store.startLesson(key);
+      for (;;) {
+        const s = store.session();
+        const q = s?.qs[s.i];
+        if (!s || !q) return;
+        if (q.type === 'choice') store.pickOption(q.answer);
+        else store.typeAnswer(q.answer);
+        store.checkAnswer();
+        if (store.nextQuestion() === 'done') return;
+      }
+    }
+
+    it('grows first, then walks in the new form, after a lesson that makes Podi grow', () => {
+      const { store } = visit({ world: 'ro0', done: '4' });
+      expect(store.podiStage()).toBe(3);
+      finish(store, 'l5');
+      store.settleMarker();
+      store.closeOverlay();
+      store.afterRedraw();
+      // The marker stays on the lesson finished; the evolution is due.
+      expect(store.markerFrom()).toBe(4);
+      expect(store.walkHeld()).toBe(true);
+      expect(store.evolution()).toEqual({ from: 3, to: 4 });
+      expect(store.takeEvolutionDue()).toBe(true);
+      expect(store.takeEvolutionDue()).toBe(false);
+      expect(store.openEvolution()).toBe(true);
+      expect(store.overlay()?.overlay).toEqual({ type: 'evo' });
+      expect(store.overlayRedraws()).toBe(true);
+      expect(store.podiStage()).toBe(3);
+      // Closing it: the new form, and the walk from the lesson finished.
+      store.settleMarker();
+      expect(store.closeOverlay().focus).toBeNull();
+      expect(store.podiStage()).toBe(4);
+      expect(store.evolved()).toBe(true);
+      expect(store.markerFrom()).toBe(4);
+      expect(store.walkHeld()).toBe(false);
+      expect(store.evolution()).toBeNull();
+    });
+
+    it('walks at once when the lesson completes the bridge (its milestone plays first)', () => {
+      const { store } = visit({ world: 'ro0', done: '6' });
+      finish(store, 'p1');
+      store.settleMarker();
+      store.closeOverlay();
+      expect(store.walkHeld()).toBe(false);
+      expect(store.markerFrom()).toBe(6);
+      expect(store.evolution()).toEqual({ from: 4, to: 5 });
+      // The evolution waits on its own for a later drawing.
+      expect(store.evolutionWaiting()).toBe(true);
+    });
+
+    it('replays an evolution in the Design Lab without changing Podi', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.previewEvolution('5')).toBe(true);
+      expect(store.evolution()).toEqual({ from: 4, to: 5, preview: true });
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.previewEvolution('4')).toBe(false);
+      store.closeOverlay();
+      expect(store.podiStage()).toBe(3);
+      expect(store.evolution()).toBeNull();
+      expect(store.previewEvolution('9')).toBe(false);
+    });
+
+    it('jumps to any form in the Design Lab, with the progress where it first appears', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.previewPodiStage('5');
+      expect(store.podiStage()).toBe(5);
+      expect(store.cleared()).toBe(7);
+      expect(store.labStage()).toBeNull();
+      store.previewPodiStage('0');
+      expect(store.podiStage()).toBe(0);
+      expect(store.cleared()).toBe(0);
+    });
+  });
 });

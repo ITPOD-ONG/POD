@@ -71,7 +71,15 @@ Last updated: 2026-12-18
   - **Tests:** the discovery rule, 20 golden cases of the chest art, the store's discovery and wearing (an unknown treasure refused, no camera in calm mode), the card and the sheet, and a browser test from the keyboard (find, wear, focus back on the chest).
   - **Treasure content:** the treasures' words and texts live in the frontend (`core/domain/map/treasures.ts`), as the prototype's config did; the owner decided on 2026-12-18 to keep them there for now rather than move them to the database like the map lessons.
   - **Deferred, as planned:** the discovery and tap sounds (slice 9).
-- **Next:** Phase 5b slice 6 (Podi's growth and travel), after the owner reviews slices 4a, 4b and 5.
+- **Phase 5b, slice 6 (Podi's growth and travel; awaiting review):** Podi grows with the lessons, and the winged form flies.
+  - **Growing after a lesson:** when a finished lesson makes Podi grow, the marker waits on that lesson and the evolution sheet opens 450 ms after the map is drawn (at once with reduced motion): the old form, a bloom, the new form (the hatchling breaks its shell), the growth track and how far the next form is; still with reduced motion. Closing it shows the new form arriving on the map, and then the walk (or flight) to the next lesson, as in the prototype. An evolution that waits on its own opens 600 ms after a drawing (not after a major milestone, whose cinematic arrives with slice 7). Podi catches up with the progress after every redraw, as the prototype's `syncDragon()` did in every render.
+  - **Flying:** in the winged form the learner rides Podi to the next lesson (take-off, an eased flight, landing), and once every lesson is done a move onto the same lesson is a victory lap over the town (`MapWalkService`, verbatim from `companion-growth.js`).
+  - **Design Lab:** the three Podi rows act: a form (the lesson count where it first appears, Podi in it at once), an evolution replay (the sheet only, nothing changes), and "replay the last move" (the walk or flight from the lesson before).
+  - **Behaviour made closer to the prototype on the way:** the jump button is re-checked after page redraws, on scroll and resize and when an overlay closes, not after every Angular render (opening an overlay hid it where the prototype kept it); a progress preview's "no milestone" flag now lasts one drawing (it stayed set until the bridge was next completed).
+  - **Parity:** 90 scenarios (10 new: the Lab's forms at 390 and 1280 px, evolution replays open and closed, a lesson that makes Podi grow with and without motion and the walk after it, the flight after a lesson, "replay the move" flying and the victory lap) identical to the read-only export in Chromium and WebKit.
+  - **Tests:** the store's growth flow (the walk held for the evolution, not when the lesson completes the bridge, replays and form jumps), the evolution sheet, and a browser test (the sheet after a lesson, focus, Escape, the new form, the walk).
+  - **Deferred, as planned:** the bridge cinematic, after which the prototype opens a waiting evolution (slice 7); the evolution and flight sounds (slice 9).
+- **Next:** Phase 5b slice 7 (the bridge cinematic), after the owner reviews slices 4a to 6.
 - The Next.js application and the prototype below are unchanged and remain the reference until parity is confirmed.
 
 ## Status

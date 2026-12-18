@@ -143,4 +143,34 @@ describe('LessonOverlayComponent', () => {
     element.querySelector<HTMLElement>('.sheet-foot [data-action="close"]')?.click();
     expect(actions).toEqual([{ action: 'close' }]);
   });
+  it("shows Podi's evolution: the two forms, the growth track and the next step", async () => {
+    fixture.componentRef.setInput('evolution', { from: 2, to: 3 });
+    fixture.componentRef.setInput('cleared', 3);
+    await show({ overlay: { type: 'evo' }, enter: true, cheer: false, draw: 6 });
+    const sheet = element.querySelector('.w-evo');
+    expect([...(sheet?.classList ?? [])].sort()).toEqual([
+      'evo-k3',
+      'is-enter',
+      'is-static',
+      'pod-sheet',
+      'w-evo',
+    ]);
+    expect(element.querySelector('#evo-title')?.textContent).toBe('Podi kikelt!');
+    expect(element.querySelector('.evo-halves svg')).not.toBeNull();
+    const track = [...element.querySelectorAll('.evo-track li')];
+    expect(track.map((li) => li.getAttribute('class'))).toEqual([
+      'is-past',
+      'is-past',
+      'is-past',
+      'is-now',
+      '',
+      '',
+    ]);
+    expect(track[3]?.getAttribute('aria-current')).toBe('step');
+    expect(element.querySelector('.evo-next')?.textContent).toBe(
+      'Következő növekedés: 2 lecke múlva',
+    );
+    element.querySelector<HTMLElement>('.w-evo .sheet-foot .btn')?.click();
+    expect(actions).toEqual([{ action: 'close' }]);
+  });
 });

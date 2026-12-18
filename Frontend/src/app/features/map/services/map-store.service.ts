@@ -11,6 +11,7 @@ import {
   doneCount,
   initialProgress,
   lessonCount,
+  PLANKS,
   progressPercent,
   STAGE_PRESETS,
   type MapLesson,
@@ -33,7 +34,12 @@ import {
   type LessonSession,
 } from '../../../core/domain/map/lesson-session';
 import { PHASES } from '../../../core/domain/map/life';
-import { initialGrowth, syncGrowth, type PodiGrowth } from '../../../core/domain/map/podi-growth';
+import {
+  FIRST_AT,
+  initialGrowth,
+  syncGrowth,
+  type PodiGrowth,
+} from '../../../core/domain/map/podi-growth';
 import {
   current,
   initialWeather,
@@ -98,7 +104,10 @@ export type Festive = 'auto' | 'on' | 'off';
 export type Toast = Readonly<{ text: string; on: boolean; seq: number }>;
 /** The sheet of a lesson (its words and its start button), or the lesson itself and then its reward. */
 export type MapOverlay = Readonly<
-  { type: 'sheet'; id: string } | { type: 'lesson' } | { type: 'spot'; id: string }
+  | { type: 'sheet'; id: string }
+  | { type: 'lesson' }
+  | { type: 'spot'; id: string }
+  | { type: 'evo' }
 >;
 /** The map's camera: leaning in towards a discovered chest (`peek`), and where it leans (CSS --zx, --zy). */
 export type MapCamera = Readonly<{ zx: string; zy: string; peek: boolean }>;
@@ -182,6 +191,18 @@ export class MapStore {
   #openedNow: string | null = null;
   readonly #opening = signal<string | null>(null);
   readonly #camera = signal<MapCamera | null>(null);
+  /** Podi's evolution sheet is open (W.evoOpen). */
+  #evoOpen = false;
+  /** The walk that waits for Podi's evolution after a lesson (W.pendingWalk): from, to. */
+  #pendingWalk: readonly [number, number] | null = null;
+  /** The drawing after a lesson keeps the marker on the lesson finished while Podi evolves first. */
+  readonly #walkHeld = signal(false);
+  /** That drawing asks for the evolution sheet (opened 450 ms later, at once with reduced motion). */
+  #evoDue = false;
+  /** Podi has just evolved: the marker shows it in the drawing after the sheet closes (W.justEvolved). */
+  readonly #evolved = signal(false);
+  /** The progress before the lesson just completed (whether it completed the bridge, the major milestone). */
+  #completedBefore: MapProgress | null = null;
   /** The id of the element that opened the overlay, which gets focus back when it closes. */
   #lastFocus: string | null = null;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -213,10 +234,17 @@ export class MapStore {
   /** The chest drawn opening in this drawing, or null. */
   readonly opening = this.#opening.asReadonly();
   readonly camera = this.#camera.asReadonly();
+  readonly walkHeld = this.#walkHeld.asReadonly();
+  readonly evolved = this.#evolved.asReadonly();
+  /** The evolution waiting to play, or the Design Lab's replay of one. */
+  readonly evolution = computed(() => this.#growth().evo);
   /** Closing the overlay redraws the page: after a reward screen, or a treasure's sheet (W.dirty). */
-  readonly overlayRedraws = computed(
-    () => !!this.#session()?.done || this.#overlay()?.overlay.type === 'spot',
-  );
+  readonly overlayRedraws = computed(() => {
+    const type = this.#overlay()?.overlay.type;
+    return (
+      !!this.#session()?.done || type === 'spot' || (type === 'evo' && !this.#growth().evo?.preview)
+    );
+  });
   readonly overlayKind = this.#overlayKind.asReadonly();
   readonly session = this.#session.asReadonly();
   readonly markerFrom = this.#markerFrom.asReadonly();
@@ -342,6 +370,7 @@ export class MapStore {
       return 'question';
     }
     const done = completeLesson(this.#lessons(), this.progress(), moved);
+    this.#completedBefore = this.progress();
     this.#session.set(done.session);
     this.#completed.set(done.progress);
     this.#completedFrom = done.markerFrom;
@@ -355,7 +384,8 @@ export class MapStore {
    */
   closeOverlay(): { focus: string | null; completed: boolean } {
     const completed = this.#session()?.done ?? false,
-      spot = this.#overlay()?.overlay.type === 'spot';
+      spot = this.#overlay()?.overlay.type === 'spot',
+      evo = this.#evoOpen;
     this.#overlay.set(null);
     this.#session.set(null);
     this.#commitCompleted(true);
@@ -366,6 +396,7 @@ export class MapStore {
       // The camera eases back from the chest.
       this.#camera.update((c) => c && { ...c, peek: false });
     }
+    if (evo) this.#finishEvolution();
     return { focus: this.#lastFocus, completed };
   }
 
@@ -397,6 +428,62 @@ export class MapStore {
     return this.#lastFocus;
   }
 
+  /**
+   * Podi's evolution sheet (companion-growth.js openEvo()): only for an evolution waiting, when no other overlay is
+   * open. Returns whether it opened.
+   */
+  openEvolution(): boolean {
+    if (!this.#growth().evo || this.#evoOpen || this.#overlay()) return false;
+    this.#evoOpen = true;
+    this.#lastFocus = null;
+    this.#show({ type: 'evo' });
+    return true;
+  }
+
+  /** The Design Lab's replay of the evolution into `stage`; it changes nothing. */
+  previewEvolution(stage: string): boolean {
+    const to = Number(stage);
+    if (this.#evoOpen || !Number.isInteger(to) || to < 1 || to > 5) return false;
+    this.#growth.update((g) => ({ ...g, evo: { from: to - 1, to, preview: true } }));
+    return this.openEvolution();
+  }
+
+  /** The Design Lab's growth stage: the lesson count where that form first appears, Podi in it at once. */
+  previewPodiStage(stage: string): void {
+    const k = Number(stage),
+      lessons = this.#lessons();
+    if (!Number.isInteger(k) || k < 0 || k >= FIRST_AT.length || !lessons.length) return;
+    const n = FIRST_AT[k as 0 | 1 | 2 | 3 | 4 | 5];
+    this.#quietMilestone = true;
+    this.#progress.set(applyDone(lessons, this.progress(), n));
+    this.#markerFrom.set(null);
+    this.#labStage.set(null);
+    this.#growth.update((g) =>
+      syncGrowth({ ...g, stageJump: true }, clearedCount(lessons, this.progress())),
+    );
+    this.#askScroll();
+  }
+
+  /** Whether the drawing just made asked for Podi's evolution (after a lesson); asking answers it. */
+  takeEvolutionDue(): boolean {
+    const due = this.#evoDue;
+    this.#evoDue = false;
+    return due;
+  }
+
+  /** Whether an evolution is waiting on its own (no walk waits for it, no sheet is open). */
+  evolutionWaiting(): boolean {
+    const evo = this.#growth().evo;
+    return !!evo && !evo.preview && !this.#pendingWalk && !this.#evoOpen && !this.#overlay();
+  }
+
+  /** After each redraw Podi catches up with the progress (book.js syncDragon(), in every render of the world). */
+  afterRedraw(): void {
+    const lessons = this.#lessons();
+    if (this.#screen() !== 'world' || !lessons.length) return;
+    this.#growth.update((g) => syncGrowth(g, clearedCount(lessons, this.progress())));
+  }
+
   /** "Wear it" on a cosmetic treasure's sheet: the item goes on, the sheet closes, a toast says so. */
   wear(id: string): boolean {
     const item = treasureById(id)?.item;
@@ -415,6 +502,8 @@ export class MapStore {
    */
   settleMarker(): void {
     this.#markerFrom.set(null);
+    this.#walkHeld.set(false);
+    this.#evolved.set(false);
     this.#opening.set(null);
     if (this.#camera()?.peek === false) this.#camera.set(null);
   }
@@ -608,8 +697,38 @@ export class MapStore {
       this.#growth.update((g) => syncGrowth(g, clearedCount(this.#lessons(), done)));
     }
     if (walk) {
-      this.#markerFrom.set(this.#completedFrom);
+      const from = this.#completedFrom;
+      this.#markerFrom.set(from);
       this.#completedFrom = null;
+      // Podi grows first, then travels in the new form (companion-growth.js walkD()); not when the lesson completed
+      // the bridge, whose milestone plays first.
+      const before = this.#completedBefore,
+        lessons = this.#lessons(),
+        evo = this.#growth().evo;
+      this.#completedBefore = null;
+      const bridge =
+        !!before &&
+        bridgeCount(lessons, before).built < PLANKS &&
+        bridgeCount(lessons, this.progress()).built >= PLANKS;
+      if (from !== null && evo && !evo.preview && !bridge) {
+        this.#pendingWalk = [from, currentIndex(lessons, this.progress())];
+        this.#walkHeld.set(true);
+        this.#evoDue = true;
+      }
+    }
+  }
+
+  /** The evolution sheet closed (companion-growth.js finishEvo()): Podi takes the new form, then walks on. */
+  #finishEvolution(): void {
+    const e = this.#growth().evo;
+    this.#evoOpen = false;
+    this.#growth.update((g) => ({ ...g, evo: null }));
+    if (!e || e.preview) return;
+    this.#growth.update((g) => ({ ...g, seen: e.to as PodiGrowth['seen'] }));
+    this.#evolved.set(true);
+    if (this.#pendingWalk) {
+      this.#markerFrom.set(this.#pendingWalk[0]);
+      this.#pendingWalk = null;
     }
   }
 

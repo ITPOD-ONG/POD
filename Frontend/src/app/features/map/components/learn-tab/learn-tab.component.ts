@@ -72,8 +72,11 @@ export class LearnTabComponent {
   readonly camera = input<MapCamera | null>(null);
   /** A chest was pressed. */
   readonly openSpot = output<Readonly<{ id: string; focus: string }>>();
-  /** The lesson the marker walks from in this drawing, or null. */
+  /** The lesson the marker walks from in this drawing, or null; the walk may wait for Podi's evolution. */
   readonly markerFrom = input<number | null>(null);
+  readonly holdWalk = input(false);
+  /** Podi has just evolved. */
+  readonly evolved = input(false);
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly text = computed(() => {

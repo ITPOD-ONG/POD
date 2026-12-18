@@ -21,7 +21,8 @@ import { icon } from '../../art/icons';
 import { IC_KIND } from '../../art/treasure-art';
 import { gameCoreIcon } from '../../art/core-icons';
 import { checkpoint } from '../../art/checkpoints';
-import { render as renderDragon } from '../../art/dragon';
+import { halves, render as renderDragon } from '../../art/dragon';
+import { FIRST_AT, MOVE, nextIn, type Evolution } from '../../../../core/domain/map/podi-growth';
 import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate } from '../../map.i18n';
@@ -31,6 +32,9 @@ import type { OverlayState } from '../../services/map-store.service';
 const DIA = ['ă', 'â', 'î', 'ș', 'ț'] as const;
 const TIERS = ['Bronze', 'Silver', 'Gold'] as const;
 const COUNT_MS = 700;
+const STAGE_NAMES = ['ds_0', 'ds_1', 'ds_2', 'ds_3', 'ds_4', 'ds_5'] as const;
+const EVO_TITLES = ['evoT1', 'evoT2', 'evoT3', 'evoT4', 'evoT5'] as const;
+const EVO_LINES = ['evoL1', 'evoL2', 'evoL3', 'evoL4', 'evoL5'] as const;
 
 export type OverlayAction =
   | Readonly<{ action: 'close' | 'check' | 'next' }>
@@ -70,6 +74,9 @@ export class LessonOverlayComponent {
   readonly still = input.required<boolean>();
   /** The learner's character (a treasure's item is tried on it). */
   readonly avatar = input<AvatarConfig>(clean({}));
+  /** Podi's evolution on its sheet, and the checkpoints cleared. */
+  readonly evolution = input<Evolution | null>(null);
+  readonly cleared = input(0);
   readonly act = output<OverlayAction>();
   readonly typed = output<string>();
 
@@ -198,6 +205,40 @@ export class LessonOverlayComponent {
     };
   });
   protected readonly shirt = icon('shirt');
+  protected readonly sparkleIcon = icon('sparkle');
+  protected readonly sparks = Array.from({ length: 10 }, (_, i) => i);
+
+  /**
+   * Podi's evolution (companion-growth.js evoHTML()): anticipation, one soft bloom, the new form; the growth track,
+   * and how far the next form is. Still with reduced motion.
+   */
+  protected readonly evo = computed(() => {
+    const st = this.state();
+    if (st?.overlay.type !== 'evo') return null;
+    const e = this.evolution() ?? { from: 0, to: 1 },
+      to = e.to as 0 | 1 | 2 | 3 | 4 | 5,
+      n = e.preview ? FIRST_AT[to] : this.cleared(),
+      left = nextIn(e.to, n),
+      name = (i: number) => this.t(STAGE_NAMES[i] ?? 'ds_0');
+    return {
+      enter: st.enter,
+      cls: `pod-sheet w-evo evo-k${String(e.to)}${this.still() ? ' is-static' : ''}`,
+      from: renderDragon({ stage: e.from, size: 150, anim: 'still' }),
+      halves: e.to === 3 ? halves(150) : null,
+      to: renderDragon({ stage: e.to, size: 150, mood: 'happy', anim: 'evo' }),
+      kicker: `${this.t('evoKicker')} · ${name(e.from)} → ${name(e.to)}`,
+      title: this.t(EVO_TITLES[to - 1] ?? 'evoT1'),
+      line: this.t(EVO_LINES[to - 1] ?? 'evoL1'),
+      track: MOVE.map((_, i) => ({
+        i,
+        cls: i < e.to ? 'is-past' : i === e.to ? 'is-now' : '',
+        current: i === e.to ? 'step' : null,
+        art: renderDragon({ stage: i, size: 34, anim: 'still' }),
+        name: name(i),
+      })),
+      next: left ? (left === 1 ? this.t('evoNext1') : this.t('evoNext', left)) : this.t('evoFinal'),
+    };
+  });
 
   /** The question on screen. */
   protected readonly lesson = computed(() => {

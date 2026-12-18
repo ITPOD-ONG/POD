@@ -209,3 +209,31 @@ test('finds a treasure from the keyboard, wears its item and returns to its ches
   await expect(page.locator('.pod-toast')).toHaveText('Feloldva: Szalmakalap');
   await expect(page.locator('#spot-crow')).toBeFocused();
 });
+
+test('lets Podi grow after a lesson, then walks on in the new form', async ({ page }) => {
+  await page.goto('/map?world=ro0&done=4&noscroll');
+  await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-3/);
+  await page.locator('#node-l5').click();
+  await page.getByRole('button', { name: 'Lecke indítása' }).click();
+  for (const answer of ['carte', 'scaun']) {
+    await page.locator(`.opt[data-v="${answer}"]`).click();
+    await page.locator('.lesson-foot .btn').click();
+    await page.locator('.lesson-foot .btn').click();
+  }
+  await page.locator('#type-in').fill('pix');
+  await page.locator('#type-in').press('Enter');
+  await page.locator('#type-in').press('Enter');
+  await page.getByRole('button', { name: 'Vissza a térképhez' }).click();
+  // Podi grows first: the evolution sheet opens and takes focus; the marker waits on lesson 5.
+  const evo = page.getByRole('dialog', { name: 'Podi megnőtt!' });
+  await expect(evo).toBeVisible();
+  await expect(page.locator('#evo-title')).toBeFocused();
+  await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-3/);
+  await page.keyboard.press('Escape');
+  await expect(evo).toBeHidden();
+  await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-4/);
+  // …and then walks to lesson 6 (N[5] = 256, 744 of 400 × 1400).
+  await expect(page.locator('.pod-marker')).toHaveAttribute('style', /left: ?64%.*top: ?53\.1%/, {
+    timeout: 8000,
+  });
+});

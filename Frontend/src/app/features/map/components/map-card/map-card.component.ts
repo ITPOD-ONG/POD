@@ -72,6 +72,7 @@ const EMOTE_MS = 1500;
 const POKED_MS = 1600;
 const REGION_IN_MS = 1700;
 const CHEER_MS = 1300;
+const EVOLVED_MS = 1700;
 /** The chest's short anticipation wobble before it opens (book.js spot()). */
 const ANTICIPATE_MS = 260;
 const RETURN_MS = 1400;
@@ -107,6 +108,10 @@ export class MapCardComponent {
   readonly avatar = input.required<AvatarConfig>();
   /** The lesson the marker walks from in this drawing (after a lesson is finished), else null. */
   readonly markerFrom = input<number | null>(null);
+  /** The walk waits for Podi's evolution. */
+  readonly holdWalk = input(false);
+  /** Podi has just evolved (the marker shows the new form arriving). */
+  readonly evolved = input(false);
   /** Calm mode or reduced motion: Podi does not cheer at a reaction. */
   readonly still = input.required<boolean>();
   /** Counts the changes that redrew the world (the nameplates are solved afresh after each). */
@@ -135,15 +140,42 @@ export class MapCardComponent {
   protected readonly regionIn = this.#regionIn.asReadonly();
 
   constructor() {
-    // The drawing after a finished lesson draws the marker on it, then it walks to the next one.
+    // The drawing after a finished lesson draws the marker on it, then it travels to the next one (unless Podi
+    // evolves first: then only its feet go onto the next lesson's face, and the travel follows the evolution).
+    // The drawing after an evolution shows the new form arriving.
     const walk = inject(MapWalkService, { optional: true });
     afterRenderEffect({
       write: () => {
         const [m] = this.markers();
-        if (!m || m.from === null || m.key === this.#walked) return;
+        if (!m || m.key === this.#walked) return;
         this.#walked = m.key;
         const el = this.mapRef().nativeElement.querySelector<HTMLElement>('.pod-marker');
-        if (el) walk?.travel(el, m.from, m.to, m.lift, untracked(this.still));
+        if (!el) return;
+        const still = untracked(this.still);
+        if (m.from === null) return;
+        if (m.held) el.style.setProperty('--lift', m.lift);
+        else
+          walk?.travel(el, m.from, m.to, m.lift, {
+            stage: untracked(this.podiStage),
+            allDone: untracked(this.allDone),
+            reduced: still,
+          });
+      },
+    });
+    // The new form arrives after the nameplates are placed (book.js afterRender(): is-evolved comes last).
+    let shown: string | null = null;
+    afterRenderEffect({
+      read: () => {
+        const [m] = this.markers();
+        if (!m || m.key === shown) return;
+        shown = m.key;
+        if (!m.evolved || untracked(this.still)) return;
+        const el = this.mapRef().nativeElement.querySelector<HTMLElement>('.pod-marker');
+        if (!el) return;
+        el.classList.add('is-evolved');
+        this.#later(EVOLVED_MS, () => {
+          el.classList.remove('is-evolved');
+        });
       },
     });
     inject(DestroyRef).onDestroy(() => {
@@ -245,6 +277,8 @@ export class MapCardComponent {
     return {
       from,
       to: i,
+      held: this.holdWalk(),
+      evolved: this.evolved(),
       lift: lesson?.kind === 'podium' ? '14px' : '5px',
       style: `left:${percent(p[0], MW)};top:${percent(p[1], MH)}${lesson ? `;--lift:${lesson.kind === 'podium' ? '14px' : '5px'}` : ''}`,
       title: translate(this.lang(), 'markerLabel'),
@@ -324,6 +358,12 @@ export class MapCardComponent {
         art: chestArt(f ? t.kind : null, open, !!t.wet),
       };
     });
+  });
+
+  /** Every lesson is done. */
+  protected readonly allDone = computed(() => {
+    const status = this.progress().status;
+    return this.lessons().every((l) => status[l.key] === 'done');
   });
 
   /** The map style: its aspect, and where the camera leans (a discovered chest). */

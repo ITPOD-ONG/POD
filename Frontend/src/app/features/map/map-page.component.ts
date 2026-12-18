@@ -1,7 +1,9 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -62,6 +64,9 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
 
 /** The overlay's title, which takes focus when the overlay is drawn (core.js renderOverlay()). */
 const OVERLAY_TITLE = '#pod-overlay [tabindex="-1"]';
+const EVO_AFTER_LESSON_MS = 450,
+  EVO_WAITING_MS = 600,
+  DMOVE_MS = 450;
 
 /**
  * The learning map at /map: the Design Lab's Living Picture-Book world (prototype/index.html), ported. The page
@@ -110,6 +115,9 @@ export class MapPageComponent {
   protected readonly store = inject(MapStore);
   readonly #document = inject(MapDocumentService);
   readonly #jump = inject(MapJumpService);
+  readonly #walk = inject(MapWalkService);
+  readonly #dom = inject(DOCUMENT);
+  readonly #timers = new Set<ReturnType<typeof setTimeout>>();
   protected readonly motion = inject(MapMotionService);
   protected readonly scene = inject(MapSceneService);
 
@@ -128,6 +136,9 @@ export class MapPageComponent {
   protected readonly arrivals = this.#arrivals.asReadonly();
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      for (const timer of this.#timers) clearTimeout(timer);
+    });
     effect(() => {
       if (this.view() === 'world')
         untracked(() => {
@@ -280,6 +291,14 @@ export class MapPageComponent {
   /** The Design Lab's controls (book.js actions); each keeps focus on the pressed control. */
   protected labAct({ action, value }: LabAction): void {
     const store = this.store;
+    if (action === 'evoplay') {
+      if (store.previewEvolution(value)) this.#document.refocus(OVERLAY_TITLE);
+      return;
+    }
+    if (action === 'dmove') {
+      this.#replayMove();
+      return;
+    }
     this.motion.change(() => {
       switch (action) {
         case 'time':
@@ -309,6 +328,9 @@ export class MapPageComponent {
         case 'stage':
           store.previewStage(value);
           break;
+        case 'dstage':
+          store.previewPodiStage(value);
+          break;
       }
     });
   }
@@ -318,14 +340,65 @@ export class MapPageComponent {
    * completed by learning, not by a preview) plays the bridge cinematic instead, which arrives with its slice.
    */
   #announce(announce: MapSceneView['announce']): void {
+    // The preview flag lasts one drawing (book.js W.suppressCine, reset after every render).
     const store = this.store,
-      major = announce.bridge && !store.takeQuietMilestone();
+      quiet = store.takeQuietMilestone(),
+      major = announce.bridge && !quiet;
     const msgs = announce.opened
       .filter((id) => !(major && id === 'town'))
       .map((id) => store.t('regionOpened', store.t(`r_${id}`)));
     if (announce.bridge && !major) msgs.unshift(store.t('bridgeComplete'));
     if (msgs.length) store.showToast(msgs.join(' · '));
     if (announce.opened.length && !major && !store.reduced()) this.#arrivals.update((n) => n + 1);
+    this.#evolveLater(major);
+  }
+
+  /**
+   * Podi's evolution sheet after a drawing (book.js afterRender(), companion-growth.js walkD()): 450 ms after the
+   * drawing that ends a lesson (at once with reduced motion), or 600 ms after any drawing while an evolution waits
+   * on its own; not after a major milestone, whose cinematic comes first (slice 7).
+   */
+  #evolveLater(major: boolean): void {
+    const store = this.store;
+    let ms: number | null = null;
+    if (store.takeEvolutionDue()) ms = store.reduced() ? 0 : EVO_AFTER_LESSON_MS;
+    else if (store.evolutionWaiting() && !major) ms = EVO_WAITING_MS;
+    if (ms === null) return;
+    const timer = setTimeout(() => {
+      this.#timers.delete(timer);
+      this.#openEvolution();
+    }, ms);
+    this.#timers.add(timer);
+  }
+
+  #openEvolution(): void {
+    if (this.store.openEvolution()) this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /** The Design Lab's "replay the last move" (companion-growth.js dmove): no redraw, the marker travels again. */
+  #replayMove(): void {
+    const store = this.store,
+      lessons = store.lessons(),
+      m = this.#dom.querySelector<HTMLElement>('.w-world .pod-marker');
+    if (!m) return;
+    const cur = lessons.findIndex((l) => l.key === store.currentLesson()?.key),
+      all = store.cleared() >= lessons.length,
+      from = all ? cur : Math.max(0, cur - 1);
+    if (cur < 0 || (from === cur && !all)) return;
+    const reduced = store.reduced();
+    m.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    const timer = setTimeout(
+      () => {
+        this.#timers.delete(timer);
+        this.#walk.move(m, from, cur, lessons[cur]?.kind === 'podium' ? '14px' : '5px', {
+          stage: store.podiStage(),
+          allDone: all,
+          reduced,
+        });
+      },
+      reduced ? 0 : DMOVE_MS,
+    );
+    this.#timers.add(timer);
   }
 
   protected allowMotion(): void {
