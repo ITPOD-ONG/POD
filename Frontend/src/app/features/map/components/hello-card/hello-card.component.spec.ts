@@ -87,10 +87,18 @@ describe('HelloCardComponent', () => {
     );
   });
 
-  it("keeps the prototype's text for the seasonal states, which has no copy yet", async () => {
+  it("words the seasonal states (the owner's copy), in both languages", async () => {
     ref.setInput('podi', 'bloom');
     await fixture.whenStable();
-    expect(element.querySelector('.w-podictx')?.textContent).toBe('podi_bloom');
+    expect(element.querySelector('.w-podictx')?.textContent).toBe(
+      'Podi a virágokat szagolgatja. Jöhet egy lecke?',
+    );
     expect(element.querySelector('.w-pcue.is-bloom svg circle')).not.toBeNull();
+    ref.setInput('podi', 'leaf');
+    ref.setInput('lang', 'ro');
+    await fixture.whenStable();
+    expect(element.querySelector('.w-podictx')?.textContent).toBe(
+      'Podi se joacă printre frunze, dar e mereu gata de o lecție.',
+    );
   });
 });

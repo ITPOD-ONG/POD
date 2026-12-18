@@ -9,7 +9,7 @@ import { podiCue, podiMood } from '../../art/companion';
 import { render as renderDragon } from '../../art/dragon';
 import { icon, TIME_IC } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
-import { mapCopy, translate, translateAny } from '../../map.i18n';
+import { mapCopy, translate } from '../../map.i18n';
 
 /** Podi's growth stages by name. */
 const STAGE_NAMES = ['ds_0', 'ds_1', 'ds_2', 'ds_3', 'ds_4', 'ds_5'] as const;
@@ -67,9 +67,8 @@ export class HelloCardComponent {
       }),
       timeIcon: icon(TIME_IC[this.time()], 'w-kic'),
       hello: translate(lang, 'helloName', this.name()),
-      // The prototype has no text for the seasonal autumn and spring states (leaf, bloom), so it shows the key itself
-      // ("podi_bloom"); kept as it was, pending the owner's decision.
-      context: k === 'idle' ? null : translateAny(lang, `podi_${k}`),
+      // The autumn and spring lines (leaf, bloom) are the owner's wording; the prototype showed the key itself.
+      context: k === 'idle' ? null : translate(lang, `podi_${k}`),
       pips: MOVE.map((_, i) => (i < stage ? 'is-past' : i === stage ? 'is-now' : '')),
       grow: `${translate(lang, 'growLine', translate(lang, nth(STAGE_NAMES, stage)))} · ${
         left

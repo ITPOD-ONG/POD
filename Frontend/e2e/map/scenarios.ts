@@ -17,6 +17,29 @@ export const FONT_SETTLE_MS = 150;
 export const SCENARIO_CSS =
   '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; } ' +
   '.w-spot { display: none !important; }';
+/** Differences from the prototype that the owner approved, as [prototype text, port text] per language. The goldens stay
+ * the prototype's own capture; the spec applies these to them before comparing (snapshot text nodes are JSON strings).
+ * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself. */
+export const APPROVED_CHANGES: Readonly<
+  Record<'hu' | 'ro', readonly (readonly [string, string])[]>
+> = {
+  hu: [
+    ['podi_bloom', 'Podi a virágokat szagolgatja. Jöhet egy lecke?'],
+    ['podi_leaf', 'Podi a falevelekkel játszik, de egy leckére mindig kész.'],
+  ],
+  ro: [
+    ['podi_bloom', 'Podi miroase florile. Facem o lecție?'],
+    ['podi_leaf', 'Podi se joacă printre frunze, dar e mereu gata de o lecție.'],
+  ],
+};
+/** The golden as the port should draw it: the prototype's capture with the approved changes. */
+export function withApprovedChanges(golden: string, query: string): string {
+  const lang = /(^|&)lang=ro(&|$)/.test(query) ? 'ro' : 'hu';
+  return APPROVED_CHANGES[lang].reduce(
+    (text, [from, to]) => text.split(JSON.stringify(from)).join(JSON.stringify(to)),
+    golden,
+  );
+}
 /** A scenario scrolls to each control and lets the page settle before it clicks: the prototype redrew inside the click,
  * before its scroll handlers ran, and Angular draws just after it, so a click in the same frame as the scroll would
  * race the jump button's check. */

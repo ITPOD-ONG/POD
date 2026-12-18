@@ -9,6 +9,7 @@ import {
   MAP_SCENARIOS,
   MAP_TIMEZONE,
   SCENARIO_CSS,
+  withApprovedChanges,
 } from './scenarios';
 import { mapSnapshot } from './snapshot';
 
@@ -49,7 +50,8 @@ for (const scenario of MAP_SCENARIOS) {
       ),
       'utf8',
     ).replace(/\r\n/g, '\n');
-    await expect.poll(() => page.evaluate(mapSnapshot, scenario.regions)).toBe(golden);
+    const expected = withApprovedChanges(golden, scenario.query);
+    await expect.poll(() => page.evaluate(mapSnapshot, scenario.regions)).toBe(expected);
     expect(errors).toEqual([]);
   });
 }

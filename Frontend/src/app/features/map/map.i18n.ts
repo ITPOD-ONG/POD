@@ -381,6 +381,9 @@ const hu = {
   podi_snowplay: 'Podi a hóban játszik, de bármikor tanul veled.',
   podi_yawn: 'Podi ásít, de éjjel is szívesen tanul veled.',
   podi_breeze: 'Podi dacol a széllel. Jöhet egy lecke?',
+  // Not in the prototype, which showed the key itself: wording given by the owner's request on 2026-12-18.
+  podi_leaf: 'Podi a falevelekkel játszik, de egy leckére mindig kész.',
+  podi_bloom: 'Podi a virágokat szagolgatja. Jöhet egy lecke?',
   audioTitle: 'Hang és zene',
   audioBtn: 'Hang és animációk',
   audioBtnOn: 'Hang és animációk · hang bekapcsolva',
@@ -900,6 +903,9 @@ const ro: Readonly<Record<MapCopyKey, string>> = {
   podi_snowplay: 'Podi se joacă în zăpadă, dar învață cu tine oricând.',
   podi_yawn: 'Podi cască, dar învață cu plăcere cu tine și noaptea.',
   podi_breeze: 'Podi ține piept vântului. Facem o lecție?',
+  // Not in the prototype (see hu).
+  podi_leaf: 'Podi se joacă printre frunze, dar e mereu gata de o lecție.',
+  podi_bloom: 'Podi miroase florile. Facem o lecție?',
   audioTitle: 'Sunet și muzică',
   audioBtn: 'Sunet și animații',
   audioBtnOn: 'Sunet și animații · sunet pornit',

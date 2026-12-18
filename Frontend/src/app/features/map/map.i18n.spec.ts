@@ -6,8 +6,12 @@ import roleplayGolden from './testing/roleplay-copy.golden.json';
 // The goldens are every string as the running prototype returned it (testing/*.golden.json).
 describe('map interface text', () => {
   it('has every prototype string, unchanged, in both languages', () => {
-    expect(mapCopy.hu).toEqual(mapGolden.hu);
-    expect(mapCopy.ro).toEqual(mapGolden.ro);
+    const { podi_leaf: leafHu, podi_bloom: bloomHu, ...hu } = mapCopy.hu;
+    const { podi_leaf: leafRo, podi_bloom: bloomRo, ...ro } = mapCopy.ro;
+    expect(hu).toEqual(mapGolden.hu);
+    expect(ro).toEqual(mapGolden.ro);
+    // Podi's autumn and spring lines are the owner's additions (the prototype showed the key itself).
+    expect([leafHu, bloomHu, leafRo, bloomRo].every((t) => t.startsWith('Podi '))).toBe(true);
   });
 
   it('fills the placeholders in order', () => {
@@ -18,7 +22,7 @@ describe('map interface text', () => {
   it('names a key built at run time, or shows the key itself as the prototype did', () => {
     expect(translateAny('hu', 'role_baker')).toBe('Pék');
     expect(translateAny('ro', 'lifeCounts', 1, 2, 3)).toBe(translate('ro', 'lifeCounts', 1, 2, 3));
-    expect(translateAny('hu', 'podi_bloom')).toBe('podi_bloom');
+    expect(translateAny('hu', 'podi_missing')).toBe('podi_missing');
     expect(translateAny('ro', 'toString')).toBe('toString');
   });
 
