@@ -31,6 +31,7 @@ import {
   type StudioAction,
 } from './components/studio-overlay/studio-overlay.component';
 import { TalkOverlayComponent } from './components/talk-overlay/talk-overlay.component';
+import { RoleplayOverlayComponent } from './components/roleplay-overlay/roleplay-overlay.component';
 import {
   AudioOverlayComponent,
   type AudioAction,
@@ -53,6 +54,7 @@ import { question } from '../../core/domain/map/lesson-session';
 import { MapMotionService } from './services/map-motion.service';
 import { MapAudioService } from './services/map-audio.service';
 import { MapTalkService } from './services/map-talk.service';
+import { MapRoleplayService } from './services/map-roleplay.service';
 import { N, regionAt } from '../../core/domain/map/world-map';
 import { nth } from '../../core/domain/map/geometry';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
@@ -122,6 +124,7 @@ const EVO_AFTER_LESSON_MS = 450,
     SoundButtonComponent,
     StudioOverlayComponent,
     TalkOverlayComponent,
+    RoleplayOverlayComponent,
     TreasureCardComponent,
     WorldBarComponent,
     WorldsScreenComponent,
@@ -139,6 +142,7 @@ const EVO_AFTER_LESSON_MS = 450,
     MapWalkService,
     MapAudioService,
     MapTalkService,
+    MapRoleplayService,
   ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -155,6 +159,9 @@ export class MapPageComponent {
   protected readonly motion = inject(MapMotionService);
   protected readonly scene = inject(MapSceneService);
   protected readonly audio = inject(MapAudioService);
+  readonly #roleplay = inject(MapRoleplayService);
+  /** The address's ?rp= opened the roleplay once (book.js W.rpAuto). */
+  #rpAuto = false;
 
   protected readonly view = computed((): MapView => {
     if (!this.#document.stylesReady()) return 'loading';
@@ -178,6 +185,9 @@ export class MapPageComponent {
   protected readonly audioSheet = () => this.audio.sheet();
 
   constructor() {
+    this.#roleplay.connect(() => {
+      this.#closeOverlay();
+    });
     inject(DestroyRef).onDestroy(() => {
       for (const timer of this.#timers) clearTimeout(timer);
     });
@@ -204,6 +214,17 @@ export class MapPageComponent {
       untracked(() => {
         const major = this.#announce(v.announce),
           tab = this.store.tab();
+        // Design Lab deep link: ?world=ro0&rp=mama-manu opens the roleplay (and starts that scene) once
+        if (
+          new URLSearchParams(this.#dom.location.search).get('rp') &&
+          !this.#rpAuto &&
+          !this.store.overlay()
+        ) {
+          this.#rpAuto = true;
+          this.#later(0, () => {
+            this.openRoleplay();
+          });
+        }
         this.audio.updateScape({
           phase: v.time,
           season: v.season,
@@ -339,6 +360,8 @@ export class MapPageComponent {
       this.#document.refocus('[data-action="talk"]');
       return;
     }
+    // book.js afterClose(): the roleplay's scene stops if the overlay was its own.
+    this.#roleplay.hostClosed();
     this.#jump.watch();
     if (closed.focus) this.#document.refocus(`#${closed.focus}`);
     if (closed.cine) {
@@ -407,6 +430,11 @@ export class MapPageComponent {
       apply();
     });
     this.#document.refocus(`#pod-overlay ${control}`);
+  }
+
+  /** The dock's Podi button opens the roleplay hub (PODRP.open()). */
+  protected openRoleplay(): void {
+    this.#roleplay.open();
   }
 
   /**

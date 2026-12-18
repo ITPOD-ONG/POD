@@ -1,0 +1,190 @@
+lang=hu
+html=pod-locked
+body=is-calm
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="rp" id="pod-overlay">
+  <div class="rp-root" data-state="retry" data-view="scene">
+    <section aria-labelledby="rp-title" aria-modal="true" class="is-enter rp-scene" data-detail="rich" data-motion="calm" role="dialog">
+      <header class="rp-head">
+        <button aria-label="Vissza" class="rp-back rp-icbtn" data-rp="back" type="button">
+          <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+            svg 0ec97240 140
+        <div class="rp-titles">
+          <h2 id="rp-title" tabindex="-1">
+            "1. beszélgetés — Gyorsétterem"
+          <ol aria-hidden="true" class="rp-steps">
+            <li class="is-now" data-i="0">
+              <span aria-hidden="true" class="rp-stone">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  svg 93a5927d 276
+              <span class="sr-only">
+                "Rendelés"
+            <li class="" data-i="1">
+              <span aria-hidden="true" class="rp-stone">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  svg 2f217311 289
+              <span class="sr-only">
+                "Zöldségek"
+            <li class="" data-i="2">
+              <span aria-hidden="true" class="rp-stone">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  svg db49339e 354
+              <span class="sr-only">
+                "Szószok"
+            <li class="" data-i="3">
+              <span aria-hidden="true" class="rp-stone">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  svg 33b76ee8 311
+              <span class="sr-only">
+                "Helyben vagy elvitelre"
+            <li class="" data-i="4">
+              <span aria-hidden="true" class="rp-stone">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  svg 5fc46d5a 320
+              <span class="sr-only">
+                "Fizetés"
+            <li class="" data-i="5">
+              <span aria-hidden="true" class="rp-stone">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  svg e9809002 253
+              <span class="sr-only">
+                "Elköszönés"
+        <button aria-label="Segítség" aria-pressed="false" class="rp-helpbtn rp-icbtn" data-rp="help" type="button">
+          <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+            svg 10781a0f 399
+        <button aria-label="Magyar fordítás" aria-pressed="false" class="rp-icbtn rp-trbtn" data-rp="tr" type="button">
+          <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+            svg 6e3405ea 261
+      <div class="rp-stagewrap">
+        <div class="rp-stage">
+          <div aria-label="Jelenet: Mama Manu – Shaormerie (gyorsétterem)" class="rp-art" role="img">
+            <svg aria-hidden="true" class="rp-svg" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 440 300">
+              svg 5620dffe 70105
+          <div class="rp-lbubble" style="--hx:28.2%;--hy:30%;--k:0.26">
+            <p class="rp-line" lang="ro">
+              "Bună ziua, ar merge o shaorma."
+            <p class="rp-trline" lang="hu">
+              "Jó napot, jólesne egy gyros."
+          <button class="rp-skip" data-rp="skip" hidden="" type="button">
+            "Átugrás"
+            <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+              svg 40439ca8 157
+      <p aria-live="polite" class="rp-progress-sr sr-only">
+        "Haladás: 1. lépés / 6 · Rendelés"
+      <div class="rp-talk">
+        <div class="rp-bubble" data-speaker="podi" style="--tx:72%">
+          <span aria-hidden="true" class="rp-who">
+            "Podi"
+          <p class="rp-line" lang="ro">
+            "Sigur! Dar hai să comandăm puțin mai clar și mai politicos."
+          <p class="rp-trline" lang="hu">
+            "Persze! De rendeljünk egy kicsit egyértelműbben és udvariasabban."
+        <div class="rp-caption" hidden="">
+          <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+            svg 202108ac 244
+          <p>
+            <span lang="ro">
+              "Astăzi suntem la shaormeria «Mama Manu»."
+            <small>
+              "Ma a Mama Manu gyorsétteremben rendelünk egy gyrost. Románul rendelsz: minden lépésnél válaszd ki, mit mondasz Podinak."
+        <div class="rp-tip" role="status">
+          <svg aria-hidden="true" class="rp-ic rp-tip-ic" focusable="false" viewBox="0 0 24 24">
+            svg 10781a0f 399
+          <div>
+            <p class="rp-tip-title">
+              "Tipp"
+            <p>
+              "Ez érthető, de rendeléskor természetesebb egyértelműen megmondani, mit kérsz, és használni a «vă rog» kifejezést."
+        <div class="rp-hint" hidden="">
+      <div aria-labelledby="rp-ask" class="rp-answers" role="group">
+        <p class="rp-ask" id="rp-ask">
+          "Válaszolj Podinak románul:"
+        <div class="rp-opts">
+          <button class="is-tried rp-opt" data-id="a" data-rp="pick" type="button">
+            <span aria-hidden="true" class="rp-opt-k">
+              "A"
+            <span class="rp-opt-txt">
+              <span class="rp-opt-ro" lang="ro">
+                "Bună ziua, ar merge o shaorma."
+              <span class="rp-opt-tr" lang="hu">
+                "Jó napot, jólesne egy gyros."
+            <span class="rp-opt-tag">
+              <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+                svg dc491606 257
+              <span>
+                "Próbáld újra"
+          <button class="rp-opt" data-id="b" data-rp="pick" type="button">
+            <span aria-hidden="true" class="rp-opt-k">
+              "B"
+            <span class="rp-opt-txt">
+              <span class="rp-opt-ro" lang="ro">
+                "Bună ziua, o shaorma, vă rog."
+              <span class="rp-opt-tr" lang="hu">
+                "Jó napot, egy gyrost kérek."
+          <button class="rp-opt" data-id="c" data-rp="pick" type="button">
+            <span aria-hidden="true" class="rp-opt-k">
+              "C"
+            <span class="rp-opt-txt">
+              <span class="rp-opt-ro" lang="ro">
+                "Bună ziua, nu îmi este foame."
+              <span class="rp-opt-tr" lang="hu">
+                "Jó napot, nem vagyok éhes."
+      <div aria-live="polite" class="rp-live sr-only">
+        "Tipp: Ez érthető, de rendeléskor természetesebb egyértelműen megmondani, mit kérsz, és használni a «vă rog» kifejezést."
+      <section aria-labelledby="rp-done-title" class="rp-done" hidden="">
+      <div aria-describedby="rp-confirm-b" aria-labelledby="rp-confirm-q" aria-modal="true" class="rp-confirm" hidden="" role="alertdialog">
+        <div class="rp-confirm-card">
+          <p class="rp-confirm-q" id="rp-confirm-q">
+            "Kilépsz a jelenetből?"
+          <p id="rp-confirm-b">
+            "A beszélgetés nem mentődik – legközelebb elölről kezded."
+          <div class="rp-confirm-row">
+            <button class="rp-cta" data-rp="stay" type="button">
+              "Maradok"
+            <button class="rp-btn2" data-rp="exit" type="button">
+              "Kilépés"
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 palló"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <div aria-label="A felület nyelve" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:0">
+      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

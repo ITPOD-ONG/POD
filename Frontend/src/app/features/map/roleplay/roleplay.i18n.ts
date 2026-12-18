@@ -119,3 +119,34 @@ export function roleplayText(
   const text: string = copy[locale][key];
   return text.replace(/\{(\d)\}/g, (_match, i: string) => String(args[Number(i)]));
 }
+
+/** A roleplay text by key, falling back to the Hungarian one and then to the key itself (rp-ui.js tx()). */
+export function roleplayTextAny(
+  locale: Locale,
+  key: string,
+  ...args: readonly (string | number)[]
+): string {
+  const table: Readonly<Record<string, string>> = copy[locale],
+    hu: Readonly<Record<string, string>> = copy.hu;
+  return (table[key] ?? hu[key] ?? key).replace(/\{(\d)\}/g, (_match, i: string) =>
+    String(args[Number(i)]),
+  );
+}
+
+/** The roleplay's own icons (24 × 24; the prototype's rp-ui-text.js IC). */
+const IC: Readonly<Record<string, string>> = {
+  back: '<path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  bulb: '<path d="M12 3.2a6.3 6.3 0 0 0-3.6 11.5c.7.5 1.1 1.2 1.1 2V18h5v-1.3c0-.8.4-1.5 1.1-2A6.3 6.3 0 0 0 12 3.2Z" fill="#FFD862" stroke="#9A6210" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 20.4h4.8" stroke="#9A6210" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8.6a2.6 2.6 0 0 1 2.4-1.8" fill="none" stroke="#FFF6D2" stroke-width="1.6" stroke-linecap="round"/>',
+  tr: '<path d="M3.6 5.5h9.2v7.6H8.2l-3 2.6v-2.6H3.6Z" fill="#E8F9F3" stroke="#127370" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.2 10h9.2v7.6h-1.6v2.6l-3-2.6h-4.6Z" fill="#FFE7A6" stroke="#9A6210" stroke-width="1.7" stroke-linejoin="round"/>',
+  retry:
+    '<path d="M6.4 12a5.6 5.6 0 1 0 1.8-4.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7.6 4.4v3.9h3.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  check:
+    '<path d="M5.5 12.5l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  play: '<path d="M8.5 6.2v11.6c0 .9 1 1.4 1.7.9l8.4-5.8a1.1 1.1 0 0 0 0-1.8l-8.4-5.8c-.7-.5-1.7 0-1.7.9Z" fill="currentColor"/>',
+  skip: '<path d="M6 6.5l6 5.5-6 5.5M12.5 6.5l6 5.5-6 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  map: '<path d="M4 7 9 5l6 2 5-2v12l-5 2-6-2-5 2Z" fill="#FFF7E2" stroke="#0F5853" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 5v12M15 7v12" stroke="#0F5853" stroke-width="1.6"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5Z" fill="#E8F9F3" stroke="#127370" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9.5h7M8.5 12.5h4.5" stroke="#127370" stroke-width="1.8" stroke-linecap="round"/>',
+  book: '<path d="M4 5.5c2.8-.9 5.4-.6 8 1 2.6-1.6 5.2-1.9 8-1v13c-2.8-.9-5.4-.6-8 1-2.6-1.6-5.2-1.9-8-1Z" fill="#FFF7E2" stroke="#0F5853" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.5v13" stroke="#0F5853" stroke-width="1.5"/>',
+};
+export const roleplayIcon = (k: string): string => IC[k] ?? '';

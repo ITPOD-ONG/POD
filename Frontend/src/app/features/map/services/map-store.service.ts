@@ -116,6 +116,7 @@ export type MapOverlay = Readonly<
   | { type: 'studio' }
   | { type: 'audio' }
   | { type: 'talk' }
+  | { type: 'rp' }
 >;
 /**
  * The map's camera: leaning in towards a discovered chest (`peek`) or zooming onto the learner before a cinematic
@@ -227,6 +228,8 @@ export class MapStore {
   #completedBefore: MapProgress | null = null;
   /** The id of the element that opened the overlay, which gets focus back when it closes. */
   #lastFocus: string | null = null;
+  /** Talk was opened from its card (not from the roleplay hub). */
+  #talkFromCard = true;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly load = this.#load.asReadonly();
@@ -410,7 +413,7 @@ export class MapStore {
    * just finished. Returns the element to focus and whether a lesson was completed.
    */
   closeOverlay(): { focus: string | null; completed: boolean; cine: boolean; talk: boolean } {
-    const talk = this.#overlay()?.overlay.type === 'talk';
+    const talk = this.#overlay()?.overlay.type === 'talk' && this.#talkFromCard;
     const completed = this.#session()?.done ?? false,
       spot = this.#overlay()?.overlay.type === 'spot',
       evo = this.#evoOpen,
@@ -569,10 +572,20 @@ export class MapStore {
     return true;
   }
 
-  /** "Talk with Podi" opens (core.js talk()); its card's button gets focus back when it closes. */
-  openTalk(): void {
-    this.#lastFocus = null;
+  /**
+   * "Talk with Podi" opens (core.js talk()): from its card, whose button gets focus back when it closes, or from the
+   * roleplay hub (`focusId`, an element that is gone by then).
+   */
+  openTalk(focusId: string | null = null): void {
+    this.#talkFromCard = focusId === null;
+    this.#lastFocus = focusId;
     this.#show({ type: 'talk' });
+  }
+
+  /** The roleplay hub opens (PODRP.open()); focus returns to the dock's Podi button when it closes. */
+  openRoleplay(): void {
+    this.#lastFocus = null;
+    this.#show({ type: 'rp' });
   }
 
   /** The sound and animation settings open (audio-settings.js audio()); `focusId` gets focus back when they close. */

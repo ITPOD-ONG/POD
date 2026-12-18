@@ -312,6 +312,34 @@ describe('MapPageComponent', () => {
     expect(element.ownerDocument.activeElement?.getAttribute('data-action')).toBe('talk');
   });
 
+  it('opens the roleplay hub from the dock, starts the scene, and closes', async () => {
+    const { element, click, stable } = await render({ world: 'ro0', calm: '' });
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      await stable();
+    };
+    await click('.a-bottom [data-action="rphub"]');
+    await settle();
+    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('rp');
+    expect(text(element, '#pod-overlay #rp-hub-title')).toBe('Beszélgetés Podival');
+    expect(element.ownerDocument.activeElement?.id).toBe('rp-hub-title');
+    element.querySelector<HTMLElement>('#pod-overlay [data-rp="start"]')?.click();
+    await settle();
+    expect(element.querySelector('#pod-overlay .rp-root')?.getAttribute('data-state')).toBe(
+      'awaiting',
+    );
+    expect(element.querySelector('#pod-overlay .rp-scene svg.rp-svg')).not.toBeNull();
+    // the hub's own close button
+    element.querySelector<HTMLElement>('#pod-overlay [data-rp="back"]')?.click();
+    await settle();
+    element.querySelector<HTMLElement>('#pod-overlay [data-rp="exit"]')?.click();
+    await settle();
+    await click('#pod-overlay .rp-icbtn[data-action="close"]');
+    await settle();
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+    expect(element.querySelector('.rp-root')).toBeNull();
+  });
+
   it('opens the avatar studio from the greeting and the Profile tab, and closes it back to its button', async () => {
     const { element, click, stable } = await render({ world: 'ro0' });
     const focused = () => element.ownerDocument.activeElement;

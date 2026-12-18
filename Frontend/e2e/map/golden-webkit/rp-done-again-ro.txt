@@ -1,0 +1,114 @@
+lang=ro
+html=pod-locked
+body=is-calm
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="rp" id="pod-overlay">
+  <div class="rp-root" data-state="select" data-view="hub">
+    <div class="rp-backdrop" data-action="close">
+    <section aria-labelledby="rp-hub-title" aria-modal="true" class="rp-hub" role="dialog">
+      <div aria-hidden="true" class="rp-grip">
+      <header class="rp-hub-head">
+        <div>
+          <p class="rp-kicker">
+            "Podi"
+          <h2 id="rp-hub-title" tabindex="-1">
+            "Conversații cu Podi"
+        <button aria-label="Închide" class="rp-icbtn" data-action="close" type="button">
+          <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+            svg 2f22e489 124
+      <p class="rp-hub-lede">
+        "Situații reale, în limba română. Intră în scenă și vorbește cu Podi!"
+      <article aria-labelledby="rp-card-mama-manu" class="rp-card">
+        <div aria-hidden="true" class="rp-card-art">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 132 112">
+            svg f08a13e1 18150
+        <div class="rp-card-body">
+          <p class="rp-card-kicker">
+            "Situație practică"
+          <h3 id="rp-card-mama-manu">
+            "Discuția 1 — Restaurant tip fast-food"
+          <p class="rp-card-desc">
+            "Comandă o shaorma în limba română la Mama Manu: legume, sosuri, plată. Te servește Podi."
+          <p class="rp-card-meta">
+            <span>
+              "6 pași"
+            <span aria-hidden="true">
+              "·"
+            <span>
+              "cca 4 minute"
+            <span class="rp-done-pill">
+              <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+                svg 61040d5f 143
+              "Finalizat"
+          <button class="rp-cta" data-id="mama-manu" data-rp="start" type="button">
+            <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+              svg 37e9aa90 125
+            <span>
+              "Joacă din nou"
+          <p class="rp-card-note">
+            "„Mama Manu” este un nume de locație conceptual. Nu implică un parteneriat, o sponsorizare sau un logo oficial; folosirea mărcii așteaptă aprobare."
+      <p class="rp-hub-note">
+        "Scenă de exersare: nu oferă XP și nu schimbă harta."
+      <button class="rp-legacy" data-rp="legacy" type="button">
+        <svg aria-hidden="true" class="rp-ic" focusable="false" viewBox="0 0 24 24">
+          svg e8e59a45 302
+        <span>
+          <b>
+            "Dialoguri în scris"
+          <small>
+            "Magazin, doctor, poliție – alege un răspuns sau scrie în română."
+      <div class="rp-lab">
+        <span class="rp-lab-lbl">
+          "Locație (Design Lab)"
+        <div aria-label="Locație (Design Lab)" class="rp-seg" role="group">
+          <button aria-pressed="true" data-rp="brand" data-v="concept" type="button">
+            "Mama Manu – concept"
+          <button aria-pressed="false" data-rp="brand" data-v="neutral" type="button">
+            "Fără marcă"
+        <button class="rp-linkbtn" data-rp="labreset" type="button">
+          "Resetează conversațiile"
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 scânduri"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP în total · Obiectivul zilei: 0 / 30 XP"
+    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:1">
+      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

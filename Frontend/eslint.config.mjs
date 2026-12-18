@@ -131,10 +131,12 @@ export default defineConfig([
   {
     // The map's artwork builders are the prototype's SVG string functions, ported verbatim and proved equal to it by
     // golden tests: they interpolate coordinates throughout, and their 0 / '' fallbacks (size || 96) are deliberate. The
-    // living-world rules (life.ts) keep the prototype's falsy fallbacks too (windKmh || 8 also replaces NaN).
+    // living-world rules (life.ts) keep the prototype's falsy fallbacks too (windKmh || 8 also replaces NaN). So does the
+    // roleplay (its art, rig and choreography, ported call for call).
     files: [
       'src/app/features/map/art/**/*.ts',
       'src/app/features/map/scene/**/*.ts',
+      'src/app/features/map/roleplay/**/*.ts',
       'src/app/core/domain/map/life.ts',
     ],
     rules: {

@@ -279,6 +279,25 @@ const ANSWERS: Step = { focus: '#talk-root .t-opt[data-v="0"]' };
 /** The shop dialog in calm mode up to its typed answer (the first choice right at once). */
 const SHOP_TO_TYPE: readonly Step[] = [...TALK, tk('start'), tk('pick', '0')];
 
+/** The roleplay: the dock's Podi button opens the hub, its card starts the Mama Manu scene. */
+const HUB = ['.a-bottom [data-action="rphub"]'];
+const rpBtn = (a: string, extra = '') => `#pod-overlay [data-rp="${a}"]${extra}`;
+const START_RP = [...HUB, rpBtn('start')];
+/** Waits for the answers of the step to be offered (in calm mode the scene lands at once). */
+const RP_ANSWERS: Step = { focus: '#pod-overlay .rp-opt' };
+const rp = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+  name: `rp-${name}`,
+  query: `world=ro0&done=3&noscroll&time=day&wx=sunny&${query}`,
+  regions: OVERLAY,
+  clock: SPRING,
+  ...extra,
+});
+/** The accepted answers, step by step (s1 B · s2 B · s3 A · s4 B · s5 C · s6 A). */
+const RP_RIGHT: readonly Step[] = ['b', 'b', 'a', 'b', 'c', 'a'].flatMap((k) => [
+  RP_ANSWERS,
+  { press: k },
+]);
+
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
   { name: 'worlds-ro', query: 'lang=ro', regions: ['.w-worlds'] },
@@ -987,6 +1006,41 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
       '[data-action="talk"]',
     ],
     wait: 300,
+  }),
+  // Slice 10b: the roleplay. The hub (both languages, the neutral brand, desktop), the scene in calm mode (its first
+  // question, a wrong answer with its tip, a right one, the whole conversation to its completion card), Escape asking
+  // first, help and translation, Talk from the hub, and the address that opens the scene.
+  rp('hub', '', { clicks: HUB }),
+  rp('hub-ro-neutral', 'lang=ro', { clicks: [...HUB, rpBtn('brand', '[data-v="neutral"]')] }),
+  rp('hub-1280', 'calm', { width: 1280, clicks: ['.a-sidenav [data-action="rphub"]'] }),
+  rp('first-calm', 'calm', { clicks: [...START_RP, RP_ANSWERS], wait: 300 }),
+  rp('wrong-calm', 'calm', {
+    clicks: [...START_RP, RP_ANSWERS, { press: 'a' }, RP_ANSWERS],
+    wait: 300,
+  }),
+  rp('right-calm', 'calm', {
+    clicks: [...START_RP, RP_ANSWERS, { press: 'b' }, RP_ANSWERS],
+    wait: 300,
+  }),
+  rp('done-calm', 'calm', { clicks: [...START_RP, ...RP_RIGHT], wait: 600 }),
+  rp('done-again-ro', 'calm&lang=ro', {
+    clicks: [...START_RP, ...RP_RIGHT, rpBtn('tohub')],
+    wait: 300,
+  }),
+  rp('escape-calm', 'calm', { clicks: [...START_RP, RP_ANSWERS, { press: 'Escape' }], wait: 300 }),
+  rp('escape-stay-calm', 'calm', {
+    clicks: [...START_RP, RP_ANSWERS, { press: 'Escape' }, rpBtn('stay')],
+    wait: 300,
+  }),
+  rp('help-tr-calm', 'calm', {
+    clicks: [...START_RP, RP_ANSWERS, rpBtn('help'), rpBtn('tr'), { press: 'c' }, RP_ANSWERS],
+    wait: 300,
+  }),
+  rp('legacy', '', { clicks: [...HUB, rpBtn('legacy')], wait: 300 }),
+  rp('deep-link', 'calm&rp=mama-manu', { clicks: [RP_ANSWERS], wait: 300 }),
+  rp('close-hub', '', {
+    clicks: [...HUB, '#pod-overlay .rp-icbtn[data-action="close"]'],
+    regions: SHELL,
   }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,

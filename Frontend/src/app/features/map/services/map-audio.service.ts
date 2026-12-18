@@ -10,6 +10,7 @@ import {
 import type { Condition, Phase, Season } from '../../../core/domain/map/weather';
 import type { RegionId } from '../../../core/domain/map/world-map';
 import { createAudioEngine, type AudioEngine, type PlayOptions } from '../audio/audio-engine';
+import type { RoleplayAudio } from '../roleplay/engine';
 import { MapStore } from './map-store.service';
 
 /** Sound state of the header gear: 'off' until the learner turns sound on. */
@@ -101,6 +102,27 @@ export class MapAudioService {
   /** Whether this click or key press resumed a returning learner's sound (it was turned on in an earlier visit). */
   resumedBy(e: Event): boolean {
     return this.#resumedBy === e;
+  }
+
+  /** The roleplay's sound (book.js PODRP.connect()): scene cues, its interior soundscape and recordings. */
+  roleplayAudio(): RoleplayAudio | null {
+    const e = this.#engine;
+    if (!e) return null;
+    return {
+      active: () => e.active,
+      sfx: (asset, o) => {
+        if (e.active) e.play('effects', asset, o);
+      },
+      enterScene: (id, interior, o) => {
+        e.enterScene(id, interior, o);
+      },
+      exitScene: (id) => {
+        e.exitScene(id);
+      },
+      playVoice: (src) => {
+        void e.playVoice(src, { scene: true });
+      },
+    };
   }
 
   /** Plays a sound effect when sound is on (book.js sfx()). */

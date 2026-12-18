@@ -1,6 +1,6 @@
 // node --experimental-strip-types slice4b-pixels.mjs [regex] — overlay screenshots, prototype vs /map (4301): the
 // lesson sheet, a question with feedback, the typed answer, the reward screen (slice 4b); the treasure sheets (5), the
-// cinematic (7), the avatar studio (8), the sound and animation settings (9) and Talk with Podi (10a). Motion reduced, fixed clock.
+// cinematic (7), the avatar studio (8), the sound and animation settings (9) and Talk with Podi (10a) and the roleplay (10b). Motion reduced, fixed clock.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { MAP_SCENARIOS, mapFontLoaded, runStep } from '../../e2e/map/scenarios.ts';
@@ -47,6 +47,14 @@ const CASES = [
   ['talk-type-hint-dia', '.pod-talk'],
   ['talk-type-missed', '.pod-talk'],
   ['talk-done', '.pod-talk'],
+  ['rp-hub', '.rp-hub'],
+  ['rp-hub-ro-neutral', '.rp-hub'],
+  ['rp-hub-1280', '.rp-hub'],
+  ['rp-first-calm', '.rp-scene'],
+  ['rp-wrong-calm', '.rp-scene'],
+  ['rp-help-tr-calm', '.rp-scene'],
+  ['rp-done-calm', '.rp-scene'],
+  ['rp-escape-calm', '.rp-scene'],
 ];
 const browser = await chromium.launch();
 async function shot(base, sc, sel) {
