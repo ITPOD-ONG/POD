@@ -99,8 +99,6 @@ export type StudioTab = (typeof STUDIO_TABS)[number];
 /** The learner's name until they give one (W.name), and its longest form. */
 const DEFAULT_NAME = 'Bence',
   NAME_MAX = 16;
-/** Sound state of the header gear: 'off' until the learner turns sound on (sound settings, a later slice). */
-export type SoundState = 'on' | 'muted' | 'off';
 
 export type LoadState = 'loading' | 'ready' | 'failed';
 /** The time of day the learner picked with the map's time button (?time=), or the weather's own. */
@@ -116,6 +114,7 @@ export type MapOverlay = Readonly<
   | { type: 'evo' }
   | { type: 'cine'; id: 'bridge' }
   | { type: 'studio' }
+  | { type: 'audio' }
 >;
 /**
  * The map's camera: leaning in towards a discovered chest (`peek`) or zooming onto the learner before a cinematic
@@ -169,10 +168,10 @@ export class MapStore {
   readonly #job = signal<LearnerJob>('none');
   /** The studio's tab (W.studioTab), kept between openings. */
   readonly #studioTab = signal<StudioTab>('look');
-  /** A choice was made in the studio since it opened (W.dirty): closing it draws the page again. */
-  #studioDirty = false;
+  /** A choice in the studio or the sound settings changed the page since the overlay opened (W.dirty): closing it
+   *  draws the page again. */
+  #dirty = false;
   readonly #detail = signal<MapDetail>(readDetail());
-  readonly #sound = signal<SoundState>('off');
   readonly #toast = signal<Toast | null>(null);
   /** The clock the weather and the time of day were last read at (book.js read it at every render). */
   readonly #now = signal(new Date());
@@ -246,7 +245,6 @@ export class MapStore {
   readonly job = this.#job.asReadonly();
   readonly studioTab = this.#studioTab.asReadonly();
   readonly detail = this.#detail.asReadonly();
-  readonly sound = this.#sound.asReadonly();
   readonly toast = this.#toast.asReadonly();
   readonly weather = this.#weather.asReadonly();
   readonly festive = this.#festive.asReadonly();
@@ -270,7 +268,7 @@ export class MapStore {
       !!this.#session()?.done ||
       type === 'spot' ||
       (type === 'evo' && !this.#growth().evo?.preview) ||
-      (type === 'studio' && this.#studioDirty)
+      ((type === 'studio' || type === 'audio') && this.#dirty)
     );
   });
   readonly overlayKind = this.#overlayKind.asReadonly();
@@ -417,7 +415,7 @@ export class MapStore {
       cine = this.#cineOpen();
     this.#overlay.set(null);
     this.#session.set(null);
-    this.#studioDirty = false;
+    this.#dirty = false;
     this.#commitCompleted(true);
     if (spot) {
       this.#commitFound();
@@ -569,6 +567,19 @@ export class MapStore {
     return true;
   }
 
+  /** The sound and animation settings open (audio-settings.js audio()); `focusId` gets focus back when they close. */
+  openAudio(focusId: string): void {
+    this.#lastFocus = focusId;
+    this.#show({ type: 'audio' });
+  }
+
+  /** The sound settings changed: their sheet is drawn again (rerenderAudio()). Returns whether it is open. */
+  redrawAudio(): boolean {
+    if (this.#overlay()?.overlay.type !== 'audio') return false;
+    this.#redrawOverlay();
+    return true;
+  }
+
   /**
    * The avatar studio opens (book.js studio()) on the tab it was left on; `focusId` gets focus back when it closes.
    * Returns whether it opened.
@@ -713,6 +724,39 @@ export class MapStore {
     this.showToast(`${this.t('calm')}: OFF`);
   }
 
+  /**
+   * The settings sheet's animations (audio-settings.js motionmode): Automatic (the device decides), Rich (on, despite
+   * the device's reduced-motion request, and the full map detail) or Calm (still). Saved; the page and the sheet are
+   * drawn again, and once more when the sheet closes. Returns whether `mode` is one of the three.
+   */
+  setMotionMode(mode: string): boolean {
+    if (mode === 'calm') {
+      this.#calm.set(true);
+      this.#motionOn.set(false);
+      saveMotion('calm');
+    } else if (mode === 'rich') {
+      this.#calm.set(false);
+      this.#motionOn.set(true);
+      saveMotion('on');
+      if (this.#detail() === 'lite') this.setDetail('rich');
+    } else if (mode === 'auto') {
+      this.#calm.set(false);
+      this.#motionOn.set(false);
+      saveMotion('auto');
+    } else return false;
+    this.#dirty = true;
+    this.#redrawOverlay();
+    this.showToast(
+      `${this.t('motionLbl')}: ${this.t(mode === 'calm' ? 'mo_calm' : mode === 'rich' ? 'mo_rich' : 'mo_auto')}`,
+    );
+    return true;
+  }
+
+  /** The animation setting as the sheet shows it: Calm, Rich (animations on), or Automatic. */
+  readonly motionMode = computed(() =>
+    this.#calm() ? 'calm' : this.#motionOn() ? 'rich' : 'auto',
+  );
+
   /** The Design Lab frame's calm switch (not saved, as before). */
   setCalm(calm: boolean): void {
     this.#calm.set(calm);
@@ -834,7 +878,7 @@ export class MapStore {
 
   /** A studio choice: the page and the studio are drawn again (book.js rerenderStudio()). */
   #studioChanged(): void {
-    this.#studioDirty = true;
+    this.#dirty = true;
     this.#redrawOverlay();
   }
 

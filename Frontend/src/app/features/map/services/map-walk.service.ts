@@ -3,6 +3,7 @@ import { DestroyRef, inject, Injectable } from '@angular/core';
 import { MH, MW, N, RIDX, ROUTE } from '../../../core/domain/map/world-map';
 import { nth, type Point } from '../../../core/domain/map/geometry';
 import { rd } from '../art/draw-kit';
+import { MapAudioService } from './map-audio.service';
 
 /** The winged form's take-off and landing. */
 const LIFT_MS = 520;
@@ -20,6 +21,8 @@ const SET_OFF_MS = 340,
   SCROLL_MS = 80;
 /** Where the road crosses the river on the bridge (x in map units). */
 const BRIDGE_X = 200;
+/** At most one footstep sound every 330 ms. */
+const STEP_MS = 330;
 
 /*
  * The learner and Podi travelling to the next lesson after one is finished (features/marker.js walk(),
@@ -38,6 +41,7 @@ export type Travel = Readonly<{
 @Injectable()
 export class MapWalkService {
   readonly #document = inject(DOCUMENT);
+  readonly #audio = inject(MapAudioService, { optional: true });
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
   /** Each walk's token: a newer walk, or a marker that left the page, stops the one before (W.walkTok). */
   #tok = 0;
@@ -120,7 +124,7 @@ export class MapWalkService {
     this.#later(SET_OFF_MS, () => {
       el.classList.remove('is-setting-off');
     });
-    // (The wind, cine.air, arrives with the sounds, slice 9.)
+    this.#audio?.sfx('cine.air'); // the wings
     const step = (now: number): void => {
       if (tok !== this.#tok || !el.isConnected) return;
       const raw = Math.max(0, (now - t0 - lift * 0.6) / (dur - lift)),
@@ -189,6 +193,7 @@ export class MapWalkService {
     this.#later(SET_OFF_MS, () => {
       el.classList.remove('is-setting-off');
     });
+    let lastStep = 0;
     const step = (now: number): void => {
       if (tok !== this.#tok || !el.isConnected) return;
       const k = Math.min(1, (now - t0) / dur),
@@ -206,7 +211,11 @@ export class MapWalkService {
       place([p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f]);
       if (Math.abs(p1[0] - p0[0]) > 4) el.classList.toggle('face-left', p1[0] < p0[0]);
       el.classList.toggle('on-bridge', p0[0] === BRIDGE_X && p1[0] === BRIDGE_X);
-      // (The footsteps, sfx.step, arrive with the sounds, slice 9.)
+      // Footsteps, on wood across the bridge.
+      if (k < 0.96 && now - lastStep > STEP_MS) {
+        lastStep = now;
+        this.#audio?.sfx('sfx.step', { wood: p0[0] === BRIDGE_X && p1[0] === BRIDGE_X });
+      }
       if (k < 1) view.requestAnimationFrame(step);
       else {
         el.classList.remove('is-walking', 'is-moving', 'on-bridge');

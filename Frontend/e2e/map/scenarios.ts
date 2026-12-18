@@ -48,6 +48,7 @@ export async function runStep(
         scrollIntoViewIfNeeded(): Promise<void>;
         click(options?: { force?: boolean }): Promise<void>;
         fill(text: string): Promise<void>;
+        focus(): Promise<void>;
       };
     };
     keyboard: { press(key: string): Promise<void> };
@@ -70,6 +71,7 @@ export async function runStep(
     await page.waitForTimeout(CLICK_SETTLE_MS);
     await control.click({ force: true });
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
+  else if ('focus' in step) await page.locator(step.focus).first().focus();
   else await page.keyboard.press(step.press);
 }
 /** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
@@ -92,12 +94,13 @@ export function addScenarioCss(css: string): void {
       if (add()) observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
 }
-/** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, or a key
- * pressed. */
+/** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, focus moved
+ * to a control (a slider, then moved with the arrow keys), or a key pressed. */
 export type Step =
   | string
   | Readonly<{ force: string }>
   | Readonly<{ fill: readonly [string, string] }>
+  | Readonly<{ focus: string }>
   | Readonly<{ press: string }>;
 export type MapScenario = Readonly<{
   name: string;
@@ -110,6 +113,8 @@ export type MapScenario = Readonly<{
   width?: number;
   clock?: string;
   storage?: Readonly<Record<string, string>>;
+  /** Only in these engines (Playwright's WebKit on Windows has no Web Audio, so sound never turns on there). */
+  engines?: readonly ('chromium' | 'webkit')[];
 }>;
 
 const WORLD = 'world=ro0&done=3&time=day&wx=sunny&noscroll';
@@ -233,6 +238,29 @@ const studioBtn = (action: string, v: string) =>
   `#pod-overlay [data-action="${action}"][data-v="${v}"]`;
 const av = (k: string, v: string) =>
   `#pod-overlay [data-action="av"][data-k="${k}"][data-v="${v}"]`;
+
+/** The sound and animation settings: the overlay, the header and side rail with their gears, the toast and the
+ * Design Lab cards (their sound row). */
+const AUDIO = [
+  '#pod-overlay',
+  '.a-top',
+  '.a-side',
+  '.pod-toast',
+  '.a-main .w-below .w-lab',
+  '.a-rail .w-lab',
+];
+const AUDIO_ON = ['#sound-btn', '#audio-on'];
+/** A settings scenario: the world on a spring day (the sheet says what plays, which follows the season). */
+const audio = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+  name: `audio-${name}`,
+  query: `world=ro0&done=3&noscroll&${query}`,
+  regions: AUDIO,
+  clock: SPRING,
+  ...extra,
+});
+const AUDIO_KEY = 'pod.audio-settings.v1',
+  OPTIN_KEY = 'pod.design-lab.audio-optin.v1',
+  MOTION_KEY = 'pod.book-dragon.motion';
 
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
@@ -753,6 +781,106 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#studio-open', av('hair', 'braids')],
     regions: STUDIO,
   },
+  // Slice 9: the sound and animation settings. Opened from the header's gear and the Design Lab's sound row; sound
+  // turned on (inside the click), muted, unmuted and off; the volumes from the keyboard, kept by the next drawing; the
+  // three animation modes (Rich also restores the full detail), whose change draws the page again when the sheet
+  // closes; what plays now (night snow, the camp); a returning learner's saved settings; Romanian and desktop.
+  audio('open', 'time=day&wx=sunny', { clicks: ['#sound-btn'] }),
+  audio('open-ro', 'time=day&wx=sunny&lang=ro', { clicks: ['#sound-btn'] }),
+  audio('on', 'time=day&wx=sunny', { clicks: AUDIO_ON, wait: 300 }),
+  audio('on-ro', 'time=dusk&wx=rain&lang=ro', { clicks: AUDIO_ON, wait: 300 }),
+  audio('mute', 'time=day&wx=sunny', { clicks: [...AUDIO_ON, '#audio-mute'], wait: 300 }),
+  audio('unmute', 'time=day&wx=sunny', {
+    clicks: [...AUDIO_ON, '#audio-mute', '#audio-mute'],
+    wait: 300,
+  }),
+  audio('off', 'time=day&wx=sunny', {
+    clicks: [...AUDIO_ON, '#audio-off'],
+    wait: 300,
+    engines: ['chromium'],
+  }),
+  audio('on-escape', 'time=day&wx=sunny', {
+    clicks: [...AUDIO_ON, { press: 'Escape' }],
+    wait: 300,
+  }),
+  audio('volume', 'time=day&wx=sunny', {
+    clicks: [
+      '#sound-btn',
+      { focus: '#vol-music' },
+      { press: 'ArrowLeft' },
+      { press: 'ArrowLeft' },
+      { focus: '#vol-effects' },
+      { press: 'End' },
+    ],
+  }),
+  audio('volume-kept', 'time=day&wx=sunny', {
+    clicks: [...AUDIO_ON, { focus: '#vol-ambience' }, { press: 'Home' }, '#audio-mute'],
+    wait: 300,
+  }),
+  audio('motion-calm', 'time=day&wx=sunny', { clicks: ['#sound-btn', '#mo-calm'] }),
+  audio('motion-rich-lite', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn', '#mo-rich'],
+    storage: { [DETAIL_KEY]: 'lite' },
+  }),
+  audio('motion-auto-saved', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn', '#mo-auto'],
+    storage: { [MOTION_KEY]: 'calm' },
+  }),
+  audio('motion-close', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn', '#mo-calm', { press: 'Escape' }],
+    regions: [...AUDIO, ...MAP_CARD],
+  }),
+  audio('lab', 'time=day&wx=sunny', { clicks: ['#audio-lab-m'] }),
+  audio('lab-escape', 'time=day&wx=sunny', {
+    clicks: ['#audio-lab-m', '#audio-on', { press: 'Escape' }],
+    wait: 300,
+  }),
+  audio('lab-1280', 'time=night&wx=sunny', {
+    width: 1280,
+    clicks: ['#audio-lab', ...AUDIO_ON.slice(1)],
+    wait: 300,
+  }),
+  audio('side-1280', 'time=day&wx=fog', {
+    width: 1280,
+    clicks: ['#sound-btn-d', '#audio-on'],
+    wait: 300,
+  }),
+  audio('returning', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn'],
+    storage: {
+      [OPTIN_KEY]: '1',
+      [AUDIO_KEY]: JSON.stringify({ version: 1, muted: true, volumes: { music: 0.2, voice: 0 } }),
+    },
+    wait: 300,
+  }),
+  audio('returning-twice', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn', '#sound-btn'],
+    storage: { [OPTIN_KEY]: '1' },
+    wait: 300,
+    engines: ['chromium'],
+  }),
+  audio('returning-lab', 'time=day&wx=sunny', {
+    clicks: ['#audio-lab-m'],
+    storage: { [OPTIN_KEY]: '1' },
+    wait: 300,
+  }),
+  audio('saved-volumes', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn'],
+    storage: {
+      [AUDIO_KEY]: JSON.stringify({
+        version: 1,
+        muted: false,
+        volumes: { music: 0.1, effects: 2 },
+      }),
+    },
+  }),
+  audio('now-night-snow', 'time=night&wx=snow&season=winter', { clicks: AUDIO_ON, wait: 300 }),
+  audio('now-camp', 'time=dusk&wx=wind&season=autumn', {
+    clicks: [tab('opps'), ...AUDIO_ON],
+    regions: SHELL,
+    wait: 300,
+  }),
+  audio('calm-360', 'time=day&wx=sunny&calm', { width: 360, clicks: AUDIO_ON, wait: 300 }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,
     clicks: [tab('practice'), tab('learn')],

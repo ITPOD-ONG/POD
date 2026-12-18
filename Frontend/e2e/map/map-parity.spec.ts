@@ -21,6 +21,10 @@ test.use({ timezoneId: MAP_TIMEZONE });
 
 for (const scenario of MAP_SCENARIOS) {
   test(`matches the prototype: ${scenario.name}`, async ({ page, browserName }) => {
+    test.skip(
+      !!scenario.engines && !scenario.engines.some((e) => e === browserName),
+      'not run in this engine',
+    );
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     if (scenario.width) await page.setViewportSize({ width: scenario.width, height: 844 });

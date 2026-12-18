@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
 import { MAP_LESSONS } from '../../core/domain/map/testing/map-lessons';
+import { installFakeAudio, removeFakeAudio } from './audio/testing';
 import { MapPageComponent } from './map-page.component';
 import { MAP_STYLESHEET_HREF } from './services/map-document.service';
 import { mapVisit } from './services/testing';
@@ -205,6 +206,85 @@ describe('MapPageComponent', () => {
     await click('.a-bottom [data-v="practice"]');
     await click('[data-action="concept"]');
     expect(text(element, '.pod-toast')).toBe('Koncepció – nem része ennek a kísérletnek.');
+  });
+
+  describe('the sound and animation settings', () => {
+    afterEach(() => {
+      removeFakeAudio(window);
+    });
+    const escape = async (element: HTMLElement, stable: () => Promise<HTMLElement>) => {
+      element.ownerDocument.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+      await stable();
+    };
+
+    it('open from the gear, turn sound on inside the click, and close back to the gear', async () => {
+      installFakeAudio(window);
+      const { element, click, stable } = await render({ world: 'ro0', time: 'day', wx: 'sunny' });
+      const focused = () => element.ownerDocument.activeElement;
+      const gear = () => element.querySelector('#sound-btn');
+      const gearState = () =>
+        ['is-on', 'is-muted', 'is-off'].find((c) => gear()?.classList.contains(c));
+      const labIcon = () => element.querySelector('#audio-lab-m svg')?.getAttribute('class');
+      expect(gearState()).toBe('is-off');
+      expect(labIcon()).toContain('gi-soundOff');
+      await click('#sound-btn');
+      expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('audio');
+      expect(focused()?.id).toBe('audio-title');
+      expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: ki');
+      await click('#audio-on');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await stable();
+      expect(gearState()).toBe('is-on');
+      expect(gear()?.getAttribute('aria-label')).toBe('Hang és animációk · hang bekapcsolva');
+      expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: be');
+      expect(text(element, '#pod-overlay .w-audio-now span')).toContain('Most szól:');
+      expect(focused()?.id).toBe('audio-mute');
+      expect(labIcon()).toContain('gi-sound ');
+      await click('#audio-mute');
+      expect(gearState()).toBe('is-muted');
+      expect(focused()?.id).toBe('audio-mute');
+      await escape(element, stable);
+      expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+      expect(focused()?.id).toBe('sound-btn');
+      // and from the Design Lab's sound row, back to it
+      await click('#audio-lab-m');
+      expect(focused()?.id).toBe('audio-title');
+      await click('#audio-off');
+      expect(gearState()).toBe('is-off');
+      expect(focused()?.id).toBe('audio-on');
+      await click('#pod-overlay .icon-btn');
+      expect(focused()?.id).toBe('audio-lab-m');
+    });
+
+    it('change the animations, saved, and draw the page again when they close', async () => {
+      const { element, click, stable } = await render({ world: 'ro0', time: 'day', wx: 'sunny' });
+      await click('#sound-btn');
+      await click('#mo-calm');
+      expect(element.ownerDocument.activeElement?.id).toBe('mo-calm');
+      expect(element.querySelector('#mo-calm')?.getAttribute('aria-pressed')).toBe('true');
+      expect(text(element, '.w-motion-now')).toBe('Most: nyugodt mód, a térkép áll.');
+      expect(text(element, '.pod-toast')).toBe('Animációk: Nyugodt');
+      expect(localStorage.getItem('pod.book-dragon.motion')).toBe('calm');
+      expect(element.ownerDocument.body.classList.contains('is-calm')).toBe(true);
+      await escape(element, stable);
+      expect(element.ownerDocument.activeElement?.id).toBe('sound-btn');
+    });
+
+    it("let a returning learner's first press on the gear's icon only resume the sound", async () => {
+      installFakeAudio(window);
+      localStorage.setItem('pod.design-lab.audio-optin.v1', '1');
+      const { element, stable, click } = await render({ world: 'ro0' });
+      const icon = element.querySelector('#sound-btn svg');
+      icon?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await stable();
+      expect(element.querySelector('#sound-btn')?.classList.contains('is-on')).toBe(true);
+      expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+      await click('#sound-btn');
+      expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('audio');
+      expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: be');
+    });
   });
 
   it('opens the avatar studio from the greeting and the Profile tab, and closes it back to its button', async () => {

@@ -24,6 +24,7 @@ const only = process.argv[4] ? new RegExp(process.argv[4]) : null;
 let n = 0;
 for (const sc of MAP_SCENARIOS) {
   if (only && !only.test(sc.name)) continue;
+  if (sc.engines && !sc.engines.includes(engine)) continue;
   n++;
   const page =
     engine === 'webkit'

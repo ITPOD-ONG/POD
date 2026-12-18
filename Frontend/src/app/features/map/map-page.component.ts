@@ -30,6 +30,10 @@ import {
   StudioOverlayComponent,
   type StudioAction,
 } from './components/studio-overlay/studio-overlay.component';
+import {
+  AudioOverlayComponent,
+  type AudioAction,
+} from './components/audio-overlay/audio-overlay.component';
 import { OppsTabComponent } from './components/opps-tab/opps-tab.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
@@ -46,6 +50,9 @@ import { MapPlatesService } from './services/map-plates.service';
 import { MapWalkService } from './services/map-walk.service';
 import { question } from '../../core/domain/map/lesson-session';
 import { MapMotionService } from './services/map-motion.service';
+import { MapAudioService } from './services/map-audio.service';
+import { N, regionAt } from '../../core/domain/map/world-map';
+import { nth } from '../../core/domain/map/geometry';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
 import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
 
@@ -80,6 +87,7 @@ const CINE_AFTER_WALK_MS = 350,
   CINE_B_MS = 8600,
   CINE_END_MS = 10400,
   CINE_FOCUS_MS = 60,
+  CINE_TOWN_MS = 5400,
   EVO_AFTER_CINE_MS = 500;
 const EVO_AFTER_LESSON_MS = 450,
   EVO_WAITING_MS = 600,
@@ -94,6 +102,7 @@ const EVO_AFTER_LESSON_MS = 450,
 @Component({
   selector: 'pod-map-page',
   imports: [
+    AudioOverlayComponent,
     BrandLogoComponent,
     BridgeCardComponent,
     JourneyCardComponent,
@@ -125,6 +134,7 @@ const EVO_AFTER_LESSON_MS = 450,
     MapJumpService,
     MapPlatesService,
     MapWalkService,
+    MapAudioService,
   ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -140,6 +150,7 @@ export class MapPageComponent {
   #cineTok = 0;
   protected readonly motion = inject(MapMotionService);
   protected readonly scene = inject(MapSceneService);
+  protected readonly audio = inject(MapAudioService);
 
   protected readonly view = computed((): MapView => {
     if (!this.#document.stylesReady()) return 'loading';
@@ -154,6 +165,13 @@ export class MapPageComponent {
   /** Counts the drawings that opened a region, for the map's arrival animation. */
   readonly #arrivals = signal(0);
   protected readonly arrivals = this.#arrivals.asReadonly();
+  /** The sound state as of the page's last drawing: the Design Lab card's sound icon (the header's follows at once). */
+  protected readonly labSound = computed(() => {
+    this.motion.redraws();
+    return untracked(this.audio.state);
+  });
+  /** The sound settings, read by their sheet when it is drawn. */
+  protected readonly audioSheet = () => this.audio.sheet();
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -174,12 +192,27 @@ export class MapPageComponent {
         if (this.store.takeScroll()) this.#document.scrollToCurrent();
       });
     });
-    // Each drawing of the world announces what it opened since the one before (book.js afterRender()).
+    // Each drawing of the world announces what it opened since the one before, then its soundscape follows the map
+    // and the planks laid, the regions opened and the bridge completed sound (book.js afterRender()).
     effect(() => {
       if (this.view() !== 'world') return;
-      const announce = this.scene.view().announce;
+      const v = this.scene.view();
       untracked(() => {
-        this.#announce(announce);
+        const major = this.#announce(v.announce),
+          tab = this.store.tab();
+        this.audio.updateScape({
+          phase: v.time,
+          season: v.season,
+          condition: v.condition,
+          region:
+            tab === 'opps' ? 'camp' : regionAt(nth(N, Math.min(v.current, N.length - 1))[1]).id,
+        });
+        v.freshPlanks.forEach((_, n) => {
+          this.audio.sfx('sfx.plank', { at: 0.15 + n * 0.14 });
+        });
+        if (v.announce.opened.length && !major)
+          this.audio.sfx('sfx.region.unlock', { at: 0.3 + v.freshPlanks.length * 0.14 });
+        if (v.announce.bridge && !major) this.audio.sfx('sfx.bridge.complete', { at: 0.2 });
       });
     });
   }
@@ -300,7 +333,9 @@ export class MapPageComponent {
     this.#jump.watch();
     if (closed.focus) this.#document.refocus(`#${closed.focus}`);
     if (closed.cine) {
-      // bridge-cinematic.js endCine() and afterClose(): focus on today's lesson, then a waiting evolution.
+      // bridge-cinematic.js endCine() and afterClose(): its sound stops and the ambience returns to the map; focus on
+      // today's lesson, then a waiting evolution.
+      this.audio.endCinematic(this.store.cinematic().end);
       this.#cineTok++;
       this.#later(CINE_FOCUS_MS, () => {
         this.#document.refocus('.cp-current');
@@ -365,6 +400,68 @@ export class MapPageComponent {
     this.#document.refocus(`#pod-overlay ${control}`);
   }
 
+  /**
+   * The settings gear opens the sound and animation settings. A returning learner's first click resumes the sound
+   * (MapAudioService); the prototype then redrew the gear's icon under the pointer, so a click on the icon (not on the
+   * button's edge) lost its target and opened nothing. Kept as it was.
+   */
+  protected openGear(focusId: string, e: MouseEvent): void {
+    if (this.audio.resumedBy(e) && e.target !== e.currentTarget) return;
+    this.openAudio(focusId);
+  }
+
+  /** The gear or the Design Lab's sound row opens the sound and animation settings; their title takes focus. */
+  protected openAudio(focusId: string): void {
+    this.store.openAudio(focusId);
+    this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /**
+   * The settings' actions (audio-settings.js audioon, audiooff, audiomute, voicetest, motionmode and the volume
+   * sliders): each change draws the page and the sheet again and keeps focus where the prototype put it.
+   */
+  protected audioAct(a: AudioAction): void {
+    const store = this.store,
+      audio = this.audio;
+    switch (a.action) {
+      case 'close':
+        this.#closeOverlay();
+        return;
+      case 'audioon':
+        // The engine starts inside this click (autoplay rule); the sheet is drawn once it runs.
+        audio.turnOn(() => {
+          if (store.overlay()?.overlay.type === 'audio') this.#audioRedraw('#audio-mute');
+        });
+        return;
+      case 'audiooff':
+        if (audio.turnOff()) this.#audioRedraw('#audio-on');
+        return;
+      case 'audiomute':
+        if (audio.toggleMute()) this.#audioRedraw('#audio-mute');
+        return;
+      case 'voicetest':
+        audio.voiceTest();
+        return;
+      case 'vol':
+        audio.setVolume(a.k, a.v);
+        return;
+      case 'motionmode':
+        this.motion.change(() => {
+          store.setMotionMode(a.v);
+        });
+        this.#document.refocus(`#pod-overlay #mo-${a.v}`);
+        return;
+    }
+  }
+
+  /** The page and the sound settings are drawn again (rerenderAudio()); `focus` is in the sheet. */
+  #audioRedraw(focus: string): void {
+    this.motion.change(() => {
+      this.store.redrawAudio();
+    });
+    this.#document.refocus(`#pod-overlay ${focus}`);
+  }
+
   protected pokePodi(): void {
     this.motion.change(() => {
       this.store.pokePodi();
@@ -376,7 +473,7 @@ export class MapPageComponent {
   protected labAct({ action, value }: LabAction): void {
     const store = this.store;
     if (action === 'evoplay') {
-      if (store.previewEvolution(value)) this.#document.refocus(OVERLAY_TITLE);
+      if (store.previewEvolution(value)) this.#evolutionOpened();
       return;
     }
     if (action === 'dmove') {
@@ -385,6 +482,10 @@ export class MapPageComponent {
     }
     if (action === 'cineplay') {
       this.#startCinematic();
+      return;
+    }
+    if (action === 'audio') {
+      this.openAudio(value);
       return;
     }
     this.motion.change(() => {
@@ -425,9 +526,9 @@ export class MapPageComponent {
 
   /**
    * Opened regions get a toast and the map settles in; the completed bridge says so. A real milestone (the bridge
-   * completed by learning, not by a preview) plays the bridge cinematic instead, which arrives with its slice.
+   * completed by learning, not by a preview) plays the bridge cinematic instead. Returns whether it was one.
    */
-  #announce(announce: MapSceneView['announce']): void {
+  #announce(announce: MapSceneView['announce']): boolean {
     // The preview flag lasts one drawing (book.js W.suppressCine, reset after every render).
     const store = this.store,
       quiet = store.takeQuietMilestone(),
@@ -452,6 +553,7 @@ export class MapPageComponent {
         },
         { injector: this.#injector },
       );
+    return major;
   }
 
   /**
@@ -482,8 +584,13 @@ export class MapPageComponent {
   #runCinematic(): void {
     const store = this.store,
       tok = ++this.#cineTok;
-    // (Its music, sounds and the ambience crossing into the town at 5.4 s, cineAudio(), arrive with slice 9.)
-    if (store.cinematic().end) return;
+    // Its sound (cineAudio()): music and effects in one group, and the ambience crosses into the town at 5.4 s.
+    const end = store.cinematic().end;
+    if (this.audio.cinematic(end) && !end)
+      this.#later(CINE_TOWN_MS, () => {
+        if (tok === this.#cineTok && store.cineOpen()) this.audio.cinematicRegion('town');
+      });
+    if (end) return;
     const el = () => this.#dom.querySelector<HTMLElement>('.w-cine');
     this.#later(CINE_B_MS, () => {
       if (tok !== this.#cineTok || !store.cineOpen()) return;
@@ -528,7 +635,14 @@ export class MapPageComponent {
   }
 
   #openEvolution(): void {
-    if (this.store.openEvolution()) this.#document.refocus(OVERLAY_TITLE);
+    if (this.store.openEvolution()) this.#evolutionOpened();
+  }
+
+  /** The evolution sheet opened (companion-growth.js openEvo()): a discovery, then a fanfare; its title takes focus. */
+  #evolutionOpened(): void {
+    this.audio.sfx('sfx.discovery');
+    this.audio.sfx('sfx.achievement', { at: this.store.reduced() ? 0 : 1.15 });
+    this.#document.refocus(OVERLAY_TITLE);
   }
 
   /** The Design Lab's "replay the last move" (companion-growth.js dmove): no redraw, the marker travels again. */

@@ -3,7 +3,7 @@ import type { Locale } from '../../../../core/domain/locale';
 import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { mapCopy } from '../../map.i18n';
-import type { SoundState } from '../../services/map-store.service';
+import type { SoundState } from '../../services/map-audio.service';
 
 const LABEL = { on: 'audioBtnOn', muted: 'audioBtnMuted', off: 'audioBtnOff' } as const;
 
@@ -19,7 +19,8 @@ export class SoundButtonComponent {
   readonly lang = input.required<Locale>();
   readonly state = input.required<SoundState>();
   readonly buttonId = input.required<string>();
-  readonly open = output();
+  /** The press, which the page reads (a returning learner's first press on the icon only resumes the sound). */
+  readonly open = output<MouseEvent>();
 
   protected readonly classes = computed(() => `w-soundbtn g-gear is-${this.state()}`);
   protected readonly label = computed(() => mapCopy[this.lang()][LABEL[this.state()]]);

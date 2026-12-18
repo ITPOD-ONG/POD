@@ -1,0 +1,153 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  untracked,
+} from '@angular/core';
+import type { Locale } from '../../../../core/domain/locale';
+import { gameCoreIcon } from '../../art/core-icons';
+import { gameIcon, hasGameIcon } from '../../art/game-icons';
+import { icon } from '../../art/icons';
+import { ArtDirective } from '../../directives/art.directive';
+import { translate, translateAny } from '../../map.i18n';
+import type { AudioSheet } from '../../services/map-audio.service';
+import type { OverlayState } from '../../services/map-store.service';
+
+export type AudioAction =
+  | Readonly<{ action: 'close' | 'audioon' | 'audiooff' | 'audiomute' | 'voicetest' }>
+  | Readonly<{ action: 'motionmode'; v: string }>
+  | Readonly<{ action: 'vol'; k: string; v: number }>;
+
+export type MotionMode = 'auto' | 'rich' | 'calm';
+const MODES: readonly MotionMode[] = ['auto', 'rich', 'calm'];
+
+/** A channel's row: its icon, name, description, volume and (the voice) the ducking test. */
+type VolumeRow = Readonly<{
+  c: string;
+  cls: string;
+  icon: string;
+  name: string;
+  desc: string;
+  v: string;
+  style: string;
+  test: boolean;
+}>;
+
+/**
+ * The sound and animation settings (features/audio-settings.js audioHTML() and motionSetting()): the animation
+ * choice (Automatic, Rich, Calm) and what it does now, turning sound on and off, muting everything, the four channel
+ * volumes with the ducking test, and what plays now. The prototype drew the sheet again after each change, so each
+ * drawing builds it afresh from the sound settings of that moment; a volume slider only updates its own readout.
+ */
+@Component({
+  selector: 'pod-audio-overlay',
+  imports: [ArtDirective],
+  templateUrl: './audio-overlay.component.html',
+  host: { style: 'display: contents', '(click)': 'onClick($event)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AudioOverlayComponent {
+  readonly lang = input.required<Locale>();
+  readonly state = input.required<OverlayState | null>();
+  /** The sound settings, read when the sheet is drawn. */
+  readonly sheet = input.required<() => AudioSheet>();
+  readonly motion = input.required<MotionMode>();
+  /** The device asks for less motion. */
+  readonly deviceReduce = input.required<boolean>();
+  readonly act = output<AudioAction>();
+
+  protected readonly t = (key: Parameters<typeof translate>[1], ...args: (string | number)[]) =>
+    translate(this.lang(), key, ...args);
+  protected readonly icons = {
+    x: gameCoreIcon('x'),
+    speaker: icon('speaker'),
+    speakerOff: icon('speakerOff'),
+    note: icon('note'),
+    wind: icon('wind'),
+    sparkle: icon('sparkle'),
+  };
+
+  /** The sheet's drawing, as a one-item list keyed by its count: each drawing builds it afresh. */
+  protected readonly draws = computed(() => {
+    const st = this.state();
+    return st?.overlay.type === 'audio' ? [{ draw: st.draw, enter: st.enter }] : [];
+  });
+
+  /** The sound settings as of the sheet's last drawing. */
+  readonly #sound = computed(() => {
+    this.state();
+    return untracked(this.sheet)();
+  });
+
+  protected readonly view = computed(() => {
+    const s = this.#sound(),
+      lang = this.lang(),
+      t = (key: string, ...args: (string | number)[]) => translateAny(lang, key, ...args);
+    const on = s.on,
+      muted = s.settings.muted,
+      sounding = on && !muted;
+    const m = this.motion(),
+      now =
+        m === 'calm'
+          ? 'motionNowCalm'
+          : m === 'auto' && this.deviceReduce()
+            ? 'motionNowDev'
+            : 'motionNowRun';
+    const vols = s.channels.map((c): VolumeRow => {
+      const v = String(Math.round((s.settings.volumes[c] || 0) * 100)),
+        gi = hasGameIcon(c) ? gameIcon(c, 'g-vol-ic') : '';
+      return {
+        c,
+        cls: `w-vol${gi ? ' g-has-ic' : ''}`,
+        icon: gi,
+        name: t(`ch_${c}`),
+        desc: t(`chd_${c}`),
+        v,
+        style: `--v:${v}%`,
+        test: c === 'voice',
+      };
+    });
+    const sc = s.scape;
+    return {
+      badge: sounding ? this.icons.speaker : this.icons.speakerOff,
+      kicker: t(on ? (muted ? 'audioMutedLbl' : 'audioOn') : 'audioOff'),
+      on,
+      muted: String(muted),
+      sounding,
+      vols,
+      playing:
+        on && sc
+          ? t(
+              'audioNow',
+              t('sc_profile', t(`pr_${sc.profile}`), s.sounds.map((k) => t(`snd_${k}`)).join(', ')),
+            )
+          : null,
+      modes: MODES.map((v) => ({
+        v,
+        id: `mo-${v}`,
+        pressed: String(m === v),
+        label: t(`mo_${v}`),
+      })),
+      motionNow: t(now),
+    };
+  });
+
+  /** A press on the backdrop closes the sheet (Escape does the same from the keyboard). */
+  protected onClick(e: MouseEvent): void {
+    if (e.target instanceof Element && e.target.classList.contains('pod-backdrop'))
+      this.act.emit({ action: 'close' });
+  }
+
+  /** A volume slider moved: its readout follows at once, the volume goes to the page (nothing is drawn again). */
+  protected onVolume(event: Event, c: string): void {
+    const el = event.target as HTMLInputElement,
+      v = Number(el.value);
+    this.act.emit({ action: 'vol', k: c, v: v / 100 });
+    el.setAttribute('aria-valuetext', `${String(v)}%`);
+    el.style.setProperty('--v', `${String(v)}%`);
+    const o = el.parentNode?.querySelector('output');
+    if (o) o.textContent = `${String(v)}%`;
+  }
+}

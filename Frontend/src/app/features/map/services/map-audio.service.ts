@@ -1,0 +1,262 @@
+import { DOCUMENT } from '@angular/common';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import {
+  audibleSounds,
+  soundscape,
+  type AudioChannel,
+  type AudioSettings,
+  type Soundscape,
+} from '../../../core/domain/map/audio';
+import type { Condition, Phase, Season } from '../../../core/domain/map/weather';
+import type { RegionId } from '../../../core/domain/map/world-map';
+import { createAudioEngine, type AudioEngine, type PlayOptions } from '../audio/audio-engine';
+import { MapStore } from './map-store.service';
+
+/** Sound state of the header gear: 'off' until the learner turns sound on. */
+export type SoundState = 'on' | 'muted' | 'off';
+
+/** The map's situation the soundscape follows: time of day, season, weather and region. */
+export type AudioSituation = Readonly<{
+  phase: Phase;
+  season: Season;
+  condition: Condition;
+  region: RegionId;
+}>;
+
+/** What the sound settings sheet shows, read when it is drawn. */
+export type AudioSheet = Readonly<{
+  on: boolean;
+  settings: AudioSettings;
+  channels: readonly AudioChannel[];
+  /** The outdoor soundscape playing, or null before there is one. */
+  scape: Soundscape | null;
+  /** The sounds it plays, by key (beds, then events). */
+  sounds: readonly string[];
+}>;
+
+/** Actions whose press makes no tap sound of its own (features/audio-settings.js NO_TAP). */
+const NO_TAP = new Set([
+  'spot',
+  'react',
+  'audioon',
+  'audiooff',
+  'audiomute',
+  'voicetest',
+  'cineplay',
+]);
+
+/*
+ * The map's sound (features/audio-settings.js and book.js's audio adapter): the engine of the page, the state the
+ * settings gear shows, the sound effects, and the soundscape, which follows the map (the region of today's lesson, or
+ * the cinematic's, the weather, the season and the time of day). Sound starts only when the learner turns it on, inside
+ * the click as browsers require; a learner who turned it on before hears it again from their first click or tap.
+ * Button taps and the lesson's answer, reward and medal sounds come from reading the lesson state just before and after
+ * each click or Enter in the answer field, as in the prototype. Provided by the map page; the engine stops with it.
+ */
+@Injectable()
+export class MapAudioService {
+  readonly #document = inject(DOCUMENT);
+  readonly #store = inject(MapStore);
+  readonly #engine: AudioEngine | null;
+  /** Counts the engine's changes (settings, on and off), which it reports to its subscribers. */
+  readonly #rev = signal(0);
+  /** The cinematic's region while it plays (the scene crosses into the town), else null (W.cineRegion). */
+  #cineRegion: RegionId | null = null;
+  /** The map's situation as last reported, which updateScape() turns into sound. */
+  #situation: AudioSituation | null = null;
+  /** The click or key press that resumed a returning learner's sound. */
+  #resumedBy: Event | null = null;
+
+  /** On, muted, or off. */
+  readonly state = computed((): SoundState => {
+    this.#rev();
+    const e = this.#engine;
+    return !e?.active ? 'off' : e.getSettings().muted ? 'muted' : 'on';
+  });
+
+  constructor() {
+    const win = this.#document.defaultView;
+    this.#engine = win ? createAudioEngine(win) : null;
+    const engine = this.#engine;
+    if (!engine) return;
+    engine.subscribe(() => {
+      this.#rev.update((n) => n + 1);
+    });
+    const doc = this.#document;
+    const onClick = (e: Event): void => {
+      this.#observe(e);
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Enter' && (e.target as Element | null)?.id === 'type-in') this.#observe(e);
+    };
+    doc.addEventListener('click', onClick, true);
+    doc.addEventListener('keydown', onKey, true);
+    inject(DestroyRef).onDestroy(() => {
+      doc.removeEventListener('click', onClick, true);
+      doc.removeEventListener('keydown', onKey, true);
+      engine.dispose();
+    });
+  }
+
+  /** Whether this click or key press resumed a returning learner's sound (it was turned on in an earlier visit). */
+  resumedBy(e: Event): boolean {
+    return this.#resumedBy === e;
+  }
+
+  /** Plays a sound effect when sound is on (book.js sfx()). */
+  sfx(id: string, options?: PlayOptions): void {
+    const e = this.#engine;
+    if (e?.active) e.play('effects', id, options);
+  }
+
+  /** The cinematic's sounds (bridge-cinematic.js cineAudio()): one group, cut at once when it ends. */
+  cinematic(end: boolean): boolean {
+    const e = this.#engine;
+    if (!e?.active) return false;
+    e.cineStart();
+    const C = { cine: true },
+      at = (s: number): PlayOptions => ({ at: s, ...C });
+    if (end) {
+      // reduced motion: final frame, one chord
+      e.play('effects', 'cine.reveal', C);
+      return true;
+    }
+    e.play('music', 'cine.swell', C); // musical build-up under the bridgehead shot
+    e.play('effects', 'sfx.plank', at(0.35));
+    e.play('effects', 'sfx.plank', at(0.62)); // keystone drops, planks ripple
+    for (let s = 2.3; s < 5.3; s += 0.46) e.play('effects', 'sfx.step', { wood: true, ...at(s) }); // the crossing
+    e.play('effects', 'cine.air', at(5.0)); // fog flats part
+    e.play('effects', 'cine.reveal', at(5.6));
+    e.play('effects', 'sfx.achievement', at(8.7));
+    return true;
+  }
+
+  /** The cinematic ended: its sound stops, recorded as finished or skipped, and the ambience returns to the map. */
+  endCinematic(finished: boolean): void {
+    this.#engine?.cineStop(finished ? 'finished' : 'skipped');
+    this.#cineRegion = null;
+    this.#applyScape();
+  }
+
+  /** The cinematic crossed into the town: so does the ambience. */
+  cinematicRegion(region: RegionId): void {
+    this.#cineRegion = region;
+    this.#applyScape();
+  }
+
+  /**
+   * The map's situation after a drawing of the world (book.js afterRender() updateScape()): its time of day, season,
+   * weather and the region of today's lesson (the camp on the Opportunities tab).
+   */
+  updateScape(situation: AudioSituation): void {
+    this.#situation = situation;
+    this.#applyScape();
+  }
+
+  /** What the settings sheet shows now. */
+  sheet(): AudioSheet {
+    const e = this.#engine,
+      sc = e?.scape ?? null;
+    return {
+      on: !!e?.active,
+      settings: e
+        ? e.getSettings()
+        : { muted: false, volumes: { music: 0, ambience: 0, effects: 0, voice: 0 } },
+      channels: e ? e.CHANNELS : [],
+      scape: sc,
+      sounds: sc ? audibleSounds(sc) : [],
+    };
+  }
+
+  /**
+   * "Turn sound on" (audioon): the engine starts inside this click; once it runs, `then` runs (the sheet is drawn
+   * again). The soundscape is set at once and again then.
+   */
+  turnOn(then: () => void): void {
+    const e = this.#engine;
+    if (!e) return;
+    void e.activate().then(() => {
+      this.#applyScape();
+      then();
+    });
+    this.#applyScape();
+  }
+
+  turnOff(): boolean {
+    const e = this.#engine;
+    if (!e) return false;
+    e.deactivate();
+    return true;
+  }
+
+  toggleMute(): boolean {
+    const e = this.#engine;
+    if (!e) return false;
+    e.setMuted(!e.getSettings().muted);
+    return true;
+  }
+
+  setVolume(channel: string, volume: number): void {
+    this.#engine?.setVolume(channel, volume);
+  }
+
+  /** The Design Lab's ducking test on the voice channel (a non-speech tone). */
+  voiceTest(): void {
+    this.#engine?.voiceTest();
+  }
+
+  #applyScape(): void {
+    const e = this.#engine,
+      s = this.#situation;
+    if (!e || !s) return;
+    e.setScape(soundscape({ ...s, region: this.#cineRegion ?? s.region }));
+  }
+
+  /** The lesson as the sounds read it: feedback, attempt, question and whether it is done. */
+  #lessonSnap(): Readonly<{ fb: string | null; att: number; i: number; done: boolean }> | null {
+    const L = this.#store.session();
+    return L ? { fb: L.fb, att: L.att, i: L.i, done: L.done } : null;
+  }
+
+  /**
+   * Interaction sounds (capture phase, so the state is read before the page's own handler runs): a returning learner's
+   * sound resumes on the first gesture; then the lesson's reward or answer sound, else a tap for a pressed control.
+   */
+  #observe(e: Event): void {
+    const engine = this.#engine;
+    if (!engine) return;
+    if (engine.optedIn && !engine.active && !this.#document.hidden) {
+      // a returning learner
+      this.#resumedBy = e;
+      void engine.activate();
+    }
+    if (!engine.active) return;
+    const before = this.#lessonSnap(),
+      el = e.target instanceof Element ? e.target.closest('button, a, [role="switch"]') : null,
+      action = el?.getAttribute('data-action') ?? '';
+    setTimeout(() => {
+      const after = this.#lessonSnap(),
+        L = this.#store.session();
+      if (after?.done && !before?.done) {
+        this.sfx('sfx.xp');
+        if (L?.result?.tier) this.sfx('sfx.achievement', { at: 0.35 });
+        return;
+      }
+      if (
+        after?.fb &&
+        (before?.fb !== after.fb || before.att !== after.att || before.i !== after.i)
+      ) {
+        this.sfx(
+          after.fb === 'retry'
+            ? 'sfx.answer.retry'
+            : after.fb === 'reveal'
+              ? 'sfx.answer.reveal'
+              : 'sfx.answer.correct',
+        );
+        return;
+      }
+      if (el && !(el as HTMLButtonElement).disabled && !NO_TAP.has(action) && e.type === 'click')
+        this.sfx('sfx.ui.tap');
+    }, 0);
+  }
+}

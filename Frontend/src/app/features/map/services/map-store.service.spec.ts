@@ -679,4 +679,67 @@ describe('MapStore', () => {
       expect(store.typeName('   ')).toBe('Bence');
     });
   });
+
+  describe('the sound and animation settings', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('open from the button pressed, are drawn again on a sound change, and close back to it', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.redrawAudio()).toBe(false);
+      store.openAudio('sound-btn');
+      expect(store.overlay()).toEqual({
+        overlay: { type: 'audio' },
+        enter: true,
+        cheer: false,
+        draw: 1,
+      });
+      expect(store.overlayKind()).toBe('audio');
+      expect(store.redrawAudio()).toBe(true);
+      expect(store.overlay()?.draw).toBe(2);
+      expect(store.overlay()?.enter).toBe(false);
+      // a sound change alone leaves the page as it is when the sheet closes
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.closeOverlay().focus).toBe('sound-btn');
+    });
+
+    it('choose Automatic, Rich or Calm, save the choice and say so', () => {
+      vi.useFakeTimers();
+      const { store } = visit({ world: 'ro0' });
+      store.openAudio('sound-btn');
+      expect(store.motionMode()).toBe('auto');
+      expect(store.setMotionMode('calm')).toBe(true);
+      expect([store.motionMode(), store.calm(), store.reduced()]).toEqual(['calm', true, true]);
+      expect(localStorage.getItem(MOTION_KEY)).toBe('calm');
+      expect(store.toast()?.text).toBe('Animációk: Nyugodt');
+      // the page is drawn again when the sheet closes
+      expect(store.overlayRedraws()).toBe(true);
+      store.setDeviceReduce(true);
+      expect(store.setMotionMode('auto')).toBe(true);
+      expect([store.motionMode(), store.reduced()]).toEqual(['auto', true]);
+      expect(localStorage.getItem(MOTION_KEY)).toBe('auto');
+      expect(store.setMotionMode('rich')).toBe(true);
+      expect([store.motionMode(), store.motionOn(), store.reduced()]).toEqual([
+        'rich',
+        true,
+        false,
+      ]);
+      expect(localStorage.getItem(MOTION_KEY)).toBe('on');
+      expect(store.setMotionMode('wild')).toBe(false);
+      store.closeOverlay();
+      expect(store.overlayRedraws()).toBe(false);
+    });
+
+    it('turn Rich animations on with the full map detail', () => {
+      localStorage.setItem(DETAIL_KEY, 'lite');
+      const { store } = visit({ world: 'ro0', lang: 'ro' });
+      expect(store.detail()).toBe('lite');
+      store.openAudio('audio-lab');
+      store.setMotionMode('rich');
+      expect(store.detail()).toBe('rich');
+      expect(localStorage.getItem(DETAIL_KEY)).toBe('rich');
+      expect(store.toast()?.text).toBe('Animații: Bogat');
+    });
+  });
 });

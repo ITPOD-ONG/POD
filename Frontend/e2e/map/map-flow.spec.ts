@@ -284,3 +284,54 @@ test('dresses the character in the studio from the keyboard and returns to its b
   await expect(page.locator('#studio-open')).toBeFocused();
   await expect(page.locator('.w-hello .a-kicker')).toContainText('Ana');
 });
+
+test('sets sound and animations from the keyboard, kept for the next visit, and returns to the gear', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll');
+  const gear = page.locator('#sound-btn');
+  await gear.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Hang és animációk' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#audio-title')).toBeFocused();
+  // Focus stays inside: from the last control, Tab wraps to the first.
+  await page.locator('#vol-voice').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#pod-overlay .icon-btn[data-action="close"]')).toBeFocused();
+  // Calm keeps focus on its button and says so.
+  await page.locator('#mo-calm').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#mo-calm')).toBeFocused();
+  await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pod-toast')).toHaveText('Animációk: Nyugodt');
+  await expect(page.locator('body')).toHaveClass(/is-calm/);
+  // A slider moves with the arrow keys; its readout follows.
+  await page.locator('#vol-music').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
+  await expect(page.locator('output[for="vol-music"]')).toHaveText('50%');
+  // Sound turns on inside the key press where the browser has Web Audio (Playwright's WebKit on Windows has none).
+  await page.locator('#audio-on').focus();
+  await page.keyboard.press('Enter');
+  if (browserName === 'chromium') {
+    await expect(page.locator('#audio-mute')).toBeFocused();
+    await expect(gear).toHaveClass(/is-on/);
+    await expect(page.locator('#pod-overlay .w-audio-now')).toContainText('Most szól:');
+  } else await expect(gear).toHaveClass(/is-off/);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(gear).toBeFocused();
+  // The next visit keeps the volume and the animations.
+  await page.reload();
+  if (browserName === 'chromium') {
+    // Sound was on: the first press on the gear's icon only resumes it, as in the prototype.
+    await page.locator('#sound-btn').click();
+    await expect(page.locator('#sound-btn')).toHaveClass(/is-on/);
+    await expect(sheet).toBeHidden();
+  }
+  await page.locator('#sound-btn').click();
+  await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
+});

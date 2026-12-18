@@ -16,7 +16,8 @@ import { ArtDirective } from '../../directives/art.directive';
 import { mapCopy, translate, translateAny, type MapCopyKey } from '../../map.i18n';
 import type { LifeReadout } from '../../scene/map-scene';
 import type { MapDetail } from '../../services/map-preferences';
-import type { Festive, MapTime, SoundState } from '../../services/map-store.service';
+import type { SoundState } from '../../services/map-audio.service';
+import type { Festive, MapTime } from '../../services/map-store.service';
 import { LabSegmentComponent, type LabSegment } from './lab-segment.component';
 
 /** A Design Lab control: the prototype's data-action and the chosen value. */
@@ -34,7 +35,8 @@ export type LabAction = Readonly<{
     | 'dstage'
     | 'evoplay'
     | 'dmove'
-    | 'cineplay';
+    | 'cineplay'
+    | 'audio';
   value: string;
 }>;
 
@@ -48,7 +50,7 @@ const STAGE_NAMES = ['ds_0', 'ds_1', 'ds_2', 'ds_3', 'ds_4', 'ds_5'] as const;
  * The Design Lab card (book.js labCard(), weatherControls() and lifePanel()), in the desktop rail and below the map on
  * mobile (`suffix` keeps their ids apart): the time of day, the weather, the readout of the villagers, the detail
  * level and the progress previews. The prototype's links to its former art styles are not ported (their pages are
- * gone); the sound row acts with its slice.
+ * gone). The sound row opens the sound and animation settings, its icon showing the sound state of the card's drawing.
  */
 @Component({
   selector: 'pod-lab-card',

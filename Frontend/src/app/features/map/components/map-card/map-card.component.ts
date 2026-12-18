@@ -31,6 +31,7 @@ import type { MapCamera } from '../../services/map-store.service';
 import { ArtDirective } from '../../directives/art.directive';
 import { MapIdleDirective } from '../../directives/map-idle.directive';
 import { NameplatesDirective } from '../../directives/nameplates.directive';
+import { MapAudioService } from '../../services/map-audio.service';
 import { MapWalkService } from '../../services/map-walk.service';
 import { MapNodesComponent } from '../map-nodes/map-nodes.component';
 import { mapCopy, translate } from '../../map.i18n';
@@ -132,6 +133,8 @@ export class MapCardComponent {
   private readonly mapRef = viewChild.required<ElementRef<HTMLElement>>('map');
   readonly #emotes = signal<readonly Emote[]>([]);
   readonly #regionIn = signal(false);
+  /** The page's sound (absent in a test of the card alone). */
+  readonly #audio = inject(MapAudioService, { optional: true });
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
   readonly #poked = new Map<Element, ReturnType<typeof setTimeout>>();
   #cheer: ReturnType<typeof setTimeout> | undefined;
@@ -331,8 +334,9 @@ export class MapCardComponent {
     }));
   });
 
-  /** A tapped reaction (book.js poke()): the drawn thing bounces, and a sign rises from it for a moment. */
+  /** A tapped reaction (book.js react, poke()): a chirp, the drawn thing bounces, and a sign rises from it a moment. */
   protected react(r: Reaction): void {
+    this.#audio?.sfx('sfx.react');
     const map = this.mapRef().nativeElement;
     if (!this.#poke(`r-${r.id}`)) return;
     const kind = EMOTE[r.id],
@@ -391,8 +395,9 @@ export class MapCardComponent {
   });
 
   /**
-   * A chest pressed (book.js spot()): an unfound chest first wobbles a moment (not in calm mode); then the landmark it
-   * belongs to bounces, Podi cheers and the treasure's sheet opens.
+   * A chest pressed (book.js spot()): a discovery sounds at the tap (a found chest only taps), an unfound chest first
+   * wobbles a moment (not in calm mode); then the landmark it belongs to bounces, Podi cheers and the treasure's sheet
+   * opens.
    */
   protected spot(id: string, el: HTMLElement): void {
     if (this.found().has(id) || this.still()) {
@@ -400,14 +405,20 @@ export class MapCardComponent {
       return;
     }
     if (el.classList.contains('is-anticipate')) return;
+    this.#spotSound(id);
     el.classList.add('is-anticipate');
     this.#later(ANTICIPATE_MS, () => {
       el.classList.remove('is-anticipate');
-      this.#spotNow(id, el);
+      this.#spotNow(id, el, true);
     });
   }
 
-  #spotNow(id: string, el: HTMLElement): void {
+  #spotSound(id: string): void {
+    this.#audio?.sfx(this.found().has(id) ? 'sfx.ui.tap' : 'sfx.discovery');
+  }
+
+  #spotNow(id: string, el: HTMLElement, heard = false): void {
+    if (!heard) this.#spotSound(id);
     if (!treasureById(id)) return;
     this.#poke(`b-${id}`);
     this.#podiNotice(this.mapRef().nativeElement);
