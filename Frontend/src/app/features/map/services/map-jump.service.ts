@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { MapStore } from './map-store.service';
 import { MapWalkService } from './map-walk.service';
 
 export type JumpDir = 'up' | 'down';
@@ -19,6 +20,7 @@ const SETTLE_MS = 450;
 export class MapJumpService {
   readonly #document = inject(DOCUMENT);
   readonly #walk = inject(MapWalkService);
+  readonly #store = inject(MapStore, { optional: true });
   readonly #cta = signal<JumpCta>({ on: false, dir: 'down' });
   #frame = 0;
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
@@ -72,7 +74,7 @@ export class MapJumpService {
       st = this.#cta();
     let on = false,
       dir = st.dir;
-    if (node) {
+    if (node && !this.#store?.travelPaused()) {
       const hud = doc.querySelector('.w-world .a-top'),
         dock = doc.querySelector('.w-world .a-bottom');
       const top = hud ? hud.getBoundingClientRect().bottom : 0,

@@ -559,6 +559,47 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 9000,
   }),
+  // Slice 7: the bridge cinematic. From the Design Lab with and without motion (the zoom onto the learner, the first
+  // shot, the end with Continue), skipped, at night in the snow in Romanian at 1280 px, and as the milestone of the
+  // level test: the walk, then the cinematic, then Podi's waiting evolution once it closes.
+  map('cine-lab-calm', 'done=3&time=day&wx=sunny&calm', {
+    clicks: ['#cine-play-m'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  map('cine-lab-skip', 'done=3&time=day&wx=sunny', {
+    clicks: ['#cine-play-m', '#pod-overlay .w-cine-skip'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 1000,
+  }),
+  map('cine-lab-shot-a', 'done=3&time=day&wx=sunny', {
+    clicks: ['#cine-play-m'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 3000,
+  }),
+  map('cine-lab-end', 'done=3&time=dusk&wx=rain&season=autumn', {
+    clicks: ['#cine-play-m'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 13000,
+  }),
+  map('cine-lab-continue', 'done=3&time=day&wx=sunny&calm', {
+    clicks: ['#cine-play-m', '#pod-overlay .w-cine-continue'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  map('cine-night-snow-ro-1280', 'stage=end&time=night&wx=snow&season=winter&lang=ro&calm', {
+    width: 1280,
+    clicks: ['#cine-play'],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  map('cine-milestone', 'done=6&time=day&wx=sunny', {
+    clicks: [...P1_GOLD, MAIN_BTN],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 8000,
+  }),
+  map('cine-milestone-evolve', 'done=6&time=day&wx=sunny&calm', {
+    clicks: [...P1_GOLD, MAIN_BTN, '#pod-overlay .w-cine-continue'],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 1500,
+  }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,
     clicks: [tab('practice'), tab('learn')],

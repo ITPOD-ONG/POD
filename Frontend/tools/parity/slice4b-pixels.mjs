@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT_DIR = OUT + '/s4b-out';
 mkdirSync(OUT_DIR, { recursive: true });
+const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
 const CASES = [
   ['sheet-current', '.pod-sheet'],
   ['sheet-locked', '.pod-sheet'],
@@ -21,6 +22,8 @@ const CASES = [
   ['map-spot-open', '.pod-sheet'],
   ['map-spot-river', '.pod-sheet'],
   ['map-spot-town-1280', '.pod-sheet'],
+  ['map-cine-lab-calm', '.w-cine'],
+  ['map-cine-night-snow-ro-1280', '.w-cine'],
 ];
 const browser = await chromium.launch();
 async function shot(base, sc, sel) {
@@ -44,6 +47,7 @@ async function shot(base, sc, sel) {
 }
 const page = await browser.newPage();
 for (const [name, sel] of CASES) {
+  if (ONLY && !ONLY.test(name)) continue;
   const sc = MAP_SCENARIOS.find((s) => s.name === name);
   const a = await shot(REFERENCE, sc, sel),
     b = await shot('http://localhost:4301/map', sc, sel);

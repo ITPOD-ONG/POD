@@ -237,3 +237,17 @@ test('lets Podi grow after a lesson, then walks on in the new form', async ({ pa
     timeout: 8000,
   });
 });
+
+test('plays the bridge cinematic from the Design Lab and returns to today’s lesson', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&calm&noscroll');
+  await page.locator('#cine-play-m').click();
+  const cine = page.getByRole('dialog', { name: 'Város' });
+  await expect(cine).toBeVisible();
+  await expect(page.locator('#cine-title')).toBeFocused();
+  await expect(page.locator('.w-cine')).toHaveClass(/is-end/);
+  await page.keyboard.press('Escape');
+  await expect(cine).toBeHidden();
+  await expect(page.locator('#node-l4')).toBeFocused();
+});

@@ -76,6 +76,8 @@ export class LessonOverlayComponent {
   readonly avatar = input<AvatarConfig>(clean({}));
   /** Podi's evolution on its sheet, and the checkpoints cleared. */
   readonly evolution = input<Evolution | null>(null);
+  /** The bridge cinematic's markup while it is open. */
+  readonly cinematic = input<string | null>(null);
   readonly cleared = input(0);
   readonly act = output<OverlayAction>();
   readonly typed = output<string>();
@@ -379,11 +381,24 @@ export class LessonOverlayComponent {
     inp.setSelectionRange(s + 1, s + 1);
   }
 
-  /** A press on the backdrop around a sheet closes it (Escape does the same from the keyboard). */
+  /**
+   * A press on the backdrop around a sheet closes it (Escape does the same from the keyboard); so do the cinematic's
+   * Continue and Skip, which are part of its drawn markup.
+   */
   protected onClick(e: MouseEvent): void {
-    if (e.target instanceof Element && e.target.classList.contains('pod-backdrop'))
+    if (!(e.target instanceof Element)) return;
+    if (e.target.classList.contains('pod-backdrop')) {
       this.act.emit({ action: 'close' });
+      return;
+    }
+    const b = e.target.closest('.w-cine [data-action]');
+    const action = b?.getAttribute('data-action');
+    if (action === 'close' || action === 'cineskip') this.act.emit({ action: 'close' });
   }
+
+  protected readonly cine = computed(() =>
+    this.state()?.overlay.type === 'cine' ? this.cinematic() : null,
+  );
 
   /** The overlay's keys (core.js onKey()): Escape, Tab kept inside, Enter in the field, 1–3 for the options. */
   protected onKey(e: KeyboardEvent): void {

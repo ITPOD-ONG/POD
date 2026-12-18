@@ -213,6 +213,21 @@ export class MapCardComponent {
         });
       },
     });
+    // After the cinematic the camera returns from its zoom (bridge-cinematic.js endCine()).
+    let zoomed = false;
+    effect(() => {
+      const zoom = !!this.camera()?.zoom,
+        was = zoomed;
+      zoomed = zoom;
+      if (!was || zoom) return;
+      untracked(() => {
+        const map = this.mapRef().nativeElement;
+        map.classList.add('is-returning');
+        this.#later(RETURN_MS, () => {
+          map.classList.remove('is-returning');
+        });
+      });
+    });
     // A drawing that opened a region settles in; the next redraw ends it, as the prototype's re-render did.
     let seen = this.arrivals(),
       drawn = this.redraws();

@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, untracked } from '@angular/core';
 import {
   bridgeCount,
   currentIndex,
@@ -16,6 +16,7 @@ import type { PodiContext } from '../../../core/domain/map/life';
 import { PLANKS } from '../../../core/domain/map/map-progress';
 import { REGIONS, type Region, type RegionId } from '../../../core/domain/map/world-map';
 import { createMapScene, type LifeReadout, type Reaction } from '../scene/map-scene';
+import { cinematicHTML } from '../scene/cinematic';
 import { sceneLife, type SceneWorld } from '../scene/scene-world';
 import { MapMotionService } from './map-motion.service';
 import { MapStore } from './map-store.service';
@@ -163,6 +164,31 @@ export class MapSceneService {
       burst: W.fresh.burst,
       current: now.cur,
     };
+  });
+
+  /**
+   * The bridge cinematic, in the world of the map's current picture (its weather, season, time, trees); null while
+   * it is not open. Its shot and end are read as they are now: the timeline changes them without drawing it again.
+   */
+  readonly cinematic = computed((): string | null => {
+    const store = this.#store;
+    if (!store.cineOpen()) return null;
+    const v = this.view(),
+      scene = this.#scene,
+      W = this.#world;
+    if (!scene || !W) return null;
+    return cinematicHTML({
+      cine: untracked(() => store.cinematic()),
+      wx: W.wx,
+      time: v.time,
+      gear: v.gear,
+      avatar: store.avatar(),
+      podiStage: store.podiStage(),
+      tier: store.progress().tier,
+      reduced: store.reduced(),
+      scene: scene.cineScene(W.wx),
+      t: (key, ...args) => store.t(key, ...args),
+    });
   });
 
   #worldFor(wx: SceneWorld['wx'], R: SceneWorld['R']): SceneWorld {

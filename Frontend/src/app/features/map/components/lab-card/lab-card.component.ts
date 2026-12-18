@@ -33,7 +33,8 @@ export type LabAction = Readonly<{
     | 'stage'
     | 'dstage'
     | 'evoplay'
-    | 'dmove';
+    | 'dmove'
+    | 'cineplay';
   value: string;
 }>;
 
@@ -47,7 +48,7 @@ const STAGE_NAMES = ['ds_0', 'ds_1', 'ds_2', 'ds_3', 'ds_4', 'ds_5'] as const;
  * The Design Lab card (book.js labCard(), weatherControls() and lifePanel()), in the desktop rail and below the map on
  * mobile (`suffix` keeps their ids apart): the time of day, the weather, the readout of the villagers, the detail
  * level and the progress previews. The prototype's links to its former art styles are not ported (their pages are
- * gone); the sound and cinematic rows act with their slices.
+ * gone); the sound row acts with its slice.
  */
 @Component({
   selector: 'pod-lab-card',

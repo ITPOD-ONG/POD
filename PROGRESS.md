@@ -79,7 +79,14 @@ Last updated: 2026-12-18
   - **Parity:** 90 scenarios (10 new: the Lab's forms at 390 and 1280 px, evolution replays open and closed, a lesson that makes Podi grow with and without motion and the walk after it, the flight after a lesson, "replay the move" flying and the victory lap) identical to the read-only export in Chromium and WebKit.
   - **Tests:** the store's growth flow (the walk held for the evolution, not when the lesson completes the bridge, replays and form jumps), the evolution sheet, and a browser test (the sheet after a lesson, focus, Escape, the new form, the walk).
   - **Deferred, as planned:** the bridge cinematic, after which the prototype opens a waiting evolution (slice 7); the evolution and flight sounds (slice 9).
-- **Next:** Phase 5b slice 7 (the bridge cinematic), after the owner reviews slices 4a to 6.
+- **Phase 5b, slice 7 (the bridge cinematic; awaiting review):** the major milestone of the journey.
+  - **Cinematic** (`scene/cinematic.ts`, verbatim from `bridge-cinematic.js`, drawn with the map's own scene kit, trees and weather): when a lesson completes the bridge (the level test), the walk ends, the map zooms onto the learner and the illustrated scene plays: the keystone plank, the crossing, the town revealed and its welcome, the celebration with the achievements (the bridge, the test's medal, the town opened). The second shot starts at 8.6 s and the end at 10.4 s, with Continue focused; Skip, Continue and Escape close it at any moment, and focus returns to today's lesson. Reduced motion shows the final frame at once. The timeline changes the scene without drawing it again, as the prototype did.
+  - **After it:** the camera returns from the zoom, and a waiting evolution of Podi opens 500 ms later (at once with reduced motion), as in the prototype. The jump button stays hidden while the cinematic plays or a walk waits for Podi's evolution.
+  - **Design Lab:** the cinematic row plays it.
+  - **Parity:** 98 scenarios (8 new: the Lab's cinematic calm and with motion, its first shot and its end, Skip and Continue, at night in the snow in Romanian at 1280 px, and the level test's milestone with the walk before it and the evolution after it) identical to the read-only export in Chromium and WebKit. Screenshots of the final frame at 390 px and of the night-snow scene at 1280 px are pixel-identical.
+  - **Tests:** the store's cinematic (only on the world, one overlay at a time, the final frame with reduced motion, the camera's return) and a browser test (the Lab's cinematic, focus, Escape, focus back on today's lesson).
+  - **Deferred, as planned:** the cinematic's music and sounds and the ambience crossing into the town (slice 9).
+- **Next:** Phase 5b slice 8 (the avatar studio), after the owner reviews slices 4a to 7.
 - The Next.js application and the prototype below are unchanged and remain the reference until parity is confirmed.
 
 ## Status

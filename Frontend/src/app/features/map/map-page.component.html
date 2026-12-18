@@ -38,5 +38,5 @@
     <p class="sr-only" role="status">{{ status().loading }}</p>
   }
 }
-<div id="pod-overlay" [hidden]="!store.overlay()" [attr.data-kind]="store.overlayKind()"><pod-lesson-overlay [lang]="store.lang()" [state]="store.overlay()" [session]="store.session()" [lessons]="store.lessons()" [progress]="store.overlayProgress()" [podiStage]="store.podiStage()" [podiLine]="store.overlayPodiLine()" [still]="store.reduced()" [avatar]="store.avatar()" [evolution]="store.evolution()" [cleared]="store.cleared()" (act)="overlayAct($event)" (typed)="store.typeAnswer($event)" /></div>
+<div id="pod-overlay" [hidden]="!store.overlay()" [attr.data-kind]="store.overlayKind()"><pod-lesson-overlay [lang]="store.lang()" [state]="store.overlay()" [session]="store.session()" [lessons]="store.lessons()" [progress]="store.overlayProgress()" [podiStage]="store.podiStage()" [podiLine]="store.overlayPodiLine()" [still]="store.reduced()" [avatar]="store.avatar()" [evolution]="store.evolution()" [cleared]="store.cleared()" [cinematic]="scene.cinematic()" (act)="overlayAct($event)" (typed)="store.typeAnswer($event)" /></div>
 <div class="pod-toast" role="status" [class.is-on]="toastOn()">{{ toastText() }}</div>

@@ -108,9 +108,15 @@ export type MapOverlay = Readonly<
   | { type: 'lesson' }
   | { type: 'spot'; id: string }
   | { type: 'evo' }
+  | { type: 'cine'; id: 'bridge' }
 >;
-/** The map's camera: leaning in towards a discovered chest (`peek`), and where it leans (CSS --zx, --zy). */
-export type MapCamera = Readonly<{ zx: string; zy: string; peek: boolean }>;
+/**
+ * The map's camera: leaning in towards a discovered chest (`peek`) or zooming onto the learner before a cinematic
+ * (`zoom`), and where (CSS --zx, --zy).
+ */
+export type MapCamera = Readonly<{ zx: string; zy: string; peek: boolean; zoom?: boolean }>;
+/** The bridge cinematic: its shot (a, then b) and whether it reached its end. */
+export type CineState = Readonly<{ id: 'bridge'; shot: 'a' | 'b'; end: boolean }>;
 /**
  * The overlay shown: `enter` while it has just appeared (its entrance motion plays once), `cheer` while Podi
  * encourages after a first miss. Both last until the overlay is drawn again, as in the prototype.
@@ -201,6 +207,9 @@ export class MapStore {
   #evoDue = false;
   /** Podi has just evolved: the marker shows it in the drawing after the sheet closes (W.justEvolved). */
   readonly #evolved = signal(false);
+  /** The bridge cinematic is open (W.cine); its shot and end change without drawing it again. */
+  readonly #cineOpen = signal(false);
+  #cine: CineState = { id: 'bridge', shot: 'b', end: true };
   /** The progress before the lesson just completed (whether it completed the bridge, the major milestone). */
   #completedBefore: MapProgress | null = null;
   /** The id of the element that opened the overlay, which gets focus back when it closes. */
@@ -238,6 +247,7 @@ export class MapStore {
   readonly evolved = this.#evolved.asReadonly();
   /** The evolution waiting to play, or the Design Lab's replay of one. */
   readonly evolution = computed(() => this.#growth().evo);
+  readonly cineOpen = this.#cineOpen.asReadonly();
   /** Closing the overlay redraws the page: after a reward screen, or a treasure's sheet (W.dirty). */
   readonly overlayRedraws = computed(() => {
     const type = this.#overlay()?.overlay.type;
@@ -382,10 +392,11 @@ export class MapStore {
    * Closes the overlay. After a reward screen the page shows the new progress and the marker walks from the lesson
    * just finished. Returns the element to focus and whether a lesson was completed.
    */
-  closeOverlay(): { focus: string | null; completed: boolean } {
+  closeOverlay(): { focus: string | null; completed: boolean; cine: boolean } {
     const completed = this.#session()?.done ?? false,
       spot = this.#overlay()?.overlay.type === 'spot',
-      evo = this.#evoOpen;
+      evo = this.#evoOpen,
+      cine = this.#cineOpen();
     this.#overlay.set(null);
     this.#session.set(null);
     this.#commitCompleted(true);
@@ -397,7 +408,49 @@ export class MapStore {
       this.#camera.update((c) => c && { ...c, peek: false });
     }
     if (evo) this.#finishEvolution();
-    return { focus: this.#lastFocus, completed };
+    if (cine) {
+      // bridge-cinematic.js endCine(): the camera returns from the zoom.
+      this.#cineOpen.set(false);
+      this.#camera.update((c) => c && { ...c, zoom: false });
+    }
+    return { focus: this.#lastFocus, completed, cine };
+  }
+
+  /**
+   * The bridge cinematic (bridge-cinematic.js startCine()'s go()): only on the world, with no other overlay open.
+   * With reduced motion it shows its final frame only. Returns whether it opened.
+   */
+  openCinematic(): boolean {
+    if (this.#overlay() || this.#screen() !== 'world') return false;
+    const red = this.reduced();
+    this.#cine = { id: 'bridge', shot: red ? 'b' : 'a', end: red };
+    this.#cineOpen.set(true);
+    this.#lastFocus = null;
+    this.#show({ type: 'cine', id: 'bridge' });
+    return true;
+  }
+
+  /** The cinematic's state now (read when it is drawn; its timeline changes it without a redraw). */
+  cinematic(): CineState {
+    return this.#cine;
+  }
+
+  /** The cinematic's timeline: the second shot, then the end. */
+  cineShot(shot: 'b'): void {
+    this.#cine = { ...this.#cine, shot };
+  }
+  cineEnd(): void {
+    this.#cine = { ...this.#cine, end: true };
+  }
+
+  /** The camera zooms onto the learner's marker (at its CSS left and top) before the cinematic. */
+  zoomTo(zx: string, zy: string): void {
+    this.#camera.set({ zx, zy, peek: false, zoom: true });
+  }
+
+  /** The jump button stays hidden while a walk waits for Podi's evolution or a cinematic plays (book.js ctaCheck()). */
+  travelPaused(): boolean {
+    return this.#pendingWalk !== null || this.#cineOpen();
   }
 
   /**

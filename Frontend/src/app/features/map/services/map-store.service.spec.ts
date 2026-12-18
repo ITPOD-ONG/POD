@@ -401,7 +401,7 @@ describe('MapStore', () => {
       expect(store.overlayProgress().xp).toBe(370);
       expect(store.progress().xp).toBe(340);
       expect(store.overlayPodiLine()).toBe('Szép munka. Következik: Tárgyak.');
-      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: true });
+      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: true, cine: false });
       expect(store.progress().xp).toBe(370);
       expect(store.currentLesson()?.key).toBe('l5');
       expect(store.markerFrom()).toBe(3);
@@ -416,7 +416,7 @@ describe('MapStore', () => {
       const { store } = visit({ world: 'ro0' });
       store.openSheet('l4', 'node-l4');
       store.startLesson('l4');
-      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: false });
+      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: false, cine: false });
       expect(store.session()).toBeNull();
       expect(store.progress().xp).toBe(340);
       expect(store.markerFrom()).toBeNull();
@@ -430,7 +430,7 @@ describe('MapStore', () => {
       expect(store.found().has('bakery')).toBe(false);
       expect(store.camera()).toEqual({ zx: '90.5%', zy: '87.6%', peek: true });
       expect(store.overlayRedraws()).toBe(true);
-      expect(store.closeOverlay()).toEqual({ focus: 'spot-bakery', completed: false });
+      expect(store.closeOverlay()).toEqual({ focus: 'spot-bakery', completed: false, cine: false });
       expect(store.found().has('bakery')).toBe(true);
       expect(store.opening()).toBe('bakery');
       expect(store.camera()?.peek).toBe(false);
@@ -539,6 +539,34 @@ describe('MapStore', () => {
       store.previewPodiStage('0');
       expect(store.podiStage()).toBe(0);
       expect(store.cleared()).toBe(0);
+    });
+  });
+  describe('the bridge cinematic', () => {
+    it('opens on the world only, without another overlay, and closes with the camera returning', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.zoomTo('37.5%', '69.1%');
+      expect(store.camera()).toEqual({ zx: '37.5%', zy: '69.1%', peek: false, zoom: true });
+      expect(store.openCinematic()).toBe(true);
+      expect(store.overlay()?.overlay).toEqual({ type: 'cine', id: 'bridge' });
+      expect(store.cinematic()).toEqual({ id: 'bridge', shot: 'a', end: false });
+      expect(store.travelPaused()).toBe(true);
+      expect(store.openCinematic()).toBe(false);
+      store.cineShot('b');
+      store.cineEnd();
+      expect(store.cinematic()).toEqual({ id: 'bridge', shot: 'b', end: true });
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.closeOverlay()).toEqual({ focus: null, completed: false, cine: true });
+      expect(store.camera()?.zoom).toBe(false);
+      expect(store.travelPaused()).toBe(false);
+    });
+
+    it('shows the final frame at once with reduced motion, and never on the world selection', () => {
+      const calm = visit({ world: 'ro0', calm: '' }).store;
+      calm.openCinematic();
+      expect(calm.cinematic()).toEqual({ id: 'bridge', shot: 'b', end: true });
+      TestBed.resetTestingModule();
+      const { store } = visit();
+      expect(store.openCinematic()).toBe(false);
     });
   });
 });

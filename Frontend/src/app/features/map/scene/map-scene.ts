@@ -10,6 +10,8 @@
  *
  * Decorative only: nothing here reads or writes lessons, XP, rewards or progression.
  */
+import { createCinematicScene } from './cinematic';
+import type { WeatherSnapshot } from '../../../core/domain/map/weather';
 import { sceneLife, type Move, type SceneDeps } from './scene-world';
 import {
   BAKERY,
@@ -2158,5 +2160,9 @@ export function createMapScene(deps: SceneDeps) {
     return { ...n, weather, night: L.ctx.phase === 'night', rows };
   }
 
-  return { mapArt, mapLayers, simulate, reactions, lifeReadout };
+  const CINE = createCinematicScene({ kit: KIT, poplar, tower, treeArt, flowerColours: FLOWER_C });
+  /** The bridge cinematic's planes, in the map's own world (same kit, trees and weather). */
+  const cineScene = (wx: WeatherSnapshot) => CINE.cineScene(wx, W.R);
+
+  return { mapArt, mapLayers, simulate, reactions, lifeReadout, cineScene };
 }

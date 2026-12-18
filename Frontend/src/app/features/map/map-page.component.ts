@@ -1,11 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
   inject,
+  Injector,
   signal,
   untracked,
   ViewEncapsulation,
@@ -64,6 +66,13 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
 
 /** The overlay's title, which takes focus when the overlay is drawn (core.js renderOverlay()). */
 const OVERLAY_TITLE = '#pod-overlay [tabindex="-1"]';
+const CINE_AFTER_WALK_MS = 350,
+  CINE_SCROLL_MS = 420,
+  CINE_ZOOM_MS = 900,
+  CINE_B_MS = 8600,
+  CINE_END_MS = 10400,
+  CINE_FOCUS_MS = 60,
+  EVO_AFTER_CINE_MS = 500;
 const EVO_AFTER_LESSON_MS = 450,
   EVO_WAITING_MS = 600,
   DMOVE_MS = 450;
@@ -118,6 +127,8 @@ export class MapPageComponent {
   readonly #walk = inject(MapWalkService);
   readonly #dom = inject(DOCUMENT);
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
+  readonly #injector = inject(Injector);
+  #cineTok = 0;
   protected readonly motion = inject(MapMotionService);
   protected readonly scene = inject(MapSceneService);
 
@@ -271,7 +282,7 @@ export class MapPageComponent {
    * and the marker walks on; focus goes back to the checkpoint that opened the sheet.
    */
   #closeOverlay(): void {
-    let closed = { focus: null as string | null, completed: false };
+    let closed = { focus: null as string | null, completed: false, cine: false };
     if (this.store.overlayRedraws())
       this.motion.change(() => {
         closed = this.store.closeOverlay();
@@ -279,6 +290,18 @@ export class MapPageComponent {
     else closed = this.store.closeOverlay();
     this.#jump.watch();
     if (closed.focus) this.#document.refocus(`#${closed.focus}`);
+    if (closed.cine) {
+      // bridge-cinematic.js endCine() and afterClose(): focus on today's lesson, then a waiting evolution.
+      this.#cineTok++;
+      this.#later(CINE_FOCUS_MS, () => {
+        this.#document.refocus('.cp-current');
+      });
+      const evo = this.store.evolution();
+      if (evo && !evo.preview)
+        this.#later(this.store.reduced() ? 0 : EVO_AFTER_CINE_MS, () => {
+          this.#openEvolution();
+        });
+    }
   }
 
   protected pokePodi(): void {
@@ -297,6 +320,10 @@ export class MapPageComponent {
     }
     if (action === 'dmove') {
       this.#replayMove();
+      return;
+    }
+    if (action === 'cineplay') {
+      this.#startCinematic();
       return;
     }
     this.motion.change(() => {
@@ -351,6 +378,74 @@ export class MapPageComponent {
     if (msgs.length) store.showToast(msgs.join(' · '));
     if (announce.opened.length && !major && !store.reduced()) this.#arrivals.update((n) => n + 1);
     this.#evolveLater(major);
+    // The major milestone plays its cinematic once the walk has ended (book.js afterRender()).
+    if (major && !store.overlay())
+      afterNextRender(
+        () => {
+          this.#later(
+            Math.max(0, this.#walk.endsAt - performance.now()) + CINE_AFTER_WALK_MS,
+            () => {
+              this.#startCinematic();
+            },
+          );
+        },
+        { injector: this.#injector },
+      );
+  }
+
+  /**
+   * The bridge cinematic (bridge-cinematic.js startCine()): the map zooms onto the learner, then the scene plays its
+   * shots and ends on its title; reduced motion shows the final frame at once.
+   */
+  #startCinematic(): void {
+    const store = this.store;
+    if (store.overlay() || store.screen() !== 'world') return;
+    const red = store.reduced(),
+      map = this.#dom.querySelector('.w-mapcard .map'),
+      mk = this.#dom.querySelector<HTMLElement>('.w-world .pod-marker');
+    const go = (): void => {
+      if (store.overlay() || !store.openCinematic()) return;
+      this.#document.refocus(OVERLAY_TITLE);
+      this.#runCinematic();
+    };
+    if (!red && map && mk) {
+      mk.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      this.#later(CINE_SCROLL_MS, () => {
+        store.zoomTo(mk.style.left, mk.style.top);
+        this.#later(CINE_ZOOM_MS, go);
+      });
+    } else go();
+  }
+
+  /** The cinematic's timeline (runCine()): the second shot at 8.6 s, the end with Continue focused at 10.4 s. */
+  #runCinematic(): void {
+    const store = this.store,
+      tok = ++this.#cineTok;
+    // (Its music, sounds and the ambience crossing into the town at 5.4 s, cineAudio(), arrive with slice 9.)
+    if (store.cinematic().end) return;
+    const el = () => this.#dom.querySelector<HTMLElement>('.w-cine');
+    this.#later(CINE_B_MS, () => {
+      if (tok !== this.#cineTok || !store.cineOpen()) return;
+      store.cineShot('b');
+      const e = el();
+      if (e) e.dataset['shot'] = 'b';
+    });
+    this.#later(CINE_END_MS, () => {
+      if (tok !== this.#cineTok || !store.cineOpen()) return;
+      store.cineEnd();
+      const e = el();
+      if (!e) return;
+      e.classList.add('is-end');
+      e.querySelector<HTMLElement>('.w-cine-continue')?.focus({ preventScroll: true });
+    });
+  }
+
+  #later(ms: number, run: () => void): void {
+    const timer = setTimeout(() => {
+      this.#timers.delete(timer);
+      run();
+    }, ms);
+    this.#timers.add(timer);
   }
 
   /**
