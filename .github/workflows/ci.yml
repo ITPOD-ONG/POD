@@ -1,0 +1,145 @@
+# Continuous integration for the Angular frontend (Frontend/) and the Express API (Backend/), D-037.
+# The former Next.js application and the prototype keep their own local checks until the cleanup removes them.
+# Nothing here deploys anything. The database is an empty, throwaway instance for each run; the content it holds is
+# the repository's own synthetic content, and no secret is needed.
+name: CI
+
+on:
+  push:
+    branches: [main, restructure]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A throwaway database for this run only (the config rejects known placeholder passwords).
+  CI_DB_PASSWORD: ci-throwaway-database-password
+  # Quieter installs: no audit or funding messages (npm ci already fails on a lockfile that does not match).
+  npm_config_audit: "false"
+  npm_config_fund: "false"
+
+jobs:
+  backend:
+    name: Backend (lint, typecheck, format, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Backend
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pod
+          POSTGRES_PASSWORD: ci-throwaway-database-password
+          POSTGRES_DB: pod_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U pod -d pod_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://pod:ci-throwaway-database-password@127.0.0.1:5433/pod_test
+      CORS_ORIGINS: http://localhost:4300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm run content:check
+      - run: npm run migrate
+      - run: npm run content:import
+      - run: npm test
+      - run: npm run build
+
+  frontend:
+    name: Frontend (lint, typecheck, format, unit tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: Browser tests (Chromium and WebKit)
+    needs: [backend, frontend]
+    # The map's parity references were captured on Windows (layout-dependent markup such as the nameplates is
+    # compared per engine), so the browser tests run on Windows. Its runner image has PostgreSQL installed but stopped.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://pod:ci-throwaway-database-password@127.0.0.1:5432/pod
+      CORS_ORIGINS: http://localhost:4300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            Backend/package-lock.json
+            Frontend/package-lock.json
+      - name: Start PostgreSQL and create the database
+        shell: pwsh
+        env:
+          PGPASSWORD: root
+        run: |
+          $service = Get-Service -Name 'postgresql*' | Select-Object -First 1
+          Set-Service -Name $service.Name -StartupType Manual
+          Start-Service -Name $service.Name
+          & "$env:PGBIN\psql.exe" -U postgres -c "CREATE ROLE pod LOGIN PASSWORD '$env:CI_DB_PASSWORD';"
+          & "$env:PGBIN\psql.exe" -U postgres -c "CREATE DATABASE pod OWNER pod;"
+      - name: Install the API and load the content
+        working-directory: Backend
+        run: |
+          npm ci
+          npm run migrate
+          npm run content:import
+      - name: Install the frontend and the test browsers
+        working-directory: Frontend
+        run: |
+          npm ci
+          npx playwright install chromium webkit
+      # One engine per run: each run starts its own API, whose rate limit (300 requests in 15 minutes per client)
+      # one run of both engines exceeds.
+      - name: Browser tests in Chromium
+        working-directory: Frontend
+        run: npx playwright test --project=mobile-chromium
+      - name: Browser tests in WebKit
+        working-directory: Frontend
+        run: npx playwright test --project=mobile-webkit
+      - name: Keep the report of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: Frontend/test-results
+          retention-days: 7

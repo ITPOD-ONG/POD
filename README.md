@@ -2,60 +2,46 @@
 
 POD (Program pentru Oportunități și Dezvoltare) is a proposed bilingual Romanian–Hungarian learning platform for the Hungarian-speaking community in Romania. It combines interactive lessons, practical language tracks, progress mechanics, and real-world opportunities.
 
-The repository is in Phase 2 and contains a working single-root Next.js application, deterministic domain modules, versioned browser persistence, a validated CSV content pipeline, and a temporary bilingual engineering interface. Beside the application, `prototype/` holds the playable design prototype of the learning map, consolidated there from the Design Lab in Phase 7.1. The prototype's copies of the owner-supplied logo files (`prototype/assets/brand/`) serve the prototype only; the application uses brand assets only after the approvals in `DESIGN_SYSTEM.md` are recorded.
+The repository is being restructured (D-037, `docs/adr/0003-angular-express-postgresql.md`): the product is rebuilt as an Angular frontend and an Express API with PostgreSQL, keeping the current behaviour, design and data. The learning map, the Design Lab prototype, is ported to Angular state by state and checked against it. Until the owner confirms parity, the former Next.js application and the prototype stay in the repository, unchanged and runnable, as the reference; the cleanup then removes them.
 
 ## Start here
 
-The repository holds two separate implementations of POD. They share no code.
-
 | | What it is | Where | Open it |
 | --- | --- | --- | --- |
-| **The application** | The Next.js product foundation (React, TypeScript) that becomes the sponsor demo. | `src/`, `public/`, `content/`, `tests/e2e/` | `pnpm.cmd dev`, then <http://localhost:3000/hu> |
-| **The prototype** | The playable design prototype of the learning map (Opus · Living Picture-Book Dragon): the map, chests, Podi's six growth stages, the bridge cinematic, the Mama Manu conversation and sound. Synthetic data, not production code. | `prototype/` | `pnpm.cmd run dev:prototype`, then <http://127.0.0.1:8080/>, or double-click `prototype/index.html` |
+| **The application** | Angular 22 frontend: the development lesson page (`/hu`, `/ro`) and the learning map (`/map`), ported from the prototype | `Frontend/` (see `Frontend/README.md`) | `npm start` in `Frontend/`, then <http://localhost:4200/map?world=ro0> |
+| **The API** | Express 5 and PostgreSQL 18: versioned, synthetic content | `Backend/` (see `Backend/README.md`) | `npm run db:up`, `npm run dev` in `Backend/` |
+| The former application (until the cleanup) | The Next.js foundation (React, TypeScript) | `src/`, `public/`, `tests/e2e/` | `pnpm.cmd dev`, then <http://localhost:3000/hu> |
+| The prototype (until the cleanup) | The playable design prototype of the learning map, the reference the map is compared with | `prototype/` | `pnpm.cmd run dev:prototype`, then <http://127.0.0.1:8080/> |
 
-The application rebuilds the prototype's approved behaviour as typed React components; it does not load prototype code.
-
-To start on a new computer, install Git, Node.js `26.14.0` (`.node-version`) and pnpm `12.26.0` (`packageManager` in `package.json`), and ask the owner for access to the private GitHub repository. Then, in PowerShell (on macOS or Linux, `pnpm` instead of `pnpm.cmd`):
-
-```powershell
-git clone <repository URL> POD                # once; the URL is on the repository's GitHub page (sign in when Git asks)
-cd POD                                        # every command below runs from the repository root
-pnpm.cmd install --frozen-lockfile            # once, from the lockfile
-pnpm.cmd exec playwright install chromium webkit  # once: the browsers that the browser tests use
-pnpm.cmd dev                                  # the application: http://localhost:3000/hu or /ro
-pnpm.cmd test                                 # the application: unit tests only (Vitest)
-pnpm.cmd check                                # the application: lint, typecheck, unit tests, production build
-pnpm.cmd run dev:prototype                    # the prototype: http://127.0.0.1:8080/ (this computer only; Ctrl+C stops it)
-pnpm.cmd run test:prototype:unit              # the prototype: unit tests only (a few seconds)
-pnpm.cmd run test:prototype                   # the prototype: unit tests and browser suites
-pnpm.cmd run export:prototype --out <folder>  # the prototype as a standalone static folder (a new folder outside the repository)
-```
-
-The application's browser tests run with `pnpm.cmd test:e2e`. To run one prototype suite or a few A/B scenarios, see `docs/prototype/TESTING.md`.
-
-Work on a short branch from an up-to-date `main`, never on `main` itself:
+To start on a new computer, install Git, Node.js `26.14.0` (`.node-version`) and Docker, and ask the owner for access to the private GitHub repository. Then, in PowerShell:
 
 ```powershell
-git switch main; git pull --ff-only
-git switch -c feat/<topic>                    # or fix/…, docs/…
-git add -- <the files you changed>            # explicit paths, never `git add .`
-git commit -m "feat: <what changed>"          # Conventional Commits
-git push -u origin feat/<topic>               # then open a pull request into main
+git clone <repository URL> POD     # once; the URL is on the repository's GitHub page
+cd POD/Backend
+npm ci                              # once
+Copy-Item .env.example .env         # once: set POD_DB_PASSWORD and the same password in DATABASE_URL
+npm run db:up                       # the local PostgreSQL container
+npm run migrate; npm run content:import
+npm run dev                         # the API on http://127.0.0.1:4000
+cd ../Frontend                      # in a second terminal
+npm ci                              # once
+npm start                           # http://localhost:4200
 ```
 
-The rules behind this are in `AGENTS.md` (collaboration and change discipline) and `docs/AI_WORKFLOW.md`.
+Each project's checks are `npm run check` (lint, typecheck, tests, build) plus `npm run format:check`; the frontend's browser tests are `npx playwright test` (see `Frontend/README.md`). CI (`.github/workflows/ci.yml`) runs all of them on every push to `main` and `restructure` and on every pull request; it deploys nothing.
+
+Work on a short branch from an up-to-date `main`, never on `main` itself; stage explicit paths (never `git add .`), use Conventional Commits, and open a pull request into `main`. The rules behind this are in `AGENTS.md` and `docs/AI_WORKFLOW.md`.
 
 Where things are:
 
 ```text
-src/                 the application: App Router routes, domain, storage, UI and the other internal modules
-public/              the application's static files
-content/templates/   content templates (CSV)
-tests/e2e/           the application's Playwright tests
-prototype/           the playable prototype: what its page loads, its type contracts and a README
-docs/                project documentation; docs/prototype/ holds the prototype's guides
-tests/prototype/     the prototype's unit tests, browser suites and A/B equivalence check
-tools/prototype/     the prototype's local server, standalone export and measurement tools
+Frontend/            the Angular application, its browser tests and (until the cleanup) the parity tools
+Backend/             the Express API, its SQL migrations, content import and tests
+content/             the synthetic content the API imports (CSV templates, the world structure, the map's lessons)
+docs/                project documentation; docs/adr/ holds the architecture decisions
+.github/workflows/   CI
+src/, public/, tests/e2e/                        the former Next.js application (until the cleanup)
+prototype/, tests/prototype/, tools/prototype/   the prototype, its tests and tools (until the cleanup)
 ```
 
 The older Design Lab variants, the design review screenshots and the one-off Phase 7 scripts are archived outside the repository. `docs/PROJECT_CONSOLIDATION_REPORT.md` maps every old path to its new place. The prototype's own entry point is `docs/prototype/START_HERE.md`.
@@ -65,6 +51,8 @@ The older Design Lab variants, the design review screenshots and the one-off Pha
 Deliver an approved, polished sponsor demonstration by **2027-03-31**, representing roughly 15% of the envisioned product. The proposed demo scope is documented in `docs/DEMO_SCOPE.md` and requires sponsor/product approval before implementation.
 
 Mobile is the primary product surface. Every future UI feature must pass mobile usability acceptance before its tablet and desktop variants can be accepted.
+
+> **The former Next.js foundation.** The sections from here to "Application development" describe the Next.js plan and setup (ADR-0001, superseded by D-037). They stay while that application stays in the repository as the reference, and are rewritten at the cleanup.
 
 ## Recommended implementation direction
 
@@ -269,6 +257,8 @@ The expected staged list must contain no `design/mockups/`, `design/assets/brand
 
 ## Documentation map
 
+- `Frontend/README.md` and `Backend/README.md` — the application and the API: how to run, check and lay them out, and what production hosting must do.
+- `.github/workflows/ci.yml` — CI for both projects (no deployment).
 - `AGENTS.md` — binding engineering and mobile-first rules.
 - `MASTER_PLAN.md` — milestones through the sponsor demo and beyond.
 - `PROGRESS.md` — current state and next actions.
@@ -282,7 +272,7 @@ The expected staged list must contain no `design/mockups/`, `design/assets/brand
 - `docs/AI_WORKFLOW.md` — Codex/Claude collaboration model.
 - `docs/RISK_REGISTER.md` — risks, mitigations, owners, and triggers.
 - `docs/BRIEF_DELTA.md` — the Phase 0.1 reconciliation and review-finding traceability.
-- `docs/adr/` — accepted architecture decisions for the single app and demo persistence.
+- `docs/adr/` — architecture decisions; ADR-0003 is the Angular, Express and PostgreSQL restructure.
 - `prototype/README.md` and `docs/prototype/START_HERE.md` — the playable prototype: how to open, test and export it; the other guides in `docs/prototype/` cover its architecture, code map, editing recipes, engines, testing and backend boundary, and `docs/prototype/history/` keeps the Phase 7 records.
 - `docs/PROJECT_CONSOLIDATION_REPORT.md` — the Phase 7.1 consolidation: old and new paths, what was archived where, the verification and the promotion plan.
 - `docs/CONSOLIDATION_CHECKLIST.md` — the Phase 7.1 working checklist.

@@ -1,0 +1,52 @@
+# POD API (Express and PostgreSQL)
+
+The content API for the frontend in `../Frontend`: Express 5 on Node.js 26 (ES modules, strict TypeScript run
+directly by Node), zod, `pg` with parameterized SQL and no ORM, PostgreSQL 18 (D-037,
+`docs/adr/0003-angular-express-postgresql.md`). It serves versioned, synthetic content; learning progress stays in the
+browser, and there is no authentication until accounts are approved.
+
+## Run it
+
+Node.js `26.14.0` (`../.node-version`), npm and Docker (for the local database).
+
+```powershell
+npm ci                                 # once, from package-lock.json
+Copy-Item .env.example .env            # once; set POD_DB_PASSWORD and the same password in DATABASE_URL
+Copy-Item .env.example .env.test       # once; NODE_ENV=test and the pod_test database in DATABASE_URL
+npm run db:up                          # the PostgreSQL container on host port 5433 (5432 is often taken)
+npm run migrate                        # apply Backend/sql/*.sql (and npm run migrate:test for pod_test)
+npm run content:import                 # load ../content (and npm run content:import:test for pod_test)
+npm run dev                            # http://127.0.0.1:4000/api/v1/health, restarts on change
+```
+
+Never commit `.env` or `.env.test`. The configuration (`src/config.ts`, the only module that reads `process.env`)
+fails at startup on a missing or placeholder password, a `*` CORS origin, or plain-HTTP origins in production.
+
+## Check it
+
+```powershell
+npm run lint
+npm run typecheck
+npm run format:check                   # Prettier (npm run format writes)
+npm test                               # Vitest; the integration tests use the pod_test database from .env.test
+npm run build                          # compiled output in dist/
+npm run check                          # lint, typecheck, tests and build
+npm run content:check                  # validate ../content without touching a database
+```
+
+## Layout
+
+```text
+src/routes/          URL → middleware → controller
+src/middleware/      rate limit (300 requests per 15 minutes per client), validation, the error handler
+src/controllers/     HTTP in and out only; every response is { success, payload } or { success: false, message }
+src/services/        rules, no Express
+src/repositories/    SQL through pg (the only place besides src/db.ts that imports pg)
+src/validators/      zod schemas for requests and content
+sql/                 numbered, forward-only migrations; an applied one that changes stops the run
+scripts/             migrate.ts and import-content.ts (the import refuses to run against production)
+tests/               Vitest unit and integration tests
+```
+
+Endpoints (all `GET`): `/api/v1/health`, `/api/v1/development-lesson` (the lesson page) and `/api/v1/map/lessons`
+(the map's lessons). Unknown paths answer 404 in the same envelope.
