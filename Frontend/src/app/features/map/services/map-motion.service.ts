@@ -51,6 +51,7 @@ export class MapMotionService {
   change(apply: () => void): void {
     const world = this.#store.screen() === 'world';
     const from = world ? this.#measure() : {};
+    this.#store.settleMarker();
     apply();
     this.#redraws.update((n) => n + 1);
     if (this.#store.screen() !== 'world') return;

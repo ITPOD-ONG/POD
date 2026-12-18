@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Locale } from '../../../../core/domain/locale';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import { MH, MW, N } from '../../../../core/domain/map/world-map';
@@ -30,6 +30,8 @@ export class MapNodesComponent {
   readonly progress = input.required<MapProgress>();
   /** The lesson whose checkpoint bursts open because it was just finished (book.js W.fresh.burst). */
   readonly burst = input.required<string | null>();
+  /** A checkpoint was pressed: its lesson's sheet opens. */
+  readonly open = output<string>();
 
   protected readonly label = computed(() => translate(this.lang(), 'listLabel'));
   protected readonly nodes = computed(() => {

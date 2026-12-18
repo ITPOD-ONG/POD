@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   addScenarioCss,
-  CLICK_SETTLE_MS,
   FONT_SETTLE_MS,
   mapFontLoaded,
   MAP_SCENARIOS,
   MAP_TIMEZONE,
+  runStep,
   SCENARIO_CSS,
   withApprovedChanges,
 } from './scenarios';
@@ -34,13 +34,9 @@ for (const scenario of MAP_SCENARIOS) {
     await page.locator('.w-world, .w-worlds').first().waitFor();
     await page.waitForFunction(mapFontLoaded);
     await page.waitForTimeout(FONT_SETTLE_MS);
-    for (const selector of scenario.clicks ?? []) {
-      const control = page.locator(selector).first();
-      await control.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(CLICK_SETTLE_MS);
-      await control.click();
-    }
+    for (const step of scenario.clicks ?? []) await runStep(page, step);
     if (scenario.select) await page.locator(scenario.select[0]).selectOption(scenario.select[1]);
+    if (scenario.wait) await page.waitForTimeout(scenario.wait);
     // Checked out with CRLF on Windows; the snapshot uses LF.
     const golden = readFileSync(
       join(
@@ -51,7 +47,9 @@ for (const scenario of MAP_SCENARIOS) {
       'utf8',
     ).replace(/\r\n/g, '\n');
     const expected = withApprovedChanges(golden, scenario.query);
-    await expect.poll(() => page.evaluate(mapSnapshot, scenario.regions)).toBe(expected);
+    await expect
+      .poll(() => page.evaluate(mapSnapshot, scenario.regions), { timeout: 10_000 })
+      .toBe(expected);
     expect(errors).toEqual([]);
   });
 }

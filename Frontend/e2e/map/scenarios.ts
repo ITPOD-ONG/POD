@@ -44,6 +44,31 @@ export function withApprovedChanges(golden: string, query: string): string {
  * before its scroll handlers ran, and Angular draws just after it, so a click in the same frame as the scroll would
  * race the jump button's check. */
 export const CLICK_SETTLE_MS = 100;
+/** Runs a step in a Playwright page (typed loosely, so the capture tool can use it too). */
+export async function runStep(
+  page: {
+    locator(sel: string): {
+      first(): {
+        scrollIntoViewIfNeeded(): Promise<void>;
+        click(): Promise<void>;
+        fill(text: string): Promise<void>;
+      };
+    };
+    keyboard: { press(key: string): Promise<void> };
+    waitForTimeout(ms: number): Promise<void>;
+  },
+  step: Step,
+): Promise<void> {
+  // The page settles before each step: Angular draws just after a click, the prototype drew inside it.
+  await page.waitForTimeout(CLICK_SETTLE_MS);
+  if (typeof step === 'string') {
+    const control = page.locator(step).first();
+    await control.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(CLICK_SETTLE_MS);
+    await control.click();
+  } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
+  else await page.keyboard.press(step.press);
+}
 /** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
  * even requested, in WebKit). The worlds screen loads it too. */
 export const mapFontLoaded = (): boolean =>
@@ -64,10 +89,15 @@ export function addScenarioCss(css: string): void {
       if (add()) observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
 }
+/** A scenario step: a click on a selector, text typed into a field, or a key pressed. */
+export type Step =
+  string | Readonly<{ fill: readonly [string, string] }> | Readonly<{ press: string }>;
 export type MapScenario = Readonly<{
   name: string;
   query: string;
-  clicks?: readonly string[];
+  clicks?: readonly Step[];
+  /** Extra time before the snapshot, for motion that ends later (a count-up, the marker's walk). */
+  wait?: number;
   select?: readonly [string, string];
   regions: readonly string[];
   width?: number;
@@ -124,6 +154,35 @@ const map = (
   clock: SPRING,
   ...extra,
 });
+/** The lesson overlay's parts. */
+const opt = (v: string) => `#pod-overlay .opt[data-v="${v}"]`;
+const MAIN_BTN = '#pod-overlay .lesson-foot .btn';
+const START = '#pod-overlay [data-action="start"]';
+const fill = (text: string): Step => ({ fill: ['#type-in', text] });
+/** Lesson 4 (Színek / Culorile, current at done=3), answered right at the first attempt, to its reward screen. */
+const L4_RIGHT: readonly Step[] = [
+  '#node-l4',
+  START,
+  opt('verde'),
+  MAIN_BTN,
+  MAIN_BTN,
+  opt('albastru'),
+  MAIN_BTN,
+  MAIN_BTN,
+  fill('roșu'),
+  MAIN_BTN,
+  MAIN_BTN,
+];
+/** The level test (current at done=6), five answers right at the first attempt: gold. */
+const P1_GOLD: readonly Step[] = [
+  '#node-p1',
+  START,
+  ...['te rog', 'verde', 'galben', 'pix'].flatMap((v) => [opt(v), MAIN_BTN, MAIN_BTN]),
+  fill('doi'),
+  MAIN_BTN,
+  MAIN_BTN,
+];
+const OVERLAY = ['#pod-overlay', '.a-top', '.pod-toast'];
 const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
 /** A Design Lab control: in the rail on desktop, below the map on mobile. */
 const lab = (action: string, v: string, desk = false) =>
@@ -260,6 +319,118 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   // The finished lesson's burst and the new planks last one drawing: Podi's next animation redraws without them.
   map('stage-then-poke', 'stage=start&time=day&wx=sunny', {
     clicks: [lab('stage', 'bridge'), '.w-poke'],
+  }),
+  // Slice 4b: the lesson flow. Sheets (current, locked, done, the level test before and after), the lesson's
+  // questions (pick, a miss with Podi's encouragement, two misses, right, a typed answer without its diacritic, the
+  // keyboard), the reward screen, and the map after it: the marker's walk, the burst, the new progress.
+  { name: 'sheet-current', query: WORLD, clicks: ['#node-l4'], regions: OVERLAY },
+  { name: 'sheet-locked', query: WORLD, clicks: ['#node-l6'], regions: OVERLAY },
+  { name: 'sheet-done-ro', query: `${WORLD}&lang=ro`, clicks: ['#node-l1'], regions: OVERLAY },
+  {
+    name: 'sheet-test',
+    query: 'world=ro0&done=6&time=day&wx=sunny&noscroll',
+    clicks: ['#node-p1'],
+    regions: OVERLAY,
+  },
+  {
+    name: 'sheet-test-silver-1280',
+    query: 'world=ro0&stage=town&time=day&wx=sunny&noscroll',
+    width: 1280,
+    clicks: ['#node-p1'],
+    regions: OVERLAY,
+  },
+  {
+    name: 'sheet-escape',
+    query: WORLD,
+    clicks: ['#node-l4', { press: 'Escape' }],
+    regions: OVERLAY,
+  },
+  { name: 'lesson-start', query: WORLD, clicks: ['#node-l4', START], regions: OVERLAY },
+  {
+    name: 'lesson-pick',
+    query: WORLD,
+    clicks: ['#node-l4', START, opt('galben')],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-miss',
+    query: WORLD,
+    clicks: ['#node-l4', START, opt('galben'), MAIN_BTN],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-miss-pick',
+    query: WORLD,
+    clicks: ['#node-l4', START, opt('galben'), MAIN_BTN, opt('roșu')],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-reveal',
+    query: WORLD,
+    clicks: ['#node-l4', START, opt('galben'), MAIN_BTN, opt('roșu'), MAIN_BTN],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-right',
+    query: WORLD,
+    clicks: ['#node-l4', START, opt('verde'), MAIN_BTN],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-typed-dia',
+    query: WORLD,
+    clicks: [...L4_RIGHT.slice(0, 8), fill('rosu'), MAIN_BTN],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-typed-keys-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [
+      ...L4_RIGHT.slice(0, 8),
+      fill('ro'),
+      '#pod-overlay [data-c="ș"]',
+      { press: 'u' },
+      { press: 'Enter' },
+    ],
+    regions: OVERLAY,
+  },
+  {
+    name: 'lesson-keyboard',
+    query: WORLD,
+    clicks: ['#node-l4', START, { press: '3' }, { press: '1' }],
+    regions: OVERLAY,
+  },
+  { name: 'lesson-done', query: WORLD, clicks: L4_RIGHT, regions: OVERLAY, wait: 1200 },
+  {
+    name: 'lesson-test-gold',
+    query: 'world=ro0&done=6&time=day&wx=sunny&noscroll',
+    clicks: P1_GOLD,
+    regions: OVERLAY,
+    wait: 1200,
+  },
+  map('lesson-walk', 'done=3&time=day&wx=sunny', {
+    clicks: [...L4_RIGHT, MAIN_BTN],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 6000,
+  }),
+  map('lesson-walk-calm-ro', 'done=3&time=day&wx=sunny&calm&lang=ro', {
+    clicks: [...L4_RIGHT, MAIN_BTN],
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 1000,
+  }),
+  map('lesson-replay', 'done=3&time=day&wx=sunny', {
+    clicks: [
+      '#node-l2',
+      START,
+      opt('doi'),
+      MAIN_BTN,
+      MAIN_BTN,
+      opt('trei'),
+      MAIN_BTN,
+      MAIN_BTN,
+    ].concat([fill('cinci'), MAIN_BTN, MAIN_BTN, MAIN_BTN]),
+    regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
+    wait: 2000,
   }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,

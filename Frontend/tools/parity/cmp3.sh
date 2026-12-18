@@ -9,4 +9,4 @@ N="$D/out/new3"; mkdir -p "$N"; rm -f "$N"/*.txt
 node --experimental-strip-types "$D/map-golden.mjs" "" "" "$R" "$E" 2>&1 | tail -1
 node --experimental-strip-types "$D/map-golden.mjs" http://localhost:4301/map "$N" "$R" "$E" 2>&1 | tail -1
 G="$D/../../e2e/map/golden$SUF"
-for f in "$N"/*.txt; do n=$(basename "$f"); [[ "$n" =~ ${R#^} ]] || continue; if ! diff -q "$G/$n" "$f" >/dev/null; then echo "DIFF $n $(diff "$G/$n" "$f" | grep -c '^[<>]')"; fi; done
+node --experimental-strip-types "$D/compare.mjs" "$G" "$N" "$R" 2>&1 | grep "^DIFF"

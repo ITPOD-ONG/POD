@@ -61,6 +61,10 @@ export class LearnTabComponent {
   readonly redraws = input.required<number>();
   /** The jump button: scroll today's lesson into view. */
   readonly jump = output();
+  /** A checkpoint was pressed. */
+  readonly openLesson = output<string>();
+  /** The lesson the marker walks from in this drawing, or null. */
+  readonly markerFrom = input<number | null>(null);
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly text = computed(() => {

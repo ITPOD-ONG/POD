@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { MapWalkService } from './map-walk.service';
 
 export type JumpDir = 'up' | 'down';
 export type JumpCta = Readonly<{ on: boolean; dir: JumpDir }>;
@@ -17,6 +18,7 @@ const SETTLE_MS = 450;
 @Injectable()
 export class MapJumpService {
   readonly #document = inject(DOCUMENT);
+  readonly #walk = inject(MapWalkService);
   readonly #cta = signal<JumpCta>({ on: false, dir: 'down' });
   #frame = 0;
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
@@ -38,13 +40,17 @@ export class MapJumpService {
     });
   }
 
-  /** After a drawing: check now, and again once the page has settled. */
+  /** After a drawing: check now, and again once the page has settled (after a walk under way). */
   watch(): void {
     this.#queue();
-    const timer = setTimeout(() => {
-      this.#timers.delete(timer);
-      this.#queue();
-    }, SETTLE_MS);
+    const now = this.#document.defaultView?.performance.now() ?? 0;
+    const timer = setTimeout(
+      () => {
+        this.#timers.delete(timer);
+        this.#queue();
+      },
+      Math.max(0, this.#walk.endsAt - now) + SETTLE_MS,
+    );
     this.#timers.add(timer);
   }
 

@@ -18,6 +18,10 @@ import { LabCardComponent, type LabAction } from './components/lab-card/lab-card
 import { HudMetersComponent } from './components/hud-meters/hud-meters.component';
 import { LangToggleComponent } from './components/lang-toggle/lang-toggle.component';
 import { LearnTabComponent } from './components/learn-tab/learn-tab.component';
+import {
+  LessonOverlayComponent,
+  type OverlayAction,
+} from './components/lesson-overlay/lesson-overlay.component';
 import { OppsTabComponent } from './components/opps-tab/opps-tab.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
@@ -30,6 +34,8 @@ import { JourneyCardComponent } from './components/progress-cards/journey-card.c
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
 import { MapPlatesService } from './services/map-plates.service';
+import { MapWalkService } from './services/map-walk.service';
+import { question } from '../../core/domain/map/lesson-session';
 import { MapMotionService } from './services/map-motion.service';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
 import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
@@ -53,6 +59,9 @@ const STATUS = {
 
 type MapView = 'loading' | 'failed' | 'worlds' | 'world';
 
+/** The overlay's title, which takes focus when the overlay is drawn (core.js renderOverlay()). */
+const OVERLAY_TITLE = '#pod-overlay [tabindex="-1"]';
+
 /**
  * The learning map at /map: the Design Lab's Living Picture-Book world (prototype/index.html), ported. The page
  * holds the visit's state and its document effects and wires the presentational parts to them. Its stylesheet is
@@ -72,6 +81,7 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
     LabCardComponent,
     LangToggleComponent,
     LearnTabComponent,
+    LessonOverlayComponent,
     OppsTabComponent,
     PracticeTabComponent,
     ProfileTabComponent,
@@ -89,6 +99,7 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
     MapSceneService,
     MapJumpService,
     MapPlatesService,
+    MapWalkService,
   ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,6 +107,7 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
 export class MapPageComponent {
   protected readonly store = inject(MapStore);
   readonly #document = inject(MapDocumentService);
+  readonly #jump = inject(MapJumpService);
   protected readonly motion = inject(MapMotionService);
   protected readonly scene = inject(MapSceneService);
 
@@ -188,6 +200,58 @@ export class MapPageComponent {
 
   protected jump(): void {
     this.#document.jumpToCurrent();
+  }
+
+  /** A checkpoint opens its lesson's sheet; the sheet's title takes focus (core.js open). */
+  protected openLesson(key: string): void {
+    this.store.openSheet(key, `node-${key}`);
+    this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /** The overlay's actions (core.js actions), each moving focus where the prototype put it. */
+  protected overlayAct(a: OverlayAction): void {
+    const store = this.store;
+    switch (a.action) {
+      case 'close':
+        this.#closeOverlay();
+        return;
+      case 'start':
+        if (store.startLesson(a.id)) this.#document.refocus(OVERLAY_TITLE);
+        return;
+      case 'pick':
+        if (store.pickOption(a.v, a.byKey))
+          this.#document.refocus(`#pod-overlay .opt[data-v="${CSS.escape(a.v)}"]`);
+        return;
+      case 'check': {
+        const s = store.session(),
+          outcome = store.checkAnswer();
+        if (!s || !outcome) return;
+        const typed = question(s).type === 'type';
+        if (outcome === 'empty') this.#document.refocus('#type-in');
+        else if (outcome === 'retry')
+          this.#document.refocus(typed ? '#type-in' : '#pod-overlay .opt:not(.is-wrong)');
+        else this.#document.refocus('#pod-overlay .lesson-foot .btn');
+        return;
+      }
+      case 'next':
+        if (store.nextQuestion()) this.#document.refocus(OVERLAY_TITLE);
+        return;
+    }
+  }
+
+  /**
+   * Closes the overlay (core.js closeOverlay()). After a reward screen the page is drawn again with the new progress
+   * and the marker walks on; focus goes back to the checkpoint that opened the sheet.
+   */
+  #closeOverlay(): void {
+    let closed = { focus: null as string | null, completed: false };
+    if (this.store.session()?.done)
+      this.motion.change(() => {
+        closed = this.store.closeOverlay();
+      });
+    else closed = this.store.closeOverlay();
+    this.#jump.watch();
+    if (closed.focus) this.#document.refocus(`#${closed.focus}`);
   }
 
   protected pokePodi(): void {

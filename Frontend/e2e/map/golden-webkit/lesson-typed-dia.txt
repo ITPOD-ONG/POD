@@ -1,0 +1,97 @@
+lang=hu
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="lesson" id="pod-overlay">
+  <section aria-labelledby="lesson-title" aria-modal="true" class="pod-lesson" role="dialog">
+    <header class="lesson-top">
+      <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+      <div aria-label="Színek" aria-valuemax="3" aria-valuemin="0" aria-valuenow="3" class="lesson-bar" role="progressbar">
+        <i style="width:100%">
+      <span class="lesson-count">
+        "3/3"
+    <div class="lesson-body">
+      <div class="lesson-presenter">
+        <span class="presenter-fig">
+          <svg aria-hidden="true" class="person" focusable="false" viewBox="12 4 56 64">
+            svg 74fb426a 824
+        <p class="presenter-bubble">
+          "Most írd be. Az ékezeteket lent találod."
+      <h2 class="q-ask" id="lesson-title" tabindex="-1">
+        "Írd le románul!"
+      <p class="q-prompt">
+        <span class="q-tag">
+          "HU"
+        <span class="q-word" lang="hu">
+          "piros"
+        <span aria-hidden="true" class="q-swatch" style="background:#B3412F">
+      <label class="is-correct type-field">
+        <span class="sr-only">
+          "Írd ide…"
+        <input autocapitalize="off" autocomplete="off" autocorrect="off" class="type-in" enterkeyhint="done" id="type-in" lang="ro" placeholder="Írd ide…" readonly="" spellcheck="false" value="rosu">
+      <div aria-label="Román ékezetes betűk" class="dia" role="group">
+        <button class="dia-key" data-action="dia" data-c="ă" disabled="" lang="ro" type="button">
+          "ă"
+        <button class="dia-key" data-action="dia" data-c="â" disabled="" lang="ro" type="button">
+          "â"
+        <button class="dia-key" data-action="dia" data-c="î" disabled="" lang="ro" type="button">
+          "î"
+        <button class="dia-key" data-action="dia" data-c="ș" disabled="" lang="ro" type="button">
+          "ș"
+        <button class="dia-key" data-action="dia" data-c="ț" disabled="" lang="ro" type="button">
+          "ț"
+      <div aria-live="polite" class="fb-dia q-feedback" role="status">
+        <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+          svg e7d566cd 937
+        <span>
+          "Elfogadva. Ékezettel: roșu"
+    <footer class="lesson-foot">
+      <button class="btn btn-block btn-primary" data-action="next" type="button">
+        "Befejezés"
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 palló"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <div aria-label="A felület nyelve" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:0">
+      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

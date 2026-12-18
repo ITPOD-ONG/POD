@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { mapSnapshot } from '../../e2e/map/snapshot.ts';
 import {
   addScenarioCss,
-  CLICK_SETTLE_MS,
+  runStep,
   FONT_SETTLE_MS,
   mapFontLoaded,
   MAP_SCENARIOS,
@@ -46,14 +46,9 @@ for (const sc of MAP_SCENARIOS) {
   await page.waitForSelector('.w-world, .w-worlds');
   await page.waitForFunction(mapFontLoaded);
   await page.waitForTimeout(FONT_SETTLE_MS);
-  for (const c of sc.clicks ?? []) {
-    const control = page.locator(c).first();
-    await control.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(CLICK_SETTLE_MS);
-    await control.click();
-  }
+  for (const c of sc.clicks ?? []) await runStep(page, c);
   if (sc.select) await page.locator(sc.select[0]).selectOption(sc.select[1]);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(Math.max(300, sc.wait ?? 0));
   writeFileSync(
     `${out}/${sc.name}.txt`,
     await page.evaluate(`(${mapSnapshot.toString()})(${JSON.stringify(sc.regions)})`),

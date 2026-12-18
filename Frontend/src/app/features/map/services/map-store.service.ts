@@ -18,6 +18,17 @@ import {
   type StagePreset,
 } from '../../../core/domain/map/map-progress';
 import { nth } from '../../../core/domain/map/geometry';
+import {
+  check,
+  completeLesson,
+  isFinished,
+  next,
+  pick,
+  startLesson,
+  type as typeAnswer,
+  type FeedbackKind,
+  type LessonSession,
+} from '../../../core/domain/map/lesson-session';
 import { PHASES } from '../../../core/domain/map/life';
 import { initialGrowth, syncGrowth, type PodiGrowth } from '../../../core/domain/map/podi-growth';
 import {
@@ -82,6 +93,19 @@ export type MapTime = Phase | 'auto';
 /** Festive winter decorations: auto = 1 December – 6 January (?festive=on|off). */
 export type Festive = 'auto' | 'on' | 'off';
 export type Toast = Readonly<{ text: string; on: boolean; seq: number }>;
+/** The sheet of a lesson (its words and its start button), or the lesson itself and then its reward. */
+export type MapOverlay = Readonly<{ type: 'sheet'; id: string } | { type: 'lesson' }>;
+/**
+ * The overlay shown: `enter` while it has just appeared (its entrance motion plays once), `cheer` while Podi
+ * encourages after a first miss. Both last until the overlay is drawn again, as in the prototype.
+ */
+export type OverlayState = Readonly<{
+  overlay: MapOverlay;
+  enter: boolean;
+  cheer: boolean;
+  /** Counts the overlay's drawings: the prototype rebuilt the overlay on each, so nothing in it animates between two. */
+  draw: number;
+}>;
 
 const TOAST_MS = 2400;
 const isTab = (v: string): v is MapTab => (MAP_TABS as readonly string[]).includes(v);
@@ -134,6 +158,17 @@ export class MapStore {
    */
   #scrolled = false;
   readonly #scrollAsks = signal(0);
+  readonly #overlay = signal<OverlayState | null>(null);
+  /** The last overlay kind, which the overlay host keeps after closing (core.js host.dataset.kind). */
+  readonly #overlayKind = signal<MapOverlay['type'] | null>(null);
+  readonly #session = signal<LessonSession | null>(null);
+  /** The progress after the lesson just completed: the reward screen shows it, the page once the overlay closes. */
+  readonly #completed = signal<MapProgress | null>(null);
+  #completedFrom: number | null = null;
+  /** The checkpoint the marker walks from in this drawing (core.js S.markerFrom). */
+  readonly #markerFrom = signal<number | null>(null);
+  /** The id of the element that opened the overlay, which gets focus back when it closes. */
+  #lastFocus: string | null = null;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly load = this.#load.asReadonly();
@@ -157,6 +192,12 @@ export class MapStore {
   readonly festive = this.#festive.asReadonly();
   readonly visit = this.#visit.asReadonly();
   readonly poke = this.#poke.asReadonly();
+  readonly overlay = this.#overlay.asReadonly();
+  readonly overlayKind = this.#overlayKind.asReadonly();
+  readonly session = this.#session.asReadonly();
+  readonly markerFrom = this.#markerFrom.asReadonly();
+  /** The progress the overlay shows: the completed lesson's on the reward screen, else the page's. */
+  readonly overlayProgress = computed(() => this.#completed() ?? this.progress());
   /** Counts the requests to scroll the current checkpoint into view (see takeScroll()). */
   readonly scrollAsks = this.#scrollAsks.asReadonly();
   /** The time of day chosen in the Design Lab or with the time button ('auto' follows the sun). */
@@ -188,12 +229,9 @@ export class MapStore {
   /** Checkpoints cleared, the level test included (Podi grows with them). */
   readonly cleared = computed(() => clearedCount(this.#lessons(), this.progress()));
   /** Podi's line on the greeting card (core.js podiLine): home, the next lesson, or all done. */
-  readonly podiLine = computed(() => {
-    const status = this.progress().status;
-    if (status['l4'] === 'current') return this.t('podiHome');
-    const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
-  });
+  readonly podiLine = computed(() => this.#podiLine(this.progress()));
+  /** Podi's line on the reward screen, after the lesson just completed. */
+  readonly overlayPodiLine = computed(() => this.#podiLine(this.overlayProgress()));
 
   constructor() {
     this.#destroyRef.onDestroy(() => {
@@ -219,7 +257,87 @@ export class MapStore {
   setLang(lang: string): boolean {
     if (lang !== 'hu' && lang !== 'ro') return false;
     this.#lang.set(lang);
+    // The prototype redrew the page and the overlay: the page shows a completed lesson's progress from now on.
+    this.#commitCompleted(false);
+    this.#redrawOverlay();
     return true;
+  }
+
+  /** A checkpoint was pressed: its sheet opens (core.js open). `focusId` gets focus back when it closes. */
+  openSheet(key: string, focusId: string | null): void {
+    if (!this.#lessons().some((l) => l.key === key)) return;
+    this.#lastFocus = focusId;
+    this.#show({ type: 'sheet', id: key });
+  }
+
+  /** The sheet's start button; a locked lesson does not start. Returns whether it started. */
+  startLesson(key: string): boolean {
+    const session = startLesson(this.#lessons(), this.progress(), key);
+    if (!session) return false;
+    this.#session.set(session);
+    this.#show({ type: 'lesson' });
+    return true;
+  }
+
+  /** An answer option, pressed (a press after a miss clears the "try again") or chosen with its number key. */
+  pickOption(v: string, byKey = false): boolean {
+    const s = this.#session();
+    if (s?.phase !== 'answer' || s.done) return false;
+    this.#session.set(byKey ? { ...s, pick: v } : pick(s, v));
+    this.#redrawOverlay();
+    return true;
+  }
+
+  /** What is typed in the answer field (no redraw). */
+  typeAnswer(v: string): void {
+    const s = this.#session();
+    if (s && !s.done) this.#session.set(typeAnswer(s, v));
+  }
+
+  /** Checks the answer. A first miss makes Podi encourage the learner. */
+  checkAnswer(): FeedbackKind | 'empty' | null {
+    const s = this.#session();
+    if (!s || s.done || s.phase !== 'answer') return null;
+    const { session, outcome } = check(s);
+    if (outcome === 'empty') return outcome;
+    this.#session.set(session);
+    this.#redrawOverlay(outcome === 'retry');
+    return outcome;
+  }
+
+  /** The next question, or the lesson's completion and its reward screen. */
+  nextQuestion(): 'question' | 'done' | null {
+    const s = this.#session();
+    if (!s || s.done || s.phase !== 'feedback') return null;
+    const moved = next(s);
+    if (!isFinished(moved)) {
+      this.#session.set(moved);
+      this.#redrawOverlay();
+      return 'question';
+    }
+    const done = completeLesson(this.#lessons(), this.progress(), moved);
+    this.#session.set(done.session);
+    this.#completed.set(done.progress);
+    this.#completedFrom = done.markerFrom;
+    this.#show({ type: 'lesson' });
+    return 'done';
+  }
+
+  /**
+   * Closes the overlay. After a reward screen the page shows the new progress and the marker walks from the lesson
+   * just finished. Returns the element to focus and whether a lesson was completed.
+   */
+  closeOverlay(): { focus: string | null; completed: boolean } {
+    const completed = this.#session()?.done ?? false;
+    this.#overlay.set(null);
+    this.#session.set(null);
+    this.#commitCompleted(true);
+    return { focus: this.#lastFocus, completed };
+  }
+
+  /** Each redraw draws the marker where it stands; only the drawing after a lesson starts it walking. */
+  settleMarker(): void {
+    this.#markerFrom.set(null);
   }
 
   setTab(tab: string): void {
@@ -333,6 +451,7 @@ export class MapStore {
     if (!isPreset(stage) || !lessons.length) return;
     this.#quietMilestone = true;
     this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
+    this.#markerFrom.set(null);
     this.#labStage.set(stage);
     this.#growth.update((g) =>
       syncGrowth({ ...g, stageJump: true }, clearedCount(lessons, this.progress())),
@@ -375,6 +494,37 @@ export class MapStore {
     this.#toastTimer = setTimeout(() => {
       this.#toast.update((toast) => toast && { ...toast, on: false });
     }, TOAST_MS);
+  }
+
+  #podiLine(progress: MapProgress): string {
+    const status = progress.status;
+    if (status['l4'] === 'current') return this.t('podiHome');
+    const next = this.#lessons().find((l) => status[l.key] === 'current');
+    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+  }
+
+  #show(overlay: MapOverlay): void {
+    this.#overlay.update((o) => ({ overlay, enter: true, cheer: false, draw: (o?.draw ?? 0) + 1 }));
+    this.#overlayKind.set(overlay.type);
+  }
+
+  /** The overlay is drawn again: its entrance and Podi's encouragement end (unless this drawing encourages). */
+  #redrawOverlay(cheer = false): void {
+    this.#overlay.update((o) => o && { ...o, enter: false, cheer, draw: o.draw + 1 });
+  }
+
+  /** The completed lesson's progress becomes the page's; with `walk`, the marker walks from the lesson finished. */
+  #commitCompleted(walk: boolean): void {
+    const done = this.#completed();
+    if (done) {
+      this.#completed.set(null);
+      this.#progress.set(done);
+      this.#growth.update((g) => syncGrowth(g, clearedCount(this.#lessons(), done)));
+    }
+    if (walk) {
+      this.#markerFrom.set(this.#completedFrom);
+      this.#completedFrom = null;
+    }
   }
 
   #askScroll(): void {

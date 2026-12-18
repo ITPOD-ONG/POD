@@ -131,3 +131,63 @@ test('places every lesson nameplate inside the map, without overlaps', async ({ 
       ).toBe(false);
   }
 });
+
+test('takes a lesson from the keyboard and walks on to the next one', async ({ page }) => {
+  await page.goto('/map?world=ro0&done=3&noscroll');
+  const node = page.locator('#node-l4');
+  await node.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Színek' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#sheet-title')).toBeFocused();
+  await expect(page.locator('html')).toHaveClass(/pod-locked/);
+  await page.getByRole('button', { name: 'Lecke indítása' }).click();
+  await expect(page.locator('#lesson-title')).toBeFocused();
+  // Two choices with their number keys, then the typed word with a diacritic key.
+  // The number keys choose (focus goes to the option chosen); Tab reaches the check button. After a right answer
+  // focus is on the next button.
+  for (const [i, n, v] of [
+    [1, '1', 'verde'],
+    [2, '3', 'albastru'],
+  ] as const) {
+    await expect(page.locator('.lesson-count')).toHaveText(`${String(i)}/3`);
+    await page.keyboard.press(n);
+    await expect(page.locator(`.opt[data-v="${v}"]`)).toBeFocused();
+    await page.locator('.lesson-foot .btn').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.q-feedback')).toHaveText('Helyes.');
+    await expect(page.locator('.lesson-foot .btn')).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.locator('.lesson-count')).toHaveText('3/3');
+  const field = page.locator('#type-in');
+  await field.fill('ro');
+  await page.locator('[data-c="ș"]').click();
+  await field.press('u');
+  await field.press('Enter');
+  await expect(page.locator('.q-feedback')).toHaveText('Helyes.');
+  await field.press('Enter');
+  await expect(page.locator('#done-title')).toHaveText('Lecke kész');
+  await expect(page.locator('.done-stats dd').nth(1)).toHaveText('3/3');
+  await page.getByRole('button', { name: 'Vissza a térképhez' }).click();
+  await expect(page.locator('#pod-overlay')).toBeHidden();
+  await expect(page.locator('html')).not.toHaveClass(/pod-locked/);
+  await expect(node).toBeFocused();
+  await expect(page.locator('#node-l5')).toHaveAttribute('aria-current', 'step');
+  // The marker walks to lesson 5 (N[4] = 92, 846 of 400 × 1400).
+  await expect(page.locator('.pod-marker')).toHaveAttribute('style', /left: ?23%.*top: ?60\.4%/, {
+    timeout: 8000,
+  });
+  await expect(page.locator('.a-top .chip-xp b')).toHaveText('370');
+});
+
+test('refuses to start a locked lesson and closes its sheet with Escape', async ({ page }) => {
+  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.locator('#node-l6').click();
+  const start = page.locator('.sheet-foot .btn');
+  await expect(start).toBeDisabled();
+  await expect(page.locator('.sheet-lock')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pod-overlay')).toBeHidden();
+  await expect(page.locator('#node-l6')).toBeFocused();
+});

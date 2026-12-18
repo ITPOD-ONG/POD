@@ -47,7 +47,7 @@ export class MapDocumentService {
 
     html.classList.add('pod-map');
     restore.push(() => {
-      html.classList.remove('pod-map', 'pod-motion');
+      html.classList.remove('pod-map', 'pod-motion', 'pod-locked');
     });
     restore.push(() => {
       doc.body.classList.remove('is-calm', 'is-worlds');
@@ -134,6 +134,10 @@ export class MapDocumentService {
     });
     effect(() => {
       doc.body.classList.toggle('is-calm', this.#store.calm());
+    });
+    // An open overlay locks the page's scrolling (core.js renderOverlay()).
+    effect(() => {
+      html.classList.toggle('pod-locked', this.#store.overlay() !== null);
     });
     effect(() => {
       doc.body.classList.toggle(

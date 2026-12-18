@@ -271,9 +271,15 @@ export class MapPlatesService {
     const add = (r: Box | null, w: number, hit = 0): void => {
       if (r && r.r > r.l && r.b > r.t) obs.push({ r, w, hit });
     };
+    // The map controls outside the map, found as the prototype found them: its selector scopes only the first of the
+    // three to the map card, so the weather pill and the header's sound buttons count wherever they are on the page.
     const q = (sel: string): Element[] =>
       [...map.querySelectorAll(sel)].concat(
-        sel === PL_UI ? [...card.querySelectorAll(sel)].filter((e) => !map.contains(e)) : [],
+        sel === PL_UI
+          ? [...this.#document.querySelectorAll(`.w-mapcard ${sel}`)].filter(
+              (e) => !map.contains(e),
+            )
+          : [],
       );
     cps.forEach((cp) => {
       const a = cp.querySelector('.cp-art'),

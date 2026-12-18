@@ -351,4 +351,75 @@ describe('MapStore', () => {
       expect(store.takeScroll()).toBe(false);
     });
   });
+  describe('the lesson flow', () => {
+    function answer(store: MapStore) {
+      for (;;) {
+        const s = store.session();
+        const q = s?.qs[s.i];
+        if (!s || !q) return;
+        if (q.type === 'choice') store.pickOption(q.answer);
+        else store.typeAnswer(q.answer);
+        store.checkAnswer();
+        if (store.nextQuestion() === 'done') return;
+      }
+    }
+
+    it('opens a sheet, refuses to start a locked lesson, starts an open one', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openSheet('l6', 'node-l6');
+      expect(store.overlay()).toEqual({
+        overlay: { type: 'sheet', id: 'l6' },
+        enter: true,
+        cheer: false,
+        draw: 1,
+      });
+      expect(store.startLesson('l6')).toBe(false);
+      expect(store.overlay()?.overlay.type).toBe('sheet');
+      expect(store.startLesson('l4')).toBe(true);
+      expect(store.overlayKind()).toBe('lesson');
+      expect(store.session()?.key).toBe('l4');
+    });
+
+    it('lets Podi encourage after a first miss, until the overlay is drawn again', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.startLesson('l4');
+      store.pickOption('galben');
+      expect(store.overlay()?.enter).toBe(false);
+      expect(store.checkAnswer()).toBe('retry');
+      expect(store.overlay()?.cheer).toBe(true);
+      store.pickOption('roșu');
+      expect(store.overlay()?.cheer).toBe(false);
+    });
+
+    it('shows the new progress on the reward screen, and on the page once it closes', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openSheet('l4', 'node-l4');
+      store.startLesson('l4');
+      answer(store);
+      expect(store.session()?.done).toBe(true);
+      expect(store.overlay()?.enter).toBe(true);
+      expect(store.overlayProgress().xp).toBe(370);
+      expect(store.progress().xp).toBe(340);
+      expect(store.overlayPodiLine()).toBe('Szép munka. Következik: Tárgyak.');
+      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: true });
+      expect(store.progress().xp).toBe(370);
+      expect(store.currentLesson()?.key).toBe('l5');
+      expect(store.markerFrom()).toBe(3);
+      expect(store.overlay()).toBeNull();
+      expect(store.overlayKind()).toBe('lesson');
+      // The next redraw draws the marker where it stands.
+      store.settleMarker();
+      expect(store.markerFrom()).toBeNull();
+    });
+
+    it('drops an unfinished lesson on close', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openSheet('l4', 'node-l4');
+      store.startLesson('l4');
+      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: false });
+      expect(store.session()).toBeNull();
+      expect(store.progress().xp).toBe(340);
+      expect(store.markerFrom()).toBeNull();
+    });
+  });
 });

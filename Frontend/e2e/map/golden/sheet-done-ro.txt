@@ -1,0 +1,111 @@
+lang=ro
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="sheet" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="sheet-title" aria-modal="true" class="is-enter pod-sheet sheet-done" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="cp cp-done sheet-art">
+        <span class="cp-art">
+          <svg viewBox="0 0 72 80">
+            svg 0548dc31 4650
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "Lecția 1 · Finalizată"
+        <h2 id="sheet-title" tabindex="-1">
+          "Saluturile"
+        <p class="sheet-other" lang="hu">
+          "Köszönések"
+      <button aria-label="Închide" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div class="sheet-body">
+      <p class="sheet-sub-h">
+        "Cuvinte noi"
+      <ul class="word-list">
+        <li>
+          <span class="w-ro" lang="ro">
+            "bună ziua"
+          <span class="w-hu" lang="hu">
+            "jó napot"
+        <li>
+          <span class="w-ro" lang="ro">
+            "la revedere"
+          <span class="w-hu" lang="hu">
+            "viszontlátásra"
+        <li>
+          <span class="w-ro" lang="ro">
+            "mulțumesc"
+          <span class="w-hu" lang="hu">
+            "köszönöm"
+        <li>
+          <span class="w-ro" lang="ro">
+            "te rog"
+          <span class="w-hu" lang="hu">
+            "kérlek"
+      <ul class="sheet-meta">
+        <li>
+          <svg aria-hidden="true" class="gi gi-clock ic" focusable="false" viewBox="0 0 32 32">
+            svg e05422bd 841
+          "3 min"
+        <li>
+          <svg aria-hidden="true" class="gi gi-star ic" focusable="false" viewBox="0 0 32 32">
+            svg 4130bf10 777
+          "+5 XP"
+        <li class="sheet-presenter">
+          <span class="mini-person">
+            <svg aria-hidden="true" class="person" focusable="false" viewBox="12 4 56 64">
+              svg 74fb426a 824
+          "Ana · profesoară"
+    <footer class="sheet-foot">
+      <button class="btn btn-block btn-primary" data-action="start" data-id="l1" type="button">
+        "Reia"
+        <svg aria-hidden="true" class="gi gi-next ic" focusable="false" viewBox="0 0 32 32">
+          svg e59ed09b 674
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 scânduri"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP în total · Obiectivul zilei: 0 / 30 XP"
+    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:1">
+      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">
