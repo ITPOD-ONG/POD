@@ -30,6 +30,7 @@ import {
   StudioOverlayComponent,
   type StudioAction,
 } from './components/studio-overlay/studio-overlay.component';
+import { TalkOverlayComponent } from './components/talk-overlay/talk-overlay.component';
 import {
   AudioOverlayComponent,
   type AudioAction,
@@ -51,6 +52,7 @@ import { MapWalkService } from './services/map-walk.service';
 import { question } from '../../core/domain/map/lesson-session';
 import { MapMotionService } from './services/map-motion.service';
 import { MapAudioService } from './services/map-audio.service';
+import { MapTalkService } from './services/map-talk.service';
 import { N, regionAt } from '../../core/domain/map/world-map';
 import { nth } from '../../core/domain/map/geometry';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
@@ -119,6 +121,7 @@ const EVO_AFTER_LESSON_MS = 450,
     ProfileTabComponent,
     SoundButtonComponent,
     StudioOverlayComponent,
+    TalkOverlayComponent,
     TreasureCardComponent,
     WorldBarComponent,
     WorldsScreenComponent,
@@ -135,6 +138,7 @@ const EVO_AFTER_LESSON_MS = 450,
     MapPlatesService,
     MapWalkService,
     MapAudioService,
+    MapTalkService,
   ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -324,12 +328,17 @@ export class MapPageComponent {
    * and the marker walks on; focus goes back to the checkpoint that opened the sheet.
    */
   #closeOverlay(): void {
-    let closed = { focus: null as string | null, completed: false, cine: false };
+    let closed = { focus: null as string | null, completed: false, cine: false, talk: false };
     if (this.store.overlayRedraws())
       this.motion.change(() => {
         closed = this.store.closeOverlay();
       });
     else closed = this.store.closeOverlay();
+    // Talk returns focus to its card's button (core.js closeOverlay()).
+    if (closed.talk) {
+      this.#document.refocus('[data-action="talk"]');
+      return;
+    }
     this.#jump.watch();
     if (closed.focus) this.#document.refocus(`#${closed.focus}`);
     if (closed.cine) {

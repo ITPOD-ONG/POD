@@ -262,6 +262,23 @@ const AUDIO_KEY = 'pod.audio-settings.v1',
   OPTIN_KEY = 'pod.design-lab.audio-optin.v1',
   MOTION_KEY = 'pod.book-dragon.motion';
 
+/** "Talk with Podi": opened from the Practice tab's card. */
+const TALK = [tab('practice'), '[data-action="talk"]'];
+const tk = (t: string, v?: string) =>
+  `#talk-root [data-t="${t}"]${v === undefined ? '' : `[data-v="${v}"]`}`;
+/** A Talk scenario: the overlay, the header behind it and the toast. Calm unless said: Podi's lines come at once. */
+const talk = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+  name: `talk-${name}`,
+  query: `world=ro0&done=3&noscroll&time=day&wx=sunny&${query}`,
+  regions: OVERLAY,
+  clock: SPRING,
+  ...extra,
+});
+/** Waits for the answers to be offered (focusing one waits until it is there) before a key is pressed. */
+const ANSWERS: Step = { focus: '#talk-root .t-opt[data-v="0"]' };
+/** The shop dialog in calm mode up to its typed answer (the first choice right at once). */
+const SHOP_TO_TYPE: readonly Step[] = [...TALK, tk('start'), tk('pick', '0')];
+
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
   { name: 'worlds-ro', query: 'lang=ro', regions: ['.w-worlds'] },
@@ -881,6 +898,96 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     wait: 300,
   }),
   audio('calm-360', 'time=day&wx=sunny&calm', { width: 360, clicks: AUDIO_ON, wait: 300 }),
+  // Slice 10a: Talk with Podi. The setup (audiences, situations, the Hungarian help), each kind of step (choices with
+  // a miss, typed answers right, without diacritics, missed twice, the hint), the end, the language switched inside,
+  // Escape and reopening (the conversation is kept), with motion, in Romanian and at 1280 px.
+  talk('setup', '', { clicks: TALK }),
+  talk('setup-ro-1280', 'lang=ro', {
+    clicks: ['.a-sidenav [data-action="tab"][data-v="practice"]', '[data-action="talk"]'],
+    width: 1280,
+  }),
+  talk('setup-kid', '', {
+    clicks: [...TALK, tk('age', 'adult'), tk('scen', 'police'), tk('age', 'kid')],
+  }),
+  talk('setup-adult-police', '', {
+    clicks: [...TALK, tk('age', 'adult'), tk('scen', 'police'), tk('hu')],
+  }),
+  talk('chat-calm', 'calm', { clicks: [...TALK, tk('start')], wait: 300 }),
+  talk('chat-motion', '', { clicks: [...TALK, tk('start')], wait: 4500 }),
+  talk('choice-miss', 'calm', { clicks: [...TALK, tk('start'), tk('pick', '1')], wait: 300 }),
+  talk('choice-keys', 'calm', {
+    clicks: [
+      ...TALK,
+      tk('start'),
+      ANSWERS,
+      { press: '3' },
+      { focus: '#talk-root .t-opt.is-wrong' },
+      { press: '1' },
+    ],
+    wait: 300,
+  }),
+  talk('type-right', 'calm', {
+    clicks: [
+      ...SHOP_TO_TYPE,
+      { fill: ['#t-in', 'Aș vrea și o pâine, vă rog.'] },
+      { press: 'Enter' },
+    ],
+    wait: 300,
+  }),
+  talk('type-no-dia', 'calm', {
+    clicks: [...SHOP_TO_TYPE, { fill: ['#t-in', 'as vrea o paine'] }, tk('send')],
+    wait: 300,
+  }),
+  talk('type-missed', 'calm', {
+    clicks: [
+      ...SHOP_TO_TYPE,
+      { fill: ['#t-in', 'vreau'] },
+      { press: 'Enter' },
+      { fill: ['#t-in', 'pâine'] },
+      { press: 'Enter' },
+    ],
+    wait: 300,
+  }),
+  talk('type-hint-dia', 'calm', {
+    clicks: [
+      ...SHOP_TO_TYPE,
+      { fill: ['#t-in', 'Aș vrea'] },
+      tk('hint'),
+      '#talk-root [data-t="dia"][data-c="ă"]',
+    ],
+    wait: 300,
+  }),
+  talk('done', 'calm', {
+    clicks: [
+      ...SHOP_TO_TYPE,
+      { fill: ['#t-in', 'Aș vrea o pâine'] },
+      { press: 'Enter' },
+      tk('pick', '1'),
+      tk('pick', '0'),
+    ],
+    wait: 300,
+  }),
+  talk('lang-inside', 'calm', {
+    clicks: [...TALK, tk('lang', 'ro'), tk('start')],
+    regions: [...OVERLAY, '.a-main'],
+    wait: 300,
+  }),
+  talk('escape', 'calm', {
+    clicks: [...TALK, tk('start'), ANSWERS, { press: 'Escape' }],
+    regions: SHELL,
+    wait: 300,
+  }),
+  talk('reopen', 'calm', {
+    clicks: [
+      ...TALK,
+      tk('age', 'teen'),
+      tk('start'),
+      ANSWERS,
+      { press: 'Escape' },
+      '[data-action="talk"]',
+    ],
+    wait: 300,
+  }),
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,
     clicks: [tab('practice'), tab('learn')],

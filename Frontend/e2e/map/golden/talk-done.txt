@@ -1,0 +1,120 @@
+lang=hu
+html=pod-locked
+body=is-calm
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="talk" id="pod-overlay">
+  <div aria-label="Beszélgetés Podival" aria-modal="true" class="is-enter pod-talk" role="dialog">
+    <div class="is-calm pod-talk-root t-screen-done" id="talk-root" lang="hu">
+      <header class="t-head">
+        <button aria-label="Vissza" class="t-icon-btn" data-t="setup" type="button">
+          <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+            svg a21a7b88 32
+        <div class="t-head-title">
+          <b id="t-title" tabindex="-1">
+            "Beszélgess Podival"
+          <span>
+            "A boltban"
+        <div class="t-head-end">
+          <div aria-label="HU / RO" class="seg t-lang" role="group">
+            <button aria-pressed="true" data-t="lang" data-v="hu" lang="hu" type="button">
+              "HU"
+            <button aria-pressed="false" data-t="lang" data-v="ro" lang="ro" type="button">
+              "RO"
+          <button aria-label="Bezárás" class="t-icon-btn" data-action="close" type="button">
+            <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+              svg e13692c9 38
+      <div class="t-done">
+        <div class="t-done-podi">
+          <svg aria-label="Podi" class="d-anim-celebrate dragon ds-3 podi podi-anim-celebrate" data-stage="3" focusable="false" height="150" role="img" viewBox="0 0 120 120" width="150">
+            svg d5b5e6ff 5578
+        <h1 id="t-done-title" tabindex="-1">
+          "Szép beszélgetés volt!"
+        <p class="t-lede">
+          "Előre megírt demó – a pontok szintetikusak."
+        <dl class="t-stats">
+          <div>
+            <dt>
+              "XP"
+            <dd>
+              "+40"
+          <div>
+            <dt>
+              "elsőre helyes"
+            <dd>
+              "2/3"
+        <section class="t-learned">
+          <h2>
+            "Új szavak és szerkezetek"
+          <ul>
+            <li>
+              <b lang="ro">
+                "aș vrea"
+              <span lang="hu">
+                "szeretnék"
+            <li>
+              <b lang="ro">
+                "un măr"
+              <span lang="hu">
+                "egy alma"
+            <li>
+              <b lang="ro">
+                "o pâine"
+              <span lang="hu">
+                "egy kenyér"
+            <li>
+              <b lang="ro">
+                "La revedere!"
+              <span lang="hu">
+                "Viszontlátásra!"
+        <div class="t-done-actions">
+          <button class="btn btn-primary" data-t="start" type="button">
+            "Újra"
+          <button class="btn btn-ghost" data-t="setup" type="button">
+            "Másik helyzet"
+          <button class="btn btn-ghost" data-action="close" type="button">
+            "Bezárás"
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 palló"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <div aria-label="A felület nyelve" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:0">
+      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

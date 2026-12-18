@@ -287,6 +287,31 @@ describe('MapPageComponent', () => {
     });
   });
 
+  it('opens Talk with Podi from the Practice tab, and Escape closes it back to its card', async () => {
+    const { element, click, stable } = await render({ world: 'ro0', calm: '' });
+    await click('.a-bottom [data-v="practice"]');
+    await click('[data-action="talk"]');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await stable();
+    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('talk');
+    expect(element.querySelector('.pod-talk')?.getAttribute('aria-label')).toBe(
+      'Beszélgetés Podival',
+    );
+    expect(element.ownerDocument.activeElement?.id).toBe('t-title');
+    // the language chosen inside changes the page's too
+    await click('#talk-root [data-t="lang"][data-v="ro"]');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await stable();
+    expect(element.ownerDocument.documentElement.lang).toBe('ro');
+    expect(text(element, '#t-title')).toBe('Vorbește cu Podi');
+    element.ownerDocument.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await stable();
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+    expect(element.ownerDocument.activeElement?.getAttribute('data-action')).toBe('talk');
+  });
+
   it('opens the avatar studio from the greeting and the Profile tab, and closes it back to its button', async () => {
     const { element, click, stable } = await render({ world: 'ro0' });
     const focused = () => element.ownerDocument.activeElement;

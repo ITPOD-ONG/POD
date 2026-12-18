@@ -166,6 +166,11 @@ export default defineConfig([
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/use-track-by-function': 'off',
+      // A button is a labelable element in HTML: the map's Talk labels its help switch (a button) by wrapping it.
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { controlComponents: ['button'] },
+      ],
     },
   },
   {

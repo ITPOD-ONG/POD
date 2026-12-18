@@ -1,0 +1,316 @@
+lang=hu
+html=pod-locked
+body=is-calm
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="talk" id="pod-overlay">
+  <div aria-label="Beszélgetés Podival" aria-modal="true" class="is-enter pod-talk" role="dialog">
+    <div class="is-calm pod-talk-root t-screen-chat" id="talk-root" lang="hu">
+      <header class="t-head">
+        <button aria-label="Vissza" class="t-icon-btn" data-t="setup" type="button">
+          <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+            svg a21a7b88 32
+        <div class="t-head-title">
+          <b id="t-title" tabindex="-1">
+            "Beszélgess Podival"
+          <span>
+            "A boltban"
+        <div class="t-head-end">
+          <div aria-label="HU / RO" class="seg t-lang" role="group">
+            <button aria-pressed="true" data-t="lang" data-v="hu" lang="hu" type="button">
+              "HU"
+            <button aria-pressed="false" data-t="lang" data-v="ro" lang="ro" type="button">
+              "RO"
+          <button aria-label="Bezárás" class="t-icon-btn" data-action="close" type="button">
+            <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+              svg e13692c9 38
+      <div aria-label="Haladás" aria-valuemax="100" aria-valuemin="0" aria-valuenow="78" class="t-progress" role="progressbar">
+        <i style="width:78%">
+      <div class="t-chat">
+        <aside aria-label="Podi" class="t-stage">
+          <div class="t-stage-podi">
+            <svg aria-label="Podi · eladó" class="d-anim-idle dragon ds-3 podi podi-anim-idle" data-stage="3" focusable="false" height="168" role="img" viewBox="0 0 120 120" width="168">
+              svg d5b5e6ff 5578
+            <span aria-hidden="true" class="t-plinth">
+          <div class="t-stage-info">
+            <p class="t-roles">
+              <span>
+                <em>
+                  "Podi"
+                "eladó"
+              <span>
+                <em>
+                  "Te"
+                "vásárló"
+            <p class="t-reg">
+              "tegezés (tu)"
+            <label class="t-help">
+              <button aria-checked="true" class="switch" data-t="hu" role="switch" type="button">
+                <span class="sr-only">
+                  "Magyar magyarázat"
+              <span>
+                "Magyar magyarázat"
+            <div class="t-sofar">
+              <p>
+                "Eddig tanult szavak"
+              <ul>
+                <li lang="ro">
+                  "un măr"
+                <li lang="ro">
+                  "o pâine"
+                <li lang="ro">
+                  "lapte"
+                <li lang="ro">
+                  "lei"
+                <li lang="ro">
+                  "bonul"
+                <li lang="ro">
+                  "mulțumesc"
+        <div class="t-convo">
+          <ol aria-live="polite" aria-relevant="additions" class="t-log">
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Bună! Bine ai venit la magazin. Azi eu sunt vânzătorul."
+              <small lang="hu">
+                "Szia! Üdv a boltban. Ma én vagyok az eladó."
+            <li class="t-cardmsg t-msg">
+              <div aria-label="Szókártyák" class="t-card t-vocab" role="group">
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 5725e8ef 191
+                  <b lang="ro">
+                    "un măr"
+                  <small lang="hu">
+                    "egy alma"
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 0028e70b 140
+                  <b lang="ro">
+                    "o pâine"
+                  <small lang="hu">
+                    "egy kenyér"
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 16486091 109
+                  <b lang="ro">
+                    "lapte"
+                  <small lang="hu">
+                    "tej"
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Ce "
+                <b>
+                  "dorești"
+                "?"
+              <small lang="hu">
+                "Mit szeretnél?"
+            <li class="is-ok t-me t-msg">
+              <p lang="ro">
+                "Aș vrea un măr, vă rog."
+            <li class="k-ok t-msg t-podi">
+              <p lang="ro">
+                "Tare! „"
+                <b>
+                  "Aș vrea"
+                "” este forma politicoasă."
+              <small lang="hu">
+                "Ez az! Az „aș vrea” (szeretnék) az udvarias forma."
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "„"
+                <b>
+                  "Aș vrea"
+                "” înseamnă „szeretnék”. E mai politicos decât „vreau”."
+              <small lang="hu">
+                "Az „aș vrea” jelentése: szeretnék. Udvariasabb, mint a „vreau” (akarok)."
+            <li class="t-cardmsg t-msg">
+              <div aria-label="Nyelvtan" class="t-card t-gram" role="group">
+                <p class="t-gram-title">
+                  <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                    svg d0e9794a 109
+                  "Udvarias kérés"
+                <div class="t-pair">
+                  <div class="t-row" lang="hu">
+                    <em>
+                      "HU"
+                    <span class="is-hl-hu t-chip">
+                      "Szeretnék"
+                    <span class="t-chip">
+                      "egy almát."
+                  <div class="t-row" lang="ro">
+                    <em>
+                      "RO"
+                    <span class="is-hl t-chip">
+                      "Aș vrea"
+                    <span class="t-chip">
+                      "un măr."
+                <p class="t-gram-note" lang="hu">
+                  "A román feltételes mód (aș) tompítja a kérést."
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Și pâinea e proaspătă azi. Atenție: "
+                <b>
+                  "un"
+                " măr, dar "
+                <b>
+                  "o"
+                " pâine."
+              <small lang="hu">
+                "A kenyér is friss ma. Figyelem: un măr, de o pâine."
+            <li class="t-cardmsg t-msg">
+              <div aria-label="Nyelvtan" class="t-card t-gram" role="group">
+                <p class="t-gram-title">
+                  <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                    svg d0e9794a 109
+                  "un / o = egy"
+                <div class="t-pair">
+                  <div class="t-row" lang="hu">
+                    <em>
+                      "HU"
+                    <span class="is-hl-hu t-chip">
+                      "egy"
+                    <span class="t-chip">
+                      "alma"
+                  <div class="t-row" lang="ro">
+                    <em>
+                      "RO"
+                    <span class="is-hl t-chip">
+                      "un"
+                    <span class="t-chip">
+                      "măr"
+                <div class="t-pair">
+                  <div class="t-row" lang="hu">
+                    <em>
+                      "HU"
+                    <span class="is-hl-hu t-chip">
+                      "egy"
+                    <span class="t-chip">
+                      "kenyér"
+                  <div class="t-row" lang="ro">
+                    <em>
+                      "RO"
+                    <span class="is-hl t-chip">
+                      "o"
+                    <span class="t-chip">
+                      "pâine"
+                <p class="t-gram-note" lang="hu">
+                  "A magyarban egyetlen „egy” van; a románban a nemtől függ: un (hímnem), o (nőnem)."
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Scrie că vrei și o pâine. Începe cu „Aș vrea…”"
+              <small lang="hu">
+                "Írd le, hogy egy kenyeret is kérsz. Kezdd így: „Aș vrea…”"
+            <li class="is-ok t-me t-msg">
+              <p lang="ro">
+                "Aș vrea și o pâine, vă rog."
+            <li class="k-ok t-msg t-podi">
+              <p lang="ro">
+                "Tare! Te-am înțeles perfect."
+              <small lang="hu">
+                "Ez az! Tökéletesen értettelek."
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Poftim: un măr și o pâine. Face șase lei."
+              <small lang="hu">
+                "Tessék: egy alma és egy kenyér. Hat lej lesz."
+            <li class="t-cardmsg t-msg">
+              <div aria-label="Szókártyák" class="t-card t-vocab" role="group">
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 2f701c05 188
+                  <b lang="ro">
+                    "lei"
+                  <small lang="hu">
+                    "lej"
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg e0515518 107
+                  <b lang="ro">
+                    "bonul"
+                  <small lang="hu">
+                    "a blokk"
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg f0dab638 85
+                  <b lang="ro">
+                    "mulțumesc"
+                  <small lang="hu">
+                    "köszönöm"
+          <div class="t-dock">
+            <p class="t-dock-label">
+              "Válassz egy választ"
+            <div class="t-opts">
+              <button class="t-opt" data-t="pick" data-v="0" type="button">
+                <span aria-hidden="true" class="t-key">
+                  "1"
+                <span>
+                  <b lang="ro">
+                    "Mulțumesc! La revedere!"
+                  <small lang="hu">
+                    "Köszönöm! Viszontlátásra!"
+              <button class="t-opt" data-t="pick" data-v="1" type="button">
+                <span aria-hidden="true" class="t-key">
+                  "2"
+                <span>
+                  <b lang="ro">
+                    "Pa!"
+                  <small lang="hu">
+                    "Szia!"
+              <button class="t-opt" data-t="pick" data-v="2" type="button">
+                <span aria-hidden="true" class="t-key">
+                  "3"
+                <span>
+                  <b lang="ro">
+                    "Noapte bună!"
+                  <small lang="hu">
+                    "Jó éjszakát!"
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 palló"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <div aria-label="A felület nyelve" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:0">
+      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

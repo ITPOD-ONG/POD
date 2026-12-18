@@ -115,6 +115,7 @@ export type MapOverlay = Readonly<
   | { type: 'cine'; id: 'bridge' }
   | { type: 'studio' }
   | { type: 'audio' }
+  | { type: 'talk' }
 >;
 /**
  * The map's camera: leaning in towards a discovered chest (`peek`) or zooming onto the learner before a cinematic
@@ -408,7 +409,8 @@ export class MapStore {
    * Closes the overlay. After a reward screen the page shows the new progress and the marker walks from the lesson
    * just finished. Returns the element to focus and whether a lesson was completed.
    */
-  closeOverlay(): { focus: string | null; completed: boolean; cine: boolean } {
+  closeOverlay(): { focus: string | null; completed: boolean; cine: boolean; talk: boolean } {
+    const talk = this.#overlay()?.overlay.type === 'talk';
     const completed = this.#session()?.done ?? false,
       spot = this.#overlay()?.overlay.type === 'spot',
       evo = this.#evoOpen,
@@ -430,7 +432,7 @@ export class MapStore {
       this.#cineOpen.set(false);
       this.#camera.update((c) => c && { ...c, zoom: false });
     }
-    return { focus: this.#lastFocus, completed, cine };
+    return { focus: talk ? null : this.#lastFocus, completed, cine, talk };
   }
 
   /**
@@ -565,6 +567,12 @@ export class MapStore {
     this.closeOverlay();
     this.showToast(this.t('unlocked', this.t(`v_${v}`)));
     return true;
+  }
+
+  /** "Talk with Podi" opens (core.js talk()); its card's button gets focus back when it closes. */
+  openTalk(): void {
+    this.#lastFocus = null;
+    this.#show({ type: 'talk' });
   }
 
   /** The sound and animation settings open (audio-settings.js audio()); `focusId` gets focus back when they close. */

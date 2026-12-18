@@ -1,0 +1,239 @@
+lang=ro
+html=pod-locked
+body=is-calm
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="talk" id="pod-overlay">
+  <div aria-label="Beszélgetés Podival" aria-modal="true" class="is-enter pod-talk" role="dialog">
+    <div class="is-calm pod-talk-root t-screen-chat" id="talk-root" lang="ro">
+      <header class="t-head">
+        <button aria-label="Înapoi" class="t-icon-btn" data-t="setup" type="button">
+          <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+            svg a21a7b88 32
+        <div class="t-head-title">
+          <b id="t-title" tabindex="-1">
+            "Vorbește cu Podi"
+          <span>
+            "La magazin"
+        <div class="t-head-end">
+          <div aria-label="HU / RO" class="seg t-lang" role="group">
+            <button aria-pressed="false" data-t="lang" data-v="hu" lang="hu" type="button">
+              "HU"
+            <button aria-pressed="true" data-t="lang" data-v="ro" lang="ro" type="button">
+              "RO"
+          <button aria-label="Închide" class="t-icon-btn" data-action="close" type="button">
+            <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+              svg e13692c9 38
+      <div aria-label="Progres" aria-valuemax="100" aria-valuemin="0" aria-valuenow="22" class="t-progress" role="progressbar">
+        <i style="width:22%">
+      <div class="t-chat">
+        <aside aria-label="Podi" class="t-stage">
+          <div class="t-stage-podi">
+            <svg aria-label="Podi · vânzător" class="d-anim-idle dragon ds-3 podi podi-anim-idle" data-stage="3" focusable="false" height="168" role="img" viewBox="0 0 120 120" width="168">
+              svg d5b5e6ff 5578
+            <span aria-hidden="true" class="t-plinth">
+          <div class="t-stage-info">
+            <p class="t-roles">
+              <span>
+                <em>
+                  "Podi"
+                "vânzător"
+              <span>
+                <em>
+                  "Tu"
+                "cumpărător"
+            <p class="t-reg">
+              "pe „tu”"
+            <label class="t-help">
+              <button aria-checked="true" class="switch" data-t="hu" role="switch" type="button">
+                <span class="sr-only">
+                  "Explicații în maghiară"
+              <span>
+                "Explicații în maghiară"
+            <div class="t-sofar">
+              <p>
+                "Cuvinte învățate până acum"
+              <ul>
+                <li lang="ro">
+                  "un măr"
+                <li lang="ro">
+                  "o pâine"
+                <li lang="ro">
+                  "lapte"
+        <div class="t-convo">
+          <ol aria-live="polite" aria-relevant="additions" class="t-log">
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Bună! Bine ai venit la magazin. Azi eu sunt vânzătorul."
+              <small lang="hu">
+                "Szia! Üdv a boltban. Ma én vagyok az eladó."
+            <li class="t-cardmsg t-msg">
+              <div aria-label="Cuvinte" class="t-card t-vocab" role="group">
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 5725e8ef 191
+                  <b lang="ro">
+                    "un măr"
+                  <small lang="hu">
+                    "egy alma"
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 0028e70b 140
+                  <b lang="ro">
+                    "o pâine"
+                  <small lang="hu">
+                    "egy kenyér"
+                <div class="t-word">
+                  <span class="t-word-ic">
+                    <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
+                      svg 16486091 109
+                  <b lang="ro">
+                    "lapte"
+                  <small lang="hu">
+                    "tej"
+            <li class="t-msg t-podi">
+              <p lang="ro">
+                "Ce "
+                <b>
+                  "dorești"
+                "?"
+              <small lang="hu">
+                "Mit szeretnél?"
+          <div class="t-dock">
+            <p class="t-dock-label">
+              "Alege un răspuns"
+            <div class="t-opts">
+              <button class="t-opt" data-t="pick" data-v="0" type="button">
+                <span aria-hidden="true" class="t-key">
+                  "1"
+                <span>
+                  <b lang="ro">
+                    "Aș vrea un măr, vă rog."
+                  <small lang="hu">
+                    "Kérnék egy almát, legyen szíves."
+              <button class="t-opt" data-t="pick" data-v="1" type="button">
+                <span aria-hidden="true" class="t-key">
+                  "2"
+                <span>
+                  <b lang="ro">
+                    "Dă-mi un măr."
+                  <small lang="hu">
+                    "Adj egy almát."
+              <button class="t-opt" data-t="pick" data-v="2" type="button">
+                <span aria-hidden="true" class="t-key">
+                  "3"
+                <span>
+                  <b lang="ro">
+                    "Eu măr."
+                  <small lang="hu">
+                    "Én alma."
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 scânduri"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP în total · Obiectivul zilei: 0 / 30 XP"
+    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:1">
+      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">
+### .a-main (1)
+<main class="a-main" id="main">
+  <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
+    <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
+      svg 722dc1d5 758
+    <span>
+      <small>
+        "Lume"
+      <b>
+        "Română de la 0"
+    <svg aria-hidden="true" class="ic w-chev" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+      svg 309554c7 31
+  <section class="panel">
+    <p class="panel-kicker">
+      "Exersare"
+    <h1 class="panel-title">
+      "De repetat"
+    <p class="panel-text">
+      "Patru cuvinte din lecțiile anterioare."
+    <ul class="word-chips">
+      <li>
+        <span lang="ro">
+          "mamă"
+        <span lang="hu">
+          "anya"
+      <li>
+        <span lang="ro">
+          "trei"
+        <span lang="hu">
+          "három"
+      <li>
+        <span lang="ro">
+          "mulțumesc"
+        <span lang="hu">
+          "köszönöm"
+      <li>
+        <span lang="ro">
+          "frate"
+        <span lang="hu">
+          "testvér"
+    <button class="btn btn-primary" data-action="concept" type="button">
+      "Începe repetarea"
+  <section class="panel talk-card">
+    <div class="talk-card-art">
+      <svg aria-hidden="true" class="d-anim-talk dragon ds-3 podi podi-anim-talk" data-stage="3" focusable="false" height="88" viewBox="0 0 120 120" width="88">
+        svg 63051394 5669
+    <div>
+      <p class="panel-kicker">
+        "Podi"
+      <h2 class="panel-h2">
+        "Vorbește cu Podi"
+      <p class="panel-text">
+        "Dialoguri scrise dinainte: la magazin, la doctor, cu poliția și la restaurant. Alege un răspuns sau scrie în română."
+      <button class="btn btn-primary" data-action="talk" type="button">
+        <svg aria-hidden="true" class="gi gi-voice ic" focusable="false" viewBox="0 0 32 32">
+          svg 4f63b13f 672
+        "Începe conversația"
+  <section class="panel panel-muted">
+    <h2 class="panel-h2">
+      "Exersare continuă"
+    <p class="panel-text">
+      "Exerciții noi, mereu, din cuvintele deja învățate."
+    <span class="badge">
+      "În curând"

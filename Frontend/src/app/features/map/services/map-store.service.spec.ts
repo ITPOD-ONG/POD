@@ -401,7 +401,12 @@ describe('MapStore', () => {
       expect(store.overlayProgress().xp).toBe(370);
       expect(store.progress().xp).toBe(340);
       expect(store.overlayPodiLine()).toBe('Szép munka. Következik: Tárgyak.');
-      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: true, cine: false });
+      expect(store.closeOverlay()).toEqual({
+        focus: 'node-l4',
+        completed: true,
+        cine: false,
+        talk: false,
+      });
       expect(store.progress().xp).toBe(370);
       expect(store.currentLesson()?.key).toBe('l5');
       expect(store.markerFrom()).toBe(3);
@@ -416,7 +421,12 @@ describe('MapStore', () => {
       const { store } = visit({ world: 'ro0' });
       store.openSheet('l4', 'node-l4');
       store.startLesson('l4');
-      expect(store.closeOverlay()).toEqual({ focus: 'node-l4', completed: false, cine: false });
+      expect(store.closeOverlay()).toEqual({
+        focus: 'node-l4',
+        completed: false,
+        cine: false,
+        talk: false,
+      });
       expect(store.session()).toBeNull();
       expect(store.progress().xp).toBe(340);
       expect(store.markerFrom()).toBeNull();
@@ -430,7 +440,12 @@ describe('MapStore', () => {
       expect(store.found().has('bakery')).toBe(false);
       expect(store.camera()).toEqual({ zx: '90.5%', zy: '87.6%', peek: true });
       expect(store.overlayRedraws()).toBe(true);
-      expect(store.closeOverlay()).toEqual({ focus: 'spot-bakery', completed: false, cine: false });
+      expect(store.closeOverlay()).toEqual({
+        focus: 'spot-bakery',
+        completed: false,
+        cine: false,
+        talk: false,
+      });
       expect(store.found().has('bakery')).toBe(true);
       expect(store.opening()).toBe('bakery');
       expect(store.camera()?.peek).toBe(false);
@@ -555,7 +570,12 @@ describe('MapStore', () => {
       store.cineEnd();
       expect(store.cinematic()).toEqual({ id: 'bridge', shot: 'b', end: true });
       expect(store.overlayRedraws()).toBe(false);
-      expect(store.closeOverlay()).toEqual({ focus: null, completed: false, cine: true });
+      expect(store.closeOverlay()).toEqual({
+        focus: null,
+        completed: false,
+        cine: true,
+        talk: false,
+      });
       expect(store.camera()?.zoom).toBe(false);
       expect(store.travelPaused()).toBe(false);
     });

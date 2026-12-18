@@ -335,3 +335,38 @@ test('sets sound and animations from the keyboard, kept for the next visit, and 
   await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
 });
+
+test('talks with Podi from the keyboard and returns to its card', async ({ page, browserName }) => {
+  await page.goto('/map?world=ro0&done=3&noscroll&calm');
+  await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
+  const card = page.locator('[data-action="talk"]');
+  await card.focus();
+  await page.keyboard.press('Enter');
+  const talk = page.getByRole('dialog', { name: 'Beszélgetés Podival' });
+  await expect(talk).toBeVisible();
+  await expect(page.locator('#t-title')).toBeFocused();
+  await page.locator('#talk-root [data-t="start"]').focus();
+  await page.keyboard.press('Enter');
+  // Podi's first lines come at once in calm mode; the answers take focus; the keys 1–3 pick one.
+  await expect(page.locator('#talk-root .t-opt').first()).toBeFocused();
+  await page.keyboard.press('2');
+  await expect(page.locator('#talk-root .t-opt[data-v="1"]')).toBeDisabled();
+  await page.keyboard.press('1');
+  const input = page.locator('#t-in');
+  await expect(input).toBeFocused();
+  // After a drawing (the hint) the field's caret is at its start, as in the prototype: ă goes in front (WebKit selects
+  // the whole text instead, in the prototype too, so ă replaces it).
+  await input.fill('Aș vrea');
+  await page.locator('#talk-root [data-t="hint"]').click();
+  await expect(page.locator('#talk-root .t-msg.k-hint')).toHaveCount(1);
+  await page.locator('#talk-root [data-t="dia"][data-c="ă"]').click();
+  await expect(page.locator('#t-in')).toHaveValue(browserName === 'webkit' ? 'ă' : 'ăAș vrea');
+  await page.locator('#t-in').fill('Aș vrea și o pâine');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#talk-root .t-msg.t-me.is-ok').last()).toHaveText(
+    'Aș vrea și o pâine',
+  );
+  await page.keyboard.press('Escape');
+  await expect(talk).toBeHidden();
+  await expect(card).toBeFocused();
+});
