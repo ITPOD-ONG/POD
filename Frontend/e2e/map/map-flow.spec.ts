@@ -251,3 +251,36 @@ test('plays the bridge cinematic from the Design Lab and returns to today’s le
   await expect(cine).toBeHidden();
   await expect(page.locator('#node-l4')).toBeFocused();
 });
+
+test('dresses the character in the studio from the keyboard and returns to its button', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.locator('#studio-open').focus();
+  await page.keyboard.press('Enter');
+  const studio = page.getByRole('dialog', { name: 'Karaktered' });
+  await expect(studio).toBeVisible();
+  await expect(page.locator('#studio-title')).toBeFocused();
+  // Focus stays inside: from the last control, Tab wraps to the first.
+  await page.locator('#pod-overlay [data-k="hairC"][data-v="5"]').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#pod-overlay .icon-btn[data-action="close"]')).toBeFocused();
+  // A choice keeps focus on it; a cosmetic still to be found is refused with a hint.
+  const curly = page.locator('#pod-overlay [data-k="hair"][data-v="curly"]');
+  await curly.focus();
+  await page.keyboard.press('Enter');
+  await expect(curly).toBeFocused();
+  await expect(curly).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#pod-overlay [data-action="stab"][data-v="extras"]').click();
+  const strawhat = page.locator('#pod-overlay [data-k="hat"][data-v="strawhat"]');
+  await strawhat.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.pod-toast')).toHaveText('Keresd a térképen');
+  await expect(strawhat).toHaveAttribute('aria-pressed', 'false');
+  // The name shows on the page once the studio closes.
+  await page.locator('#w-name').fill('Ana');
+  await page.keyboard.press('Escape');
+  await expect(studio).toBeHidden();
+  await expect(page.locator('#studio-open')).toBeFocused();
+  await expect(page.locator('.w-hello .a-kicker')).toContainText('Ana');
+});

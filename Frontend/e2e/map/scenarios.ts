@@ -46,7 +46,7 @@ export async function runStep(
     locator(sel: string): {
       first(): {
         scrollIntoViewIfNeeded(): Promise<void>;
-        click(): Promise<void>;
+        click(options?: { force?: boolean }): Promise<void>;
         fill(text: string): Promise<void>;
       };
     };
@@ -62,6 +62,13 @@ export async function runStep(
     await control.scrollIntoViewIfNeeded();
     await page.waitForTimeout(CLICK_SETTLE_MS);
     await control.click();
+  } else if ('force' in step) {
+    // A control marked aria-disabled still answers a click in the map (a locked cosmetic says how to find it), but
+    // Playwright waits for it to be enabled.
+    const control = page.locator(step.force).first();
+    await control.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(CLICK_SETTLE_MS);
+    await control.click({ force: true });
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else await page.keyboard.press(step.press);
 }
@@ -85,9 +92,13 @@ export function addScenarioCss(css: string): void {
       if (add()) observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
 }
-/** A scenario step: a click on a selector, text typed into a field, or a key pressed. */
+/** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, or a key
+ * pressed. */
 export type Step =
-  string | Readonly<{ fill: readonly [string, string] }> | Readonly<{ press: string }>;
+  | string
+  | Readonly<{ force: string }>
+  | Readonly<{ fill: readonly [string, string] }>
+  | Readonly<{ press: string }>;
 export type MapScenario = Readonly<{
   name: string;
   query: string;
@@ -215,6 +226,13 @@ const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
 /** A Design Lab control: in the rail on desktop, below the map on mobile. */
 const lab = (action: string, v: string, desk = false) =>
   `${desk ? '.a-rail' : '.a-main .w-below'} [data-action="${action}"][data-v="${v}"]`;
+
+/** The avatar studio: the overlay, the header behind it, the toast and Podi's greeting (the character behind). */
+const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-hello'];
+const studioBtn = (action: string, v: string) =>
+  `#pod-overlay [data-action="${action}"][data-v="${v}"]`;
+const av = (k: string, v: string) =>
+  `#pod-overlay [data-action="av"][data-k="${k}"][data-v="${v}"]`;
 
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
@@ -600,6 +618,141 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
     wait: 1500,
   }),
+  // Slice 8: the avatar studio. Opened from Podi's greeting and from the Profile tab; each tab and its choices (a
+  // locked cosmetic only says so; a found one can be chosen); the name field, which the page shows from its next
+  // drawing on; closing with Ready and Escape; Romanian, desktop and calm mode.
+  { name: 'studio-open', query: WORLD, clicks: ['#studio-open'], regions: STUDIO },
+  {
+    name: 'studio-look',
+    query: WORLD,
+    clicks: ['#studio-open', av('hair', 'curly'), av('hairC', '3'), av('skin', '4')],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-clothes-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [
+      '#studio-open',
+      studioBtn('stab', 'clothes'),
+      av('top', 'tee'),
+      av('topC', '3'),
+      av('bottom', 'skirt'),
+    ],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-extras',
+    query: WORLD,
+    clicks: [
+      '#studio-open',
+      studioBtn('stab', 'extras'),
+      av('hat', 'cap'),
+      av('eyes', 'glasses'),
+      av('extra', 'scarf'),
+    ],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-locked',
+    query: WORLD,
+    clicks: ['#studio-open', studioBtn('stab', 'extras'), { force: av('hat', 'strawhat') }],
+    regions: STUDIO,
+  },
+  map('studio-found', 'done=3&time=day&wx=sunny', {
+    clicks: [
+      '#spot-hives',
+      '#pod-overlay .sheet-foot .btn',
+      '#spot-crow',
+      '#pod-overlay .sheet-head .icon-btn',
+      '#studio-open',
+      studioBtn('stab', 'extras'),
+      av('hat', 'strawhat'),
+    ],
+    regions: [...MAP_CARD, '#pod-overlay'],
+    wait: 600,
+  }),
+  {
+    name: 'studio-about',
+    query: WORLD,
+    clicks: [
+      '#studio-open',
+      studioBtn('stab', 'about'),
+      studioBtn('age', 'adult'),
+      studioBtn('job', 'doctor'),
+    ],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-about-kid-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [
+      '#studio-open',
+      studioBtn('stab', 'about'),
+      studioBtn('job', 'police'),
+      studioBtn('age', 'kid'),
+    ],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-name',
+    query: WORLD,
+    clicks: ['#studio-open', { fill: ['#w-name', ' <Ana>   Maria '] }],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-name-drawn',
+    query: WORLD,
+    clicks: [
+      '#studio-open',
+      { fill: ['#w-name', ' <Ana>   Maria '] },
+      studioBtn('stab', 'clothes'),
+    ],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-name-ready',
+    query: WORLD,
+    clicks: ['#studio-open', { fill: ['#w-name', 'Ana'] }, '#pod-overlay .w-studio-done'],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-name-empty',
+    query: WORLD,
+    clicks: ['#studio-open', { fill: ['#w-name', '   '] }, av('hair', 'bun'), { press: 'Escape' }],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-profile-escape',
+    query: WORLD,
+    clicks: [
+      tab('profile'),
+      '#studio-open-2',
+      studioBtn('stab', 'about'),
+      studioBtn('job', 'builder'),
+      { press: 'Escape' },
+    ],
+    regions: SHELL,
+  },
+  {
+    name: 'studio-tab-kept',
+    query: WORLD,
+    clicks: ['#studio-open', studioBtn('stab', 'extras'), { press: 'Escape' }, '#studio-open'],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-1280',
+    query: `${WORLD}&time=night`,
+    width: 1280,
+    clicks: ['#studio-open', studioBtn('stab', 'clothes'), av('bottom', 'shorts')],
+    regions: STUDIO,
+  },
+  {
+    name: 'studio-calm-360',
+    query: `${WORLD}&calm`,
+    width: 360,
+    clicks: ['#studio-open', av('hair', 'braids')],
+    regions: STUDIO,
+  },
   map('tab-back', 'done=4&time=day&wx=sunny', {
     scroll: true,
     clicks: [tab('practice'), tab('learn')],

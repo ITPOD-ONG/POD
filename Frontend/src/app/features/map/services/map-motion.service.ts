@@ -52,6 +52,8 @@ export class MapMotionService {
     const world = this.#store.screen() === 'world';
     const from = world ? this.#measure() : {};
     this.#store.settleMarker();
+    // The prototype rebuilt the page content, so the focus target a tab change made of it lasted until the next drawing.
+    this.#document.querySelector('main')?.removeAttribute('tabindex');
     apply();
     this.#store.afterRedraw();
     this.#redraws.update((n) => n + 1);

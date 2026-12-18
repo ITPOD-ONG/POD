@@ -46,6 +46,8 @@ export class HelloCardComponent {
   /** Podi's line: home, the next lesson, or all done. */
   readonly line = input.required<string>();
   readonly poke = output();
+  /** "Edit character": the avatar studio opens. */
+  readonly studio = output();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly view = computed(() => {

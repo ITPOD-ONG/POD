@@ -26,6 +26,10 @@ import {
   LessonOverlayComponent,
   type OverlayAction,
 } from './components/lesson-overlay/lesson-overlay.component';
+import {
+  StudioOverlayComponent,
+  type StudioAction,
+} from './components/studio-overlay/studio-overlay.component';
 import { OppsTabComponent } from './components/opps-tab/opps-tab.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
@@ -64,6 +68,10 @@ const STATUS = {
 
 type MapView = 'loading' | 'failed' | 'worlds' | 'world';
 
+/** A studio control by its action and value (book.js sel()). */
+const studioControl = (action: string, v: string, k?: string): string =>
+  `[data-action="${action}"]${k ? `[data-k="${k}"]` : ''}[data-v="${v}"]`;
+
 /** The overlay's title, which takes focus when the overlay is drawn (core.js renderOverlay()). */
 const OVERLAY_TITLE = '#pod-overlay [tabindex="-1"]';
 const CINE_AFTER_WALK_MS = 350,
@@ -101,6 +109,7 @@ const EVO_AFTER_LESSON_MS = 450,
     PracticeTabComponent,
     ProfileTabComponent,
     SoundButtonComponent,
+    StudioOverlayComponent,
     TreasureCardComponent,
     WorldBarComponent,
     WorldsScreenComponent,
@@ -302,6 +311,58 @@ export class MapPageComponent {
           this.#openEvolution();
         });
     }
+  }
+
+  /** The learner's name, read by the studio when it is drawn. */
+  protected readonly learnerName = (): string => this.store.learnerName();
+
+  /** "Edit character" opens the avatar studio; its title takes focus (book.js studio()). */
+  protected openStudio(focusId: string): void {
+    if (this.store.openStudio(focusId)) this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /**
+   * The studio's choices (book.js av, stab, age, job, rand): each draws the page and the studio again and keeps focus
+   * on the pressed control (rerenderStudio()). A cosmetic still to be found only says so, and typing a name changes
+   * only the character's label.
+   */
+  protected studioAct(a: StudioAction): void {
+    const store = this.store;
+    switch (a.action) {
+      case 'close':
+        this.#closeOverlay();
+        return;
+      case 'name': {
+        const name = store.typeName(a.v);
+        this.#dom.querySelector('.w-studio-av svg')?.setAttribute('aria-label', name);
+        return;
+      }
+      case 'av':
+        if (store.lookLocked(a.v)) store.chooseLook(a.k, a.v);
+        else this.#studio(() => store.chooseLook(a.k, a.v), studioControl('av', a.v, a.k));
+        return;
+      case 'stab':
+        this.#studio(() => store.setStudioTab(a.v), studioControl('stab', a.v));
+        return;
+      case 'age':
+        this.#studio(() => store.setAge(a.v), studioControl('age', a.v));
+        return;
+      case 'job':
+        this.#studio(() => store.setJob(a.v), studioControl('job', a.v));
+        return;
+      case 'rand':
+        this.#studio(() => {
+          store.shuffleLook();
+        }, '[data-action="rand"]');
+        return;
+    }
+  }
+
+  #studio(apply: () => unknown, control: string): void {
+    this.motion.change(() => {
+      apply();
+    });
+    this.#document.refocus(`#pod-overlay ${control}`);
   }
 
   protected pokePodi(): void {

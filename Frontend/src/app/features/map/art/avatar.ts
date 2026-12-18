@@ -398,3 +398,31 @@ export const OPTIONS = {
   eyes: EYES,
   extra: EXTRAS,
 } as const;
+
+/** Whether `v` is a cosmetic still to be found on the map (the studio shows it locked). */
+export function isLocked(v: string | number, owned: ReadonlySet<string>): boolean {
+  return Object.hasOwn(UNLOCKABLE, v) && !owned.has(String(v));
+}
+
+/**
+ * The studio's shuffle (book.js rand()): any look, colour and clothes, and only the hats and extras the learner owns
+ * or that need no finding. `random` returns [0, 1), called once per option in the prototype's order.
+ */
+export function randomLook(owned: ReadonlySet<string>, random: () => number): AvatarConfig {
+  const r = (l: number) => Math.floor(random() * l),
+    free = <T extends string>(l: readonly T[]) => l.filter((v) => !isLocked(v, owned)),
+    hats = free(HATS),
+    extras = free(EXTRAS);
+  return clean({
+    skin: r(SKIN.length),
+    hair: HAIR[r(HAIR.length)],
+    hairC: r(HAIR_C.length),
+    top: TOPS[r(3)],
+    topC: r(TOP_C.length),
+    bottom: BOTTOMS[r(3)],
+    bottomC: r(BOTTOM_C.length),
+    hat: hats[r(hats.length)],
+    eyes: EYES[r(3)],
+    extra: extras[r(extras.length)],
+  });
+}

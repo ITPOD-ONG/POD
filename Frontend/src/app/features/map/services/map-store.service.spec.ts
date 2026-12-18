@@ -569,4 +569,114 @@ describe('MapStore', () => {
       expect(store.openCinematic()).toBe(false);
     });
   });
+
+  describe('the avatar studio', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('opens on the look tab, once, and keeps its tab between openings', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.openStudio('studio-open')).toBe(true);
+      expect(store.overlay()?.overlay).toEqual({ type: 'studio' });
+      expect(store.overlay()?.enter).toBe(true);
+      expect(store.openStudio('studio-open')).toBe(false);
+      expect(store.studioTab()).toBe('look');
+      expect(store.setStudioTab('extras')).toBe(true);
+      expect(store.setStudioTab('pockets')).toBe(false);
+      expect(store.overlay()?.enter).toBe(false);
+      expect(store.closeOverlay().focus).toBe('studio-open');
+      store.openStudio('studio-open-2');
+      expect(store.studioTab()).toBe('extras');
+    });
+
+    it('draws the page again on close only after a choice', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openStudio('studio-open');
+      store.typeName('Ana');
+      expect(store.overlayRedraws()).toBe(false);
+      store.chooseLook('hair', 'curly');
+      expect(store.overlayRedraws()).toBe(true);
+      store.closeOverlay();
+      store.openStudio('studio-open');
+      expect(store.overlayRedraws()).toBe(false);
+    });
+
+    it('puts on a look, a colour by its index, and whitelists the rest', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openStudio('studio-open');
+      const draw = store.overlay()?.draw ?? 0;
+      expect(store.chooseLook('hair', 'braids')).toBe(true);
+      expect(store.chooseLook('topC', '3')).toBe(true);
+      expect(store.avatar().hair).toBe('braids');
+      expect(store.avatar().topC).toBe(3);
+      expect(store.overlay()?.draw).toBe(draw + 2);
+      store.chooseLook('skin', '99');
+      store.chooseLook('hat', 'crown');
+      expect(store.avatar().skin).toBe(2);
+      expect(store.avatar().hat).toBe('none');
+    });
+
+    it('refuses a cosmetic still to be found, saying so, and allows it once found', () => {
+      vi.useFakeTimers();
+      const { store } = visit({ world: 'ro0' });
+      store.openStudio('studio-open');
+      const draw = store.overlay()?.draw;
+      expect(store.lookLocked('strawhat')).toBe(true);
+      expect(store.chooseLook('hat', 'strawhat')).toBe(false);
+      expect(store.avatar().hat).toBe('none');
+      expect(store.overlay()?.draw).toBe(draw);
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.toast()?.text).toBe(store.t('lockedFind'));
+      store.closeOverlay();
+      store.discover('crow', 'spot-crow');
+      store.closeOverlay();
+      store.openStudio('studio-open');
+      expect(store.lookLocked('strawhat')).toBe(false);
+      expect(store.chooseLook('hat', 'strawhat')).toBe(true);
+      expect(store.avatar().hat).toBe('strawhat');
+    });
+
+    it('sets the age group and the job, only known ones', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openStudio('studio-open');
+      expect(store.setAge('adult')).toBe(true);
+      expect(store.setJob('doctor')).toBe(true);
+      expect(store.setAge('baby')).toBe(false);
+      expect(store.setJob('pirate')).toBe(false);
+      expect(store.age()).toBe('adult');
+      expect(store.job()).toBe('doctor');
+    });
+
+    it('shuffles to a look the learner may wear', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openStudio('studio-open');
+      // the last value of each list: the shuffle never picks a hat or an extra still to be found
+      store.shuffleLook(() => 0.999);
+      expect(store.avatar()).toEqual({
+        skin: 5,
+        hair: 'buzz',
+        hairC: 5,
+        top: 'jacket',
+        topC: 6,
+        bottom: 'skirt',
+        bottomC: 5,
+        hat: 'headphones',
+        eyes: 'shades',
+        extra: 'scarf',
+      });
+    });
+
+    it('keeps the name typed, tidied, and shows it on the page from its next drawing', () => {
+      const { store } = visit({ world: 'ro0' });
+      store.openStudio('studio-open');
+      expect(store.typeName('  Ana   Maria  ')).toBe('Ana Maria');
+      expect(store.typeName('Kristóf-Benedek Alexandra')).toBe('Kristóf-Benedek');
+      expect(store.learnerName()).toBe('Kristóf-Benedek');
+      expect(store.name()).toBe('Bence');
+      store.afterRedraw();
+      expect(store.name()).toBe('Kristóf-Benedek');
+      expect(store.typeName('   ')).toBe('Bence');
+    });
+  });
 });

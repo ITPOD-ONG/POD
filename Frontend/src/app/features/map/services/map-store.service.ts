@@ -54,7 +54,7 @@ import {
   type Phase,
   type WeatherState,
 } from '../../../core/domain/map/weather';
-import { clean, DEFAULT, type AvatarConfig } from '../art/avatar';
+import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
 import { translate, type MapCopyKey } from '../map.i18n';
 import { MapLessonsApiService } from './map-lessons-api.service';
 import { readDetail, readMotion, saveDetail, saveMotion, type MapDetail } from './map-preferences';
@@ -93,6 +93,12 @@ export const JOBS = [
   'police',
 ] as const;
 export type LearnerJob = (typeof JOBS)[number];
+/** The avatar studio's tabs: look, clothes, extras and "about me". */
+export const STUDIO_TABS = ['look', 'clothes', 'extras', 'about'] as const;
+export type StudioTab = (typeof STUDIO_TABS)[number];
+/** The learner's name until they give one (W.name), and its longest form. */
+const DEFAULT_NAME = 'Bence',
+  NAME_MAX = 16;
 /** Sound state of the header gear: 'off' until the learner turns sound on (sound settings, a later slice). */
 export type SoundState = 'on' | 'muted' | 'off';
 
@@ -109,6 +115,7 @@ export type MapOverlay = Readonly<
   | { type: 'spot'; id: string }
   | { type: 'evo' }
   | { type: 'cine'; id: 'bridge' }
+  | { type: 'studio' }
 >;
 /**
  * The map's camera: leaning in towards a discovered chest (`peek`) or zooming onto the learner before a cinematic
@@ -155,9 +162,15 @@ export class MapStore {
   readonly #deviceReduce = signal(false);
   readonly #outfit = signal<Outfit>('none');
   readonly #avatar = signal<AvatarConfig>(clean(DEFAULT));
-  readonly #name = signal('Bence');
+  /** The learner's name as typed in the studio (W.name); the page shows it from its next drawing on. */
+  #name = DEFAULT_NAME;
+  readonly #shownName = signal(DEFAULT_NAME);
   readonly #age = signal<LearnerAge>('teen');
   readonly #job = signal<LearnerJob>('none');
+  /** The studio's tab (W.studioTab), kept between openings. */
+  readonly #studioTab = signal<StudioTab>('look');
+  /** A choice was made in the studio since it opened (W.dirty): closing it draws the page again. */
+  #studioDirty = false;
   readonly #detail = signal<MapDetail>(readDetail());
   readonly #sound = signal<SoundState>('off');
   readonly #toast = signal<Toast | null>(null);
@@ -227,9 +240,11 @@ export class MapStore {
   readonly deviceReduce = this.#deviceReduce.asReadonly();
   readonly outfit = this.#outfit.asReadonly();
   readonly avatar = this.#avatar.asReadonly();
-  readonly name = this.#name.asReadonly();
+  /** The learner's name as the page shows it. */
+  readonly name = this.#shownName.asReadonly();
   readonly age = this.#age.asReadonly();
   readonly job = this.#job.asReadonly();
+  readonly studioTab = this.#studioTab.asReadonly();
   readonly detail = this.#detail.asReadonly();
   readonly sound = this.#sound.asReadonly();
   readonly toast = this.#toast.asReadonly();
@@ -252,7 +267,10 @@ export class MapStore {
   readonly overlayRedraws = computed(() => {
     const type = this.#overlay()?.overlay.type;
     return (
-      !!this.#session()?.done || type === 'spot' || (type === 'evo' && !this.#growth().evo?.preview)
+      !!this.#session()?.done ||
+      type === 'spot' ||
+      (type === 'evo' && !this.#growth().evo?.preview) ||
+      (type === 'studio' && this.#studioDirty)
     );
   });
   readonly overlayKind = this.#overlayKind.asReadonly();
@@ -399,6 +417,7 @@ export class MapStore {
       cine = this.#cineOpen();
     this.#overlay.set(null);
     this.#session.set(null);
+    this.#studioDirty = false;
     this.#commitCompleted(true);
     if (spot) {
       this.#commitFound();
@@ -532,6 +551,7 @@ export class MapStore {
 
   /** After each redraw Podi catches up with the progress (book.js syncDragon(), in every render of the world). */
   afterRedraw(): void {
+    this.#shownName.set(this.#name);
     const lessons = this.#lessons();
     if (this.#screen() !== 'world' || !lessons.length) return;
     this.#growth.update((g) => syncGrowth(g, clearedCount(lessons, this.progress())));
@@ -547,6 +567,82 @@ export class MapStore {
     this.closeOverlay();
     this.showToast(this.t('unlocked', this.t(`v_${v}`)));
     return true;
+  }
+
+  /**
+   * The avatar studio opens (book.js studio()) on the tab it was left on; `focusId` gets focus back when it closes.
+   * Returns whether it opened.
+   */
+  openStudio(focusId: string): boolean {
+    if (this.#overlay()) return false;
+    this.#lastFocus = focusId;
+    this.#show({ type: 'studio' });
+    return true;
+  }
+
+  /** The learner's name as the studio draws it (the field and the character's label). */
+  learnerName(): string {
+    return this.#name;
+  }
+
+  /** A studio tab was chosen. */
+  setStudioTab(tab: string): boolean {
+    const found = STUDIO_TABS.find((k) => k === tab);
+    if (!found) return false;
+    this.#studioTab.set(found);
+    this.#studioChanged();
+    return true;
+  }
+
+  /**
+   * A look, colour, piece of clothing or extra was chosen (book.js av()): `raw` is the option's value as the button
+   * carries it, a palette index in digits or a key. A cosmetic still to be found only says so.
+   */
+  chooseLook(slot: keyof AvatarConfig, raw: string): boolean {
+    const v = /^\d+$/.test(raw) ? Number(raw) : raw;
+    if (isLocked(v, this.#owned())) {
+      this.showToast(this.t('lockedFind'));
+      return false;
+    }
+    this.#avatar.update((a) => clean({ ...a, [slot]: v }));
+    this.#studioChanged();
+    return true;
+  }
+
+  /** Whether a studio option waits to be found on the map (choosing it only says so). */
+  lookLocked(raw: string): boolean {
+    return isLocked(/^\d+$/.test(raw) ? Number(raw) : raw, this.#owned());
+  }
+
+  setAge(age: string): boolean {
+    const found = AGES.find((k) => k === age);
+    if (!found) return false;
+    this.#age.set(found);
+    this.#studioChanged();
+    return true;
+  }
+
+  setJob(job: string): boolean {
+    const found = JOBS.find((k) => k === job);
+    if (!found) return false;
+    this.#job.set(found);
+    this.#studioChanged();
+    return true;
+  }
+
+  /** The studio's shuffle: a random look from the options the learner may wear. */
+  shuffleLook(random: () => number = Math.random): void {
+    this.#avatar.set(randomLook(this.#owned(), random));
+    this.#studioChanged();
+  }
+
+  /**
+   * The name field changed (book.js input handler): spaces collapse, at most 16 characters, and an empty name is the
+   * default one. Nothing is drawn again; the page shows the name from its next drawing on. Returns the name kept.
+   */
+  typeName(value: string): string {
+    this.#name = value.replace(/\s+/g, ' ').slice(0, NAME_MAX).trim() || DEFAULT_NAME;
+    return this.#name;
   }
 
   /**
@@ -734,6 +830,12 @@ export class MapStore {
   #show(overlay: MapOverlay): void {
     this.#overlay.update((o) => ({ overlay, enter: true, cheer: false, draw: (o?.draw ?? 0) + 1 }));
     this.#overlayKind.set(overlay.type);
+  }
+
+  /** A studio choice: the page and the studio are drawn again (book.js rerenderStudio()). */
+  #studioChanged(): void {
+    this.#studioDirty = true;
+    this.#redrawOverlay();
   }
 
   /** The overlay is drawn again: its entrance and Podi's encouragement end (unless this drawing encourages). */

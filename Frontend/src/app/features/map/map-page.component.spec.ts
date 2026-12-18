@@ -206,4 +206,68 @@ describe('MapPageComponent', () => {
     await click('[data-action="concept"]');
     expect(text(element, '.pod-toast')).toBe('Koncepció – nem része ennek a kísérletnek.');
   });
+
+  it('opens the avatar studio from the greeting and the Profile tab, and closes it back to its button', async () => {
+    const { element, click, stable } = await render({ world: 'ro0' });
+    const focused = () => element.ownerDocument.activeElement;
+    const helloAvatar = () => element.querySelector('.w-hello-av')?.innerHTML;
+    const escape = async () => {
+      element.ownerDocument.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+      await stable();
+    };
+    await click('#studio-open');
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(false);
+    expect(focused()?.id).toBe('studio-title');
+
+    // a choice draws the page and the studio again, with focus kept on it
+    const before = helloAvatar();
+    await click('#pod-overlay [data-action="av"][data-k="hair"][data-v="curly"]');
+    expect(helloAvatar()).not.toBe(before);
+    expect(focused()?.getAttribute('data-v')).toBe('curly');
+    expect(
+      element
+        .querySelector('#pod-overlay [data-k="hair"][data-v="curly"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    // a cosmetic still to be found is refused: only a toast says where to find it
+    await click('#pod-overlay [data-action="stab"][data-v="extras"]');
+    expect(focused()?.getAttribute('data-v')).toBe('extras');
+    await click('#pod-overlay [data-k="hat"][data-v="strawhat"]');
+    expect(text(element, '.pod-toast')).toBe('Keresd a térképen');
+    expect(
+      element
+        .querySelector('#pod-overlay [data-k="hat"][data-v="none"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    // the name typed shows on the page once it is drawn again
+    const input = element.querySelector<HTMLInputElement>('#w-name');
+    if (input) {
+      input.value = '  Ana   Maria ';
+      input.dispatchEvent(new Event('input'));
+    }
+    await stable();
+    expect(element.querySelector('.w-studio-av svg')?.getAttribute('aria-label')).toBe('Ana Maria');
+    expect(text(element, '.w-hello .a-kicker')).toContain('Bence');
+    await escape();
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+    expect(focused()?.id).toBe('studio-open');
+    expect(text(element, '.w-hello .a-kicker')).toContain('Ana Maria');
+
+    await click('.a-bottom [data-v="profile"]');
+    await click('#studio-open-2');
+    expect(
+      element
+        .querySelector('#pod-overlay [data-action="stab"][data-v="extras"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    await click('#pod-overlay [data-action="stab"][data-v="about"]');
+    await click('#pod-overlay [data-action="job"][data-v="doctor"]');
+    await click('#pod-overlay .w-studio-done');
+    expect(focused()?.id).toBe('studio-open-2');
+    expect(text(element, '.w-profile-char .a-msg')).toBe('Ana Maria · Tinédzser · Egészségügy');
+  });
 });
