@@ -1,4 +1,4 @@
-// The learning map's markup, normalized for comparison with the prototype (prototype/index.html, now archived).
+// The learning map's markup, normalized for comparison with its reference snapshots (map-snapshots.spec.ts).
 // Runs in the page. Angular's traces are removed: the <pod-*> elements, which add no box (display: contents), and
 // their attributes. Classes, attributes and inline style declarations are sorted, generated SVG ids (dg…, ab…) are
 // renumbered in order of appearance, whitespace-only text is dropped, and each SVG's markup is kept as a fingerprint

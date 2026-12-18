@@ -28,7 +28,7 @@ import {
  * Mute and channel volumes are never touched by a switch: only the environment faders move.
  *
  * The order of every node created and every random number drawn is the prototype's, so the same calls give the same
- * sound (tools/parity/audio-graph.mjs compares the two).
+ * sound (checked call for call against the prototype during the port, D-037).
  */
 
 export type CinematicOutcome = 'finished' | 'skipped' | 'failed';

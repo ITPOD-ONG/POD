@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   addScenarioCss,
@@ -13,14 +13,19 @@ import {
 } from './scenarios';
 import { mapSnapshot } from './snapshot';
 
-// /map reproduces the prototype's markup state by state: each golden was captured from prototype/index.html with the
-// same snapshot function (see scenarios.ts). A difference here is a change of the ported page's behaviour or look.
-// The nameplates are sized and placed from the page's layout, which differs a little between engines, so each engine
-// compares with the prototype captured in that engine and device (golden/ Chromium, golden-webkit/ WebKit).
+// The map's states, compared with their reference snapshots (see scenarios.ts). The references were captured from the
+// prototype the map was ported from (archived in 2026-12, D-037), and the port matched every one before the prototype was
+// removed: a difference here is a change of the map's behaviour or look. The nameplates are sized and placed from the
+// page's layout, which differs a little between engines and systems, so each engine has its own references, captured on
+// Windows (golden/ Chromium, golden-webkit/ WebKit).
+//
+// After an intended change, update the references from the app and review their diff before committing:
+//   $env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"
+const UPDATE = !!process.env['UPDATE_MAP_SNAPSHOTS'];
 test.use({ timezoneId: MAP_TIMEZONE });
 
 for (const scenario of MAP_SCENARIOS) {
-  test(`matches the prototype: ${scenario.name}`, async ({ page, browserName }) => {
+  test(`matches its reference: ${scenario.name}`, async ({ page, browserName }) => {
     test.skip(
       !!scenario.engines && !scenario.engines.some((e) => e === browserName),
       'not run in this engine',
@@ -41,15 +46,17 @@ for (const scenario of MAP_SCENARIOS) {
     for (const step of scenario.clicks ?? []) await runStep(page, step);
     if (scenario.select) await page.locator(scenario.select[0]).selectOption(scenario.select[1]);
     if (scenario.wait) await page.waitForTimeout(scenario.wait);
+    const file = join(
+      __dirname,
+      browserName === 'webkit' ? 'golden-webkit' : 'golden',
+      `${scenario.name}.txt`,
+    );
+    if (UPDATE) {
+      writeFileSync(file, await page.evaluate(mapSnapshot, scenario.regions));
+      return;
+    }
     // Checked out with CRLF on Windows; the snapshot uses LF.
-    const golden = readFileSync(
-      join(
-        __dirname,
-        browserName === 'webkit' ? 'golden-webkit' : 'golden',
-        `${scenario.name}.txt`,
-      ),
-      'utf8',
-    ).replace(/\r\n/g, '\n');
+    const golden = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     const expected = withApprovedChanges(golden, scenario.query);
     await expect
       .poll(() => page.evaluate(mapSnapshot, scenario.regions), { timeout: 10_000 })

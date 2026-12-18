@@ -1,5 +1,6 @@
-// The map states compared with the prototype. Each opens /map?<query>, clicks the selectors in order and snapshots
-// the regions (mapSnapshot). The goldens (golden/<name>.txt) were captured from the prototype at 390 × 844, in the
+// The map states with reference snapshots (map-snapshots.spec.ts). Each opens /map?<query>, clicks the selectors in
+// order and snapshots the regions (mapSnapshot). The goldens (golden/<name>.txt) were captured from the prototype the
+// map was ported from (archived), at 390 × 844, in the
 // Europe/Bucharest time zone. The map's weather, season and time of day follow the clock: a scenario with a clock
 // fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
 // may choose an option in a select (selector, value).
