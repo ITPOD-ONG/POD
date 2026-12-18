@@ -9,7 +9,7 @@ The repository is being restructured (D-037, `docs/adr/0003-angular-express-post
 | | What it is | Where | Open it |
 | --- | --- | --- | --- |
 | **The application** | Angular 22 frontend: the development lesson page (`/hu`, `/ro`) and the learning map (`/map`), ported from the prototype | `Frontend/` (see `Frontend/README.md`) | `npm start` in `Frontend/`, then <http://localhost:4200/map?world=ro0> |
-| **The API** | Express 5 and PostgreSQL 18: versioned, synthetic content | `Backend/` (see `Backend/README.md`) | `npm run db:up`, `npm run dev` in `Backend/` |
+| **The API** | Express 5 and PostgreSQL 18: versioned, synthetic content | `Backend/` (see `Backend/README.md`) | `docker compose up -d`, then `npm start` in `Backend/` |
 | The former application (until the cleanup) | The Next.js foundation (React, TypeScript) | `src/`, `public/`, `tests/e2e/` | `pnpm.cmd dev`, then <http://localhost:3000/hu> |
 | The prototype (until the cleanup) | The playable design prototype of the learning map, the reference the map is compared with | `prototype/` | `pnpm.cmd run dev:prototype`, then <http://127.0.0.1:8080/> |
 
@@ -20,9 +20,9 @@ git clone <repository URL> POD     # once; the URL is on the repository's GitHub
 cd POD/Backend
 npm ci                              # once
 Copy-Item .env.example .env         # once: set POD_DB_PASSWORD and the same password in DATABASE_URL
-npm run db:up                       # the local PostgreSQL container
+docker compose up -d                # the local PostgreSQL container
 npm run migrate; npm run content:import
-npm run dev                         # the API on http://127.0.0.1:4000
+npm start                           # the API on http://127.0.0.1:4000
 cd ../Frontend                      # in a second terminal
 npm ci                              # once
 npm start                           # http://localhost:4200

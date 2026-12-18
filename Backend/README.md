@@ -13,10 +13,10 @@ Node.js `26.14.0` (`../.node-version`), npm and Docker (for the local database).
 npm ci                                 # once, from package-lock.json
 Copy-Item .env.example .env            # once; set POD_DB_PASSWORD and the same password in DATABASE_URL
 Copy-Item .env.example .env.test       # once; NODE_ENV=test and the pod_test database in DATABASE_URL
-npm run db:up                          # the PostgreSQL container on host port 5433 (5432 is often taken)
+docker compose up -d                   # the PostgreSQL container on host port 5433 (or npm run db:up, which waits)
 npm run migrate                        # apply Backend/sql/*.sql (and npm run migrate:test for pod_test)
 npm run content:import                 # load ../content (and npm run content:import:test for pod_test)
-npm run dev                            # http://127.0.0.1:4000/api/v1/health, restarts on change
+npm start                              # http://127.0.0.1:4000/api/v1/health, restarts on change (npm run dev too)
 ```
 
 Never commit `.env` or `.env.test`. The configuration (`src/config.ts`, the only module that reads `process.env`)
@@ -29,7 +29,7 @@ npm run lint
 npm run typecheck
 npm run format:check                   # Prettier (npm run format writes)
 npm test                               # Vitest; the integration tests use the pod_test database from .env.test
-npm run build                          # compiled output in dist/
+npm run build                          # compiled output in dist/ (npm run start:prod runs it)
 npm run check                          # lint, typecheck, tests and build
 npm run content:check                  # validate ../content without touching a database
 ```
