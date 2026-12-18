@@ -4,6 +4,43 @@
 // fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
 // may choose an option in a select (selector, value).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
+/** The nameplates are measured with the bundled web font: a scenario acts once the font has loaded and the plates'
+ * re-measure after it (60 ms later) has run, so the order of the two never depends on how fast the page loaded. */
+export const FONT_SETTLE_MS = 150;
+/** CSS added to every scenario, in both apps, before the page draws:
+ * - The map's animations are paused. The nameplates are placed around what is drawn on the map at the moment they are
+ *   measured, and the sails, trees and smoke move, so the placement would depend on how fast the page loaded (in the
+ *   prototype as much as here). Paused, both apps measure the same picture.
+ * - Until the treasure chests arrive (slice 5), the prototype's chests are hidden. The plaques keep clear of them, and
+ *   a hidden chest has no box, so they are placed as on a map without chests, which is what the port draws for now.
+ *   No compared region contains a chest. */
+export const SCENARIO_CSS =
+  '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; } ' +
+  '.w-spot { display: none !important; }';
+/** A scenario scrolls to each control and lets the page settle before it clicks: the prototype redrew inside the click,
+ * before its scroll handlers ran, and Angular draws just after it, so a click in the same frame as the scroll would
+ * race the jump button's check. */
+export const CLICK_SETTLE_MS = 100;
+/** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
+ * even requested, in WebKit). The worlds screen loads it too. */
+export const mapFontLoaded = (): boolean =>
+  [...document.fonts].some(
+    (f) => f.family.replace(/["']/g, '') === 'POD Baloo' && f.status === 'loaded',
+  );
+/** Runs in the page before its scripts (an init script): adds `css` to the head as soon as the head exists. */
+export function addScenarioCss(css: string): void {
+  const style = document.createElement('style');
+  style.textContent = css;
+  const add = () => {
+    if (!document.head) return false;
+    document.head.appendChild(style);
+    return true;
+  };
+  if (!add())
+    new MutationObserver((_records, observer) => {
+      if (add()) observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+}
 export type MapScenario = Readonly<{
   name: string;
   query: string;
@@ -25,28 +62,41 @@ const SHELL = [
   '#pod-overlay',
   '.pod-toast',
 ];
-/** The map card: its own tag, the time button and weather pill, the picture with its layers, the tappable reactions
- * and their signs; Podi's greeting and the Design Lab card (in the rail, and below the map on mobile). The
- * checkpoints, the marker, the treasure chests and the other cards below the map arrive with their slices. */
+/** The map card: its own tag, the time button and weather pill, the picture with its layers, the checkpoints with
+ * their nameplates, the learner's marker, the tappable reactions and their signs; the jump button; Podi's greeting;
+ * the bridge, journey and Design Lab cards (in the rail, and below the map on mobile). The treasure chests and card
+ * arrive with their slice. */
 const MAP_CARD = [
   '@.a-main .w-mapcard',
   '.a-main .w-mapcard > .w-timebtn',
   '.a-main .w-mapcard > .w-wxpill',
   '@.a-main .w-mapcard > .map',
-  '.a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots)',
+  '.a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots, pod-map-nodes)',
+  '.a-main .w-mapcard .map-nodes',
+  '.a-main .w-mapcard .pod-marker',
   '@.a-main .w-mapcard .w-spots',
   '.a-main .w-mapcard .w-spots > .w-react',
+  '.a-main .a-jump',
   '.a-main .w-hello',
   '@.a-main .w-below',
+  '.a-main .w-below .w-bridgecard',
+  '.a-main .w-below .w-journey',
   '.a-main .w-below .w-lab',
+  '.a-rail .w-bridgecard',
+  '.a-rail .w-journey',
   '.a-rail .w-lab',
   '.pod-toast',
 ];
 const SPRING = '2026-04-15T10:30:00';
 const DETAIL_KEY = 'pod.design-lab.book-dragon.detail';
-const map = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+/** A map scenario; with `scroll`, the page scrolls today's checkpoint into view as the learner sees it. */
+const map = (
+  name: string,
+  query: string,
+  { scroll = false, ...extra }: Partial<MapScenario> & { scroll?: boolean } = {},
+): MapScenario => ({
   name: `map-${name}`,
-  query: `world=ro0&${query}&noscroll`,
+  query: `world=ro0&${query}${scroll ? '' : '&noscroll'}`,
   regions: MAP_CARD,
   clock: SPRING,
   ...extra,
@@ -62,8 +112,8 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'learn',
     query: WORLD,
-    // The map card, Podi's greeting and the Design Lab are compared in the map scenarios below; the jump button
-    // and the progress cards arrive with their slices.
+    // The map card, the jump button, Podi's greeting and the bridge, journey and Design Lab cards are compared in
+    // the map scenarios below.
     regions: [
       '.a-top',
       '.a-side',
@@ -131,12 +181,12 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('auto-autumn-dawn', 'done=2', { clock: '2026-10-08T06:50:00' }),
   map('autumn-rain-dusk', 'done=0&time=dusk&wx=rain&season=autumn'),
   map('summer-fog-dawn', 'stage=bridge&time=dawn&wx=fog&season=summer'),
-  map('winter-snow-night-festive', 'done=9&time=night&wx=snow&season=winter&festive=on'),
-  map('winter-sunny-night', 'done=8&time=night&wx=sunny&season=winter&festive=off'),
+  map('winter-snow-night-festive', 'done=9&time=night&wx=snow&season=winter&festive=on', {}),
+  map('winter-sunny-night', 'done=8&time=night&wx=sunny&season=winter&festive=off', {}),
   map('storm-ro', 'stage=town&time=day&wx=storm&lang=ro'),
   map('wind-lite', 'done=6&time=day&wx=wind&season=autumn', { storage: { [DETAIL_KEY]: 'lite' } }),
   map('cloudy-night-calm', 'done=4&time=night&wx=cloudy&calm'),
-  map('summer-day-end', 'stage=end&time=day&wx=sunny&season=summer'),
+  map('summer-day-end', 'stage=end&time=day&wx=sunny&season=summer', {}),
   map('timecycle', 'done=3&time=day&wx=sunny', { clicks: ['#time-btn'] }),
   map('timecycle-night', 'done=3&time=day&wx=sunny&season=summer', {
     clicks: ['#time-btn', '#time-btn'],
@@ -173,5 +223,23 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('lab-stage-steps', 'stage=start&time=dusk&wx=cloudy', {
     clicks: [lab('stage', 'today'), lab('stage', 'bridge')],
   }),
-  map('lab-stage-calm', 'stage=start&time=day&wx=sunny&calm', { clicks: [lab('stage', 'end')] }),
+  map('lab-stage-calm', 'stage=start&time=day&wx=sunny&calm', {
+    clicks: [lab('stage', 'end')],
+  }),
+  // Slice 4a: the checkpoints at every state and the level test's medal, the marker with Podi at each form, the jump
+  // button, and the bridge and journey cards.
+  map('done1', 'done=1&time=day&wx=sunny'),
+  map('done8-ro-1280', 'done=8&time=day&wx=sunny&lang=ro', { width: 1280 }),
+  map('stage-end-1280', 'stage=end&time=dusk&wx=cloudy', { width: 1280 }),
+  map('done6-360', 'done=6&time=day&wx=sunny', { width: 360 }),
+  map('scroll', 'done=5&time=day&wx=sunny', { scroll: true }),
+  map('jump', 'done=3&time=day&wx=sunny', { clicks: ['.a-jump.is-on .jump'] }),
+  // The finished lesson's burst and the new planks last one drawing: Podi's next animation redraws without them.
+  map('stage-then-poke', 'stage=start&time=day&wx=sunny', {
+    clicks: [lab('stage', 'bridge'), '.w-poke'],
+  }),
+  map('tab-back', 'done=4&time=day&wx=sunny', {
+    scroll: true,
+    clicks: [tab('practice'), tab('learn')],
+  }),
 ];

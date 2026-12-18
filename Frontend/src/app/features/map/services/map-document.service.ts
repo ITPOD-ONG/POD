@@ -175,6 +175,40 @@ export class MapDocumentService {
     );
   }
 
+  /** After the next render, in the frame after it: the current checkpoint to the middle of the window. */
+  scrollToCurrent(): void {
+    afterNextRender(
+      () => {
+        const node = this.#document.querySelector('.cp-current'),
+          view = this.#document.defaultView;
+        if (node && view)
+          view.requestAnimationFrame(() => {
+            this.#scrollToNode(node, false);
+          });
+      },
+      { injector: this.#injector },
+    );
+  }
+
+  /** The jump button (core.js jump action): the current checkpoint into view, smoothly, and focused. */
+  jumpToCurrent(): void {
+    const node = this.#document.querySelector<HTMLElement>('.cp-current');
+    if (!node) return;
+    this.#scrollToNode(node, true);
+    node.focus({ preventScroll: true });
+  }
+
+  /** Centres a checkpoint in the window (core.js scrollToNode(); the map page has no inner scroller). */
+  #scrollToNode(node: Element, smooth: boolean): void {
+    const view = this.#document.defaultView;
+    if (!view) return;
+    const r = node.getBoundingClientRect();
+    view.scrollTo({
+      top: view.scrollY + r.top - view.innerHeight / 2 + r.height / 2,
+      behavior: smooth && !this.#store.reduced() ? 'smooth' : 'auto',
+    });
+  }
+
   /** After a tab change: the page content takes focus (shared core tab action). */
   focusMain(): void {
     afterNextRender(

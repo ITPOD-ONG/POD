@@ -25,7 +25,11 @@ import { SoundButtonComponent } from './components/sound-button/sound-button.com
 import { WorldBarComponent } from './components/world-bar/world-bar.component';
 import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.component';
 import { mapCopy } from './map.i18n';
+import { BridgeCardComponent } from './components/progress-cards/bridge-card.component';
+import { JourneyCardComponent } from './components/progress-cards/journey-card.component';
 import { MapDocumentService } from './services/map-document.service';
+import { MapJumpService } from './services/map-jump.service';
+import { MapPlatesService } from './services/map-plates.service';
 import { MapMotionService } from './services/map-motion.service';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
 import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
@@ -59,6 +63,8 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
   selector: 'pod-map-page',
   imports: [
     BrandLogoComponent,
+    BridgeCardComponent,
+    JourneyCardComponent,
     DockComponent,
     GoalCardComponent,
     HelloCardComponent,
@@ -76,7 +82,14 @@ type MapView = 'loading' | 'failed' | 'worlds' | 'world';
   templateUrl: './map-page.component.html',
   styleUrl: './map-page.component.css',
   encapsulation: ViewEncapsulation.None,
-  providers: [MapStore, MapDocumentService, MapMotionService, MapSceneService],
+  providers: [
+    MapStore,
+    MapDocumentService,
+    MapMotionService,
+    MapSceneService,
+    MapJumpService,
+    MapPlatesService,
+  ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -106,6 +119,15 @@ export class MapPageComponent {
         untracked(() => {
           this.motion.shown();
         });
+    });
+    // The Learn tab scrolls today's checkpoint into view on entry, after a tab change and after a preview (core.js
+    // render()).
+    effect(() => {
+      this.store.scrollAsks();
+      if (this.view() !== 'world' || this.store.tab() !== 'learn') return;
+      untracked(() => {
+        if (this.store.takeScroll()) this.#document.scrollToCurrent();
+      });
     });
     // Each drawing of the world announces what it opened since the one before (book.js afterRender()).
     effect(() => {
@@ -162,6 +184,10 @@ export class MapPageComponent {
       this.store.cycleTime();
     });
     this.#document.refocus('#time-btn');
+  }
+
+  protected jump(): void {
+    this.#document.jumpToCurrent();
   }
 
   protected pokePodi(): void {

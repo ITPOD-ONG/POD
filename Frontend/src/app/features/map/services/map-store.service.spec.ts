@@ -318,4 +318,37 @@ describe('MapStore', () => {
     store.retry();
     expect(requests.count).toBe(2);
   });
+  describe("scrolling today's checkpoint into view", () => {
+    it('asks once on entering the world, and again after a tab change or a preview', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.takeScroll()).toBe(true);
+      expect(store.takeScroll()).toBe(false);
+      store.setTab('practice');
+      expect(store.takeScroll()).toBe(true);
+      store.previewStage('bridge');
+      expect(store.takeScroll()).toBe(true);
+      store.showWorlds();
+      store.enterWorld('ro0');
+      expect(store.takeScroll()).toBe(true);
+      expect(store.takeScroll()).toBe(false);
+    });
+
+    it('counts each ask, so the page can answer it after drawing', () => {
+      const { store } = visit({ world: 'ro0' });
+      const asks = store.scrollAsks();
+      store.setTab('learn');
+      store.previewStage('town');
+      expect(store.scrollAsks()).toBe(asks + 2);
+    });
+
+    it('never scrolls with ?noscroll, and an unknown tab asks nothing', () => {
+      const { store } = visit({ world: 'ro0', noscroll: '' });
+      expect(store.takeScroll()).toBe(false);
+      const asks = store.scrollAsks();
+      store.setTab('settings');
+      expect(store.scrollAsks()).toBe(asks);
+      store.setTab('opps');
+      expect(store.takeScroll()).toBe(false);
+    });
+  });
 });

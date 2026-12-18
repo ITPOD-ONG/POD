@@ -1,5 +1,10 @@
 import { ComponentRef } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { initialProgress } from '../../../../core/domain/map/map-progress';
+import { MAP_LESSONS } from '../../../../core/domain/map/testing/map-lessons';
+import { REGION_IDS } from '../../../../core/domain/map/world-map';
+import { clean, DEFAULT } from '../../art/avatar';
+import { MapPlatesService } from '../../services/map-plates.service';
 import type { MapSceneView } from '../../services/map-scene.service';
 import { MapCardComponent } from './map-card.component';
 
@@ -20,6 +25,13 @@ const VIEW: MapSceneView = {
   gear: 'sunny',
   life: { out: 0, shelter: 0, in: 0, weather: null, night: true, rows: [] },
   announce: { opened: [], bridge: false },
+  regions: Object.fromEntries(
+    REGION_IDS.map((id) => [id, { st: 'now', done: 0, total: 1, stage: 1 }]),
+  ) as MapSceneView['regions'],
+  bridge: { built: 7, daily: 4, lessons: 3, test: 0 },
+  freshPlanks: [],
+  burst: null,
+  current: 3,
 };
 
 describe('MapCardComponent', () => {
@@ -28,10 +40,16 @@ describe('MapCardComponent', () => {
   let element: HTMLElement;
 
   beforeEach(async () => {
+    TestBed.configureTestingModule({ providers: [MapPlatesService] });
     fixture = TestBed.createComponent(MapCardComponent);
     ref = fixture.componentRef;
     ref.setInput('lang', 'hu');
     ref.setInput('scene', VIEW);
+    ref.setInput('lessons', MAP_LESSONS);
+    ref.setInput('progress', initialProgress(MAP_LESSONS));
+    ref.setInput('podiStage', 3);
+    ref.setInput('avatar', clean(DEFAULT));
+    ref.setInput('still', false);
     element = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
   });

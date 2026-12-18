@@ -128,6 +128,12 @@ export class MapStore {
   #quietMilestone = false;
   /** The ?done= / ?stage= preview is applied once, the first time the world is shown. */
   #previewApplied = false;
+  /**
+   * The current checkpoint is scrolled into view the next time the Learn tab is drawn (core.js S.scrolled): on
+   * entering the world, after a tab change and after a progress preview; never with ?noscroll.
+   */
+  #scrolled = false;
+  readonly #scrollAsks = signal(0);
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly load = this.#load.asReadonly();
@@ -151,6 +157,8 @@ export class MapStore {
   readonly festive = this.#festive.asReadonly();
   readonly visit = this.#visit.asReadonly();
   readonly poke = this.#poke.asReadonly();
+  /** Counts the requests to scroll the current checkpoint into view (see takeScroll()). */
+  readonly scrollAsks = this.#scrollAsks.asReadonly();
   /** The time of day chosen in the Design Lab or with the time button ('auto' follows the sun). */
   readonly time = this.#time.asReadonly();
 
@@ -215,7 +223,19 @@ export class MapStore {
   }
 
   setTab(tab: string): void {
-    if (isTab(tab)) this.#tab.set(tab);
+    if (!isTab(tab)) return;
+    this.#tab.set(tab);
+    this.#askScroll();
+  }
+
+  /**
+   * Whether the Learn tab just drawn should scroll the current checkpoint into view; asking answers it. Any drawing of
+   * the Learn tab answers it, so it is asked again only by an entry, a tab change or a preview.
+   */
+  takeScroll(): boolean {
+    if (this.#scrolled) return false;
+    this.#scrolled = true;
+    return !this.#query.has('noscroll');
   }
 
   showWorlds(): void {
@@ -229,6 +249,7 @@ export class MapStore {
     this.#screen.set('world');
     this.#visit.update((n) => n + 1);
     this.#showWorld();
+    this.#askScroll();
     return true;
   }
 
@@ -316,6 +337,7 @@ export class MapStore {
     this.#growth.update((g) =>
       syncGrowth({ ...g, stageJump: true }, clearedCount(lessons, this.progress())),
     );
+    this.#askScroll();
   }
 
   /** Whether the drawing just made follows a preview (no cinematic for it); read once per drawing. */
@@ -353,6 +375,11 @@ export class MapStore {
     this.#toastTimer = setTimeout(() => {
       this.#toast.update((toast) => toast && { ...toast, on: false });
     }, TOAST_MS);
+  }
+
+  #askScroll(): void {
+    this.#scrolled = false;
+    this.#scrollAsks.update((n) => n + 1);
   }
 
   /** Each time the world is shown: the address preview (once), then Podi catches up with the progress. */

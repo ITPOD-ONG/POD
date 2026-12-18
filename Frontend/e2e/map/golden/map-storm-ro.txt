@@ -21,7 +21,7 @@ theme=#0B4F4A
     "Manual"
 ### @.a-main .w-mapcard > .map (1)
 <div class="map" style="aspect-ratio:400/1400">
-### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots) (9)
+### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots, pod-map-nodes) (9)
 <svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
   svg 72c2e7a8 222211
 <div aria-hidden="true" class="w-snowcover">
@@ -396,6 +396,168 @@ theme=#0B4F4A
   <b class="rs" style="--d:-2.35s;--t:2.28s;left:85.1%;top:7.8%">
   <b class="rs" style="--d:-0.20s;--t:1.40s;left:82.6%;top:38.9%">
   <b class="rs" style="--d:-1.31s;--t:1.31s;left:13.6%;top:29.4%">
+### .a-main .w-mapcard .map-nodes (1)
+<ol aria-label="Lecțiile de pe hartă" class="map-nodes">
+  <li class="cp-li" style="left:28%;top:92.1%">
+    <button class="cp cp-done" data-action="open" data-id="l1" data-pl="r" id="node-l1" style="--pdx:0px;--pdy:-10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 0548dc31 4650
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:163px" viewBox="-16 -16 163 82">
+          svg 900e25a6 1985
+        <span class="cp-num" data-n="1" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "1"
+        <span class="cp-name">
+          "Saluturile"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:70%;top:85.1%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:-10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg ad441381 4680
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:163px" viewBox="-16 -16 163 82">
+          svg ba21726b 1986
+        <span class="cp-num" data-n="2" style="left:112.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "2"
+        <span class="cp-name">
+          "Numerele"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:75%;top:75.7%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 3995fe86 4681
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg f38b2b33 1986
+        <span class="cp-num" data-n="3" style="left:110.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "3"
+        <span class="cp-name">
+          "Familia"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:37.5%;top:69.1%">
+    <button class="cp cp-done" data-action="open" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:0px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 385d157d 4680
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 38ebd0d0 1985
+        <span class="cp-num" data-n="4" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "4"
+        <span class="cp-name">
+          "Culorile"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:23%;top:60.4%">
+    <button class="cp cp-done" data-action="open" data-id="l5" data-pl="r" id="node-l5" style="--pdx:0px;--pdy:-20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg fbbf7962 4681
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:162px" viewBox="-16 -16 162 82">
+          svg 2a637605 1967
+        <span class="cp-num" data-n="5" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "5"
+        <span class="cp-name">
+          "Obiectele"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:64%;top:53.1%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l6" data-pl="l" id="node-l6" style="--pdx:0px;--pdy:-20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 0548dc31 4650
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:163px" viewBox="-16 -16 163 82">
+          svg 467bdca7 1986
+        <span class="cp-num" data-n="6" style="left:112.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "6"
+        <span class="cp-name">
+          "Mâncarea"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:42%;top:43.7%">
+    <button class="cp cp-done cp-podium tier-silver" data-action="open" data-id="p1" data-pl="t" id="node-p1" style="--pdx:0px;--pdy:0px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 100 100">
+          svg 308287f2 11369
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:200px" viewBox="-16 -16 200 82">
+          svg 17c0a8a7 2168
+        <span class="cp-num">
+          "Nivel"
+        <span class="cp-name">
+          "Testul de nivel"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Finalizată"
+  <li class="cp-li" style="left:71.5%;top:26.3%">
+    <button aria-current="step" class="cp cp-current cp-flip" data-action="open" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 4510369b 5667
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:79px;left:-16px;top:-16px;width:175px" viewBox="-16 -16 175 79">
+          svg 8514072c 1522
+        <span class="cp-num" data-n="7" style="left:123px;right:auto;top:24px;translate:-50% -50%;width:auto">
+          "7"
+        <span class="cp-name">
+          "Animalele"
+        <span class="cp-state">
+          "Urmează"
+  <li class="cp-li" style="left:31.5%;top:18.7%">
+    <button class="cp cp-locked" data-action="open" data-id="l8" data-pl="r" id="node-l8" style="--pdx:0px;--pdy:-10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 5aa63c3c 4753
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:148px" viewBox="-16 -16 148 82">
+          svg 30e03d65 1007
+        <span class="cp-num" data-n="8" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "8"
+        <span class="cp-name">
+          "Casa"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+            svg 4e359737 1177
+          "Blocată"
+### .a-main .w-mapcard .pod-marker (1)
+<div aria-hidden="true" class="pod-marker" style="--lift:5px;left:71.5%;top:26.3%" title="Aici ești">
+  <span class="marker-shadow w-mshadow">
+  <span class="ds-5 mv-ride w-duo">
+    <span class="pc-puddle w-podi">
+      <svg aria-hidden="true" class="d-anim-idle dragon ds-5 podi podi-anim-idle" data-stage="5" focusable="false" height="58" viewBox="0 0 120 120" width="58">
+        svg 5a1f5490 6249
+    <span class="w-av">
+      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="51" viewBox="0 0 64 96" width="34">
+        svg c05c8cb3 3681
+  <span aria-hidden="true" class="d-ride">
+    <svg aria-hidden="true" class="dr-b" focusable="false" preserveAspectRatio="xMidYMax meet" viewBox="0 0 140 90">
+      svg 6911c73c 998
+    <span class="dr-av">
+      <svg aria-hidden="true" class="avatar avatar-anim-still" focusable="false" height="39" viewBox="0 0 64 96" width="26">
+        svg 99603b4b 2988
+    <svg aria-hidden="true" class="dr-f" focusable="false" preserveAspectRatio="xMidYMax meet" viewBox="0 0 140 90">
+      svg be67be95 3939
 ### @.a-main .w-mapcard .w-spots (1)
 <div class="w-spots">
 ### .a-main .w-mapcard .w-spots > .w-react (5)
@@ -409,16 +571,24 @@ theme=#0B4F4A
   <span aria-hidden="true">
 <button aria-label="Straturile de flori – atinge" class="w-react" data-action="react" data-id="bloom" style="left:10%;top:93%" type="button">
   <span aria-hidden="true">
+### .a-main .a-jump (1)
+<div class="a-jump is-on" data-dir="down">
+  <button class="jump" data-action="jump" type="button">
+    <span aria-hidden="true" class="jump-arrow">
+      <svg aria-hidden="true" class="gi gi-arrow uic uic-arrow" focusable="false" viewBox="0 0 32 32">
+        svg d1a346ee 824
+    <span>
+      "Mergi la lecția de azi"
 ### .a-main .w-hello (1)
 <section class="a-card w-hello">
   <div class="w-hello-stage">
     <button aria-label="Fă-i cu mâna lui Podi" class="w-poke" data-action="poke" type="button">
       <span class="pc-puddle w-pctx">
         <svg aria-hidden="true" class="d-anim-wave dragon ds-5 podi podi-anim-wave" data-stage="5" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 5a1f5490 6249
+          svg ce7e69fc 6263
     <span class="w-hello-av">
       <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg c05c8cb3 3681
+        svg eb960bbb 3681
   <div class="w-hello-copy">
     <p class="a-kicker">
       <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
@@ -444,6 +614,104 @@ theme=#0B4F4A
       "Personaj"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
+### .a-main .w-below .w-bridgecard (1)
+<section class="a-card w-bridgecard">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Podul se construiește"
+      <h2 class="w-h2">
+        "12/12 scânduri"
+    <span class="w-pill">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Pod de 9 zile"
+  <svg aria-label="12/12 scânduri" class="w-bridgesvg" role="img" viewBox="0 0 320 84">
+    svg 628b6099 7115
+  <p class="a-sub">
+    "Podul e gata – poți trece în oraș."
+### .a-main .w-below .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Regiuni"
+  <h2 class="w-h2">
+    "Drumul tău"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Sat"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Grădinile înfloresc pe măsură ce avansezi."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Câmpuri"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Moara se învârte, livada crește."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Malul râului"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Fiecare zi de învățat și fiecare lecție aduc o scândură."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-now w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg a5de91cf 641
+      <span class="w-region-txt">
+        <b>
+          "Oraș"
+        <small class="w-region-state">
+          "Ești aici · 0/2"
+        <small>
+          "Magazinele se deschid, seara se aprind felinarele."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="">
+        <i class="">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tabăra 2027"
+        <small class="w-region-state">
+          "În curând"
+        <small>
+          "Condiții în curs de stabilire"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
 ### .a-main .w-below .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">
@@ -758,6 +1026,104 @@ theme=#0B4F4A
       <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
         svg c6d5cadc 1005
       "Redă scena podului"
+### .a-rail .w-bridgecard (1)
+<section class="a-card w-bridgecard">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Podul se construiește"
+      <h2 class="w-h2">
+        "12/12 scânduri"
+    <span class="w-pill">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Pod de 9 zile"
+  <svg aria-label="12/12 scânduri" class="w-bridgesvg" role="img" viewBox="0 0 320 84">
+    svg 628b6099 7115
+  <p class="a-sub">
+    "Podul e gata – poți trece în oraș."
+### .a-rail .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Regiuni"
+  <h2 class="w-h2">
+    "Drumul tău"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Sat"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Grădinile înfloresc pe măsură ce avansezi."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Câmpuri"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Moara se învârte, livada crește."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Malul râului"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Fiecare zi de învățat și fiecare lecție aduc o scândură."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-now w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg a5de91cf 641
+      <span class="w-region-txt">
+        <b>
+          "Oraș"
+        <small class="w-region-state">
+          "Ești aici · 0/2"
+        <small>
+          "Magazinele se deschid, seara se aprind felinarele."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="">
+        <i class="">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tabăra 2027"
+        <small class="w-region-state">
+          "În curând"
+        <small>
+          "Condiții în curs de stabilire"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
 ### .a-rail .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">

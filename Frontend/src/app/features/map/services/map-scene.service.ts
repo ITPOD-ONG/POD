@@ -3,6 +3,7 @@ import {
   bridgeCount,
   currentIndex,
   regionInfo,
+  type BridgeCount,
   type RegionInfo,
 } from '../../../core/domain/map/map-progress';
 import {
@@ -16,6 +17,7 @@ import { PLANKS } from '../../../core/domain/map/map-progress';
 import { REGIONS, type Region, type RegionId } from '../../../core/domain/map/world-map';
 import { createMapScene, type LifeReadout, type Reaction } from '../scene/map-scene';
 import { sceneLife, type SceneWorld } from '../scene/scene-world';
+import { MapMotionService } from './map-motion.service';
 import { MapStore } from './map-store.service';
 import type { MapDetail } from './map-preferences';
 
@@ -43,6 +45,16 @@ export type MapSceneView = Readonly<{
   life: LifeReadout;
   /** What this drawing opened since the one before it (book.js W.announce). */
   announce: Readonly<{ opened: readonly RegionId[]; bridge: boolean }>;
+  /** Each region's state, progress and growth stage. */
+  regions: Readonly<Record<RegionId, RegionInfo>>;
+  /** The bridge's planks and where they came from. */
+  bridge: BridgeCount;
+  /** Planks laid since the drawing before, in the order they were laid (they animate in). */
+  freshPlanks: readonly number[];
+  /** The lesson just finished since the drawing before: its checkpoint bursts open. */
+  burst: string | null;
+  /** The current lesson's index. */
+  current: number;
 }>;
 
 type Snapshot = Readonly<{
@@ -64,13 +76,18 @@ const record = <T>(of: (region: Region) => T): Record<RegionId, T> =>
 @Injectable()
 export class MapSceneService {
   readonly #store = inject(MapStore);
+  readonly #motion = inject(MapMotionService);
   #world: SceneWorld | null = null;
   #scene: ReturnType<typeof createMapScene> | null = null;
   #prev: Snapshot | null = null;
   #visit = -1;
 
-  /** The map card's picture, redrawn whenever the progress, weather, time, language or settings change. */
+  /**
+   * The map card's picture, redrawn whenever the progress, weather, time or settings change, and on every change that
+   * redraws the world: the prototype rebuilt it on each, so what one drawing laid or grew is not new in the next.
+   */
   readonly view = computed((): MapSceneView => {
+    this.#motion.redraws();
     const store = this.#store,
       lessons = store.lessons(),
       progress = store.progress(),
@@ -140,6 +157,11 @@ export class MapSceneService {
           : wx.condition,
       life: scene.lifeReadout(),
       announce,
+      regions: R,
+      bridge: W.bridge,
+      freshPlanks: [...W.fresh.planks],
+      burst: W.fresh.burst,
+      current: now.cur,
     };
   });
 

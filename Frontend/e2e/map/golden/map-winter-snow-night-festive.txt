@@ -21,7 +21,7 @@ theme=#0B4F4A
     "Kézi"
 ### @.a-main .w-mapcard > .map (1)
 <div class="map" style="aspect-ratio:400/1400">
-### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots) (8)
+### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots, pod-map-nodes) (8)
 <svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1400">
   svg 439ebffd 407081
 <div aria-hidden="true" class="w-snowcover">
@@ -256,6 +256,173 @@ theme=#0B4F4A
     <b class="sf-x" style="--d:-2.6s;--f:190px;--o:.95;--t:12.2s;--w:-15px;left:17.3%;top:44.1%">
       <svg viewBox="-6 -6 12 12">
         svg 2f65b00a 375
+### .a-main .w-mapcard .map-nodes (1)
+<ol aria-label="Leckék a térképen" class="map-nodes">
+  <li class="cp-li" style="left:28%;top:92.1%">
+    <button class="cp cp-done" data-action="open" data-id="l1" data-pl="r" id="node-l1" style="--pdx:0px;--pdy:-10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 0548dc31 4650
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:181px" viewBox="-16 -16 181 82">
+          svg e3a73055 1985
+        <span class="cp-num" data-n="1" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "1"
+        <span class="cp-name">
+          "Köszönések"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:70%;top:85.1%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:-10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg ad441381 4680
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 9f3b1923 1986
+        <span class="cp-num" data-n="2" style="left:110.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "2"
+        <span class="cp-name">
+          "Számok"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:75%;top:75.7%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 3995fe86 4681
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg f38b2b33 1986
+        <span class="cp-num" data-n="3" style="left:110.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "3"
+        <span class="cp-name">
+          "Család"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:37.5%;top:69.1%">
+    <button class="cp cp-done" data-action="open" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:0px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 385d157d 4680
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 38ebd0d0 1985
+        <span class="cp-num" data-n="4" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "4"
+        <span class="cp-name">
+          "Színek"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:23%;top:60.4%">
+    <button class="cp cp-done" data-action="open" data-id="l5" data-pl="r" id="node-l5" style="--pdx:0px;--pdy:-20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg fbbf7962 4681
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 0e751ff0 1985
+        <span class="cp-num" data-n="5" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "5"
+        <span class="cp-name">
+          "Tárgyak"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:64%;top:53.1%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l6" data-pl="l" id="node-l6" style="--pdx:0px;--pdy:-20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 0548dc31 4650
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 750d822f 1986
+        <span class="cp-num" data-n="6" style="left:110.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "6"
+        <span class="cp-name">
+          "Ételek"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:42%;top:43.7%">
+    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="r" id="node-p1" style="--pdx:0px;--pdy:-20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 100 100">
+          svg 58558bb2 11369
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:188px" viewBox="-16 -16 188 82">
+          svg eaaf41fc 2168
+        <span class="cp-num">
+          "Szint"
+        <span class="cp-name">
+          "Szintfelmérő"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:71.5%;top:26.3%">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:20px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg ad441381 4680
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 482e43eb 1986
+        <span class="cp-num" data-n="7" style="left:110.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "7"
+        <span class="cp-name">
+          "Állatok"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+  <li class="cp-li" style="left:31.5%;top:18.7%">
+    <button class="cp cp-done" data-action="open" data-id="l8" data-pl="r" id="node-l8" style="--pdx:7px;--pdy:-10px" type="button">
+      <span aria-hidden="true" class="cp-art">
+        <svg viewBox="0 0 72 80">
+          svg 3995fe86 4681
+      <span class="cp-label">
+        <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:161px" viewBox="-16 -16 161 82">
+          svg 6ab21268 1985
+        <span class="cp-num" data-n="8" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          "8"
+        <span class="cp-name">
+          "A ház"
+        <span class="cp-state">
+          <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+            svg e7d566cd 937
+          "Teljesítve"
+### .a-main .w-mapcard .pod-marker (1)
+<div aria-hidden="true" class="pod-marker" style="--lift:5px;left:31.5%;top:18.7%" title="Itt tartasz">
+  <span class="marker-shadow w-mshadow">
+  <span class="ds-5 mv-ride w-duo">
+    <span class="pc-yawn w-podi">
+      <svg aria-hidden="true" class="d-anim-idle dragon ds-5 podi podi-anim-idle" data-stage="5" focusable="false" height="58" viewBox="0 0 120 120" width="58">
+        svg 5a1f5490 6249
+      <i aria-hidden="true" class="is-yawn w-pcue">
+        <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+          svg 07e04a8b 46
+    <span class="w-av">
+      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="51" viewBox="0 0 64 96" width="34">
+        svg 6ad030c0 3480
+  <span aria-hidden="true" class="d-ride">
+    <svg aria-hidden="true" class="dr-b" focusable="false" preserveAspectRatio="xMidYMax meet" viewBox="0 0 140 90">
+      svg 6911c73c 998
+    <span class="dr-av">
+      <svg aria-hidden="true" class="avatar avatar-anim-still" focusable="false" height="39" viewBox="0 0 64 96" width="26">
+        svg 99603b4b 2988
+    <svg aria-hidden="true" class="dr-f" focusable="false" preserveAspectRatio="xMidYMax meet" viewBox="0 0 140 90">
+      svg be67be95 3939
 ### @.a-main .w-mapcard .w-spots (1)
 <div class="w-spots">
 ### .a-main .w-mapcard .w-spots > .w-react (5)
@@ -269,19 +436,27 @@ theme=#0B4F4A
   <span aria-hidden="true">
 <button aria-label="Utcai lámpa – koppints rá" class="w-react" data-action="react" data-id="lamp" style="left:56%;top:29.4%" type="button">
   <span aria-hidden="true">
+### .a-main .a-jump (1)
+<div class="a-jump" data-dir="down">
+  <button class="jump" data-action="jump" type="button">
+    <span aria-hidden="true" class="jump-arrow">
+      <svg aria-hidden="true" class="gi gi-arrow uic uic-arrow" focusable="false" viewBox="0 0 32 32">
+        svg d1a346ee 824
+    <span>
+      "Ugrás a mai leckéhez"
 ### .a-main .w-hello (1)
 <section class="a-card w-hello">
   <div class="w-hello-stage">
     <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
       <span class="pc-yawn w-pctx">
         <svg aria-hidden="true" class="d-anim-wave dragon ds-5 podi podi-anim-wave" data-stage="5" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 5a1f5490 6249
+          svg ce7e69fc 6263
         <i aria-hidden="true" class="is-yawn w-pcue">
           <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
             svg 07e04a8b 46
     <span class="w-hello-av">
       <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 6ad030c0 3480
+        svg 54cbc560 3480
   <div class="w-hello-copy">
     <p class="a-kicker">
       <svg aria-hidden="true" class="gi gi-moon ic w-kic" focusable="false" viewBox="0 0 32 32">
@@ -307,6 +482,104 @@ theme=#0B4F4A
       "Karakter"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
+### .a-main .w-below .w-bridgecard (1)
+<section class="a-card w-bridgecard">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "A híd épül"
+      <h2 class="w-h2">
+        "12/12 palló"
+    <span class="w-pill">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "14 napos híd"
+  <svg aria-label="12/12 palló" class="w-bridgesvg" role="img" viewBox="0 0 320 84">
+    svg 628b6099 7115
+  <p class="a-sub">
+    "A híd elkészült – átkelhetsz a városba."
+### .a-main .w-below .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Régiók"
+  <h2 class="w-h2">
+    "Az utad"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Falu"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "A kertek virágba borulnak, ahogy haladsz."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Mezők"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "Forog a szélmalom, nő a gyümölcsös."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Folyópart"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "Minden tanulási nap és minden lecke egy új palló."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Város"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "Kinyitnak a boltok, este kigyulladnak a lámpák."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tábor 2027"
+        <small class="w-region-state">
+          "Hamarosan"
+        <small>
+          "Feltételek egyeztetés alatt"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
 ### .a-main .w-below .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">
@@ -656,6 +929,104 @@ theme=#0B4F4A
       <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
         svg c6d5cadc 1005
       "Hídavató jelenet lejátszása"
+### .a-rail .w-bridgecard (1)
+<section class="a-card w-bridgecard">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "A híd épül"
+      <h2 class="w-h2">
+        "12/12 palló"
+    <span class="w-pill">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "14 napos híd"
+  <svg aria-label="12/12 palló" class="w-bridgesvg" role="img" viewBox="0 0 320 84">
+    svg 628b6099 7115
+  <p class="a-sub">
+    "A híd elkészült – átkelhetsz a városba."
+### .a-rail .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Régiók"
+  <h2 class="w-h2">
+    "Az utad"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Falu"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "A kertek virágba borulnak, ahogy haladsz."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Mezők"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "Forog a szélmalom, nő a gyümölcsös."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Folyópart"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "Minden tanulási nap és minden lecke egy új palló."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Város"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "Kinyitnak a boltok, este kigyulladnak a lámpák."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tábor 2027"
+        <small class="w-region-state">
+          "Hamarosan"
+        <small>
+          "Feltételek egyeztetés alatt"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
 ### .a-rail .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">

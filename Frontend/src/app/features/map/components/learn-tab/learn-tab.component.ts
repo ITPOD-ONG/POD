@@ -1,22 +1,33 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Locale } from '../../../../core/domain/locale';
-import { PLANKS } from '../../../../core/domain/map/map-progress';
+import { PLANKS, type MapLesson, type MapProgress } from '../../../../core/domain/map/map-progress';
+import type { AvatarConfig } from '../../art/avatar';
 import { ring } from '../../art/core-art';
 import { gameIcon } from '../../art/game-icons';
 import { icon } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
 import type { MapSceneView } from '../../services/map-scene.service';
+import { JumpButtonComponent } from '../jump-button/jump-button.component';
 import { MapCardComponent } from '../map-card/map-card.component';
+import { BridgeCardComponent } from '../progress-cards/bridge-card.component';
+import { JourneyCardComponent } from '../progress-cards/journey-card.component';
 import { mapCopy, translate } from '../../map.i18n';
 
 /**
  * The Learn tab around the map (book.js render()): Podi's greeting (projected), the level, today's goal and bridge on
- * mobile, the note shown while the device's reduced-motion request keeps the map still, the map card, and below it on
- * mobile the Design Lab card (projected). The jump button and the progress cards arrive with their slices.
+ * mobile, the note shown while the device's reduced-motion request keeps the map still, the map card, the jump button,
+ * and below it on mobile the bridge and journey cards and the Design Lab card (projected). The treasure card arrives
+ * with its slice.
  */
 @Component({
   selector: 'pod-learn-tab',
-  imports: [ArtDirective, MapCardComponent],
+  imports: [
+    ArtDirective,
+    BridgeCardComponent,
+    JourneyCardComponent,
+    JumpButtonComponent,
+    MapCardComponent,
+  ],
   templateUrl: './learn-tab.component.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +50,17 @@ export class LearnTabComponent {
   readonly cycleTime = output();
   /** Counts the drawings that opened a region (the map's arrival animation). */
   readonly arrivals = input.required<number>();
+  readonly lessons = input.required<readonly MapLesson[]>();
+  readonly progress = input.required<MapProgress>();
+  /** The form of Podi the learner has seen, 0–5. */
+  readonly podiStage = input.required<number>();
+  readonly avatar = input.required<AvatarConfig>();
+  /** Calm mode or reduced motion. */
+  readonly still = input.required<boolean>();
+  /** Counts the changes that redrew the world. */
+  readonly redraws = input.required<number>();
+  /** The jump button: scroll today's lesson into view. */
+  readonly jump = output();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly text = computed(() => {

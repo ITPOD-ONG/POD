@@ -87,3 +87,47 @@ test('says when the map cannot be loaded and loads it on retry', async ({ page }
   await page.getByRole('button', { name: 'Próbáld újra' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeVisible();
 });
+
+test('scrolls today’s lesson into view on entry, and jumps back to it from the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=5');
+  const current = page.locator('#node-l6');
+  await expect(current).toHaveAttribute('aria-current', 'step');
+  await expect(current).toBeInViewport();
+  const jump = page.locator('.a-jump');
+  await expect(jump).not.toHaveClass(/is-on/);
+  // Away from the lesson, the button shows and points to it.
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(jump).toHaveClass(/is-on/);
+  await expect(jump).toHaveAttribute('data-dir', 'down');
+  await jump.getByRole('button', { name: 'Ugrás a mai leckéhez' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(current).toBeFocused();
+  await expect(current).toBeInViewport();
+  await expect(jump).not.toHaveClass(/is-on/);
+});
+
+test('places every lesson nameplate inside the map, without overlaps', async ({ page }) => {
+  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  const boxes = await page.evaluate(() => {
+    const map = document.querySelector('.w-mapcard .map')?.getBoundingClientRect();
+    return {
+      map: map && { l: map.left, r: map.right },
+      labels: [...document.querySelectorAll('.w-mapcard .cp-label')].map((l) => {
+        const b = l.getBoundingClientRect();
+        return { l: b.left, r: b.right, t: b.top, b: b.bottom };
+      }),
+    };
+  });
+  expect(boxes.labels).toHaveLength(9);
+  for (const [i, a] of boxes.labels.entries()) {
+    expect(a.l).toBeGreaterThanOrEqual((boxes.map?.l ?? 0) - 1);
+    expect(a.r).toBeLessThanOrEqual((boxes.map?.r ?? 0) + 1);
+    for (const b of boxes.labels.slice(i + 1))
+      expect(
+        Math.min(a.r, b.r) > Math.max(a.l, b.l) && Math.min(a.b, b.b) > Math.max(a.t, b.t),
+      ).toBe(false);
+  }
+});

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import { MapMotionService } from './map-motion.service';
 import { MapSceneService } from './map-scene.service';
 import { MapStore } from './map-store.service';
 import { mapVisit } from './testing';
@@ -13,7 +14,7 @@ function scene(query: Params = {}) {
     season: 'spring',
     ...query,
   });
-  TestBed.configureTestingModule({ providers: [MapStore, MapSceneService] });
+  TestBed.configureTestingModule({ providers: [MapStore, MapMotionService, MapSceneService] });
   const store = TestBed.inject(MapStore);
   lessons.next(MAP_LESSONS);
   return { store, scene: TestBed.inject(MapSceneService) };
@@ -65,6 +66,30 @@ describe('MapSceneService', () => {
     store.enterWorld('ro0');
     expect(s.view().art).not.toContain('is-growing');
     expect(store.doneCount()).toBe(0);
+  });
+
+  it('lays planks, grows regions and bursts the finished checkpoint for one drawing only', () => {
+    const { store, scene: s } = scene({ stage: 'start' });
+    const motion = TestBed.inject(MapMotionService);
+    expect(s.view().freshPlanks).toEqual([]);
+    motion.change(() => {
+      store.previewStage('today');
+    });
+    const today = s.view();
+    expect(today.freshPlanks).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(today.burst).toBe('l1');
+    expect(today.current).toBe(3);
+    expect(today.bridge.built).toBe(7);
+    expect(today.art).toContain('is-growing');
+    // Any other redraw (here Podi's next animation) draws the same world with nothing new in it.
+    motion.change(() => {
+      store.pokePodi();
+    });
+    const next = s.view();
+    expect(next.freshPlanks).toEqual([]);
+    expect(next.burst).toBeNull();
+    expect(next.art).not.toContain('is-growing');
+    expect(next.bridge.built).toBe(7);
   });
 
   it('offers the reactions whose subject is there, in regions grown far enough', () => {

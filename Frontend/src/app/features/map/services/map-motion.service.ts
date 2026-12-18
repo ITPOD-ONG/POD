@@ -30,11 +30,17 @@ export class MapMotionService {
   readonly #injector = inject(Injector);
   readonly #store = inject(MapStore);
   readonly #arrive = signal(false);
+  readonly #redraws = signal(0);
   /** The dock slot shown by the last world render (W.ui.tab); null before the first one. */
   #shownTab: number | null = null;
 
   /** The selected tab has just arrived (its icon pops). */
   readonly arrive = this.#arrive.asReadonly();
+  /**
+   * Counts the changes that redrew the world. The prototype rebuilt the page on each of them and laid out what it
+   * measures afresh (the nameplates); Angular keeps the elements, so they follow this count instead.
+   */
+  readonly redraws = this.#redraws.asReadonly();
 
   /** The world has been shown (first load or entry): later changes are measured against it. */
   shown(): void {
@@ -46,6 +52,7 @@ export class MapMotionService {
     const world = this.#store.screen() === 'world';
     const from = world ? this.#measure() : {};
     apply();
+    this.#redraws.update((n) => n + 1);
     if (this.#store.screen() !== 'world') return;
     const slot = this.#tabSlot(),
       still = this.#store.reduced();

@@ -1,0 +1,85 @@
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+
+export type JumpDir = 'up' | 'down';
+export type JumpCta = Readonly<{ on: boolean; dir: JumpDir }>;
+
+/** Re-check this long after a drawing, once the page has settled (book.js ctaWatch()). */
+const SETTLE_MS = 450;
+
+/*
+ * The contextual "today's lesson" button (book.js ctaCheck() and ctaWatch()). It shows only when the current lesson
+ * (platform and plaque) is outside the usable map viewport, the band between the fixed header and the dock, with the
+ * arrow pointing to it. The decision is position based (never scroll direction), runs at most once per frame on scroll
+ * and resize, and uses hysteresis: it appears below 45 % visible and hides only past 90 %. Without a current lesson it
+ * stays hidden. Provided by the map page, so its state lasts the visit, as W.cta did.
+ */
+@Injectable()
+export class MapJumpService {
+  readonly #document = inject(DOCUMENT);
+  readonly #cta = signal<JumpCta>({ on: false, dir: 'down' });
+  #frame = 0;
+  readonly #timers = new Set<ReturnType<typeof setTimeout>>();
+
+  readonly cta = this.#cta.asReadonly();
+
+  constructor() {
+    const view = this.#document.defaultView;
+    const queue = (): void => {
+      this.#queue();
+    };
+    view?.addEventListener('scroll', queue, { passive: true });
+    view?.addEventListener('resize', queue, { passive: true });
+    inject(DestroyRef).onDestroy(() => {
+      view?.removeEventListener('scroll', queue);
+      view?.removeEventListener('resize', queue);
+      if (this.#frame) view?.cancelAnimationFrame(this.#frame);
+      for (const timer of this.#timers) clearTimeout(timer);
+    });
+  }
+
+  /** After a drawing: check now, and again once the page has settled. */
+  watch(): void {
+    this.#queue();
+    const timer = setTimeout(() => {
+      this.#timers.delete(timer);
+      this.#queue();
+    }, SETTLE_MS);
+    this.#timers.add(timer);
+  }
+
+  #queue(): void {
+    const view = this.#document.defaultView;
+    if (!this.#frame && view)
+      this.#frame = view.requestAnimationFrame(() => {
+        this.#frame = 0;
+        this.#check();
+      });
+  }
+
+  #check(): void {
+    const doc = this.#document,
+      view = doc.defaultView;
+    const wrap = doc.querySelector('.w-world .a-jump');
+    if (!wrap?.getClientRects().length || !view) return;
+    const node = doc.querySelector('.w-world .w-mapcard .cp-current'),
+      st = this.#cta();
+    let on = false,
+      dir = st.dir;
+    if (node) {
+      const hud = doc.querySelector('.w-world .a-top'),
+        dock = doc.querySelector('.w-world .a-bottom');
+      const top = hud ? hud.getBoundingClientRect().bottom : 0,
+        bot = dock ? dock.getBoundingClientRect().top : view.innerHeight;
+      const r1 = (node.querySelector('.cp-art') ?? node).getBoundingClientRect(),
+        lab = node.querySelector('.cp-label'),
+        r2 = lab ? lab.getBoundingClientRect() : r1;
+      const t0 = Math.min(r1.top, r2.top),
+        b0 = Math.max(r1.bottom, r2.bottom),
+        f = Math.max(0, Math.min(b0, bot) - Math.max(t0, top)) / Math.max(1, b0 - t0);
+      on = st.on ? f < 0.9 : f < 0.45;
+      if (on) dir = t0 + b0 < top + bot ? 'up' : 'down';
+    }
+    if (on !== st.on || dir !== st.dir) this.#cta.set({ on, dir });
+  }
+}
