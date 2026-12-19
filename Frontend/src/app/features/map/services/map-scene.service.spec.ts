@@ -1,12 +1,21 @@
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
+import { smooth } from '../../../core/domain/map/geometry';
+import { SCENES } from '../../../core/domain/map/hamlets';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import { ROUTE } from '../../../core/domain/map/world-map';
+import { PATH_WORLD } from '../../../core/domain/map/world-space';
 import { MapMotionService } from './map-motion.service';
 import { MapSceneService } from './map-scene.service';
 import { MapStore } from './map-store.service';
+import { MAP_WORLD } from './map-world';
 import { mapVisit } from './testing';
 
-function scene(query: Params = {}) {
+/** The learning path's world for the visit (without it a visit draws the classic map). */
+const ON_THE_PATH: Provider[] = [{ provide: MAP_WORLD, useValue: PATH_WORLD }];
+
+function scene(query: Params = {}, world: Provider[] = []) {
   const { lessons } = mapVisit({
     world: 'ro0',
     time: 'day',
@@ -14,7 +23,9 @@ function scene(query: Params = {}) {
     season: 'spring',
     ...query,
   });
-  TestBed.configureTestingModule({ providers: [MapStore, MapMotionService, MapSceneService] });
+  TestBed.configureTestingModule({
+    providers: [MapStore, MapMotionService, MapSceneService, ...world],
+  });
   const store = TestBed.inject(MapStore);
   lessons.next(MAP_LESSONS);
   return { store, scene: TestBed.inject(MapSceneService) };
@@ -129,5 +140,101 @@ describe('MapSceneService', () => {
     expect(s.view().announce).toEqual({ opened: ['fields', 'river', 'town'], bridge: true });
     store.setLang('ro');
     expect(s.view().announce).toEqual({ opened: [], bridge: false });
+  });
+});
+
+describe('MapSceneService on the learning-path map', () => {
+  /** The `d` of the road's surface (drawn once outside snow, in this colour). */
+  const roadOf = (art: string) => /<path d="([^"]+)" fill="none" stroke="#D6B47A"/.exec(art)?.[1];
+  const curves = (d: string | undefined) => (d ?? '').split(' C').length - 1;
+  const ground = (height: number) =>
+    `<linearGradient id="w-ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${String(height)}">`;
+  /** How markup with its ground line at a design y starts on the path map (world-space.ts g()). */
+  const moved = (y: number) => `<g transform="translate(0 ${String(PATH_WORLD.dy(y))})">`;
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('keeps the classic map as it was: its own road, 400 × 1400, nothing moved, no hamlets', () => {
+    const v = scene({ done: '9' }).scene.view();
+    expect(roadOf(v.art)).toBe(smooth(ROUTE));
+    expect(curves(roadOf(v.art))).toBe(ROUTE.length - 1);
+    expect(v.art).toContain(ground(1400));
+    expect(v.art).not.toContain('class="hm');
+    expect(v.art).not.toContain('<g transform="translate(0 ');
+    expect(v.layers).toContain('class="w-lights" viewBox="0 0 400 1400"');
+    expect(v.layers).not.toContain('<g transform="translate(0 ');
+  });
+
+  it('draws the path map: the road through the stones, the taller ground and every hamlet', () => {
+    const v = scene({ done: '9' }, ON_THE_PATH).scene.view();
+    expect(roadOf(v.art)).toBe(PATH_WORLD.road());
+    expect(curves(roadOf(v.art))).toBe(52);
+    expect(v.art).toContain(ground(1770));
+    expect(v.art).toContain(
+      '<rect x="-20" y="-20" width="440" height="1810" fill="url(#w-ground)"/>',
+    );
+    expect(v.art).toContain('class="hm hm-g"');
+    for (const s of SCENES) expect(v.art).toContain(`<g class="hm" data-scene="${s.id}">`);
+    expect(v.layers).toContain('class="w-lights" viewBox="0 0 400 1770"');
+  });
+
+  it('moves what stands on the map, and its light, down with its ground line', () => {
+    const v = scene({ done: '9' }, ON_THE_PATH).scene.view();
+    expect(PATH_WORLD.dy(1400)).toBe(370);
+    // The village houses stand below every stretch, so they and their window lights move by all of it; the village
+    // ribbon (design y 1032) lies inside one and moves by its share; the camp at the top stays where it was.
+    expect(v.art).toContain(`${moved(1348)}<g id="h-v0">`);
+    expect(v.layers).toContain(`${moved(1341)}<g class="l-win`);
+    expect(PATH_WORLD.dy(1032)).toBeLessThan(370);
+    expect(v.art).toContain(`${moved(1032)}<g class="w-ribbon">`);
+    expect(PATH_WORLD.dy(96)).toBe(0);
+    expect(v.art).toContain('<circle cx="232" cy="96" r="70" fill="#E4E2CC"/>');
+    expect(v.art).not.toContain(`${moved(96)}<circle cx="232" cy="96" r="70"`);
+  });
+
+  it('brings the deer and the roaming fox out at twilight, on the path map only', () => {
+    const dusk = { time: 'dusk', season: 'summer', done: '9' };
+    const path = scene(dusk, ON_THE_PATH).scene.view();
+    expect(path.art).toContain('<g class="w-deer">');
+    expect(path.art.split('<g class="w-fox">')).toHaveLength(2);
+    TestBed.resetTestingModule();
+    const day = scene({ ...dusk, time: 'day' }, ON_THE_PATH).scene.view();
+    expect(day.art).not.toContain('class="w-deer"');
+    expect(day.art).not.toContain('class="w-fox"');
+    TestBed.resetTestingModule();
+    const classic = scene(dusk).scene.view();
+    expect(classic.art).not.toContain('class="w-deer"');
+    expect(classic.art).not.toContain('class="w-fox"');
+  });
+
+  it('lets the hamlets follow the world: a bare stall until the town opens, no ducks on the ice', () => {
+    /** The flower stall's buckets of cut flowers (five, only while the town is open). */
+    const buckets = (art: string) => art.split('width="2.8" height="2.4" rx=".5"').length - 1;
+    const start = scene({ stage: 'start', season: 'summer' }, ON_THE_PATH).scene.view();
+    expect(start.art).toContain('<g class="hm" data-scene="town-flowers">');
+    expect(buckets(start.art)).toBe(0);
+    TestBed.resetTestingModule();
+    const open = scene({ done: '9', season: 'summer' }, ON_THE_PATH).scene.view();
+    expect(buckets(open.art)).toBe(5);
+    expect(open.art).toContain('<g class="hm-paddle">');
+    TestBed.resetTestingModule();
+    const snow = scene({ done: '9', season: 'winter', wx: 'snow' }, ON_THE_PATH).scene.view();
+    expect(snow.art).not.toContain('class="hm-paddle"');
+  });
+
+  it('lets the golden bloom of a new plank land on the bridge where it now is', () => {
+    const { store, scene: s } = scene({ stage: 'start' }, ON_THE_PATH);
+    const motion = TestBed.inject(MapMotionService);
+    expect(s.view().layers).not.toContain('class="l-fx"');
+    motion.change(() => {
+      store.previewStage('today');
+    });
+    const today = s.view();
+    expect(today.freshPlanks.length).toBeGreaterThan(0);
+    expect(today.layers).toContain(
+      `<svg class="l-fx" viewBox="0 0 400 1770" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${moved(476)}<circle class="l-burst`,
+    );
   });
 });

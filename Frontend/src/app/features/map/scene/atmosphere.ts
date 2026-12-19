@@ -5,13 +5,15 @@
  * leaves) and the weather effects (snowfall, rain, fog bands, wind gusts, storm glow, rain dripping from the eaves).
  * Decorative only; flat SVG and CSS, no filters.
  *
- *   createAtmosphere({ W, reduced, festiveGlow, trees }) → { mapLayers }
+ *   createAtmosphere({ W, reduced, festiveGlow, trees, ws }) → { mapLayers }   ws: the visit's world space
  *     mapLayers()  every layer for the current world state (time, season, weather, open regions, life ambience)
- *   FLIES, BFLY, snowFlakes(), rainDrops(storm), roofDrips(townOpen)  seeded drawings (the same every render)
+ *   FLIES, BFLY, snowFlakes(), rainDrops(storm), roofDrips(townOpen, g)  seeded drawings (the same every render);
+ *     g(groundY, svg) moves a drawing with its ground line (world space), identity by default
  */
 import { sceneLife, type SceneWorld } from './scene-world';
 import type { Point, ScatterPoint } from '../../../core/domain/map/geometry';
 import type { RegionId } from '../../../core/domain/map/world-map';
+import type { WorldSpace } from '../../../core/domain/map/world-space';
 import {
   MW,
   MH,
@@ -123,7 +125,7 @@ function rainDrops(storm: boolean) {
   return `<div class="w-wxfront${storm ? ' is-storm' : ''}" aria-hidden="true">${drops}${splashes}</div>`;
 }
 /** Rain on the houses: drops gather at the eaves and fall to the ground with a tiny splash (drawn above the houses). */
-function roofDrips(townOpen: boolean) {
+function roofDrips(townOpen: boolean, g: WorldSpace['g'] = (_y, svg) => svg) {
   // [x, eave y, fall to the ground, half width] — eave = wall top + 1.5 as drawn by bld().
   const eaves = V_HOUSES.map(([x, y], k): readonly [number, number, number, number] => [
     x,
@@ -153,7 +155,10 @@ function roofDrips(townOpen: boolean) {
             const dx = rd(x + sd * (hw - 2.6)),
               d = (-((i * 1.37 + j * 0.71) % 2.4)).toFixed(2),
               t = (1.5 + ((i + j) % 3) * 0.35).toFixed(2);
-            return `<g style="--d:${d}s;--t:${t}s;--f:${fall}px"><circle class="w-drip" cx="${dx}" cy="${rd(ye + 1.2)}" r=".75" fill="#EAF3FA"/><ellipse class="w-dripring" cx="${dx}" cy="${rd(ye + fall + 1)}" rx="2.6" ry=".9" fill="none" stroke="#EAF3FA" stroke-width=".55"/></g>`;
+            return g(
+              ye,
+              `<g style="--d:${d}s;--t:${t}s;--f:${fall}px"><circle class="w-drip" cx="${dx}" cy="${rd(ye + 1.2)}" r=".75" fill="#EAF3FA"/><ellipse class="w-dripring" cx="${dx}" cy="${rd(ye + fall + 1)}" rx="2.6" ry=".9" fill="none" stroke="#EAF3FA" stroke-width=".55"/></g>`,
+            );
           })
           .join(''),
       )
@@ -168,18 +173,22 @@ function roofDrips(townOpen: boolean) {
  * @param {() => boolean} deps.reduced   reduced-motion check
  * @param {() => string} deps.festiveGlow  the festive lights' glow (book.js, winter storytelling)
  * @param {() => object[]} deps.trees    the map's trees (book.js), for falling leaves
+ * @param {object} deps.ws               world space (world-space.ts): lights and effects move with what they light
  */
 export function createAtmosphere({
   W,
   reduced,
   festiveGlow,
   trees,
+  ws,
 }: {
   W: SceneWorld;
   reduced: () => boolean;
   festiveGlow: () => string;
   trees: () => readonly ScatterPoint[];
+  ws: WorldSpace;
 }) {
+  const { g, WH, at } = ws;
   function mapLayers() {
     const R = W.R,
       open = (id: RegionId): boolean => R[id].st === 'now' || R[id].st === 'done';
@@ -216,9 +225,11 @@ export function createAtmosphere({
           : [],
       );
     const winG = wins
-      .map(
-        ([x, y], i) =>
+      .map(([x, y], i) =>
+        g(
+          y,
           `<g class="l-win${i % 3 === 0 ? ' is-late' : ''}${i % 4 === 1 ? ' is-flicker' : ''}" style="--b:${(0.62 + ((i * 37) % 38) / 100).toFixed(2)};--i:${i % 14}">${glowAt(x, y, 11)}</g>`,
+        ),
       )
       .join('');
     // Opus: lamplight spilling from lit homes and street lanterns onto the ground in front of them (warm on blue snow at
@@ -235,14 +246,18 @@ export function createAtmosphere({
     const pools =
       `<g class="l-pools">` +
       homes
-        .map(
-          ([x, y], i) =>
+        .map(([x, y], i) =>
+          g(
+            y,
             `<ellipse cx="${x}" cy="${y}" rx="${21 + (i % 3) * 3}" ry="7.5" fill="url(#l-pool)"/>`,
+          ),
         )
         .join('') +
       LAMPS.slice(5)
         .concat(open('town') ? LAMPS.slice(0, 5) : [])
-        .map(([x, y]) => `<ellipse cx="${x}" cy="${y + 1.5}" rx="14" ry="5" fill="url(#l-pool)"/>`)
+        .map(([x, y]) =>
+          g(y, `<ellipse cx="${x}" cy="${y + 1.5}" rx="14" ry="5" fill="url(#l-pool)"/>`),
+        )
         .join('') +
       `</g>`;
     // Street lanterns: halo (wider in fog), and a warm reflection on wet ground after dark.
@@ -250,50 +265,64 @@ export function createAtmosphere({
     const lampG =
       LAMPS.slice(5)
         .concat(open('town') ? LAMPS.slice(0, 5) : [])
-        .map(
-          ([x, y], i) =>
+        .map(([x, y], i) =>
+          g(
+            y,
             `<g class="l-lamp" style="--i:${i}"><g class="l-halo">${glowAt(x, y - 4, 15, 2)}</g>` +
-            (wetDark
-              ? `<ellipse class="l-refl" cx="${x + 1}" cy="${y + 11}" rx="2.2" ry="6.5" fill="#FFD873"/>`
-              : '') +
-            `</g>`,
+              (wetDark
+                ? `<ellipse class="l-refl" cx="${x + 1}" cy="${y + 11}" rx="2.2" ry="6.5" fill="#FFD873"/>`
+                : '') +
+              `</g>`,
+          ),
         )
         .join('') +
       (open('town')
-        ? `<g class="l-lamp"><g class="l-halo">${glowAt(FOUNTAIN[0], FOUNTAIN[1] + 2, 14)}</g></g>`
+        ? g(
+            FOUNTAIN[1],
+            `<g class="l-lamp"><g class="l-halo">${glowAt(FOUNTAIN[0], FOUNTAIN[1] + 2, 14)}</g></g>`,
+          )
         : '');
     // Lanterns carried home at dusk (positions and moves recorded by lifeItems, so glow and walker stay together).
     const lanterns = W.lanterns
       .map((l) => {
-        const g = `<g class="l-lantern"><circle cx="${l.x}" cy="${l.y}" r="9" fill="url(#w-glow)"/><circle cx="${l.x}" cy="${l.y}" r="1.2" fill="#FFF3C4"/></g>`;
-        return l.mv
-          ? `<g class="l-move ${l.mv[0]}" style="--dx:${l.mv[1][0]}px;--dy:${l.mv[1][1]}px">${g}</g>`
-          : g;
+        const lg = `<g class="l-lantern"><circle cx="${l.x}" cy="${l.y}" r="9" fill="url(#w-glow)"/><circle cx="${l.x}" cy="${l.y}" r="1.2" fill="#FFF3C4"/></g>`;
+        return g(
+          l.y,
+          l.mv
+            ? `<g class="l-move ${l.mv[0]}" style="--dx:${l.mv[1][0]}px;--dy:${l.mv[1][1]}px">${lg}</g>`
+            : lg,
+        );
       })
       .join('');
     // Moonlight: a shimmering path on the river (and a glint on the fountain) on clear or partly cloudy nights.
     const moonlit = tm === 'night' && ['sunny', 'wind', 'cloudy'].includes(cond);
     const moon = moonlit
-      ? `<g class="l-moon${cond === 'cloudy' ? ' is-dim' : ''}"><ellipse class="l-moonpool" cx="301" cy="520" rx="30" ry="44" fill="url(#l-moonglow)"/>` +
-        [
-          [300, 494, 16],
-          [294, 504, 12],
-          [305, 514, 15],
-          [297, 525, 10],
-          [307, 536, 12],
-          [300, 547, 7],
-        ]
-          .map(
-            ([x, y, w], i) =>
-              `<ellipse style="--i:${i}" cx="${x}" cy="${y}" rx="${w}" ry="1.7" fill="#F4F7FF"/>`,
-          )
-          .join('') +
-        (open('town')
-          ? `<ellipse style="--i:3" cx="${FOUNTAIN[0] - 3}" cy="${FOUNTAIN[1] - 1.8}" rx="6" ry=".9" fill="#E4ECFF"/>`
-          : '') +
-        `</g>`
+      ? g(
+          476,
+          `<g class="l-moon${cond === 'cloudy' ? ' is-dim' : ''}"><ellipse class="l-moonpool" cx="301" cy="520" rx="30" ry="44" fill="url(#l-moonglow)"/>` +
+            [
+              [300, 494, 16],
+              [294, 504, 12],
+              [305, 514, 15],
+              [297, 525, 10],
+              [307, 536, 12],
+              [300, 547, 7],
+            ]
+              .map(
+                ([x, y, w], i) =>
+                  `<ellipse style="--i:${i}" cx="${x}" cy="${y}" rx="${w}" ry="1.7" fill="#F4F7FF"/>`,
+              )
+              .join('') +
+            (open('town')
+              ? `<ellipse style="--i:3" cx="${FOUNTAIN[0] - 3}" cy="${FOUNTAIN[1] - 1.8}" rx="6" ry=".9" fill="#E4ECFF"/>`
+              : '') +
+            `</g>`,
+        )
       : '';
-    const fire = `<g class="l-fire"><circle cx="226" cy="102" r="30" fill="url(#w-glow)"/></g>`;
+    const fire = g(
+      102,
+      `<g class="l-fire"><circle cx="226" cy="102" r="30" fill="url(#w-glow)"/></g>`,
+    );
     // Fireflies (summer nights only, never in wet, windy or foggy weather): wandering, softly pulsing.
     const FF: Point[] = [...FLIES, [180, 1240], [96, 1010], [330, 560], [60, 540]];
     const flies = !A.fireflies
@@ -302,17 +331,21 @@ export function createAtmosphere({
           const r = regionAt(y);
           return r.future || open(r.id);
         })
-          .map(
-            ([x, y], i) =>
+          .map(([x, y], i) =>
+            g(
+              y,
               `<g class="l-ff" style="--d:${(-(i * 1.37) % 9).toFixed(2)}s;--dur:${7 + (i % 5)}s;--ax:${(i % 2 ? 1 : -1) * (4 + (i % 5))}px;--ay:${-3 - (i % 4) * 2}px;--bx:${((i % 3) - 1) * 6}px;--by:${i % 2 ? 2 : -2}px">` +
-              `<g class="l-ff-pulse" style="--p:${(2.2 + (i % 4) * 0.55).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="5.5" fill="url(#l-ffglow)"/><circle cx="${x}" cy="${y}" r=".9" fill="#FBFFD0"/></g></g>`,
+                `<g class="l-ff-pulse" style="--p:${(2.2 + (i % 4) * 0.55).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="5.5" fill="url(#l-ffglow)"/><circle cx="${x}" cy="${y}" r=".9" fill="#FBFFD0"/></g></g>`,
+            ),
           )
           .join('');
     // Progression: a golden bloom where new planks land (visible in daylight too).
     const bursts = W.fresh.planks
-      .map(
-        (i, n) =>
+      .map((i, n) =>
+        g(
+          476,
           `<circle class="l-burst${i === PLANKS - 1 ? ' is-key' : ''}" style="--d:${(n * 0.14 + 0.15).toFixed(2)}s" cx="200" cy="${rd(562 - i * 10.2)}" r="${i === PLANKS - 1 ? 34 : 22}" fill="url(#l-burstglow)"/>`,
+        ),
       )
       .join('');
     // Night sky over the far (camp) edge of the map: slow twinkles and, on clear nights, rare shooting stars.
@@ -337,7 +370,7 @@ export function createAtmosphere({
         STARS.slice(0, cond === 'cloudy' ? 5 : 14)
           .map(
             ([x, y], i) =>
-              `<i style="left:${x}%;top:${rd(y * 0.7)}%;--d:${(-i * 0.73).toFixed(2)}s;--s:${(0.7 + (i % 3) * 0.25).toFixed(2)}"></i>`,
+              `<i style="left:${x}%;top:${rd(y * 0.7 * (MH / WH))}%;--d:${(-i * 0.73).toFixed(2)}s;--s:${(0.7 + (i % 3) * 0.25).toFixed(2)}"></i>`,
           )
           .join('') +
         (cond !== 'cloudy'
@@ -352,7 +385,10 @@ export function createAtmosphere({
       `<radialGradient id="l-moonglow"><stop offset="0" stop-color="#EEF3FF" stop-opacity=".5"/><stop offset="1" stop-color="#EEF3FF" stop-opacity="0"/></radialGradient>` +
       `<radialGradient id="l-burstglow"><stop offset="0" stop-color="#FFE7A6" stop-opacity=".95"/><stop offset=".5" stop-color="#FFC83D" stop-opacity=".45"/><stop offset="1" stop-color="#FFC83D" stop-opacity="0"/></radialGradient></defs>`;
     // Butterflies only on sunny spring and summer days.
-    const pct = (x: number, y: number) => `left:${rd((x / MW) * 100)}%;top:${rd((y / MH) * 100)}%`;
+    const pct = (x: number, y: number) => {
+      const p = at([x, y]);
+      return `left:${rd((p[0] / MW) * 100)}%;top:${rd((p[1] / WH) * 100)}%`;
+    };
     const bf = BFLY.filter((b) => open(b[0]))
       .slice(0, 5)
       .map(
@@ -444,9 +480,9 @@ export function createAtmosphere({
             : '';
     return (
       `<div class="w-snowcover" aria-hidden="true"></div><div class="w-wxtint" aria-hidden="true"></div><div class="w-tint" aria-hidden="true"></div><div class="l-wash" aria-hidden="true"></div>${skyN}` +
-      `<svg class="w-lights${switching ? ' is-switching' : ''}" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${defs}${moon}${pools}${winG}${lampG}${fire}${lanterns}${festiveGlow()}<g class="w-flies">${flies}</g></svg>` +
+      `<svg class="w-lights${switching ? ' is-switching' : ''}" viewBox="0 0 ${MW} ${WH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${defs}${moon}${pools}${winG}${lampG}${fire}${lanterns}${festiveGlow()}<g class="w-flies">${flies}</g></svg>` +
       (bursts
-        ? `<svg class="l-fx" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${bursts}</svg>`
+        ? `<svg class="l-fx" viewBox="0 0 ${MW} ${WH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${bursts}</svg>`
         : '') +
       `<div class="w-fauna" aria-hidden="true">${clouds}<div class="w-day-only">${A.butterflies ? bf : ''}${sky}</div>${leaves}</div>` +
       `<div class="w-wxfx" aria-hidden="true">${wxLayer}</div>` +

@@ -93,6 +93,18 @@ describe('chapter content', () => {
     const notMp4 = fixture();
     nth(notMp4.sections, 0)['src'] = { mp4: 'assets/chapters/l1/intro.mov' };
     expect(validateChapter(notMp4)).toEqual(['sections[0]: src.mp4']);
+    // The optional WebM copy of the film is a local path too (the Angular port validates what the page will load)
+    const webm = fixture();
+    nth(webm.sections, 0)['src'] = {
+      mp4: 'assets/chapters/l1/intro.mp4',
+      webm: 'assets/chapters/l1/intro.webm',
+    };
+    expect(validateChapter(webm)).toEqual([]);
+    nth(webm.sections, 0)['src'] = {
+      mp4: 'assets/chapters/l1/intro.mp4',
+      webm: 'https://elsewhere.example/intro.webm',
+    };
+    expect(validateChapter(webm)).toEqual(['sections[0]: src.webm']);
     const noBody = fixture();
     nth(noBody.sections, 1)['body'] = { hu: ['bekezdés'], ro: [] };
     expect(validateChapter(noBody)).toEqual(['sections[1]: body']);

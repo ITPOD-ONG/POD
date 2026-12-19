@@ -49,7 +49,8 @@ type SectionBase = { id: string; status: ContentStatus; title?: Bilingual; slots
 export type VideoSection = Readonly<
   SectionBase & {
     type: 'video';
-    src?: Readonly<{ mp4: string }>;
+    /** The film: H.264 MP4, and optionally the same film as WebM (offered second). */
+    src?: Readonly<{ mp4: string; webm?: string | null }>;
     poster?: string | null;
     captions?: Bilingual;
     transcript?: Bilingual;
@@ -148,6 +149,7 @@ function sectionErrors(section: unknown, at: string): string[] {
     const src = obj(s['src']),
       captions = obj(s['captions']);
     if (!src || !localPath(src['mp4']) || !/\.mp4$/i.test(src['mp4'])) e.push(`${at}: src.mp4`);
+    else if (!optPath(src['webm'])) e.push(`${at}: src.webm`);
     if (!optPath(s['poster'])) e.push(`${at}: poster`);
     if (!captions || !localPath(captions['hu']) || !localPath(captions['ro']))
       e.push(`${at}: captions (hu, ro WebVTT)`);

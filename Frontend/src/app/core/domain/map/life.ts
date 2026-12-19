@@ -467,6 +467,9 @@ export type Ambient = Readonly<{
   sparrows: 'feeder' | 'roof' | null;
   pigeons: boolean;
   squirrel: boolean;
+  /** Phase 8 (the learning-path map's polish): a doe at the wood's edge, and a fox out of its winter spot. */
+  deer: boolean;
+  foxRoam: boolean;
   fishJump: boolean;
   dragonflies: boolean;
   moths: boolean;
@@ -569,6 +572,8 @@ export function ambient(c: LifeContext): Ambient {
     sparrows: day && dry && !c.gale ? (s === 'winter' || c.snowCover ? 'feeder' : 'roof') : null,
     pigeons: c.phase === 'day' && dry && !c.gale && !c.snowCover,
     squirrel: s === 'autumn' && day && dry && !c.gale,
+    deer: (c.phase === 'dawn' || c.phase === 'dusk') && !c.storm && !c.gale, // grazes at the wood's edge at twilight, in any season
+    foxRoam: (c.phase === 'dawn' || c.phase === 'dusk') && dry && !c.snowCover && s !== 'winter', // the winter fox has its own spot
     fishJump: warm && (c.phase === 'day' || c.phase === 'dusk') && dry && !c.windy,
     dragonflies:
       s === 'summer' && c.phase === 'day' && (c.condition === 'sunny' || c.condition === 'cloudy'),

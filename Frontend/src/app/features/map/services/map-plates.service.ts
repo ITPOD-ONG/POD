@@ -1,11 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import type { LessonStatus } from '../../../core/domain/map/map-progress';
-import { GATE, HAY, LAMPS, MW, N, NEST, POPLARS, ROUTE } from '../../../core/domain/map/world-map';
+import type { Point } from '../../../core/domain/map/geometry';
+import { GATE, HAY, LAMPS, MW, NEST, POPLARS } from '../../../core/domain/map/world-map';
 import { coreIcon } from '../art/core-icons';
 import { rd } from '../art/draw-kit';
 import { plateAt, plateSVG, plNumX, PL_TOP, type PlateSide } from '../art/nameplates';
 import { MapStore } from './map-store.service';
+import { MAP_WORLD } from './map-world';
 
 /*
  * Smart plaque placement (the prototype's features/nameplates.js placePlates() and plates()), verbatim. Every plaque
@@ -38,7 +40,8 @@ type Item = {
 };
 type Dims = readonly [cp: HTMLElement, label: HTMLElement, w: number, h: number];
 
-const PL_MUST = '.w-ribbon, .w-locktag',
+// The lessons' stones (Phase 8) are never covered by a plaque.
+const PL_MUST = '.w-ribbon, .w-locktag, .map-nodes .st, .map-nodes .st-art',
   PL_UI = '.w-timebtn, .w-wxpill, .w-soundbtn';
 const PL_HIGH =
   '[id^="h-"], #b-bakery, #b-well, #r-mill, #b-hives, #b-crow, #r-bell, #b-fountain, #b-market, .w-xmas, .w-snowman';
@@ -47,8 +50,11 @@ const PL_FOLK = '.map-art g.f';
 const PL_MED =
   '.w-tree,.map-art [class^="a-"]:not([class^="a-"] [class^="a-"]), .map-art [class^="p-"]:not([class^="p-"] [class^="p-"])';
 type StaticProp = readonly [x0: number, y0: number, x1: number, y1: number, tier: 'h' | 'm'];
-/** Static props without their own group, in map units [x0, y0, x1, y1, tier] (drawn from the same constants as the art). */
-const plStatic = (): StaticProp[] =>
+/**
+ * Static props without their own group, in map units [x0, y0, x1, y1, tier] (drawn from the same constants as the
+ * art), moved with their ground line in the visit's world space (`dy`).
+ */
+const plStatic = (dy: (y: number) => number): StaticProp[] =>
   (
     [
       [GATE[0] - 14, GATE[1] - 26, GATE[0] + 14, GATE[1] + 2, 'h'],
@@ -65,16 +71,21 @@ const plStatic = (): StaticProp[] =>
   ).concat(
     HAY.map(([x, y]): StaticProp => [x - 12, y - 22, x + 12, y + 2, 'm']),
     POPLARS.map(([x, y]): StaticProp => [x - 6, y - 34, x + 6, y + 2, 'm']),
-    LAMPS.map(([x, y]): StaticProp => [x - 3, y - 14, x + 3, y + 7, 'm']),
-  );
+      LAMPS.map(([x, y]): StaticProp => [x - 3, y - 14, x + 3, y + 7, 'm']),
+    )
+    .map((r): StaticProp => {
+      const d = dy(r[3]);
+      return d ? [r[0], r[1] + d, r[2], r[3] + d, r[4]] : r;
+    });
 
 /** The map's display font (game-ui.css): the labels are measured in it. */
 const DISPLAY_FONT = 'POD Baloo';
 const RESIZE_MS = 180,
   FONTS_MS = 60;
 
+/** A chapter under way on the learning path (cp-open) wears the current lesson's plaque. */
 const stateOf = (cp: Element): LessonStatus =>
-  cp.classList.contains('cp-current')
+  cp.classList.contains('cp-current') || cp.classList.contains('cp-open')
     ? 'current'
     : cp.classList.contains('cp-done')
       ? 'done'
@@ -89,6 +100,9 @@ const stateOf = (cp: Element): LessonStatus =>
 @Injectable()
 export class MapPlatesService {
   readonly #document = inject(DOCUMENT);
+  readonly #ws = inject(MAP_WORLD);
+  /** Where the learner will stand, in world units, when it is not the current checkpoint (a stone). */
+  #dest: Point | null = null;
   #card: HTMLElement | null = null;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #width = 0;
@@ -158,9 +172,10 @@ export class MapPlatesService {
    * After a drawing of `card`: the plaques afresh. `current` is the current lesson's index (the learner and Podi will
    * stand on it).
    */
-  solve(card: HTMLElement, current: number): void {
+  solve(card: HTMLElement, current: number, dest: Point | null = null): void {
     this.#card = card;
     this.#current = current;
+    this.#dest = dest;
     this.#plates(true);
     if (this.#firstOnMap) {
       this.#firstOnMap = false;
@@ -318,7 +333,7 @@ export class MapPlatesService {
     });
     // Learner + Podi: measured where they stand now, then moved to where they will stand (the current checkpoint).
     const mk = map.querySelector<HTMLElement>('.pod-marker'),
-      dest = N[this.#current];
+      dest = this.#dest ?? this.#ws.N[this.#current];
     if (mk && dest) {
       const mx = parseFloat(mk.style.left),
         my = parseFloat(mk.style.top);
@@ -345,11 +360,12 @@ export class MapPlatesService {
       const r = box(e, 1);
       if (r && (r.r - r.l) * (r.b - r.t) < 5000) add(r, 0.7);
     });
-    plStatic().forEach(([x0, y0, x1, y1, t]) => {
+    plStatic(this.#ws.dy).forEach(([x0, y0, x1, y1, t]) => {
       add({ l: x0 * k, t: y0 * k, r: x1 * k, b: y1 * k }, t === 'h' ? 2.6 : 0.7);
     });
     // The route: points every 7 map units; a plaque pays a little for every stretch of road it hides.
     const road: (readonly [number, number])[] = [];
+    const ROUTE = this.#ws.ROUTE;
     for (let i = 1; i < ROUTE.length; i++) {
       const a = ROUTE[i - 1],
         b = ROUTE[i];
@@ -401,7 +417,7 @@ export class MapPlatesService {
             push(s, dx, 0, 1300 + dx * dx * 0.25 + (s === 't' ? 60 : 0));
         });
       });
-      return { cp, w, h, cur: cp.classList.contains('cp-current'), cand, pick: null };
+      return { cp, w, h, cur: stateOf(cp) === 'current', cand, pick: null };
     });
     const score = (it: Item, cd: Candidate): number => {
       const r = cd.r;

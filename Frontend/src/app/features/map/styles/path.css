@@ -1,0 +1,117 @@
+/*
+ * POD Design Lab · Opus prototype · the lesson path (Phase 8, proposed): the stepping stones between a category's
+ * checkpoint and the next one, the category checkpoint while its steps are under way (cp-open), and the category and
+ * step sheets. Art: features/checkpoints.js (stepArt, the open checkpoint's beads); markup: features/lesson-steps.js.
+ *
+ * Motion follows the main checkpoints: the same jelly press, hover lift and "not yet" wobble (opus.css); only the current
+ * stone moves on its own (a slow glow), and that stops in calm mode, with reduced motion, while the map is off screen
+ * (book.css .is-offscreen) and in the lite detail level. Nothing here runs a timer.
+ */
+
+/* =============================================================== stepping stones on the map
+ * Small markers on the original road (config/path-geometry.js STOPS): the stone is drawn in a --sa box, its top face
+ * centred on its point, as large as the road allows without stones touching each other or a checkpoint: 36 px on wide
+ * screens, 32 px from 385 px (the stone itself about 25 px wide), 28 px from 340 px, 23 px below 340 px. Finished and locked steps
+ * are markers only. The current step is a 44 × 44 px button around its marker, nudged by --ox / --oy (at most 10 px).
+ * Stones sit below the checkpoints (whose platform art is at z-index 2, styles/opus.css), so a tap on a platform always
+ * goes to its checkpoint and the rest of the 44 px square to the step; .cp-tight keeps a checkpoint's empty corners
+ * from taking taps. */
+.st-li { position: absolute; z-index: 1; width: 0; height: 0; --sa: 36px; }
+@media (max-width: 479px) { .st-li { --sa: 32px; } }
+@media (max-width: 384px) { .st-li { --sa: 28px; } }
+@media (max-width: 339px) { .st-li { --sa: 23px; translate: var(--nx, 0px) var(--ny, 0px); } }
+.map-nodes .st-art { position: absolute; left: calc(var(--sa) / -2); top: calc(var(--sa) * -.523); display: block; width: var(--sa); height: var(--sa); pointer-events: none; }
+.map-nodes .st-art > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.map-nodes .st-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.map-nodes button.st { position: absolute; left: calc(-22px + var(--ox, 0px)); top: calc(-23px + var(--oy, 0px)); display: block; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.map-nodes button.st .st-art { left: calc(22px - var(--sa) / 2 - var(--ox, 0px)); top: calc(23px - var(--sa) * .523 - var(--oy, 0px)); }
+.map-nodes .st:focus-visible { outline: 3px solid #127370; outline-offset: 2px; }
+.w-mapcard .map-nodes .st-art { transition: transform .55s var(--o-jelly);
+  transition: transform .7s linear(0, .2 4%, .58 10%, .92 17%, 1.08 24%, 1.11 28%, 1.05 36%, .99 46%, .978 53%, 1 65%, 1.006 77%, 1); }
+.w-mapcard .map-nodes .st:active .st-art { transform: translateY(2px) scale(.96, .92); transition: transform .08s ease-out; }
+@media (hover: hover) {
+  .w-mapcard .map-nodes button.st:hover:not(:active) .st-art { transform: translateY(-3px); }
+}
+/* The checkpoints at both ends of a path's steps answer on their painted platform and their plaque only, not on the
+ * transparent corners of their box or the ground decoration around them (shadow, sparkles, pebbles, tufts), so the
+ * current step's touch target never lies over one of them. They look the same; their platform is larger than 44 px. */
+.w-mapcard .map-nodes .cp.cp-tight { pointer-events: none; }
+.w-mapcard .map-nodes .cp.cp-tight :is(.cp-art svg > g *, .cp-label) { pointer-events: auto; }   /* the platform group (features/checkpoints.js discArt) */
+/* Phase 8 world polish (book.js polish): the deer grazes now and then and flicks an ear. Calm mode and reduced motion
+ * stop it with the rest of the map art (book.css); the lite detail level holds it still. */
+.w-deerhead { transform-box: fill-box; transform-origin: 0% 100%; animation: w-graze 14s ease-in-out infinite; }
+@keyframes w-graze { 0%, 58%, 100% { transform: rotate(0); } 64%, 84% { transform: rotate(34deg); } }
+.w-deerear { transform-box: fill-box; transform-origin: 100% 100%; animation: w-deerear 7.5s ease-in-out infinite; }
+@keyframes w-deerear { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-24deg); } }
+.w-mapcard[data-detail="lite"] :is(.w-deerhead, .w-deerear) { animation: none; }
+/* The level test's cairn draws its three platforms straight into its svg (podiumArt): all but the ground shadow. */
+.w-mapcard .map-nodes .cp.cp-tight.cp-podium .cp-art svg > :not(defs, ellipse:first-of-type) { pointer-events: auto; }
+/* the learner arrives on the next stone: it gives a small happy bounce (features/lesson-steps.js via book.js arrive) */
+.w-mapcard .st.is-arrive .st-art > svg { transform-origin: 50% 60%; animation: st-arrive .9s var(--ease) 1; }
+@keyframes st-arrive { 0% { transform: scale(1); } 30% { transform: scale(1.12, .9); } 60% { transform: scale(.97, 1.04); } 100% { transform: scale(1); } }
+/* a category just finished: mint fades over its five stones, one after another (features/lesson-steps.js, once) */
+.w-mapcard .map-nodes .st-mintin { animation: st-mint .5s ease-out both paused; animation-delay: calc(.1s + var(--i, 0) * .14s); transform-origin: 50% 60%; }
+.w-mapcard .map-nodes .st-mintin.is-go { animation-play-state: running; }
+@keyframes st-mint { 0% { opacity: 0; transform: scale(.94); } 70% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
+/* the current stone: a slow pool of honey light under it (the main checkpoint's breathing, smaller and calmer) */
+.st-glow { transform-box: fill-box; transform-origin: center; animation: st-glow 4.4s ease-in-out infinite; }
+@keyframes st-glow { 0%, 100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+.w-mapcard[data-detail="lite"] .st-glow { animation: none; }
+
+/* =============================================================== a category under way: its plaque keeps the current look
+ * (the plate art is drawn by features/nameplates.js as the current plate; text and spacing mirror .cp-current in
+ * opus.css and game-ui.css). The state line counts the steps ("2/5"), so it has no play mark. */
+.w-mapcard .cp-open .cp-label { min-height: 46px; padding: 8px 19px 6px 40px; box-shadow: none; }
+.w-mapcard .cp-open[data-pl="l"] .cp-label { padding: 8px 40px 6px 19px; }
+@media (max-width: 370px) {
+  .w-mapcard .map-nodes .cp-open:not([data-pl="l"]) .cp-label { padding-right: 15px; }
+  .w-mapcard .map-nodes .cp-open[data-pl="l"] .cp-label { padding-left: 15px; }
+}
+.w-mapcard .cp-open .cp-shine i { width: 58px; background: radial-gradient(closest-side, rgba(255, 253, 240, .95), rgba(255, 236, 170, 0)); animation-duration: 5.6s; }
+.w-mapcard .cp-open .cp-name { font-size: 18.5px; color: var(--g-brown); text-shadow: none; }
+.w-mapcard .cp-open .cp-num { width: 28px; font-size: 17px; color: var(--g-brown); text-shadow: 0 1.5px 0 rgba(255, 240, 190, .8); }
+.w-mapcard .cp-open .cp-state { padding: 1px 10px 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: #FFFDF4;
+  text-shadow: 0 1px 0 var(--g-teal-ed); background: var(--g-teal); box-shadow: inset 0 -3px 0 var(--g-teal-sh), 0 2px 0 var(--g-teal-ed); }
+
+/* =============================================================== sheets: the category's steps, a single step */
+.st-sheet .sheet-head .sheet-art.st { position: static; display: grid; place-items: center; width: 64px; height: 64px; }
+.st-sheet .sheet-head .sheet-art .st-art { display: block; width: 64px; height: 64px; }
+.st-sheet .sheet-head .sheet-art .st-art > svg { width: 100%; height: 100%; overflow: visible; }
+.st-sheet .sheet-head .sheet-art.cp-open .cp-art { width: 64px; height: 70px; }
+.st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.st-rowbtn { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 4px 14px 4px 6px;
+  border: 0; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 -4px 0 #F3E6CC, 0 3px 0 #E8D6B0; color: var(--g-navy); text-align: left; cursor: pointer;
+  font: inherit; transition: transform .12s ease-out; }
+.st-rowbtn:active { transform: translateY(2px); }
+.st-rowbtn:focus-visible { outline: 3px solid var(--g-navy); outline-offset: 3px; }
+.st-rowart { display: block; width: 48px; height: 48px; }
+.st-rowart > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.st-rowtxt { display: grid; gap: 1px; min-width: 0; }
+.st-rowtxt b { font-family: var(--g-display); font-weight: 800; font-size: 16.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.st-rowtxt small { font-family: var(--g-display); font-weight: 700; font-size: 13px; color: #6E675B; }
+.st-row.is-current .st-rowbtn { background: #FFF0C4; box-shadow: inset 0 -4px 0 #FFE19A, 0 3px 0 #E8B957; }
+.st-row.is-current .st-rowtxt small { color: var(--g-teal-dk); }
+.st-row.is-done .st-rowtxt small { color: #2F6755; }   /* a finished step's state word: the mint's lower band */
+.st-row.is-locked .st-rowtxt b { color: #7A7366; }
+.st-note { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 18px; background: #E3F6EF;
+  box-shadow: inset 0 -4px 0 #CBEBDF, 0 3px 0 #A9D9C9; font-family: var(--g-display); font-weight: 700; font-size: 15px; color: var(--g-teal-dk); }
+.st-note > span { display: grid; gap: 4px; }
+.st-note small { font-family: system-ui, 'Segoe UI', Roboto, sans-serif; font-weight: 400; font-size: 14px; line-height: 1.45; color: #4A5A57; }
+.st-note .ic, .st-note .gi { flex: none; width: 22px; height: 22px; }
+.st-note.is-pending { background: #FFF6DE; box-shadow: inset 0 -4px 0 #FBE7B5, 0 3px 0 #EBCF8A; color: #6B3F08; }
+.st-proto { margin: 10px 2px 0; font-size: 13px; line-height: 1.45; color: #6E675B; text-align: center; }
+
+/* =============================================================== the lived-in countryside (art/hamlets.js): most animals stand still */
+.w-mapcard .hm-still, .w-mapcard .hm-still * { animation: none !important; }
+/* Pond ducks paddle a few units, not the river's long swim; calm and reduced motion still stop them (!important there). */
+.w-mapcard .hm-paddle .w-duck { animation: hm-paddle 9s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes hm-paddle { from { transform: translateX(-4px); } to { transform: translateX(5px); } }
+
+/* =============================================================== calm mode and reduced motion: static versions */
+.is-calm .st-glow, .is-calm .w-mapcard .st.is-arrive .st-art > svg, .is-calm .w-mapcard .map-nodes .st-mintin { animation: none !important; }
+.is-calm .w-mapcard .map-nodes .st-art { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion) :is(.st-glow, .w-mapcard .st.is-arrive .st-art > svg, .w-mapcard .map-nodes .st-mintin) { animation: none !important; }
+  :root:not(.pod-motion) .w-mapcard .map-nodes .st-art { transition: none !important; }
+}
