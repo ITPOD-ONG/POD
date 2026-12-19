@@ -2,6 +2,22 @@
 
 Last updated: 2026-12-19
 
+## Learning path in Angular (D-038 Proposed, branch `feature/phase-8-angular-port`)
+
+- **Change:** the Phase 8 features of the Design Lab prototype (legacy project, commit `b59cf7c`) are ported into the Angular map: eight chapters of five lessons drawn as stones on the road, difficulty colours, the mint completion wave, the chapter teaching page with its Start gate and media handling, the stretched world (400 × 1,770) with its hamlets, scenery and animals. The learning path is the map's default; `/map?…&path=classic` shows the map before it. Guide: `docs/LEARNING_PATH.md`.
+- **Status:** built and verified locally from `9c4591f`; not merged, pushed or deployed. The stones' design, the colours, the mint wave and the wording were accepted by the owner on the prototype (2026-12-16); everything else is proposed (D-038).
+- **Unchanged:** the backend, the database schema, the API, every storage key, and the classic map. No dependency was added.
+- **Content:** lessons 1–4 of every chapter and all teaching pages are pending placeholders; nothing was invented.
+- **Verified (2026-12-19, Windows, headless Chromium and WebKit, against the running development API):**
+  - `npm run check` (lint, typecheck, unit tests, build): passes. Unit tests 1,507 in 58 files (1,389 in 50 before the port).
+  - Chromium 390 px, all browser specs: 263 of 263 pass. `map-snapshots` 221 (the 169 classic scenarios with `path=classic` against their unchanged references, and 52 `path-*` scenarios against references captured from the Phase 8 prototype), `map-flow` 18, `map-path-flow` 14, `development-flow` 6, `shell` 4.
+  - WebKit 375 px: 258 pass, 5 skipped. `map-snapshots` 219 pass (2 sound scenarios are Chromium-only, as before); `map-flow` 18; `map-path-flow` 12 (2 pronunciation tests need Web Audio); `development-flow` 5 (1 existing skip); `shell` 4.
+  - Run with the installed browser builds against the running `ng serve` (port 4200) and development API, one engine per 15-minute window because of the API's rate limit, through a configuration outside the repository. The repository's own `playwright.config.ts` was not used: it needs browser builds that are not installed, and none were downloaded.
+  - Pixels: 25 map states (360, 390, 412 and 1,366 px for day, night, rain and snow in Hungarian and Romanian; 320 and 768 px; seven learner stages from a fresh learner to a finished map) captured from the prototype and from the Angular map with animations stilled (calm mode): same size, at most 0.02 % of pixels differ, none by more than an anti-aliasing step. The chapter page and the lesson sheets at 360, 390 and 1,366 px: 0 to 21 pixels differ. With animations running, two captures of the prototype itself differ by 1 to 13 %, so moving states were compared by markup (the reference snapshots), not by pixels.
+  - Size: the map's lazy chunk grows from 656 kB to 745 kB (181 kB to 203 kB transferred) and `map.css` from 230 kB to 247 kB (39 kB to 41 kB transferred). No budget warning.
+- **Not verified:** real devices, a screen reader, real video or audio files (none exist; the media tests answer the requests themselves with test data), Firefox and Edge.
+- **Known limits:** the API's rate limit makes a full browser run of both engines need two 15-minute windows; `npm run format:check` fails on a Windows checkout with `core.autocrlf` (line endings only), as before this work.
+
 ## Restructure to Angular, Express and PostgreSQL (D-037, branch `restructure`)
 
 - **Phase 0 (analysis):** done; the owner approved the plan on 2026-12-17.
@@ -368,6 +384,10 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
   - listening tests
   - human Romanian recordings for its lines
 - Phase 6/6.1 game UI (D-033, Proposed) needs visual approval of the Phase 6.1 direction: the Baloo 2 typography (bundled, OFL), the soft illustrated materials, the icon library, the HUD meters and gear, the control-panel dock, the checkpoint platforms and nameplates (which replace the 8 Dec approved versions for review), and the redrawn chest.
+- The learning path in Angular (D-038, Proposed) needs:
+  - approval of the stretched map and the world polish, and of the chapter teaching page and its Start gate (the stones' design, the difficulty colours, the mint wave and the wording were accepted on 16 Dec)
+  - a reward decision for lessons 1–4, approved curriculum for the 32 pending lessons and teaching content for the eight chapters, and decisions on the lesson player and on storing lesson progress
+  - a native-speaker review of the new Hungarian and Romanian text
 - Opus art-direction study (D-031, Proposed) needs approval of:
   - its typography (rounded humanist system sans on the cozy UI, system serif elsewhere)
   - the Phase 4.4 interface (glass HUD and dock, icon family, slime selection, contextual jump button) and its chest treatments

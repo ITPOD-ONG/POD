@@ -14,12 +14,12 @@ npm ci                                 # once, from package-lock.json
 npm start                              # http://localhost:4200 (proxies /api to http://127.0.0.1:4000)
 ```
 
-| Address          | What it shows                                                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Redirects to `/hu`                                                                                                                                                                                                                                                                                               |
-| `/hu`, `/ro`     | The development lesson page                                                                                                                                                                                                                                                                                      |
-| `/map?world=ro0` | The learning map (the Design Lab prototype, ported): treasures, Podi's growth, the bridge cinematic, the avatar studio, sound and its settings, Talk with Podi, the roleplay. Its address parameters are the prototype's (`lang`, `time`, `wx`, `season`, `done`, `stage`, `calm`, `noscroll`, `festive`, `rp`). |
-| anything else    | The 404 page                                                                                                                                                                                                                                                                                                     |
+| Address          | What it shows                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`              | Redirects to `/hu`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `/hu`, `/ro`     | The development lesson page                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `/map?world=ro0` | The learning map (the Design Lab prototype, ported): treasures, Podi's growth, the bridge cinematic, the avatar studio, sound and its settings, Talk with Podi, the roleplay. Its address parameters are the prototype's (`lang`, `time`, `wx`, `season`, `done`, `stage`, `calm`, `noscroll`, `festive`, `rp`). With the learning path (D-038, `../docs/LEARNING_PATH.md`): `steps`, `chapter=start`, and `path=classic` for the map before it. |
+| anything else    | The 404 page                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## Check it
 
@@ -42,7 +42,9 @@ as CI does, or rerun the timed-out tests with `npx playwright test --last-failed
 `e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
 `e2e/map/scenarios.ts` has one per engine (`e2e/map/golden/` for Chromium, `golden-webkit/` for WebKit, captured on
 Windows). They were captured from the prototype the map was ported from, and the port matched all of them before the
-prototype was removed (D-037). After an intended change, update the affected references with
+prototype was removed (D-037). Since the learning path (D-038) these classic scenarios run with `path=classic`, against
+the same references; the `path-*` scenarios have references captured from the Phase 8 prototype, and
+`e2e/map/map-path-flow.spec.ts` covers the path's behaviour. After an intended change, update the affected references with
 `$env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` and review their diff.
 
 ## Layout
@@ -57,6 +59,8 @@ src/app/features/    lazy features: development (the lesson page), map, not-foun
   map/roleplay            the roleplay engine and its scenario (an imperative island, as in the prototype)
   map/talk                Talk with Podi's content
   map/components, services, styles   the page, its presentational parts, its state and its (unchanged) stylesheets
+                     (the learning path: core/domain/map/lesson-path.ts, lesson-progress.ts, world-space.ts,
+                     chapter-content.ts; map/components/path-overlay; see ../docs/LEARNING_PATH.md)
 e2e/                 Playwright tests and the map's snapshot scenarios
 ```
 

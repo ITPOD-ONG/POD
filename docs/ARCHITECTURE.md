@@ -91,6 +91,8 @@ Routes and domain use cases remain the same. Layout variants are composed from s
 
 Use a vertically scrolling orthographic top-down map. Lightweight SVG/optimized tiles provide terrain; real semantic buttons provide 5–7 lesson stops plus a level podium. Keep node data (`id`, coordinates, state, content reference) separate from geometry and render a list alternative from the same model. Provide auto-scroll/jump-to-current. Do not implement free pan, zoom, canvas, WebGL, or heavy 3D for the demo.
 
+The learning path (D-038, Proposed) divides each of the eight lesson checkpoints into a chapter of five lessons, drawn as stones on the road, with a teaching page per chapter. Its rules are framework-free modules in `Frontend/src/app/core/domain/map/` (`lesson-path.ts` structure, `lesson-progress.ts` order and unlock, `world-space.ts` coordinates, `chapter-content.ts` the teaching-content schema); the map's state service applies them and the components only draw. `?path=classic` keeps the former map. Where each part is, how to extend it and the notes for a later server side are in `docs/LEARNING_PATH.md`.
+
 ### Viewport and input
 
 Use mobile-first styles, dynamic viewport units with fallbacks, safe-area insets, scroll-padding for sticky regions, and resilient input placement. Never infer touch from viewport alone; support coarse/fine pointer, keyboard, and touch concurrently. No capability depends on hover.
