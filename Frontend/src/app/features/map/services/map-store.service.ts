@@ -442,7 +442,11 @@ export class MapStore {
       waveStarted: (cat) => {
         this.#fresh.delete(cat);
       },
-      start: walk ? (ws.ROUTE[walk[0]] ?? null) : from !== null ? (last?.at ?? null) : (h?.w.at ?? null),
+      start: walk
+        ? (ws.ROUTE[walk[0]] ?? null)
+        : from !== null
+          ? (last?.at ?? null)
+          : (h?.w.at ?? null),
       onStone: !!h,
       dest: markerDest(ws, rec, progress.status, currentIndex(lessons, progress)),
       stepWalk: walk,

@@ -53,6 +53,7 @@ import { JourneyCardComponent } from './components/progress-cards/journey-card.c
 import { TreasureCardComponent } from './components/treasure-card/treasure-card.component';
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
+import { TODAY_NODE } from './services/today-node';
 import { MapPlatesService } from './services/map-plates.service';
 import { MapWalkService } from './services/map-walk.service';
 import { question } from '../../core/domain/map/lesson-session';
@@ -444,7 +445,7 @@ export class MapPageComponent {
       this.audio.endCinematic(this.store.cinematic().end);
       this.#cineTok++;
       this.#later(CINE_FOCUS_MS, () => {
-        this.#document.refocus('.cp-current');
+        this.#document.refocus(TODAY_NODE);
       });
       const evo = this.store.evolution();
       if (evo && !evo.preview)

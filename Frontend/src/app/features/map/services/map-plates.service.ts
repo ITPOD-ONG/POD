@@ -68,9 +68,10 @@ const plStatic = (dy: (y: number) => number): StaticProp[] =>
       [126, 560, 156, 578, 'm'], // pier
       [44, 1334, 72, 1348, 'm'], // woodpile
     ] as StaticProp[]
-  ).concat(
-    HAY.map(([x, y]): StaticProp => [x - 12, y - 22, x + 12, y + 2, 'm']),
-    POPLARS.map(([x, y]): StaticProp => [x - 6, y - 34, x + 6, y + 2, 'm']),
+  )
+    .concat(
+      HAY.map(([x, y]): StaticProp => [x - 12, y - 22, x + 12, y + 2, 'm']),
+      POPLARS.map(([x, y]): StaticProp => [x - 6, y - 34, x + 6, y + 2, 'm']),
       LAMPS.map(([x, y]): StaticProp => [x - 3, y - 14, x + 3, y + 7, 'm']),
     )
     .map((r): StaticProp => {
