@@ -247,6 +247,7 @@ test('scrolls today’s lesson into view on entry, and jumps back to its stone f
 test('rewards a chapter once: its own lesson turns the stones mint, a replay gives the small reward only', async ({
   page,
 }) => {
+  test.slow(); // two whole lessons, each with its walk and its counters
   await page.goto('/map?world=ro0&done=3&steps=4&noscroll');
   await expect(page.locator(PLANKS)).toHaveAttribute('title', '7/12 palló');
   await page.locator('#step-l4-5').click();
@@ -499,4 +500,60 @@ test('keeps the roleplay and the sound settings working along the path', async (
   await expect(page.getByRole('dialog', { name: 'Hang és animációk' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(gear).toBeFocused();
+});
+
+for (const mode of ['calm', 'reduced'] as const)
+  test(`shows a finished chapter mint at once, with no wave (${mode})`, async ({ page }) => {
+    if (mode === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/map?world=ro0&done=3&steps=4&noscroll${mode === 'calm' ? '&calm' : ''}`);
+    await page.locator('#step-l4-5').click();
+    await page.locator('#pod-overlay [data-action="start"]').click();
+    await answerColours(page);
+    await page.getByRole('button', { name: 'Vissza a térképhez' }).click();
+    await expect(page.locator('#pod-overlay')).toBeHidden();
+    const mint = page.locator('.w-mapcard .st-mintin[data-cat="l4"]');
+    await expect(mint).toHaveCount(5);
+    // Every stone is mint already: nothing animates and nothing waits for its turn.
+    expect(
+      await mint.evaluateAll((all) =>
+        all.map((el) => {
+          const s = getComputedStyle(el);
+          return [s.animationName, s.opacity];
+        }),
+      ),
+    ).toEqual(Array.from({ length: 5 }, () => ['none', '1']));
+  });
+
+test('passes the level test on the path: the bridge cinematic, Podi’s growth, then chapter 7 waits for its Start', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=6&noscroll&calm');
+  await page.locator('#node-p1').click();
+  await page.locator('#pod-overlay [data-action="start"]').click();
+  for (const answer of ['te rog', 'verde', 'galben', 'pix']) {
+    await page.locator(`#pod-overlay .opt[data-v="${answer}"]`).click();
+    await page.locator(MAIN_BTN).click();
+    await page.locator(MAIN_BTN).click();
+  }
+  await page.locator('#type-in').fill('doi');
+  await page.locator(MAIN_BTN).click();
+  await page.locator(MAIN_BTN).click();
+  await page.locator(MAIN_BTN).click();
+  // The bridge cinematic comes first, as on the classic map…
+  const cine = page.getByRole('dialog', { name: 'Város' });
+  await expect(cine).toBeVisible();
+  await page.locator('#pod-overlay .w-cine-continue').click();
+  await expect(cine).toBeHidden();
+  // …then Podi's growth into the winged dragon, once…
+  const evo = page.getByRole('dialog', { name: 'Kinőttek a szárnyai!' });
+  await expect(evo).toBeVisible();
+  await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-4/);
+  await page.keyboard.press('Escape');
+  await expect(evo).toBeHidden();
+  await expect(page.locator('.w-evo')).toHaveCount(0);
+  await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-5/);
+  // …and chapter 7 is next, across the bridge: its checkpoint is the target and none of its lessons is open.
+  await expect(page.locator('#node-p1')).toHaveClass(/cp-done/);
+  await expect(page.locator('#node-l7')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('.w-mapcard button.st')).toHaveCount(0);
 });

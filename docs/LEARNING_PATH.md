@@ -154,7 +154,9 @@ npx playwright test e2e/map/map-snapshots.spec.ts -g "path-"   # markup against 
   the level test's place, content pack).
 - Components: `map-nodes.path.spec.ts` (40 stones, colours, wave), `path-overlay.component.spec.ts`.
 - Browser: `map-path-flow.spec.ts` (keyboard, no reward for starting or for lessons 1–4, the milestone once and the
-  replay, the jump to today's lesson, media loading and cleanup). The pronunciation tests generate a test tone in
+  replay, mint at once in Calm mode and with reduced motion, the level test with the bridge cinematic and Podi's
+  growth, the jump to today's lesson, media loading and cleanup, and the treasures, studio, roleplay and sound
+  settings along the path). The pronunciation tests generate a test tone in
   memory; no audio file is stored.
 - References: the 52 `path-*` scenarios in `e2e/map/scenarios.ts` have references in `e2e/map/golden/` and
   `golden-webkit/` that were captured **from the Phase 8 prototype itself**, with the same steps and snapshot
