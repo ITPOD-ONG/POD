@@ -2,9 +2,9 @@
 
 ## Architecture decision summary
 
-For the sponsor demo, use one **Next.js App Router application** at the repository root with React, TypeScript, Tailwind CSS, centralized design tokens, and framework-independent domain modules. Internal `src/` boundaries replace workspace packages.
+POD is two independent npm projects (D-037, ADR-0003): an **Angular 22 application** in `Frontend/` (strict TypeScript, standalone components, signals, zoneless, plain CSS with centralized design tokens, no SSR) and an **Express 5 API** in `Backend/` (strict TypeScript, ES modules, `pg` with parameterized SQL, zod, no ORM) on **PostgreSQL 18**. Domain rules are framework-independent TypeScript modules.
 
-The demo uses deterministic synthetic data and browser persistence behind a replaceable port. PostgreSQL, Prisma, real authentication, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred. See ADR-0001 and ADR-0002.
+The demo uses synthetic data only. PostgreSQL holds the versioned content, imported from `content/`; learning progress stays in the browser behind a replaceable store (ADR-0002). Real authentication, roles, server-side progress, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred.
 
 ## Context
 
@@ -13,39 +13,39 @@ Mobile / tablet / desktop browser
         |
         | HTTPS, accessible responsive UI
         v
-Next.js modular monolith
-  - mobile-first web shell + locale routes
-  - synthetic content/configuration
-  - pure deterministic evaluation/progression
-  - ProgressStore port
+Angular application (Frontend/)
+  - mobile-first shell, HU/RO routes, the learning map
+  - pure deterministic evaluation/progression (core/domain)
+  - ProgressStoreService (browser storage, synthetic only)
         |
-        +--> BrowserProgressStore (demo, synthetic only)
-        +--> ServerProgressStore (future pilot adapter)
+        | /api/v1, JSON { success, payload }
+        v
+Express API (Backend/)
+  - route -> middleware -> controller -> service -> repository
+        |
+        v
+PostgreSQL (versioned synthetic content)
 ```
 
-The browser is the deliberate demo persistence boundary, not a production security boundary. It stores only versioned synthetic state and can be reset. A real multi-user pilot replaces this adapter with authenticated server persistence and server-authoritative attempts/progress while reusing the domain contracts.
+The browser is the deliberate demo persistence boundary, not a production security boundary. It stores only versioned synthetic state and can be reset. A real multi-user pilot moves progress behind authenticated server persistence and server-authoritative attempts/progress while reusing the domain contracts.
 
-## Proposed repository shape
+## Repository shape
 
 ```text
-src/
-  app/[locale]/        Next.js routes and composition
-  config/              validated flags and constants
-  content/             synthetic versioned map/lesson data
-  domain/              pure evaluation and progression rules
-  features/            vertical product slices
-  i18n/                HU/RO dictionaries and locale helpers
-  scenarios/           versioned conversation schemas and scripted content
-  media/               stable asset manifest contracts and URL resolution
-  progression/         worlds, regions, XP, bridge and achievements
-  rewards/             collectibles, cosmetics and idempotent grants
-  storage/             ProgressStore port + browser adapter
-  ui/                  tokens, primitives, icons, shells, map/lesson UI
-public/                 approved fonts, icons, manifest and optimized assets
-tests/                  Playwright journeys and fixtures
+Frontend/
+  src/app/core/        domain rules (domain/), guards, API and progress services
+  src/app/features/    lazy-loaded pages: development (the /hu, /ro lesson), map (/map), not-found
+  public/              approved fonts, icons and brand files
+  e2e/                 Playwright journeys and the map's reference snapshots
+Backend/
+  src/                 routes, middleware, controllers, services, repositories, validators
+  sql/                 numbered, forward-only migrations
+  scripts/             migrate and content import
+  tests/               API and repository tests against a test database
+content/               synthetic versioned content imported by the API
 ```
 
-Enforce internal dependency direction with ESLint/import rules. Do not create `apps/`, `packages/`, `infra/`, `prisma/`, or `pnpm-workspace.yaml` for the demo.
+The frontend's dependency direction (features -> shared -> core) is enforced by ESLint. There is no monorepo tooling or workspace.
 
 ## Module boundaries
 
@@ -66,7 +66,7 @@ Enforce internal dependency direction with ESLint/import rules. Do not create `a
 | Reporting | Aggregated, disclosure-controlled impact views | Raw learner exports to sponsors |
 | Notifications | Template/preferences/delivery adapters | Learning-state decisions |
 
-Domain modules expose typed functions/use cases. UI and storage adapters depend on those contracts, never the reverse. UI components receive view models, not storage records. Route handlers are added only when the demo has a real server-side need.
+Domain modules expose typed functions/use cases. UI and storage adapters depend on those contracts, never the reverse. UI components receive view models, not storage records. API endpoints are added only when the demo has a real server-side need.
 
 ## Frontend architecture
 
@@ -81,7 +81,7 @@ Routes and domain use cases remain the same. Layout variants are composed from s
 ### State
 
 - `/hu/...` and `/ro/...` URL segments own shareable locale/navigation state; the proposed first visit honors a supported browser language and otherwise falls back to HU pending D-020 approval.
-- Static synthetic content is imported through content schemas, not fetched as pretend production data.
+- Synthetic content is validated on import into PostgreSQL and served by the API; the frontend reads it only through its services.
 - Local component state represents ephemeral interaction.
 - A lesson-session state machine manages the active exercise, feedback, and retry flow and calls deterministic domain evaluation.
 - A conversation-session state machine interprets versioned scenario steps and emits render-neutral turns, available actions, assistance, explanations, and expression/gesture cues.
@@ -231,21 +231,21 @@ All state-changing domain commands accept an operation/event ID. Apply a transit
 
 ## Demo persistence and deterministic integrity
 
-`ProgressStore` is an asynchronous interface so callers do not depend on Web Storage:
+`ProgressStoreService` (`Frontend/src/app/core/services/`) is asynchronous so callers do not depend on Web Storage:
 
 ```ts
-interface ProgressStore {
-  load(): Promise<DemoProgress>
-  save(next: DemoProgress): Promise<void>
-  reset(): Promise<void>
+class ProgressStoreService {
+  load(): Promise<ProgressState>
+  update(reducer: (state: ProgressState) => ProgressState): Promise<ProgressState>
+  reset(): Promise<ProgressState>
 }
 ```
 
-`BrowserProgressStore` uses a namespaced/versioned key, validates reads, migrates or resets incompatible state, handles unavailable/quota-failed storage, and serializes writes. It stores locale, content version, completed demo lesson IDs, current lesson, and approved demo-only progress fields—never secrets, email, names, audio, analytics identifiers, or real learner data.
+It uses a namespaced/versioned key, validates reads, migrates or resets incompatible state, handles unavailable/quota-failed storage, and serializes writes. It stores locale, content version, completed demo lesson IDs, current lesson, and approved demo-only progress fields—never secrets, email, names, audio, analytics identifiers, or real learner data.
 
 Exercise and scripted-conversation evaluation are pure deterministic functions of versioned content, normalized answer, and explicit rules. Randomized option order uses a seeded presentation helper and does not change correctness. Vitest fixtures cover accepted/rejected answers, diacritic normalization, conversation branches/retries, completion, corrupted storage, migration, and reset.
 
-For a real pilot, add authenticated server use cases that select/validate exercises, record idempotent attempts, complete lessons transactionally, and derive valuable state. Implement `ServerProgressStore` against the approved database/auth stack; browser callers and domain rules retain their contracts.
+For a real pilot, add authenticated server use cases that select/validate exercises, record idempotent attempts, complete lessons transactionally, and derive valuable state. Implement a server-backed store against the approved auth stack; browser callers and domain rules retain their contracts.
 
 ## PWA evolution seams
 
@@ -264,8 +264,7 @@ Push notifications remain behind capability detection, user/guardian preference,
 
 ## Performance architecture
 
-- Minimize client components and ship server-rendered/static content where interaction does not require JavaScript.
-- Route-split lesson, map, sponsor panels, and later media/voice features.
+- Lazy-load every feature (lesson, map, later sponsor panels and media/voice features); keep the initial bundle within its budget (`Frontend/angular.json`).
 - Prefer CSS/SVG motion; tree-shake icons; self-host/subset fonts when licensing permits.
 - Serve responsive AVIF/WebP, reserve media space, lazy-load below-fold media, and avoid autoplay.
 - Establish per-route JavaScript and image budgets in M1 based on a measured baseline; investigate any material regression.
@@ -292,7 +291,7 @@ Vitest covers deterministic normalization/evaluation, lesson and conversation sc
 
 ### Playwright projects
 
-The future Playwright configuration should define at least:
+The Playwright configuration (`Frontend/playwright.config.ts`) runs `mobile-chromium` (390 px) and `mobile-webkit` (iPhone). The full matrix should add at least:
 
 - `mobile-webkit-small`: WebKit, 320 × 568 and an iPhone preset for Safari behavior.
 - `mobile-webkit-standard`: representative iPhone portrait plus landscape.
@@ -305,6 +304,6 @@ Core journeys: onboarding, language switch, bottom/sidebar navigation, map verti
 
 ## Deployment evolution
 
-Phase/demo: one web deployment with static synthetic content and client-side demo persistence. No database, authentication, user accounts, or production analytics. A preview must be access-controlled as appropriate and must not imply production security.
+Phase/demo: the Angular application served as static files, the API, and a PostgreSQL database holding synthetic content only; progress stays client-side. No authentication, user accounts, or production analytics. Hosting requirements are in `Frontend/README.md` and `Backend/README.md`. A preview must be access-controlled as appropriate and must not imply production security.
 
-Pilot/production adds approved identity, database persistence, environment separation, backups/restore tests, observability, incident response, and vendor agreements. Introduce Prisma/PostgreSQL, Redis, queues, or NestJS only through new decisions backed by real requirements.
+Pilot/production adds approved identity, database persistence, environment separation, backups/restore tests, observability, incident response, and vendor agreements. Introduce an ORM, Redis, queues, or NestJS only through new decisions backed by real requirements.

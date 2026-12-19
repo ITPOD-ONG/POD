@@ -39,10 +39,11 @@ needs its database with the content imported. Its rate limit (300 requests in 15
 full run of both engines needs: run one engine at a time (`--project=mobile-chromium`, then `--project=mobile-webkit`),
 as CI does, or rerun the timed-out tests with `npx playwright test --last-failed`.
 
-`e2e/map/map-parity.spec.ts` compares the map, state by state, with the prototype it ports: each scenario in
-`e2e/map/scenarios.ts` has a reference snapshot captured from the prototype in each engine (`e2e/map/golden/` for
-Chromium, `golden-webkit/` for WebKit, on Windows). `tools/parity/` holds the scripts that capture and compare them;
-it is removed with the prototype at the restructure's cleanup.
+`e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
+`e2e/map/scenarios.ts` has one per engine (`e2e/map/golden/` for Chromium, `golden-webkit/` for WebKit, captured on
+Windows). They were captured from the prototype the map was ported from, and the port matched all of them before the
+prototype was removed (D-037). After an intended change, update the affected references with
+`$env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` and review their diff.
 
 ## Layout
 
@@ -56,9 +57,11 @@ src/app/features/    lazy features: development (the lesson page), map, not-foun
   map/roleplay            the roleplay engine and its scenario (an imperative island, as in the prototype)
   map/talk                Talk with Podi's content
   map/components, services, styles   the page, its presentational parts, its state and its (unchanged) stylesheets
-e2e/                 Playwright tests and the map's parity scenarios
-tools/parity/        comparison scripts against the prototype (restructure only)
+e2e/                 Playwright tests and the map's snapshot scenarios
 ```
+
+Comments in the map name the prototype file a part was ported from (for example `features/audio-settings.js`). The
+prototype was removed in commit `627611a`; it is in git history before that commit and archived outside the repository.
 
 Conventions: pages are containers and children are presentational; only services call the API; private signals are
 exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text. Learning

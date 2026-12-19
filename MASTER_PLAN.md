@@ -17,7 +17,7 @@ Engineering/mobile/testing gates are canonical in `AGENTS.md`; visual and intera
 
 ## Read-only Design Lab implementation assessment
 
-The current `design/mockups/` implementation is valuable design evidence and remains under Claude's ownership. No file there is a production module. Since Phase 7.1 the approved Opus variant is in `prototype/` and the other variants are archived outside the repository (`docs/PROJECT_CONSOLIDATION_REPORT.md`).
+Historical (Phase 0): the `design/mockups/` Design Lab was design evidence, not production code. Phase 7.1 kept the approved Opus variant as the prototype and archived the other variants outside the repository; the restructure (D-037) then ported the prototype to the Angular application's `/map` and removed it (2026-12-19).
 
 Reuse as specifications/data/assets after approval:
 
@@ -25,11 +25,11 @@ Reuse as specifications/data/assets after approval:
 - Shared bilingual copy coverage and state inventories, avatar/Podi layer catalogues, accessory slot/precedence ideas, checkpoint semantics, reduced-motion states, and simulated/live-provider weather contract.
 - Approved optimized flat/Soft-3D visual exports after rights, budget, responsive, contrast, and real-device review.
 
-Rebuild as React/TypeScript:
+Rebuild in the application (React/TypeScript in the Phase 0 plan; Angular since D-037):
 
 - Application shell, routes, navigation, map/checkpoints, lesson/conversation flows, avatar studio, Podi renderer, weather presentation, reward UI, overlays/focus management, and cinematic controller.
 - All global IIFE/window state, document-wide event delegation, string-generated HTML, prototype persistence, hardcoded XP/bridge thresholds, inline map geometry logic, and manual DOM rerendering.
-- Convert prototype world/region/surprise data into validated content/domain definitions. Keep SVG geometry or sprite layers only as approved visual assets; semantic controls remain React/HTML.
+- Convert prototype world/region/surprise data into validated content/domain definitions. Keep SVG geometry or sprite layers only as approved visual assets; semantic controls remain HTML.
 
 The Design Lab selector remains a comparison/review harness and is never bundled into the application.
 
@@ -87,7 +87,7 @@ Exit: the owner selects or explicitly combines a direction; semantic use of the 
 
 ### M1 — Application skeleton and quality gates · 2027-01-06 to 2027-01-17
 
-After explicit approval, follow the exact root-application instructions in `README.md`: initialize one Next.js/React/TypeScript/Tailwind package, internal `src/` modules, synthetic content, `ProgressStore` browser adapter, deterministic lesson/conversation/outfit domain tests, stable recorded-audio manifest contracts, Vitest, Playwright smoke projects, and manifest/icon contract. Do not add a database, Prisma, authentication, workspace packages, or production infrastructure.
+Delivered first as one Next.js package and rebuilt in Angular and Express by D-037 (2026-12-17 to 2026-12-19; see `README.md`). The original plan: initialize one Next.js/React/TypeScript/Tailwind package, internal `src/` modules, synthetic content, `ProgressStore` browser adapter, deterministic lesson/conversation/outfit domain tests, stable recorded-audio manifest contracts, Vitest, Playwright smoke projects, and manifest/icon contract. Do not add a database, Prisma, authentication, workspace packages, or production infrastructure.
 
 Mobile gate: the empty shell works at 360/390 first and reflows across the supported range with safe-area bottom navigation, no page overflow, correct focus, RO/HU routes, reduced motion, and a representative Lighthouse baseline.
 

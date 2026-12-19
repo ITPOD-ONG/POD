@@ -8,14 +8,14 @@
   "files.eol": "\n",
   "files.encoding": "utf8",
   "files.exclude": {
-    "**/.next": true,
+    "**/.angular": true,
     "**/node_modules": true
   },
   "search.exclude": {
-    "**/.next": true,
+    "**/.angular": true,
     "**/coverage": true,
     "**/node_modules": true,
     "reference": true
   },
-  "typescript.tsdk": "node_modules/typescript/lib"
+  "typescript.tsdk": "Frontend/node_modules/typescript/lib"
 }

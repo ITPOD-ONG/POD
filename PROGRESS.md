@@ -1,6 +1,6 @@
 # POD progress
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 ## Restructure to Angular, Express and PostgreSQL (D-037, branch `restructure`)
 
@@ -119,8 +119,13 @@ Last updated: 2026-12-18
   - **CI** (`.github/workflows/ci.yml`, on pushes to `main` and `restructure` and on pull requests; read-only permissions; it deploys nothing and needs no secret): the backend on Ubuntu with a throwaway PostgreSQL 18 service (lint, typecheck, format, content check, migrations and import, tests, build); the frontend on Ubuntu (lint, typecheck, format, unit tests, build); then the browser tests on Windows, where the map's parity references were captured, with the runner's own PostgreSQL, one engine per run so that each run's fresh API stays within its rate limit. **Not run yet:** it runs once the branch is pushed, which needs the owner's approval; its YAML is checked (it parses), its steps are the local commands.
   - **READMEs:** `Frontend/README.md` and `Backend/README.md` (running, checking, layout, conventions; the frontend's lists what the production host must do: `index.html` with 200 for `/`, `/hu`, `/ro` and `/map`, with **404** for any other path, as the former app answered, and `/api/` forwarded); the root README now starts with the new application and the API, and marks the Next.js plan and setup sections as the former foundation, kept until the cleanup.
   - **Left for the cleanup (after parity is confirmed):** removing the former application and the prototype, rewriting the Next.js-specific docs and the React and Tailwind rules in `AGENTS.md` and `CLAUDE.md` (D-037), and deleting the parity tools. Choosing a production host stays a separate approval.
-- **Next:** the owner's review of slices 4a to 10 and Phase 6, then the parity confirmation and the cleanup.
-- The Next.js application and the prototype below are unchanged and remain the reference until parity is confirmed.
+- **Local start (2026-12-19):** `docker compose up -d` in `Backend/` starts the database, and `npm start` starts the API (from source, restarting on change; `npm run start:prod` runs the build) and, in `Frontend/`, the app.
+- **Cleanup (2026-12-19; awaiting review):** the owner confirmed parity.
+  - **Removed** (commit `627611a`): the Next.js application (`src/`, `public/`, `tests/e2e/`, the root `package.json`, `pnpm-lock.yaml` and configs), the prototype (`prototype/`, `tests/prototype/`, `tools/prototype/`, `docs/prototype/`), the Phase 0 review of the Next.js plan (`docs/CLAUDE_REVIEW.md`), the Phase 7.1 consolidation report and checklist, and the parity tools (`Frontend/tools/parity/`). Everything removed, and the earlier versions of the rewritten docs, is archived outside the repository (`POD-archive/2026-12-19-restructure-cleanup/`, next to the project folder) and stays in git history. The logo files were already in `Frontend/public/assets/brand/`, byte for byte.
+  - **The map's references stay as its regression guard:** the parity spec is now `Frontend/e2e/map/map-snapshots.spec.ts`; its 169 scenarios compare the map with the snapshots the port matched, and `UPDATE_MAP_SNAPSHOTS=1` rewrites them after an approved change.
+  - **Docs rewritten for the new stack:** `AGENTS.md` (architecture rules for Angular, Express and PostgreSQL; the prototype section replaced by the learning map's rules; the Next.js agent blocks removed), `CLAUDE.md`, the root `README.md` (the Next.js plan, setup and branch plan removed), `docs/ARCHITECTURE.md`, and the prototype and logo references in `MASTER_PLAN.md`, `DESIGN_SYSTEM.md` and `docs/DEMO_SCOPE.md`. Dated records (`DECISIONS.md`, the history below, ADR-0001) keep their wording.
+- **Next:** the owner's review of slices 4a to 10, Phase 6 and the cleanup; pushing (CI runs on the first push) needs the owner's approval.
+- The sections below are the project's history before the restructure: their Next.js and prototype paths no longer exist.
 
 ## Status
 
@@ -379,4 +384,4 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
 
 ## Blockers
 
-Core foundation implementation is not blocked. Sponsor-facing UI and curriculum remain blocked on final design, content and asset-rights approval. Audio playback is blocked on recordings and releases. GitHub MCP, CI and deployment remain intentionally deferred; the private GitHub repository (D-036) is the only remote. Legal statements in the reference guide are not legal advice.
+Core foundation implementation is not blocked. Sponsor-facing UI and curriculum remain blocked on final design, content and asset-rights approval. Audio playback is blocked on recordings and releases. GitHub MCP and deployment remain intentionally deferred; CI is written but has not run, because nothing is pushed yet. The private GitHub repository (D-036) is the only remote. Legal statements in the reference guide are not legal advice.

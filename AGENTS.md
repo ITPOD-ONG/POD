@@ -49,11 +49,14 @@ Use the tiered verification cadence below rather than running the full matrix fo
 
 ## Architecture guardrails
 
-- Use one Next.js App Router application at the repository root with React, TypeScript, Tailwind CSS, and centralized CSS-variable design tokens. Use internal `src/` modules, not a monorepo or `pnpm-workspace.yaml`.
+- Two separate npm projects (ADR-0003, D-037): `Frontend/`, an Angular 22 application, and `Backend/`, an Express 5 API on Node.js 26 with PostgreSQL. No monorepo tooling, no SSR.
+- Frontend: strict TypeScript, standalone components, signals, zoneless, `OnPush`, plain CSS with centralized CSS-variable design tokens (no Tailwind, no component kit). The dependency direction features → shared → core is enforced by ESLint; every feature is lazy loaded. Pages are containers and their children are presentational; only services call the API; private signals are exposed with `asReadonly()`; guards and interceptors are functional; templates use `@if` / `@for` with `track`; subscriptions end with `takeUntilDestroyed`; no `any`. Each feature has a typed HU/RO dictionary.
+- Backend: route → middleware (rate limit, validation) → controller → service → repository → PostgreSQL. `pg` with parameterized SQL and no ORM, zod validation, the `{ success, payload }` / `{ success: false, message }` envelope everywhere, and a configuration that fails fast. No logic in controllers.
+- Database: numbered, forward-only SQL migrations (`Backend/sql/`), UUID keys, `TIMESTAMPTZ`, snake_case. Content is imported from `content/`; production data is never touched by development tools.
 - Keep exercise evaluation and progression rules deterministic and pure in framework-independent domain modules.
 - Grant XP, achievements, bridge progress, collectibles, region unlocks, cosmetics, and cinematic events through idempotent domain commands and unique ledgers. Replaying a lesson or reprocessing an event must not duplicate value or retrigger one-time milestones.
-- The sponsor demo uses synthetic data only. Persist demo progress in browser storage behind a replaceable `ProgressStore` interface with a versioned schema and reset path. Browser storage must contain no secrets or personal data.
-- Defer PostgreSQL, Prisma, real authentication, NestJS, Redis, queues, and production infrastructure. In a real multi-user pilot, replace the browser adapter with authenticated server persistence and make the server authoritative without rewriting domain rules or UI consumers.
+- The sponsor demo uses synthetic data only. PostgreSQL holds the versioned content; learning progress stays in browser storage behind a replaceable store with a versioned schema and reset path, under the existing keys and formats. Never rename a storage key or change its format without a migration. Browser storage must contain no secrets or personal data.
+- Defer real authentication, roles, server-side progress, an ORM, NestJS, Redis, queues, and production infrastructure until approved. In a real multi-user pilot, move progress behind authenticated server persistence and make the server authoritative without rewriting domain rules or UI consumers.
 - Keep UI state, server state, and domain rules separate. Do not duplicate business constants in components.
 - Store all user-facing copy in RO/HU localization resources. Lesson content is versioned content, not UI copy.
 - Model conversational learning as versioned scenario content interpreted by a small state machine: audience/age band, profession, localized dialogue turns, choices, typed-answer rules, explanations, character cues, and deterministic outcomes stay separate from rendering. For the sponsor demo, use only explicitly approved scripted scenarios; do not call external AI, speech recognition, or speech-synthesis APIs.
@@ -63,21 +66,17 @@ Use the tiered verification cadence below rather than running the full matrix fo
 - Prefer semantic HTML, CSS, and lightweight SVG. Avoid heavy 3D rendering and animation libraries unless an approved, measured need exists.
 - Use optimized AVIF/WebP raster assets, explicit dimensions/aspect ratios, and lazy loading for non-critical media. Avoid layout shifts.
 
-## Prototype: Opus variant (`prototype/`)
+## The learning map (`Frontend/src/app/features/map/`)
 
-`prototype/` is the playable static design prototype of the learning map (the Opus variant from the Design Lab), not production code. `docs/prototype/START_HERE.md` is its entry point; its other guides are in `docs/prototype/`, its tests in `tests/prototype/` and its tools in `tools/prototype/`. Open it with `pnpm.cmd run dev:prototype`, test it with `pnpm.cmd run test:prototype`, and export it with `pnpm.cmd run export:prototype --out <a new folder outside the repository>`.
+The map was ported from the Design Lab prototype (Opus · Living Picture-Book Dragon) state by state; the prototype was removed once the owner confirmed parity (D-037) and is kept in git history and an archive outside the repository.
 
-- Keep it build-free: classic scripts that run from `file://`, with no framework, bundler, runtime dependency, network call, tracking or analytics. New code goes into a small module registered with `PODBOOK.define` (about 100–300 lines; see `docs/prototype/EDITING_GUIDE.md`).
-- `prototype/` holds only what the page loads, its type contracts and its README (the frozen `shared/` core also keeps its weather notes and plush build tool). Documentation, tests and tools belong in `docs/prototype/`, `tests/prototype/` and `tools/prototype/`. A new runtime file is also listed in `tools/prototype/export-allowlist.mjs`.
-- Treat `prototype/shared/` as frozen: it is the former Design Lab core, moved unchanged in Phase 7.1, and changing it needs the owner's approval.
-- A refactor must change nothing visible or audible: run the prototype's unit tests, its browser suites and the A/B equivalence check against a read-only reference copy (`docs/prototype/TESTING.md`). An intended visual change needs approval and a new reference copy.
-- Never rename its browser-storage keys or change their formats without a migration (`prototype/config/storage.js`), even where a key still has its Design Lab name. Never add credentials, personal data or placeholder authentication.
-- Production rebuilds approved behaviour as typed React components; the prototype's `prototype/contracts/*.d.ts` and `docs/prototype/BACKEND_INTEGRATION.md` describe what it does for that rebuild (D-030, D-034).
-- The older Design Lab variants and the design reviews are archived outside the repository (`docs/PROJECT_CONSOLIDATION_REPORT.md`); do not bring them back into the project.
+- Its stylesheets are the prototype's, unchanged, and its components reproduce that markup exactly, so the same CSS applies. Generated art comes from string builders in `art/` and `scene/` inserted with the `podArt` directive; the roleplay (`roleplay/`) is an imperative engine hosted by a thin overlay component.
+- `Frontend/e2e/map/map-snapshots.spec.ts` compares every scenario in `e2e/map/scenarios.ts` with its reference snapshot in each engine. A difference is a change of the map's behaviour or look: fix it, or, for an approved change, update the reference (`UPDATE_MAP_SNAPSHOTS=1`) and review its diff.
+- Its storage keys keep their Design Lab names (`pod.book-dragon.*`, `pod.design-lab.*`, `pod.audio-settings.v1`); the same migration rule applies.
 
 ## Required verification
 
-Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff. Once initialized, lint, TypeScript, Vitest, production build, and the applicable Playwright tier are required.
+Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff: in each project `npm run check` (lint, typecheck, tests, build) and `npm run format:check`, and in `Frontend/` the applicable Playwright tier (`npx playwright test`). CI (`.github/workflows/ci.yml`) runs them on every push and pull request.
 
 ### Per-change checks
 
@@ -130,21 +129,3 @@ Codex leads architecture, backend, database, security, testing, and technical re
 ## Definition of done
 
 A task is done only when the approved acceptance criteria pass; RO/HU behavior is covered; mobile usability has been verified before desktop; accessibility, privacy, security, performance, reduced motion, and error/loading/empty states are addressed; relevant tests pass; and documentation is current. Desktop success cannot waive a mobile failure.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->

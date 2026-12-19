@@ -6,7 +6,7 @@ node_modules/
 .pnpm-store/
 
 # Framework/build/test output
-.next/
+.angular/
 out/
 dist/
 build/
@@ -15,8 +15,6 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
-.turbo/
-.vercel/
 *.tsbuildinfo
 
 # Environment and secrets (keep documented examples only)
