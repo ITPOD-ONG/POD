@@ -362,8 +362,8 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
   - the prototype's unused meadow-band mechanism (rejected on 2026-12-15) was not ported;
   - a pronunciation recording stops when another starts, when the video plays, when the tab changes and when the page closes (the prototype let recordings overlap and outlive the page). This needed one added method in the audio engine (`stopVoice`);
   - the jump button and the focus after the bridge cinematic go to the current lesson's stone in every chapter. In the prototype they went to the chapter's checkpoint in chapters 2–6 and 8, against its own description;
-  - a WebM source, when given, is validated like the MP4;
-  - approved content can be handed to the page as a content pack (`window.POD_CONTENT_PACK`), a proposed integration point.
+  - a WebM source, when given, is validated like the MP4.
+- **Kept from the prototype as a proposed integration point:** approved content can be handed to the page as a content pack (`window.POD_CONTENT_PACK`), now read through one injection token (`CHAPTER_PACK`) that an API call can replace.
 - **Open for the owner:**
   1. the stretched map and the world polish;
   2. the chapter teaching page and its gate;

@@ -116,7 +116,7 @@ learners.
 ### Content pack (proposed hand-over point)
 
 `features/map/services/chapter-pack.ts` provides `CHAPTER_PACK`: an object `{ chapters: { <id>: ChapterContent } }`
-read once from `window.POD_CONTENT_PACK`. `resolveContent()` validates each chapter and keeps the built-in placeholder
+read once from `window.POD_CONTENT_PACK` (the prototype's mechanism, kept). `resolveContent()` validates each chapter and keeps the built-in placeholder
 for any that fails (the reason goes to the console). It exists so that approved content can arrive without a code
 change; replacing its factory with an API call is the intended integration. It is a proposal, not an agreed contract.
 
