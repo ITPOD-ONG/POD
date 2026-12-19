@@ -115,4 +115,48 @@ describe('the audio engine', () => {
     A.dispose();
     expect(A.active).toBe(false);
   });
+
+  it('stops a page recording on request and leaves a scene’s line playing', async () => {
+    installFakeAudio(window);
+    // A stand-in for the media element a recording plays through.
+    class FakeRecording extends EventTarget {
+      preload = '';
+      src = '';
+      paused = true;
+      play(): Promise<void> {
+        this.paused = false;
+        return Promise.resolve();
+      }
+      pause(): void {
+        this.paused = true;
+      }
+      removeAttribute(): void {
+        this.src = '';
+      }
+    }
+    const made: FakeRecording[] = [];
+    const win = window as unknown as { Audio: unknown };
+    const native = win.Audio;
+    win.Audio = function () {
+      const el = new FakeRecording();
+      made.push(el);
+      return el;
+    };
+    try {
+      const A = make();
+      await A.activate();
+      // A chapter's pronunciation: stopped when its page asks.
+      expect(await A.playVoice('/assets/chapters/test/a.mp3')).toBe(true);
+      expect([A.voiceActive, made[0]?.paused]).toEqual([true, false]);
+      A.stopVoice();
+      expect([A.voiceActive, made[0]?.paused]).toEqual([false, true]);
+      // A roleplay scene's line is not the page's to stop.
+      expect(A.enterScene('rp', 'restaurant')).toBe(true);
+      expect(await A.playVoice('/assets/rp/line.mp3', { scene: true })).toBe(true);
+      A.stopVoice();
+      expect([A.voiceActive, made[1]?.paused]).toEqual([true, false]);
+    } finally {
+      win.Audio = native;
+    }
+  });
 });
