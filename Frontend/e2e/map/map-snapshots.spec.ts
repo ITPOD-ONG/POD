@@ -15,7 +15,8 @@ import { mapSnapshot } from './snapshot';
 
 // The map's states, compared with their reference snapshots (see scenarios.ts). The references were captured from the
 // prototype the map was ported from (archived in 2026-12, D-037), and the port matched every one before the prototype was
-// removed: a difference here is a change of the map's behaviour or look. The nameplates are sized and placed from the
+// removed: a difference here is a change of the map's behaviour or look. The learning path's references (path-*) were
+// captured the same way from the Phase 8 prototype (D-038). The nameplates are sized and placed from the
 // page's layout, which differs a little between engines and systems, so each engine has its own references, captured on
 // Windows (golden/ Chromium, golden-webkit/ WebKit).
 //
@@ -34,7 +35,12 @@ for (const scenario of MAP_SCENARIOS) {
     page.on('pageerror', (error) => errors.push(error.message));
     if (scenario.width) await page.setViewportSize({ width: scenario.width, height: 844 });
     await page.addInitScript(addScenarioCss, SCENARIO_CSS);
+    if (scenario.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
     if (scenario.clock) await page.clock.setFixedTime(scenario.clock);
+    if (scenario.pack)
+      await page.addInitScript((pack) => {
+        (window as Window & { POD_CONTENT_PACK?: unknown }).POD_CONTENT_PACK = pack;
+      }, scenario.pack);
     if (scenario.storage)
       await page.addInitScript((entries) => {
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);

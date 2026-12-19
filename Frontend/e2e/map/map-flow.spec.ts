@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 // The map's behaviour around the markup: document state, keyboard use, saved settings and the API states.
+// The tests that walk the map's checkpoints run on the classic map (path=classic), which they were written for; the
+// learning path, the map's default since D-038, has its own in map-path-flow.spec.ts.
 
 test('opens on the world selection with the prototype page metadata', async ({ page }) => {
   await page.goto('/map');
@@ -91,7 +93,7 @@ test('says when the map cannot be loaded and loads it on retry', async ({ page }
 test('scrolls today’s lesson into view on entry, and jumps back to it from the keyboard', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=5');
+  await page.goto('/map?world=ro0&done=5&path=classic');
   const current = page.locator('#node-l6');
   await expect(current).toHaveAttribute('aria-current', 'step');
   await expect(current).toBeInViewport();
@@ -109,7 +111,7 @@ test('scrolls today’s lesson into view on entry, and jumps back to it from the
 });
 
 test('places every lesson nameplate inside the map, without overlaps', async ({ page }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   await page.locator('.w-world .cp-plate').first().waitFor();
   const boxes = await page.evaluate(() => {
     const map = document.querySelector('.w-mapcard .map')?.getBoundingClientRect();
@@ -133,7 +135,7 @@ test('places every lesson nameplate inside the map, without overlaps', async ({ 
 });
 
 test('takes a lesson from the keyboard and walks on to the next one', async ({ page }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   const node = page.locator('#node-l4');
   await node.focus();
   await page.keyboard.press('Enter');
@@ -182,7 +184,7 @@ test('takes a lesson from the keyboard and walks on to the next one', async ({ p
 });
 
 test('refuses to start a locked lesson and closes its sheet with Escape', async ({ page }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   await page.locator('#node-l6').click();
   const start = page.locator('.sheet-foot .btn');
   await expect(start).toBeDisabled();
@@ -195,7 +197,7 @@ test('refuses to start a locked lesson and closes its sheet with Escape', async 
 test('finds a treasure from the keyboard, wears its item and returns to its chest', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   await page.locator('#spot-hives').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#spot-title')).toBeFocused();
@@ -211,7 +213,7 @@ test('finds a treasure from the keyboard, wears its item and returns to its ches
 });
 
 test('lets Podi grow after a lesson, then walks on in the new form', async ({ page }) => {
-  await page.goto('/map?world=ro0&done=4&noscroll');
+  await page.goto('/map?world=ro0&done=4&noscroll&path=classic');
   await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-3/);
   await page.locator('#node-l5').click();
   await page.getByRole('button', { name: 'Lecke indítása' }).click();
@@ -241,7 +243,7 @@ test('lets Podi grow after a lesson, then walks on in the new form', async ({ pa
 test('plays the bridge cinematic from the Design Lab and returns to today’s lesson', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&calm&noscroll');
+  await page.goto('/map?world=ro0&done=3&calm&noscroll&path=classic');
   await page.locator('#cine-play-m').click();
   const cine = page.getByRole('dialog', { name: 'Város' });
   await expect(cine).toBeVisible();
@@ -255,7 +257,7 @@ test('plays the bridge cinematic from the Design Lab and returns to today’s le
 test('dresses the character in the studio from the keyboard and returns to its button', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   await page.locator('#studio-open').focus();
   await page.keyboard.press('Enter');
   const studio = page.getByRole('dialog', { name: 'Karaktered' });
@@ -289,7 +291,7 @@ test('sets sound and animations from the keyboard, kept for the next visit, and 
   page,
   browserName,
 }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll');
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   const gear = page.locator('#sound-btn');
   await gear.focus();
   await page.keyboard.press('Enter');
@@ -337,7 +339,7 @@ test('sets sound and animations from the keyboard, kept for the next visit, and 
 });
 
 test('talks with Podi from the keyboard and returns to its card', async ({ page, browserName }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll&calm');
+  await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic');
   await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   const card = page.locator('[data-action="talk"]');
   await card.focus();
@@ -374,7 +376,7 @@ test('talks with Podi from the keyboard and returns to its card', async ({ page,
 test('plays the roleplay from the keyboard, asks before leaving, and returns to the dock', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll&calm');
+  await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic');
   const dock = page.locator('.a-bottom [data-action="rphub"]');
   await dock.focus();
   await page.keyboard.press('Enter');

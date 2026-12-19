@@ -1,0 +1,307 @@
+lang=ro
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="chapter" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="sheet-title" aria-modal="true" class="ch-sheet is-enter pod-sheet sheet-started st-sheet" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="cp cp-done sheet-art">
+        <span class="cp-art">
+          <svg viewBox="0 0 72 80">
+            svg 0548dc31 4650
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "Capitolul 1 · 5/5 lecții"
+        <h2 id="sheet-title" tabindex="-1">
+          "Saluturile"
+        <p class="sheet-other" lang="hu">
+          "Köszönések"
+      <button aria-label="Închide" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div aria-label="Saluturile" class="ch-tabs" role="tablist">
+      <button aria-controls="ch-teach" aria-selected="true" class="ch-tab" data-action="chtab" data-v="teach" id="ch-tab-teach" role="tab" tabindex="0" type="button">
+        <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+          svg c0936d44 2413
+        <span>
+          "Materia"
+      <button aria-controls="ch-lessons" aria-selected="false" class="ch-tab" data-action="chtab" data-v="lessons" id="ch-tab-lessons" role="tab" tabindex="-1" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        <span>
+          "Lecții"
+        <span class="ch-count">
+          "5/5"
+    <div aria-labelledby="ch-tab-teach" class="ch-panel" id="ch-teach" role="tabpanel">
+      <p class="ch-preview">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        <span>
+          <b>
+            "Previzualizare"
+          <small>
+            "Materia este pregătită de echipa de profesori. Aprobate: 0/6 părți."
+      <div class="ch-podi is-done">
+        <span aria-hidden="true" class="ch-podi-art">
+          <svg aria-hidden="true" class="d-anim-celebrate dragon ds-3 podi podi-anim-celebrate" data-stage="3" focusable="false" height="66" viewBox="0 0 120 120" width="66">
+            svg d5b5e6ff 5578
+        <p class="ch-bubble">
+          "Ai terminat acest capitol! Materia lui este încă în pregătire; când e gata, o găsești aici."
+      <section aria-labelledby="ch-goals-h" class="ch-card ch-goals is-pending">
+        <h3 class="ch-h" id="ch-goals-h">
+          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" viewBox="0 0 24 24">
+            svg 846011ff 100
+          <span>
+            "În acest capitol vei învăța"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "În pregătire"
+        <ul>
+          <li class="is-ph">
+            <span aria-hidden="true" class="ch-star">
+              <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+                svg c6d5cadc 1005
+            <span class="ch-bar">
+          <li class="is-ph">
+            <span aria-hidden="true" class="ch-star">
+              <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+                svg c6d5cadc 1005
+            <span class="ch-bar">
+          <li class="is-ph">
+            <span aria-hidden="true" class="ch-star">
+              <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+                svg c6d5cadc 1005
+            <span class="ch-bar">
+        <p class="ch-ph-note">
+          "Obiectivele de învățare vor apărea aici în curând."
+      <section class="ch-card ch-video is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" viewBox="0 0 24 24">
+            svg 64b9280e 57
+          <span>
+            "Video introductiv"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "În pregătire"
+        <div class="ch-frame">
+          <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+            svg b31b0066 441
+          <span aria-hidden="true" class="ch-playdisc is-off">
+            <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" viewBox="0 0 24 24">
+              svg 64b9280e 57
+          <span class="ch-frame-note">
+            "Video-ul este în pregătire"
+      <section class="ch-card ch-text is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+            svg c0936d44 2413
+          <span>
+            "Explicație"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "În pregătire"
+        <div aria-hidden="true" class="ch-lines">
+          <span class="ch-bar" style="width:96%">
+          <span class="ch-bar" style="width:88%">
+          <span class="ch-bar" style="width:92%">
+          <span class="ch-bar" style="width:64%">
+        <p class="ch-ph-note">
+          "Textul explicației este în pregătire."
+      <figure class="ch-card ch-figure is-pending">
+        <div class="ch-frame is-pic">
+          <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+            svg b31b0066 441
+          <span class="ch-frame-note">
+            "Ilustrația este în pregătire"
+      <section class="ch-card ch-vocab is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
+            svg 529fa817 924
+          <span>
+            "Vocabular"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "În pregătire"
+        <ul class="ch-wordlist">
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="Înregistrarea este în pregătire" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="Înregistrarea este în pregătire" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="Înregistrarea este în pregătire" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="Înregistrarea este în pregătire" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+        <p class="ch-ph-note">
+          "Cartonașele cu cuvinte vor veni cu imagine și înregistrare."
+      <section class="ch-card ch-examples is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="gi gi-dialog ic" focusable="false" viewBox="0 0 32 32">
+            svg 07606cde 1205
+          <span>
+            "Propoziții-exemplu"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "În pregătire"
+        <ul>
+          <li class="ch-ex is-ph">
+            <span class="ch-exwords">
+              <span class="ch-bar" style="width:82%">
+              <span class="ch-bar is-thin" style="width:60%">
+            <span aria-label="Înregistrarea este în pregătire" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-ex is-ph">
+            <span class="ch-exwords">
+              <span class="ch-bar" style="width:82%">
+              <span class="ch-bar is-thin" style="width:60%">
+            <span aria-label="Înregistrarea este în pregătire" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+        <p class="ch-ph-note">
+          "Propozițiile vor veni cu înregistrare audio."
+    <div aria-labelledby="ch-tab-lessons" class="ch-panel" hidden="" id="ch-lessons" role="tabpanel">
+      <p class="sheet-text">
+        "Cinci lecții de exersare pe baza materiei capitolului, tot mai grele. Mergi în ordine!"
+      <ol aria-label="Lecțiile capitolului" class="st-list">
+        <li class="is-done st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.1" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 9b13650e 4468
+            <span class="st-rowtxt">
+              <b>
+                "1 · Lecție în pregătire"
+              <small>
+                "Finalizată"
+        <li class="is-done st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.2" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 4bd278e3 4469
+            <span class="st-rowtxt">
+              <b>
+                "2 · Lecție în pregătire"
+              <small>
+                "Finalizată"
+        <li class="is-done st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.3" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 26b1914e 4468
+            <span class="st-rowtxt">
+              <b>
+                "3 · Lecție în pregătire"
+              <small>
+                "Finalizată"
+        <li class="is-done st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.4" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg fb710623 4469
+            <span class="st-rowtxt">
+              <b>
+                "4 · Lecție în pregătire"
+              <small>
+                "Finalizată"
+        <li class="is-done st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.5" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg db70fc49 4438
+            <span class="st-rowtxt">
+              <b>
+                "5 · Saluturile"
+              <small>
+                "Finalizată"
+    <footer class="ch-foot sheet-foot">
+      <p class="st-note">
+        <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
+          svg e7d566cd 937
+        <span>
+          "Toate cele cinci lecții sunt gata."
+### @:focus (1)
+<button aria-controls="ch-teach" aria-selected="true" class="ch-tab" data-action="chtab" data-v="teach" id="ch-tab-teach" role="tab" tabindex="0" type="button">
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 scânduri"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP în total · Obiectivul zilei: 0 / 30 XP"
+    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:1">
+      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

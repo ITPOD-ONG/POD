@@ -73,6 +73,7 @@ export async function runStep(
     await control.click({ force: true });
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else if ('focus' in step) await page.locator(step.focus).first().focus();
+  else if ('wait' in step) await page.waitForTimeout(step.wait);
   else await page.keyboard.press(step.press);
 }
 /** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
@@ -96,13 +97,14 @@ export function addScenarioCss(css: string): void {
     }).observe(document, { childList: true, subtree: true });
 }
 /** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, focus moved
- * to a control (a slider, then moved with the arrow keys), or a key pressed. */
+ * to a control (a slider, then moved with the arrow keys), a key pressed, or a pause for motion to end. */
 export type Step =
   | string
   | Readonly<{ force: string }>
   | Readonly<{ fill: readonly [string, string] }>
   | Readonly<{ focus: string }>
-  | Readonly<{ press: string }>;
+  | Readonly<{ press: string }>
+  | Readonly<{ wait: number }>;
 export type MapScenario = Readonly<{
   name: string;
   query: string;
@@ -114,6 +116,10 @@ export type MapScenario = Readonly<{
   width?: number;
   clock?: string;
   storage?: Readonly<Record<string, string>>;
+  /** The device asks for reduced motion. */
+  reducedMotion?: boolean;
+  /** A content pack for the chapters' teaching pages, set as window.POD_CONTENT_PACK before the page loads. */
+  pack?: unknown;
   /** Only in these engines (Playwright's WebKit on Windows has no Web Audio, so sound never turns on there). */
   engines?: readonly ('chromium' | 'webkit')[];
 }>;
@@ -299,7 +305,7 @@ const RP_RIGHT: readonly Step[] = ['b', 'b', 'a', 'b', 'c', 'a'].flatMap((k) => 
   { press: k },
 ]);
 
-export const MAP_SCENARIOS: readonly MapScenario[] = [
+const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
   { name: 'worlds-ro', query: 'lang=ro', regions: ['.w-worlds'] },
   {
@@ -1048,4 +1054,260 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: [tab('practice'), tab('learn')],
     wait: 1000,
   }),
+];
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * The learning path (Phase 8, D-038): chapters, their five lessons on the map, the chapter's teaching page.
+ * These references were captured from the Phase 8 prototype itself (the legacy project, commit b59cf7c, served
+ * read-only), with this file's steps and the same snapshot function: they say what the prototype drew, not what
+ * the port draws.
+ * ---------------------------------------------------------------------------------------------------------------- */
+/** A learning-path sheet: the overlay, where focus is, the header behind it and the toast. */
+const PATH_SHEET = ['#pod-overlay', '@:focus', '.a-top', '.pod-toast'];
+/** The map with the learning path, any sheet over it, and where focus is. */
+const PATH_MAP = [...MAP_CARD, '#pod-overlay', '@:focus'];
+const path = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+  name: `path-${name}`,
+  query: `world=ro0&noscroll&time=day&wx=sunny&${query}`,
+  regions: PATH_MAP,
+  clock: SPRING,
+  ...extra,
+});
+const pathSheet = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario =>
+  path(name, query, { regions: PATH_SHEET, ...extra });
+const LESSONS_TAB = '#ch-tab-lessons';
+/** The row of the chapter's lesson n on its sheet or its page's Lessons tab. */
+const row = (n: number) => `#pod-overlay .st-row:nth-child(${String(n)}) .st-rowbtn`;
+const MARK_DONE = '#pod-overlay [data-action="stepdone"]';
+/** The chapter's own lesson (its fifth) answered right at the first attempt, from its stone to its reward screen. */
+const own = (stone: string, lesson: readonly Step[]): readonly Step[] => [
+  stone,
+  ...lesson.slice(1),
+];
+/**
+ * TEST DATA ONLY, never shipped and never student-facing: a complete "approved" chapter in the content schema, with
+ * placeholder words and media paths that point at no real file. It shows how approved content is drawn (video with
+ * subtitles and transcript, text, figure, vocabulary with and without a recording, example sentences).
+ */
+const TEST_PACK = {
+  chapters: {
+    l4: {
+      v: 1,
+      id: 'l4',
+      status: 'approved',
+      objectives: {
+        status: 'approved',
+        items: [
+          { hu: 'TESZT cél egy', ro: 'TEST obiectiv unu' },
+          { hu: 'TESZT cél kettő', ro: 'TEST obiectiv doi' },
+        ],
+      },
+      sections: [
+        {
+          id: 'v',
+          type: 'video',
+          status: 'approved',
+          src: { mp4: 'assets/chapters/test/intro.mp4', webm: 'assets/chapters/test/intro.webm' },
+          poster: 'assets/chapters/test/poster.jpg',
+          captions: { hu: 'assets/chapters/test/hu.vtt', ro: 'assets/chapters/test/ro.vtt' },
+          transcript: { hu: 'TESZT átirat', ro: 'TEST transcriere' },
+          duration: 95,
+        },
+        {
+          id: 't',
+          type: 'text',
+          status: 'approved',
+          title: { hu: 'TESZT cím', ro: 'TEST titlu' },
+          body: { hu: ['TESZT bekezdés egy', 'TESZT bekezdés kettő'], ro: ['TEST paragraf unu'] },
+        },
+        {
+          id: 'f',
+          type: 'figure',
+          status: 'approved',
+          src: 'assets/chapters/test/fig.png',
+          alt: { hu: 'TESZT kép', ro: 'TEST imagine' },
+          caption: { hu: 'TESZT képaláírás', ro: 'TEST legendă' },
+        },
+        {
+          id: 'w',
+          type: 'vocab',
+          status: 'approved',
+          items: [
+            { id: 'w1', ro: 'TESTRO', hu: 'TESZTHU', audio: 'assets/chapters/test/w1.mp3' },
+            {
+              id: 'w2',
+              ro: 'TESTDOI',
+              hu: 'TESZTKETTŐ',
+              note: { hu: 'TESZT megjegyzés', ro: 'TEST notă' },
+            },
+          ],
+        },
+        { id: 'e', type: 'examples', status: 'pending', slots: 2 },
+      ],
+      source: {
+        owner: 'test fixture',
+        reviewedBy: 'test fixture',
+        licence: 'test fixture',
+        approvedAt: '2026-12-16',
+      },
+    },
+  },
+} as const;
+
+const PATH_SCENARIOS: readonly MapScenario[] = [
+  // The map: a fresh learner (chapter 1 waits for Start), a chapter under way, the level test, after the bridge, the
+  // late map and everything finished; day, night, rain and snow; Hungarian and Romanian; the widths the map is built for
+  path('map-fresh', 'done=0'),
+  path('map-started-ro', 'done=0&chapter=start&lang=ro'),
+  path('map-steps2', 'done=3&steps=2'),
+  path('map-steps4-320', 'done=3&steps=4', { width: 320 }),
+  path('map-steps1-360', 'done=3&steps=1', { width: 360 }),
+  path('map-steps3-412-ro', 'done=5&steps=3&lang=ro', { width: 412 }),
+  path('map-768', 'done=4', { width: 768 }),
+  path('map-steps2-1366', 'done=3&steps=2', { width: 1366 }),
+  path('map-test', 'done=6'),
+  path('map-bridge', 'done=7&steps=2'),
+  path('map-late', 'done=8&steps=3'),
+  path('map-complete', 'done=9'),
+  path('map-complete-ro-1366', 'done=9&lang=ro', { width: 1366 }),
+  {
+    ...path('map-night', 'done=4&steps=1'),
+    query: 'world=ro0&noscroll&time=night&wx=sunny&done=4&steps=1',
+  },
+  {
+    ...path('map-rain', 'done=2&steps=3'),
+    query: 'world=ro0&noscroll&time=day&wx=rain&done=2&steps=3',
+  },
+  {
+    ...path('map-snow-ro', 'done=5'),
+    query: 'world=ro0&noscroll&time=day&wx=snow&season=winter&done=5&lang=ro',
+  },
+  path('map-lite', 'done=3&steps=2', { storage: { [DETAIL_KEY]: 'lite' } }),
+  path('map-calm', 'done=3&steps=2&calm'),
+  {
+    ...path('map-scroll', ''),
+    query: 'world=ro0&time=day&wx=sunny&done=3&steps=2',
+    wait: 1000,
+  },
+  // The Design Lab still presets the whole map: the lessons of the path start over with it. (Focus is left out, as in
+  // the classic map's Design Lab scenarios: WebKit does not focus a button that is clicked.)
+  path('lab-stage-bridge', 'done=3&steps=2', {
+    clicks: [lab('stage', 'bridge')],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  path('lab-dstage-winged', 'done=3&steps=2', {
+    clicks: [lab('dstage', '5')],
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  // A chapter's checkpoint: its teaching page once unlocked (two tabs), its sheet while locked
+  pathSheet('chapter-open', 'done=3', { clicks: ['#node-l4'] }),
+  pathSheet('chapter-open-360', 'done=3', { clicks: ['#node-l4'], width: 360 }),
+  pathSheet('chapter-open-1366', 'done=3', { clicks: ['#node-l4'], width: 1366 }),
+  pathSheet('chapter-lessons-ro', 'done=3&lang=ro', { clicks: ['#node-l4', LESSONS_TAB] }),
+  pathSheet('chapter-progress', 'done=3&steps=2', { clicks: ['#node-l4'] }),
+  pathSheet('chapter-done', 'done=3', { clicks: ['#node-l1'] }),
+  pathSheet('chapter-done-teach-ro', 'done=3&lang=ro', { clicks: ['#node-l1', '#ch-tab-teach'] }),
+  pathSheet('chapter-locked', 'done=3', { clicks: ['#node-l6'] }),
+  pathSheet('chapter-tab-keys', 'done=3', {
+    clicks: ['#node-l4', { focus: '#ch-tab-teach' }, { press: 'ArrowRight' }],
+  }),
+  pathSheet('chapter-content', 'done=3', { clicks: ['#node-l4'], pack: TEST_PACK }),
+  pathSheet('chapter-content-ro', 'done=3&steps=1&lang=ro', {
+    clicks: ['#node-l4', '#ch-tab-teach'],
+    pack: TEST_PACK,
+  }),
+  pathSheet('test-sheet', 'done=6', { clicks: ['#node-p1'] }),
+  // A lesson's sheet: the current one, the chapter's own, locked ones, a finished one, and back to the teaching page
+  pathSheet('lesson-current', 'done=3&steps=2', { clicks: ['#step-l4-3'] }),
+  pathSheet('lesson-own-ro', 'done=3&steps=4&lang=ro', { clicks: ['#step-l4-5'] }),
+  pathSheet('lesson-locked', 'done=3&steps=1', { clicks: ['#node-l4', row(4)] }),
+  pathSheet('lesson-waiting', 'done=3', { clicks: ['#node-l4', LESSONS_TAB, row(1)] }),
+  pathSheet('lesson-done', 'done=3&steps=2', { clicks: ['#node-l4', row(1)] }),
+  pathSheet('lesson-revise', 'done=3&steps=2', {
+    clicks: ['#node-l4', row(1), '#pod-overlay .ch-back'],
+  }),
+  pathSheet('lesson-own-done', 'done=3', { clicks: ['#node-l2', row(5)] }),
+  path('lesson-escape', 'done=3&steps=1', { clicks: ['#step-l4-2', { press: 'Escape' }] }),
+  // Moving along the path: Start walks to lesson 1, a finished lesson walks to the next stone; neither awards anything
+  path('start', 'done=3', {
+    clicks: ['#node-l4', '#pod-overlay .ch-start'],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 3600,
+  }),
+  path('mark-done', 'done=3&steps=2', {
+    clicks: ['#step-l4-3', MARK_DONE],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 3600,
+  }),
+  path('mark-done-reduced', 'done=3&steps=1', {
+    clicks: ['#step-l4-2', MARK_DONE],
+    regions: [...PATH_MAP, '.a-top'],
+    reducedMotion: true,
+    wait: 600,
+  }),
+  // The chapter's own lesson is its milestone, once: the reward, the walk on, the stones turning mint in a wave
+  pathSheet('own-reward', 'done=3&steps=4', {
+    clicks: own('#step-l4-5', L4_RIGHT),
+    regions: OVERLAY,
+    wait: 1200,
+  }),
+  path('finish-wave', 'done=3&steps=4', {
+    clicks: [...own('#step-l4-5', L4_RIGHT), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 5200,
+  }),
+  // the wave has played: another drawing (the language) shows the stones mint, and plays nothing again. Focus is left
+  // out: the port keeps it on the language button, where the prototype, rebuilding the page, dropped it.
+  path('finish-wave-lang', 'done=3&steps=4', {
+    clicks: [
+      ...own('#step-l4-5', L4_RIGHT),
+      MAIN_BTN,
+      { wait: 5200 },
+      '.a-top [data-action="lang"][data-v="ro"]',
+    ],
+    regions: [...MAP_CARD, '#pod-overlay', '.a-top'],
+    wait: 1200,
+  }),
+  path('finish-calm', 'done=3&steps=4&calm', {
+    clicks: [...own('#step-l4-5', L4_RIGHT), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 1500,
+  }),
+  // Podi grows after chapter 5: its sheet comes first, the wave waits under it and plays once it is closed
+  path('finish-evo', 'done=4&steps=4', {
+    clicks: [...own('#step-l5-5', L5_RIGHT), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 2400,
+  }),
+  path('finish-evo-closed', 'done=4&steps=4', {
+    clicks: [...own('#step-l5-5', L5_RIGHT), MAIN_BTN, { wait: 2400 }, EVO_CLOSE],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 5200,
+  }),
+  // A finished chapter's own lesson replays for the small reward; nothing else happens again
+  pathSheet('replay-reward', 'done=4', {
+    clicks: ['#node-l4', row(5), ...L4_RIGHT.slice(1)],
+    regions: OVERLAY,
+    wait: 1200,
+  }),
+  path('replay-after', 'done=4', {
+    clicks: ['#node-l4', row(5), ...L4_RIGHT.slice(1), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 3000,
+  }),
+];
+
+/** A scenario of the classic map: the same address with path=classic (the map before the learning path, D-038). */
+const classic = (s: MapScenario): MapScenario => ({
+  ...s,
+  query: s.query ? `${s.query}&path=classic` : 'path=classic',
+});
+/**
+ * Every state with a reference. The classic map's scenarios keep the references captured from the prototype the map
+ * was ported from (2026-12, D-037): since the learning path became the map's default (D-038) they run with
+ * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
+ */
+export const MAP_SCENARIOS: readonly MapScenario[] = [
+  ...CLASSIC_SCENARIOS.map(classic),
+  ...PATH_SCENARIOS,
 ];
