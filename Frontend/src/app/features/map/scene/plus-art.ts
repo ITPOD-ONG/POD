@@ -17,6 +17,7 @@ import type { Ambient } from '../../../core/domain/map/life';
 export type CatPose = 'sleep' | 'sit' | 'prowl';
 
 export type PlusKit = Pick<SceneKit, 'snowy' | 'bld' | 'sheep'>;
+export type PlusArt = ReturnType<typeof createPlusArt>;
 
 export function createPlusArt(k: PlusKit) {
   /* ------------------------------------------------------------------ small helpers */

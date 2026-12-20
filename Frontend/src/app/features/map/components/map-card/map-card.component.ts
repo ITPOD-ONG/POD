@@ -16,18 +16,21 @@ import {
 import type { Locale } from '../../../../core/domain/locale';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import type { Phase } from '../../../../core/domain/map/weather';
-import { MH, MW, N } from '../../../../core/domain/map/world-map';
+import { STONE_LIFT } from '../../../../core/domain/map/path-map';
+import { MW } from '../../../../core/domain/map/world-map';
 import type { AvatarConfig } from '../../art/avatar';
 import { rd } from '../../art/draw-kit';
 import { icon, TIME_IC, WX_IC, type IconKey } from '../../art/icons';
 import { markerArt } from '../../art/marker';
 import { chestArt } from '../../art/treasure-art';
 import {
+  spotAt,
   treasureById,
   visibleTreasures,
   type Treasure,
 } from '../../../../core/domain/map/treasures';
-import type { MapCamera } from '../../services/map-store.service';
+import type { MapCamera, PathView } from '../../services/map-store.service';
+import { MAP_WORLD } from '../../services/map-world';
 import { ArtDirective } from '../../directives/art.directive';
 import { MapIdleDirective } from '../../directives/map-idle.directive';
 import { NameplatesDirective } from '../../directives/nameplates.directive';
@@ -129,6 +132,13 @@ export class MapCardComponent {
   readonly camera = input<MapCamera | null>(null);
   /** A chest was pressed (after its wobble): its treasure's sheet opens; `focus` is the chest's id. */
   readonly openSpot = output<Readonly<{ id: string; focus: string }>>();
+  /** The learning path as this drawing shows it (the chapters' stones); null on the classic map. */
+  readonly path = input<PathView | null>(null);
+  /** A stone was pressed: its lesson's sheet opens. */
+  readonly openStep = output<string>();
+
+  /** The visit's world space: everything on the map is placed in it. */
+  protected readonly ws = inject(MAP_WORLD);
 
   private readonly mapRef = viewChild.required<ElementRef<HTMLElement>>('map');
   readonly #emotes = signal<readonly Emote[]>([]);
@@ -154,15 +164,30 @@ export class MapCardComponent {
         this.#walked = m.key;
         const el = this.mapRef().nativeElement.querySelector<HTMLElement>('.pod-marker');
         if (!el) return;
-        const still = untracked(this.still);
+        const still = untracked(this.still),
+          path = untracked(this.path);
+        // A lesson of the path was just finished (or its chapter started): walk on to the next stone, along the road
+        // (lesson-steps.js afterRender()). The walk takes it, so the next drawing shows the learner arrived.
+        if (m.stepWalk) {
+          path?.takeStepWalk();
+          walk?.walkOn(el, STONE_LIFT, this.ws.curve(m.stepWalk[0], m.stepWalk[1]), still);
+          return;
+        }
         if (m.from === null) return;
         if (m.held) el.style.setProperty('--lift', m.lift);
         else
-          walk?.travel(el, m.from, m.to, m.lift, {
-            stage: untracked(this.podiStage),
-            allDone: untracked(this.allDone),
-            reduced: still,
-          });
+          walk?.travel(
+            el,
+            m.from,
+            m.to,
+            m.lift,
+            {
+              stage: untracked(this.podiStage),
+              allDone: untracked(this.allDone),
+              reduced: still,
+            },
+            path?.via(m.from, m.to),
+          );
       },
     });
     // The new form arrives after the nameplates are placed (book.js afterRender(): is-evolved comes last).
@@ -254,8 +279,8 @@ export class MapCardComponent {
   }
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
-  protected readonly mapStyle = `aspect-ratio:${String(MW)}/${String(MH)}`;
-  protected readonly viewBox = `0 0 ${String(MW)} ${String(MH)}`;
+  protected readonly mapStyle = `aspect-ratio:${String(MW)}/${String(this.ws.WH)}`;
+  protected readonly viewBox = `0 0 ${String(MW)} ${String(this.ws.WH)}`;
   protected readonly text = computed(() => {
     const lang = this.lang(),
       v = this.scene(),
@@ -284,21 +309,25 @@ export class MapCardComponent {
 
   /**
    * The learner's marker on the current checkpoint: its feet on the checkpoint's top face (a disc's face sits about
-   * 5 px above its node, a podium's top tier about 14 px; companion-growth.js anchor()).
+   * 5 px above its node, a podium's top tier about 14 px; companion-growth.js anchor()). On the learning path the
+   * learner stands on the current lesson's stone (3 px), or where a walk sets off from.
    */
   protected readonly marker = computed(() => {
     const v = this.scene(),
       i = v.current,
       from = this.markerFrom(),
-      p = N[from ?? i] ?? [0, 0],
-      lesson = this.lessons()[i];
+      path = this.path(),
+      p = path?.start ?? this.ws.N[from ?? i] ?? [0, 0],
+      lesson = this.lessons()[i],
+      lift = path?.onStone ? STONE_LIFT : lesson?.kind === 'podium' ? '14px' : '5px';
     return {
       from,
       to: i,
       held: this.holdWalk(),
       evolved: this.evolved(),
-      lift: lesson?.kind === 'podium' ? '14px' : '5px',
-      style: `left:${percent(p[0], MW)};top:${percent(p[1], MH)}${lesson ? `;--lift:${lesson.kind === 'podium' ? '14px' : '5px'}` : ''}`,
+      stepWalk: path?.stepWalk ?? null,
+      lift,
+      style: `left:${percent(p[0], MW)};top:${percent(p[1], this.ws.WH)}${lesson ? `;--lift:${lift}` : ''}`,
       title: translate(this.lang(), 'markerLabel'),
       art: markerArt({
         stage: this.podiStage(),
@@ -323,13 +352,16 @@ export class MapCardComponent {
     this.lang(),
     this.marker(),
     this.redraws(),
+    this.path(),
   ]);
+  /** Where the learner will stand when it is a stone of the path (the nameplates keep clear of it). */
+  protected readonly plateDest = computed(() => this.path()?.dest ?? null);
 
   protected readonly reactions = computed(() => {
     const lang = this.lang();
     return this.scene().reactions.map((r) => ({
       ...r,
-      style: `left:${percent(r.at[0], MW)};top:${percent(r.at[1], MH)}`,
+      style: this.ws.pct(r.at),
       label: translate(lang, `react_${r.id}`),
     }));
   });
@@ -340,14 +372,15 @@ export class MapCardComponent {
     const map = this.mapRef().nativeElement;
     if (!this.#poke(`r-${r.id}`)) return;
     const kind = EMOTE[r.id],
-      key = ++this.#emoteKey;
+      key = ++this.#emoteKey,
+      at = this.ws.at(r.at);
     this.#emotes.update((list) => [
       ...list,
       {
         key,
         cls: `w-emote is-${kind}`,
-        left: percent(r.at[0], MW),
-        top: percent(r.at[1], MH),
+        left: percent(at[0], MW),
+        top: percent(at[1], this.ws.WH),
         icon: icon(EMOTE_ICON[kind]),
       },
     ]);
@@ -365,14 +398,15 @@ export class MapCardComponent {
     return visibleTreasures(this.scene().regions, found).map((t: Treasure) => {
       const f = found.has(t.id),
         open = f && opening === t.id;
-      const cls = `w-spot${f ? ' is-found' : ''}${open ? ' is-opening' : ''}${t.wet ? ' is-wet' : ''}`;
+      const cls = `w-spot${f ? ' is-found' : ''}${open ? ' is-opening' : ''}${t.wet ? ' is-wet' : ''}`,
+        [bx, by] = spotAt(t, this.ws);
       return {
         id: t.id,
         domId: `spot-${t.id}`,
         cls,
         // A chest whose state changes is drawn afresh, as the prototype drew it.
         track: `${t.id} ${cls}`,
-        style: `--d:${chestDelay(t.id)};left:${percent(t.btn[0], MW)};top:${percent(t.btn[1], MH)}`,
+        style: `--d:${chestDelay(t.id)};left:${percent(bx, MW)};top:${percent(by, this.ws.WH)}`,
         label: f ? translate(lang, 'foundLbl', t.title[lang]) : translate(lang, 'hidden'),
         art: chestArt(f ? t.kind : null, open, !!t.wet),
       };
@@ -390,7 +424,7 @@ export class MapCardComponent {
     const c = this.camera();
     // The prototype set the camera with style.setProperty, after which the browser writes the style out in full.
     return c
-      ? `aspect-ratio: ${String(MW)} / ${String(MH)}; --zx: ${c.zx}; --zy: ${c.zy};`
+      ? `aspect-ratio: ${String(MW)} / ${String(this.ws.WH)}; --zx: ${c.zx}; --zy: ${c.zy};`
       : this.mapStyle;
   });
 

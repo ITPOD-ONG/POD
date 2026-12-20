@@ -1,0 +1,89 @@
+lang=hu
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="step" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="sheet-title" aria-modal="true" class="is-enter pod-sheet sheet-locked st-sheet" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="sheet-art st st-locked">
+        <span class="st-art">
+          <svg viewBox="0 0 44 44">
+            svg 8e000d1e 4535
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "4. lecke · Zárolva"
+        <h2 id="sheet-title" tabindex="-1">
+          "Készülő lecke"
+      <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div class="sheet-body">
+      <button class="ch-back" data-action="chapter" data-id="l4" data-tab="teach" type="button">
+        <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+          svg c0936d44 2413
+        <span>
+          "A fejezet tananyaga"
+        <svg aria-hidden="true" class="gi gi-next ic" focusable="false" viewBox="0 0 32 32">
+          svg e59ed09b 674
+      <p class="is-pending st-note">
+        <svg aria-hidden="true" class="gi gi-clock ic" focusable="false" viewBox="0 0 32 32">
+          svg e05422bd 841
+        <span>
+          <b>
+            "Ennek a leckének a tananyaga még készül."
+          <small>
+            "A végleges feladatok a tananyag jóváhagyása után kerülnek ide. Ez a prototípus csak az utat és a sorrendet mutatja."
+    <footer class="sheet-foot">
+      <p class="sheet-lock">
+        <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+          svg 4e359737 1177
+        "Az előző lecke (3.) után nyílik meg."
+### @:focus (1)
+<h2 id="sheet-title" tabindex="-1">
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 palló"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <div aria-label="A felület nyelve" class="seg w-lang" role="group">
+      <span aria-hidden="true" class="lang-knob" style="--i:0">
+      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
+        "HU"
+      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
+        "RO"
+    <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

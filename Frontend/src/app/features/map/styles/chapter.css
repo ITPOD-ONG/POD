@@ -1,0 +1,162 @@
+/*
+ * POD Design Lab · Opus prototype · a chapter's teaching page (Phase 8, proposed; features/chapter-page.js).
+ * A tall picture-book sheet: the teal header and the sheet's cream are the map's own; the two tabs stay at the top
+ * and the call to action at the bottom while the page scrolls between them. Cards are paper on cream; Romanian is
+ * large, Hungarian underneath; pronunciation buttons are 52 px. Placeholders are drawn quietly (dashed frames,
+ * grey bars, a "pending" chip) so they cannot be mistaken for content. Motion: the cards settle in once and a
+ * playing recording pulses its ring; both stop in calm mode and with reduced motion. Nothing here touches the map.
+ */
+
+/* =============================================================== the sheet */
+.ch-sheet { display: flex; flex-direction: column; height: 94dvh; max-height: 94dvh; padding-bottom: 0; }
+.ch-sheet > .sheet-head { flex: none; }
+@media (min-width: 720px) {
+  .ch-sheet { width: min(560px, 92vw); height: 88vh; max-height: 88vh; padding-bottom: 0; border-radius: 30px; }
+}
+
+/* the tabs: a cream rail that stays at the top while the page scrolls */
+.ch-tabs { position: sticky; top: -8px; z-index: 3; display: flex; gap: 6px; margin: 12px -20px 0; padding: 8px 20px 10px; background: var(--g-cream);
+  box-shadow: 0 10px 12px -12px rgba(70, 45, 10, .35); }
+@media (min-width: 720px) { .ch-tabs { top: -24px; margin: 14px -24px 0; padding: 10px 24px 10px; } }
+.ch-tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 50px; padding: 0 10px; border: 0; border-radius: 16px;
+  background: #EFE3CA; box-shadow: inset 0 2px 3px rgba(90, 60, 20, .18); color: #6F5230; font: 800 16px/1.1 var(--g-display); cursor: pointer;
+  transition: background-color .18s ease-out, transform .12s ease-out; }
+.ch-tab > span:not(.ch-count) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-tab :is(.ic, .gi) { flex: none; width: 24px; height: 24px; }
+.ch-tab[aria-selected="true"] { background: var(--g-gold); color: var(--g-brown); box-shadow: inset 0 -4px 0 var(--g-gold-sh), 0 3px 0 var(--g-gold-ed); }
+.ch-tab:active { transform: translateY(2px); }
+.ch-tab:focus-visible { outline: 3px solid var(--g-navy); outline-offset: 2px; }
+.ch-count { flex: none; padding: 2px 8px 1px; border-radius: 999px; background: rgba(255, 255, 255, .7); font-size: 13px; color: var(--g-teal-dk); }
+
+.ch-panel { flex: 1 0 auto; display: grid; align-content: start; gap: 14px; padding: 14px 0 18px; }
+.ch-panel[hidden] { display: none; }
+.ch-panel > .sheet-text { margin: 0; }
+
+/* the call to action: a cream shelf at the bottom */
+.ch-foot { position: sticky; bottom: 0; z-index: 3; margin: auto -20px 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--g-cream);
+  box-shadow: 0 -10px 12px -12px rgba(70, 45, 10, .35); }
+@media (min-width: 720px) { .ch-foot { margin: auto -24px 0; padding: 14px 24px 20px; border-radius: 0 0 30px 30px; } }
+.ch-foot .btn { width: 100%; }
+.ch-foot .st-proto { margin-top: 8px; }
+
+/* =============================================================== the preview ribbon and Podi */
+.ch-preview { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 16px; border: 2px dashed #E3C98E; background: #FFF6DE;
+  color: #6B3F08; font-family: var(--g-display); }
+.ch-preview > span { display: grid; gap: 2px; }
+.ch-preview b { font-weight: 800; font-size: 15px; }
+.ch-preview small { font: 400 13.5px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif; color: #7A5B2E; }
+.ch-preview :is(.ic, .gi) { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+
+.ch-podi { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: end; gap: 6px; }
+.ch-podi-art { display: grid; place-items: end center; width: 70px; }
+.ch-bubble { position: relative; margin: 0 0 12px; padding: 11px 14px; border-radius: 20px 20px 20px 6px; background: #FFFFFF;
+  box-shadow: inset 0 -4px 0 #F3E6CC, 0 3px 0 #E8D6B0; color: var(--g-navy); font: 700 16px/1.35 var(--g-display); }
+.ch-bubble::before { content: ''; position: absolute; left: -9px; bottom: 6px; width: 14px; height: 14px; background: #FFFFFF; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+/* =============================================================== cards */
+.ch-card { margin: 0; padding: 14px 14px 16px; border-radius: 22px; background: #FFFFFF; box-shadow: inset 0 -4px 0 #F3E6CC, 0 3px 0 #E8D6B0; color: var(--g-navy); }
+.ch-card.is-pending { background: #FFFCF4; box-shadow: inset 0 0 0 2px #EADBBF; }
+.ch-h { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: 800 18px/1.15 var(--g-display); color: var(--g-teal-dk); }
+.ch-h > span:not(.ch-chip) { flex: 1 1 auto; min-width: 0; }
+.ch-h > :is(.ic, .gi) { flex: none; width: 26px; height: 26px; color: var(--g-teal); }
+.ch-sub { margin: -4px 0 8px; font: 700 16px/1.3 var(--g-display); color: var(--g-navy); }
+.ch-card p { font: 400 16px/1.55 system-ui, 'Segoe UI', Roboto, sans-serif; }
+.ch-text p { margin: 0 0 10px; }
+.ch-text p:last-child { margin-bottom: 0; }
+
+/* the "pending" chip, grey bars and the quiet note under a placeholder */
+.ch-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 2px 6px; border-radius: 999px; background: #F3EBDC; color: #7A6A52;
+  font: 800 11.5px/1 var(--g-display); letter-spacing: .04em; text-transform: uppercase; }
+.ch-chip :is(.ic, .gi) { width: 14px; height: 14px; }
+.ch-bar { display: block; height: 12px; border-radius: 999px; background: #EDE5D6; }
+.ch-bar.is-thin { height: 9px; background: #F2ECE1; }
+.ch-lines { display: grid; gap: 9px; padding: 2px 0 4px; }
+.ch-ph-note { margin: 10px 0 0; font-size: 13.5px !important; line-height: 1.4 !important; color: #8A7C66; }
+
+/* objectives */
+.ch-goals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.ch-goals li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 8px; font: 700 16px/1.35 var(--g-display); }
+.ch-goals li.is-ph .ch-bar { width: 86%; }
+.ch-star { display: grid; place-items: center; width: 24px; height: 24px; color: var(--g-gold-ed); }
+.ch-star :is(.ic, .gi) { width: 20px; height: 20px; }
+.ch-goals li.is-ph .ch-star { color: #CFC3AD; opacity: .7; }
+
+/* =============================================================== video and pictures: a picture-book frame */
+.ch-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: #1E2A3B; box-shadow: 0 0 0 4px #FFF4D9, 0 0 0 6px #E7CF9C; margin: 4px 0 0; }
+.ch-frame video, .ch-frame .ch-scene { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ch-frame .ch-scene { object-fit: cover; }
+.is-pending .ch-frame { background: #E8F1D8; box-shadow: 0 0 0 4px #FFF4D9, 0 0 0 6px #EADBBF; }
+.is-pending .ch-frame .ch-scene { opacity: .55; filter: saturate(.7); }
+.ch-frame.is-pic { aspect-ratio: 4 / 3; margin: 0; }
+.ch-playdisc { position: absolute; left: 50%; top: 44%; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  background: rgba(255, 255, 255, .82); color: #B5A88F; box-shadow: 0 3px 0 rgba(120, 100, 60, .25); }
+.ch-playdisc .ic { width: 30px; height: 30px; margin-left: 4px; }
+.ch-frame-note { position: absolute; left: 10px; right: 10px; bottom: 9px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 252, 244, .9);
+  font: 700 13.5px/1.3 var(--g-display); color: #6E5F48; text-align: center; }
+.ch-vbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.ch-meta { flex: 1 1 auto; min-width: 0; font: 700 13.5px/1.25 var(--g-display); color: #6E675B; }
+.ch-mini { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: #E3F6EF;
+  box-shadow: inset 0 -3px 0 #CBEBDF, 0 2px 0 #A9D9C9; color: var(--g-teal-dk); font: 800 14.5px var(--g-display); cursor: pointer; }
+.ch-mini .ic { width: 20px; height: 20px; }
+.ch-mini:focus-visible { outline: 3px solid var(--g-navy); outline-offset: 2px; }
+.ch-trans { margin-top: 10px; border-radius: 14px; background: #FBF5E8; }
+.ch-trans summary { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; cursor: pointer; list-style: none; font: 800 15px var(--g-display); color: var(--g-teal-dk); }
+.ch-trans summary::-webkit-details-marker { display: none; }
+.ch-trans summary .ic { width: 20px; height: 20px; }
+.ch-trans summary::after { content: ''; margin-left: auto; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translateY(-3px); transition: transform .18s ease-out; }
+.ch-trans[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.ch-trans summary:focus-visible { outline: 3px solid var(--g-navy); outline-offset: 2px; border-radius: 14px; }
+.ch-trans p { margin: 0; padding: 0 14px 12px; }
+.ch-trans .ch-tr { color: #5E6672; font-size: 15px; }
+.ch-figure img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.ch-figure figcaption { margin-top: 10px; font: 700 15px/1.35 var(--g-display); color: #5B4B34; text-align: center; }
+.ch-figure.is-pending { padding: 12px; }
+
+/* =============================================================== vocabulary and examples */
+.ch-wordlist, .ch-examples ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ch-word { display: grid; grid-template-columns: 64px minmax(0, 1fr) 52px; align-items: center; gap: 12px; padding: 8px 8px 8px 8px; border-radius: 18px; background: #FBF5E8;
+  box-shadow: inset 0 -3px 0 #F1E3C6; }
+.ch-pic { display: block; overflow: hidden; width: 64px; height: 64px; border-radius: 14px; background: #E8F1D8; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
+.ch-pic img, .ch-pic .ch-scene { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ch-word.is-ph .ch-pic .ch-scene { opacity: .5; filter: saturate(.6); }
+.ch-words, .ch-exwords { display: grid; gap: 3px; min-width: 0; }
+.ch-words b, .ch-exwords b { font: 800 21px/1.15 var(--g-display); color: var(--g-navy); overflow-wrap: anywhere; }
+.ch-words > span, .ch-exwords > span { font: 600 15px/1.3 system-ui, 'Segoe UI', Roboto, sans-serif; color: #5E6672; overflow-wrap: anywhere; }
+.ch-words small { font: 400 13px/1.35 system-ui, 'Segoe UI', Roboto, sans-serif; color: #8A7C66; }
+.ch-word.is-ph .ch-words, .ch-ex.is-ph .ch-exwords { gap: 8px; }
+.ch-ex { display: grid; grid-template-columns: minmax(0, 1fr) 52px; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; border-radius: 18px; background: #FBF5E8;
+  box-shadow: inset 0 -3px 0 #F1E3C6; }
+.ch-exwords b { font-size: 18.5px; line-height: 1.25; }
+
+/* the pronunciation button: large, round, honey; a playing recording pulses a soft ring */
+.ch-say { position: relative; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--g-gold);
+  box-shadow: inset 0 -4px 0 var(--g-gold-sh), 0 3px 0 var(--g-gold-ed); color: var(--g-brown); cursor: pointer; transition: transform .12s ease-out; }
+.ch-say :is(.ic, .gi) { width: 28px; height: 28px; }
+.ch-say:active { transform: translateY(2px); }
+.ch-say:focus-visible { outline: 3px solid var(--g-navy); outline-offset: 3px; }
+.ch-say.is-playing { background: var(--g-teal); color: #FFFDF4; box-shadow: inset 0 -4px 0 var(--g-teal-sh), 0 3px 0 var(--g-teal-ed); }
+.ch-say.is-playing::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--g-teal-li); animation: ch-ring 1.4s ease-out infinite; }
+.ch-say.is-off { background: #EEE8DC; box-shadow: inset 0 0 0 2px #E2D8C4; color: #B9AE98; cursor: default; }
+.ch-say.is-off :is(.ic, .gi) { filter: grayscale(1); opacity: .45; }
+@keyframes ch-ring { from { opacity: .9; transform: scale(.92); } to { opacity: 0; transform: scale(1.22); } }
+
+/* =============================================================== the "revise the chapter" link on a lesson's sheet */
+.ch-back { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 12px; padding: 0 14px; border: 0; border-radius: 16px; background: #E3F6EF;
+  box-shadow: inset 0 -3px 0 #CBEBDF, 0 2px 0 #A9D9C9; color: var(--g-teal-dk); font: 800 15.5px var(--g-display); text-align: left; cursor: pointer; }
+.ch-back :is(.ic, .gi) { flex: none; width: 22px; height: 22px; }
+.ch-back:focus-visible { outline: 3px solid var(--g-navy); outline-offset: 2px; }
+
+/* =============================================================== motion: the cards settle in once */
+.ch-sheet.is-enter .ch-panel > * { animation: ch-in .42s cubic-bezier(.2, .8, .3, 1) both; }
+.ch-sheet.is-enter .ch-panel > :nth-child(2) { animation-delay: .05s; }
+.ch-sheet.is-enter .ch-panel > :nth-child(3) { animation-delay: .1s; }
+.ch-sheet.is-enter .ch-panel > :nth-child(4) { animation-delay: .15s; }
+.ch-sheet.is-enter .ch-panel > :nth-child(n+5) { animation-delay: .2s; }
+@keyframes ch-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.is-calm .ch-sheet .ch-panel > *, .is-calm .ch-say.is-playing::after { animation: none !important; }
+.is-calm .ch-tab, .is-calm .ch-say, .is-calm .ch-trans summary::after { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion) :is(.ch-sheet .ch-panel > *, .ch-say.is-playing::after) { animation: none !important; }
+  :root:not(.pod-motion) :is(.ch-tab, .ch-say, .ch-trans summary::after) { transition: none !important; }
+}

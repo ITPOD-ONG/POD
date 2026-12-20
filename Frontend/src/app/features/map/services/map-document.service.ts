@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { MapStore } from './map-store.service';
+import { TODAY_NODE } from './today-node';
 
 /*
  * Everything the learning map does to the document outside its own view, as the prototype did it: the theme colour
@@ -196,7 +197,7 @@ export class MapDocumentService {
 
   /** The jump button (core.js jump action): the current checkpoint into view, smoothly, and focused. */
   jumpToCurrent(): void {
-    const node = this.#document.querySelector<HTMLElement>('.cp-current');
+    const node = this.#document.querySelector<HTMLElement>(TODAY_NODE);
     if (!node) return;
     this.#scrollToNode(node, true);
     node.focus({ preventScroll: true });

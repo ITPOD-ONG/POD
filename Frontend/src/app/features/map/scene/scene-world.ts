@@ -8,6 +8,7 @@ import type { LifeId } from './inhabitants';
 import type { Ambient, LifeContext, PodiContext, Resolution } from '../../../core/domain/map/life';
 import type { Phase, WeatherNow } from '../../../core/domain/map/weather';
 import type { RegionId } from '../../../core/domain/map/world-map';
+import type { WorldSpace } from '../../../core/domain/map/world-space';
 import type { MapCopyKey } from '../map.i18n';
 
 export type SceneLife = {
@@ -59,4 +60,8 @@ export type SceneDeps = Readonly<{
   reduced: () => boolean;
   timeNow: () => Phase;
   currentIdx: () => number;
+  /** The visit's world space: the learning path's stretched map, or the classic map (plain). */
+  ws: WorldSpace;
+  /** The road point the teal progress line reaches (the current stone while a chapter's lessons are under way). */
+  roadIndex: (current: number) => number;
 }>;

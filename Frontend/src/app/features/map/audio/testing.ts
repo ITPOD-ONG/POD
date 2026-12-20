@@ -86,6 +86,7 @@ export function installFakeAudio(win: Window): Counts {
     createStereoPanner = () => new FakeNode();
     createDynamicsCompressor = () => new FakeNode();
     createAnalyser = () => new FakeNode();
+    createMediaElementSource = () => new FakeNode();
     createOscillator = () => {
       counts.oscillators++;
       return new FakeNode();

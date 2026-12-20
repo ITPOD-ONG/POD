@@ -27,7 +27,11 @@ describe('living world rules (prototype golden)', () => {
     (_i, c) => {
       const ctx = context(inputOf(c));
       expect(ctx).toEqual(c.out.ctx);
-      expect(ambient(ctx)).toEqual(c.out.amb);
+      // The golden was captured from the prototype before Phase 8, which added exactly these two ambient flags (the
+      // learning-path map's deer and roaming fox). They are left out here and have their own tests below.
+      const { deer, foxRoam, ...baseline } = ambient(ctx);
+      expect(baseline).toEqual(c.out.amb);
+      expect([typeof deer, typeof foxRoam]).toEqual(['boolean', 'boolean']);
       expect(podi(ctx)).toBe(c.out.podi);
     },
   );
@@ -72,5 +76,41 @@ describe('living world rules', () => {
 
   it('treats an unknown time of day as day', () => {
     expect(context({ ...base, phase: 'noon' as LifeInput['phase'] }).phase).toBe('day');
+  });
+
+  describe('twilight wildlife of the learning-path map (Phase 8)', () => {
+    const amb = (over: Partial<LifeInput>) => ambient(context({ ...base, ...over }));
+
+    it('brings the deer out at dawn and dusk only, in any season', () => {
+      expect(amb({ phase: 'dawn' }).deer).toBe(true);
+      expect(amb({ phase: 'dusk' }).deer).toBe(true);
+      expect(amb({ phase: 'day' }).deer).toBe(false);
+      expect(amb({ phase: 'night' }).deer).toBe(false);
+      expect(amb({ phase: 'dusk', season: 'winter', condition: 'snow', tempC: -2 }).deer).toBe(
+        true,
+      );
+      expect(amb({ phase: 'dawn', condition: 'rain' }).deer).toBe(true);
+    });
+
+    it('keeps the deer away in a storm or a gale', () => {
+      expect(amb({ phase: 'dusk', condition: 'storm' }).deer).toBe(false);
+      const gale = context({ ...base, phase: 'dusk', condition: 'wind', windKmh: 80 });
+      expect(gale.gale).toBe(true);
+      expect(ambient(gale).deer).toBe(false);
+    });
+
+    it('lets the fox roam at dry twilight outside winter and snow', () => {
+      expect(amb({ phase: 'dawn' }).foxRoam).toBe(true);
+      expect(amb({ phase: 'dusk', season: 'autumn', tempC: 12 }).foxRoam).toBe(true);
+      expect(amb({ phase: 'day' }).foxRoam).toBe(false);
+      expect(amb({ phase: 'night' }).foxRoam).toBe(false);
+      expect(amb({ phase: 'dusk', condition: 'rain' }).foxRoam).toBe(false);
+      expect(amb({ phase: 'dusk', condition: 'storm' }).foxRoam).toBe(false);
+      // The winter fox has its own spot (map-scene.ts winterScene).
+      expect(amb({ phase: 'dusk', season: 'winter', tempC: 6 }).foxRoam).toBe(false);
+      const snow = context({ ...base, phase: 'dusk', season: 'autumn', condition: 'snow' });
+      expect(snow.snowCover).toBe(true);
+      expect(ambient(snow).foxRoam).toBe(false);
+    });
   });
 });

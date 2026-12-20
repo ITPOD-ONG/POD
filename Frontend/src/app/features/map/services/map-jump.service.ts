@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { MapStore } from './map-store.service';
 import { MapWalkService } from './map-walk.service';
+import { TODAY_NODE } from './today-node';
 
 export type JumpDir = 'up' | 'down';
 export type JumpCta = Readonly<{ on: boolean; dir: JumpDir }>;
@@ -70,7 +71,7 @@ export class MapJumpService {
       view = doc.defaultView;
     const wrap = doc.querySelector('.w-world .a-jump');
     if (!wrap?.getClientRects().length || !view) return;
-    const node = doc.querySelector('.w-world .w-mapcard .cp-current'),
+    const node = doc.querySelector(`.w-world .w-mapcard ${TODAY_NODE}`),
       st = this.#cta();
     let on = false,
       dir = st.dir;

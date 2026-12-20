@@ -1,6 +1,26 @@
 # POD progress
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
+
+## Learning path in Angular (D-038 Proposed, branch `feature/phase-8-angular-port`)
+
+- **Change:** the Phase 8 features of the Design Lab prototype (legacy project, commit `b59cf7c`) are ported into the Angular map: eight chapters of five lessons drawn as stones on the road, difficulty colours, the mint completion wave, the chapter teaching page with its Start gate and media handling, the stretched world (400 × 1,770) with its hamlets, scenery and animals. The learning path is the map's default; `/map?…&path=classic` shows the map before it. Guide: `docs/LEARNING_PATH.md`.
+- **Status:** built and verified locally from `9c4591f`; not merged, pushed or deployed. The stones' design, the colours, the mint wave and the wording were accepted by the owner on the prototype (2026-12-16); everything else is proposed (D-038).
+- **Unchanged:** the backend, the database schema, the API, every storage key, and the classic map. No dependency was added.
+- **Content:** lessons 1–4 of every chapter and all teaching pages are pending placeholders; nothing was invented.
+- **Verified (2026-12-19, Windows, headless Chromium and WebKit, against the running development API):**
+  - `npm run check` (lint, typecheck, unit tests, build): passes. Unit tests 1,507 in 58 files (1,389 in 50 before the port).
+  - Chromium 390 px, all browser specs: 266 of 266 pass. `map-snapshots` 221 (the 169 classic scenarios with `path=classic` against their unchanged references, and 52 `path-*` scenarios against references captured from the Phase 8 prototype), `map-flow` 18, `map-path-flow` 17, `development-flow` 6, `shell` 4.
+  - WebKit 375 px: 261 pass, 5 skipped. `map-snapshots` 219 pass (2 sound scenarios are Chromium-only, as before); `map-flow` 18; `map-path-flow` 15 (2 pronunciation tests need Web Audio); `development-flow` 5 (1 existing skip); `shell` 4.
+  - Run with the installed browser builds against the running `ng serve` (port 4200) and development API, one engine per 15-minute window because of the API's rate limit, through a configuration outside the repository. Three `map-path-flow` tests (mint at once in Calm mode and with reduced motion; the level test, the bridge cinematic and Podi's growth on the path) were added after the full run and ran with their spec in both engines. The repository's own `playwright.config.ts` was not used: it needs browser builds that are not installed, and none were downloaded.
+  - Pixels: 25 map states (360, 390, 412 and 1,366 px for day, night, rain and snow in Hungarian and Romanian; 320 and 768 px; seven learner stages from a fresh learner to a finished map) captured from the prototype and from the Angular map with animations stilled (calm mode): same size, at most 0.02 % of pixels differ, none by more than an anti-aliasing step. The chapter page and the lesson sheets at 360, 390 and 1,366 px: 0 to 21 pixels differ. With animations running, two captures of the prototype itself differ by 1 to 13 %, so moving states were compared by markup (the reference snapshots), not by pixels.
+  - Size: the map's lazy chunk grows from 656 kB to 745 kB (181 kB to 203 kB transferred) and `map.css` from 230 kB to 247 kB (39 kB to 41 kB transferred). No budget warning.
+- **Not verified:** real devices, a screen reader, real video or audio files (none exist; the media tests answer the requests themselves with test data), Firefox and Edge.
+- **Browser tests in CI (2026-12-20):** the first runs on GitHub failed or were flaky in a different set of tests each time, all by timing.
+  - **Causes, from the runs' logs and traces:** two tests ran at once on the runner, each with a map page that never stops moving, beside the dev server, the API and the database; single clicks then took 6 to 18 s and requests for small files 5 to 11 s, so tests ran out of time (5 s for an assertion, 30 s for a test). A retry is recorded as a trace, nine tenths of it screencast frames (12.5 of 12.7 MB): every test that timed out while it was recorded also ran out of time closing its page (6 of 6), and four of the archives were cut short; no first attempt or second retry did. Twenty-two reference scenarios captured a state that lasts 1.3 to 2.4 s (a toast, Podi's cheer, an emote, a region arriving, the camera's return) after real waits, so a slow click lost it. No request failed and the API's rate limit was not reached.
+  - **Change:** CI runs each engine in two parts, each in its own job (runner, database, API) with one test at a time; WebKit no longer waits for Chromium. A retry's trace is recorded without the screencast. The CI log lists every test with its time, and a job shows its runner's size. A chosen part of the tests can be run on demand (title pattern, repeats, workers). The scenarios that capture a passing state pause the page's timers before the step that starts it (`pause`, `held()`) and are captured at a fixed moment of the page's own time; the two cinematic scenarios then also check how the motion ends. No reference, no assertion and nothing in the application or the API changed.
+  - **Verified locally (Windows, Chromium and WebKit):** with 3 s added after every step and before every snapshot (`MAP_SLOW_MS`), 199 of the 221 scenarios matched before the change and the other 22 failed; after it those 22 and the two cinematic scenarios match in both engines, at normal speed and with the delay. For each of the 24, the span of the page's time during which it equals its reference was measured, and is the same in both engines; every capture lies inside it. The whole suite then passes: Chromium 266 of 266, WebKit 261 with the 5 existing skips.
+- **Known limits:** the API's rate limit makes a full browser run of both engines need two 15-minute windows; `npm run format:check` fails on a Windows checkout with `core.autocrlf` (line endings only), as before this work.
 
 ## Restructure to Angular, Express and PostgreSQL (D-037, branch `restructure`)
 
@@ -368,6 +388,10 @@ Phase 5A validation passed lint, strict TypeScript, 84 unit tests, the productio
   - listening tests
   - human Romanian recordings for its lines
 - Phase 6/6.1 game UI (D-033, Proposed) needs visual approval of the Phase 6.1 direction: the Baloo 2 typography (bundled, OFL), the soft illustrated materials, the icon library, the HUD meters and gear, the control-panel dock, the checkpoint platforms and nameplates (which replace the 8 Dec approved versions for review), and the redrawn chest.
+- The learning path in Angular (D-038, Proposed) needs:
+  - approval of the stretched map and the world polish, and of the chapter teaching page and its Start gate (the stones' design, the difficulty colours, the mint wave and the wording were accepted on 16 Dec)
+  - a reward decision for lessons 1–4, approved curriculum for the 32 pending lessons and teaching content for the eight chapters, and decisions on the lesson player and on storing lesson progress
+  - a native-speaker review of the new Hungarian and Romanian text
 - Opus art-direction study (D-031, Proposed) needs approval of:
   - its typography (rounded humanist system sans on the cozy UI, system serif elsewhere)
   - the Phase 4.4 interface (glass HUD and dock, icon family, slime selection, contextual jump button) and its chest treatments

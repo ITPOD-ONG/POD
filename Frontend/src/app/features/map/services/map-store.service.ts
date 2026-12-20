@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import type { Locale } from '../../../core/domain/locale';
@@ -18,9 +18,29 @@ import {
   type MapProgress,
   type StagePreset,
 } from '../../../core/domain/map/map-progress';
-import { nth } from '../../../core/domain/map/geometry';
-import { treasureById } from '../../../core/domain/map/treasures';
-import { MH, MW } from '../../../core/domain/map/world-map';
+import {
+  CHAPTER_CONTENT,
+  resolveContent,
+  type ChapterContent,
+} from '../../../core/domain/map/chapter-content';
+import { nth, type Point } from '../../../core/domain/map/geometry';
+import { CATEGORIES, STEP_COUNT } from '../../../core/domain/map/lesson-path';
+import { PATH, type PathRecord, type Statuses } from '../../../core/domain/map/lesson-progress';
+import {
+  allDone,
+  hasPage,
+  here,
+  lastStone,
+  markerDest,
+  onMap,
+  roadIndex,
+  stoneId,
+  stoneOf,
+  waits,
+  type Here,
+} from '../../../core/domain/map/path-map';
+import { spotAt, treasureById } from '../../../core/domain/map/treasures';
+import { MW } from '../../../core/domain/map/world-map';
 import { rd } from '../art/draw-kit';
 import {
   check,
@@ -55,8 +75,11 @@ import {
   type WeatherState,
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
+import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
 import { MapLessonsApiService } from './map-lessons-api.service';
+import { CHAPTER_PACK } from './chapter-pack';
+import { MAP_WORLD } from './map-world';
 import { readDetail, readMotion, saveDetail, saveMotion, type MapDetail } from './map-preferences';
 
 /*
@@ -117,7 +140,42 @@ export type MapOverlay = Readonly<
   | { type: 'audio' }
   | { type: 'talk' }
   | { type: 'rp' }
+  | { type: 'cat'; id: string }
+  | { type: 'chapter'; id: string; tab: ChapterTab | null }
+  | { type: 'step'; id: string }
 >;
+/** A chapter's teaching page: its two tabs. */
+export type ChapterTab = 'teach' | 'lessons';
+/** What the map draws of the learning path in one drawing (null on the classic map). */
+export type PathView = Readonly<{
+  rec: PathRecord;
+  /** Chapters finished in this visit whose stones have not turned mint yet (the wave has not started). */
+  held: ReadonlySet<string>;
+  /** No sheet covered the map when it was drawn: a held chapter's wave is drawn, paused. */
+  clear: boolean;
+  /** A sheet covers the map now (the wave waits for it). */
+  covered: () => boolean;
+  /** The chapter's wave has started: from the next drawing on its stones are simply mint. */
+  waveStarted: (cat: string) => void;
+  /**
+   * Where the marker is drawn before anything moves (lesson-steps.js markerAt()): where a walk sets off from, or the
+   * learner's stone; null for the checkpoint the classic map would use.
+   */
+  start: Point | null;
+  /** The learner stands on a stone (the current lesson's), not on a checkpoint. */
+  onStone: boolean;
+  /** Where the learner will stand (world units): the nameplates keep clear of it. */
+  dest: Point;
+  /** A lesson was just finished or a chapter started: this drawing walks between these two road points. */
+  stepWalk: readonly [number, number] | null;
+  /** The walk has started; the next drawing shows the learner where they arrived. */
+  takeStepWalk: () => void;
+  /**
+   * The way of the walk after a lesson, along the drawn road (lesson-steps.js walkTo()): from the chapter's last stone
+   * to the next stone or checkpoint; undefined for the classic walk between two checkpoints.
+   */
+  via: (from: number, to: number) => Point[] | undefined;
+}>;
 /**
  * The map's camera: leaning in towards a discovered chest (`peek`) or zooming onto the learner before a cinematic
  * (`zoom`), and where (CSS --zx, --zy).
@@ -148,6 +206,8 @@ export class MapStore {
   readonly #api = inject(MapLessonsApiService);
   readonly #destroyRef = inject(DestroyRef);
   readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
+  /** The visit's world space: the learning path's map, or the classic map (plain). */
+  readonly #ws = inject(MAP_WORLD);
 
   readonly #load = signal<LoadState>('loading');
   readonly #lessons = signal<readonly MapLesson[]>([]);
@@ -228,6 +288,29 @@ export class MapStore {
   #completedBefore: MapProgress | null = null;
   /** The id of the element that opened the overlay, which gets focus back when it closes. */
   #lastFocus: string | null = null;
+  /**
+   * The learning path (features/lesson-steps.js): which lessons of each chapter are done and which chapters were
+   * started on their teaching page. In memory, like the lessons' own progress; it holds no reward.
+   */
+  readonly #pathRec = signal<PathRecord>(PATH.fresh());
+  /**
+   * The chapters' teaching content: the pending placeholders, replaced chapter by chapter by a well-formed content pack
+   * if one is loaded. The page still shows only what is approved and sourced.
+   */
+  readonly chapterContent: Readonly<Record<string, ChapterContent>>;
+  /** The chapters' states at the last reconciliation (a chapter finishing since then is new). */
+  #pathPrev: Statuses = {};
+  /** The chapter whose own lesson (its fifth) was started through the path. */
+  #pathLesson: string | null = null;
+  /** The address's ?chapter=start and ?steps=N were applied (once). */
+  #pathSeeded = false;
+  /** Chapters finished just now: their stones turn mint in a short wave, once. */
+  readonly #fresh = new Set<string>();
+  /**
+   * A lesson was just finished or a chapter started: the next drawing walks between these two road points
+   * (W.stepWalk). Not a signal: the walk taking it must not draw the map again.
+   */
+  #stepWalk: readonly [number, number] | null = null;
   /** Talk was opened from its card (not from the roleplay hub). */
   #talkFromCard = true;
   #toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -268,14 +351,24 @@ export class MapStore {
   /** Closing the overlay redraws the page: after a reward screen, or a treasure's sheet (W.dirty). */
   readonly overlayRedraws = computed(() => {
     const type = this.#overlay()?.overlay.type;
+    // a path action marks the page dirty together with the record: read it, so an earlier answer is not kept
+    this.#pathRec();
     return (
       !!this.#session()?.done ||
       type === 'spot' ||
       (type === 'evo' && !this.#growth().evo?.preview) ||
-      ((type === 'studio' || type === 'audio') && this.#dirty)
+      ((type === 'studio' || type === 'audio' || type === 'chapter' || type === 'step') &&
+        this.#dirty)
     );
   });
   readonly overlayKind = this.#overlayKind.asReadonly();
+  /** The learning path is on the map (every address but ?path=classic). */
+  readonly pathOn = !this.#ws.plain;
+  readonly pathRecord = this.#pathRec.asReadonly();
+  /** The current lesson's stone, while a chapter's lessons are under way. */
+  readonly pathHere = computed((): Here | null =>
+    this.pathOn ? here(this.#ws, this.#pathRec(), this.progress().status) : null,
+  );
   readonly session = this.#session.asReadonly();
   readonly markerFrom = this.#markerFrom.asReadonly();
   /** The progress the overlay shows: the completed lesson's on the reward screen, else the page's. */
@@ -316,10 +409,160 @@ export class MapStore {
   readonly overlayPodiLine = computed(() => this.#podiLine(this.overlayProgress()));
 
   constructor() {
+    const pack = resolveContent(CHAPTER_CONTENT, inject(CHAPTER_PACK));
+    this.chapterContent = pack.content;
+    if (pack.rejected.length) console.warn('POD content pack rejected:', pack.rejected);
     this.#destroyRef.onDestroy(() => {
       clearTimeout(this.#toastTimer);
     });
     this.#fetch();
+  }
+
+  /** The road point the teal progress line reaches: the current stone, else the current lesson's checkpoint. */
+  roadIndex(current: number): number {
+    return roadIndex(this.#ws, this.#pathRec(), this.progress().status, current);
+  }
+
+  /** The learning path as the map draws it now; null on the classic map. Read once per drawing. */
+  pathView(): PathView | null {
+    if (!this.pathOn) return null;
+    const ws = this.#ws,
+      lessons = this.#lessons(),
+      progress = this.progress(),
+      rec = this.#pathRec(),
+      h = this.pathHere(),
+      walk = this.#stepWalk,
+      from = this.#markerFrom(),
+      last = from === null ? undefined : lastStone(ws, lessons[from]?.key ?? '');
+    return {
+      rec,
+      held: new Set(this.#fresh),
+      clear: !untracked(this.#overlay),
+      covered: () => !!untracked(this.#overlay),
+      waveStarted: (cat) => {
+        this.#fresh.delete(cat);
+      },
+      start: walk
+        ? (ws.ROUTE[walk[0]] ?? null)
+        : from !== null
+          ? (last?.at ?? null)
+          : (h?.w.at ?? null),
+      onStone: !!h,
+      dest: markerDest(ws, rec, progress.status, currentIndex(lessons, progress)),
+      stepWalk: walk,
+      takeStepWalk: () => {
+        this.#stepWalk = null;
+      },
+      via: (a, b) => {
+        const first = lastStone(ws, lessons[a]?.key ?? '')?.r ?? ws.RIDX[a],
+          end = h ? h.w.r : ws.RIDX[b];
+        if (first === undefined || end === undefined) return undefined;
+        return first !== ws.RIDX[a] || h ? ws.curve(first, end) : undefined;
+      },
+    };
+  }
+
+  /** The learning path's text in the current language. */
+  pt(key: Parameters<typeof pathText>[1], ...args: readonly (string | number)[]): string {
+    return pathText(this.#lang(), key, ...args);
+  }
+
+  /**
+   * A chapter's checkpoint was pressed (lesson-steps.js cat): its teaching page once the chapter is unlocked, else the
+   * chapter's sheet with its five locked lessons.
+   */
+  openChapter(key: string, focusId: string | null): boolean {
+    if (!this.pathOn || !onMap(this.#ws, key)) return false;
+    const status = this.progress().status;
+    this.#lastFocus = focusId;
+    if (hasPage(key) && PATH.chapterState(this.#pathRec(), status, key) !== 'locked')
+      this.#show({ type: 'chapter', id: key, tab: null });
+    else this.#show({ type: 'cat', id: key });
+    return true;
+  }
+
+  /** "The chapter's teaching content" on a lesson's sheet: the page opens on that tab; focus returns to the chapter. */
+  openChapterPage(key: string, tab: ChapterTab | null): boolean {
+    if (!this.pathOn || !hasPage(key) || !onMap(this.#ws, key)) return false;
+    this.#lastFocus = `node-${key}`;
+    this.#show({ type: 'chapter', id: key, tab });
+    return true;
+  }
+
+  /** The teaching page's tab changed (no redraw: a playing video keeps playing); the page reopens on it. */
+  setChapterTab(tab: ChapterTab): void {
+    const o = this.#overlay();
+    if (o?.overlay.type === 'chapter') this.#overlay.set({ ...o, overlay: { ...o.overlay, tab } });
+  }
+
+  /**
+   * Start on the teaching page (lesson-steps.js chstart): lesson 1 opens and the learner walks to it. Nothing is
+   * awarded. Returns whether the page may close.
+   */
+  startChapter(key: string): boolean {
+    if (!this.pathOn) return false;
+    const status = this.progress().status,
+      r = PATH.startChapter(this.#pathRec(), status, key);
+    if (!r.ok) return false;
+    if (r.first) {
+      this.#pathRec.set(r.rec);
+      const h = here(this.#ws, r.rec, status),
+        from = this.#ws.RIDX[this.#lessons().findIndex((l) => l.key === key)];
+      if (h && from !== undefined) {
+        this.#stepWalk = [from, h.w.r];
+        this.#lastFocus = stoneId(h.id);
+      }
+      this.#dirty = true;
+    }
+    return true;
+  }
+
+  /**
+   * A stone or a lesson's row was pressed (lesson-steps.js step): its sheet opens. Focus returns to the stone when it
+   * is the current one on the map, else to the chapter's checkpoint.
+   */
+  openStep(id: string): boolean {
+    const p = PATH.parse(id);
+    if (!this.pathOn || !p || !stoneOf(this.#ws, id)) return false;
+    this.#lastFocus = this.pathHere()?.id === id ? stoneId(id) : `node-${p.cat}`;
+    this.#show({ type: 'step', id });
+    return true;
+  }
+
+  /**
+   * "Mark as done (prototype)" on a pending lesson's sheet (lesson-steps.js stepdone): the lesson is recorded and the
+   * learner walks on to the next stone. It awards nothing. A locked lesson only says so; returns whether the sheet
+   * may close.
+   */
+  completeStep(id: string): boolean {
+    if (!this.pathOn) return false;
+    const status = this.progress().status,
+      r = PATH.complete(this.#pathRec(), status, id);
+    if (!r.ok) {
+      this.showToast(this.pt('stepLockedToast'));
+      return false;
+    }
+    if (r.first) {
+      const a = stoneOf(this.#ws, id);
+      this.#pathRec.set(r.rec);
+      const h = here(this.#ws, r.rec, status);
+      if (a && h) {
+        this.#stepWalk = [a.r, h.w.r];
+        this.#lastFocus = stoneId(h.id);
+      }
+      this.#dirty = true;
+    }
+    return true;
+  }
+
+  /** Whether the chapter waits for Start on its teaching page. */
+  chapterWaits(key: string): boolean {
+    return this.pathOn && waits(this.#pathRec(), this.progress().status, key);
+  }
+
+  /** Whether all five lessons of the chapter are done. */
+  chapterDone(key: string): boolean {
+    return allDone(this.#pathRec(), this.progress().status, key);
   }
 
   /** The interface text in the current language. */
@@ -350,12 +593,24 @@ export class MapStore {
   /** A checkpoint was pressed: its sheet opens (core.js open). `focusId` gets focus back when it closes. */
   openSheet(key: string, focusId: string | null): void {
     if (!this.#lessons().some((l) => l.key === key)) return;
+    // On the learning path a chapter's checkpoint opens the chapter, whatever asked (lesson-steps.js order guard).
+    if (this.openChapter(key, focusId)) return;
     this.#lastFocus = focusId;
     this.#show({ type: 'sheet', id: key });
   }
 
   /** The sheet's start button; a locked lesson does not start. Returns whether it started. */
   startLesson(key: string): boolean {
+    // The order is enforced here, not by the buttons (lesson-steps.js order guard): a chapter's own lesson is its
+    // fifth, and starts only once lessons 1–4 are done (or as a replay).
+    if (this.pathOn && onMap(this.#ws, key)) {
+      const id = `${key}.${String(STEP_COUNT)}`;
+      if (!PATH.canStart(this.#pathRec(), this.progress().status, id)) {
+        this.showToast(this.pt('stepLockedToast'));
+        return false;
+      }
+      this.#pathLesson = key;
+    }
     const session = startLesson(this.#lessons(), this.progress(), key);
     if (!session) return false;
     this.#session.set(session);
@@ -487,12 +742,14 @@ export class MapStore {
     this.#foundNow.set(new Set([...found, id]));
     const item = t.item;
     if (item) this.#owned.update((o) => new Set([...o, item[1]]));
-    if (!this.reduced() && !this.#camera()?.peek)
+    if (!this.reduced() && !this.#camera()?.peek) {
+      const [bx, by] = spotAt(t, this.#ws);
       this.#camera.set({
-        zx: `${String(rd((t.btn[0] / MW) * 100))}%`,
-        zy: `${String(rd((t.btn[1] / MH) * 100))}%`,
+        zx: `${String(rd((bx / MW) * 100))}%`,
+        zy: `${String(rd((by / this.#ws.WH) * 100))}%`,
         peek: true,
       });
+    }
     this.#lastFocus = focusId;
     this.#show({ type: 'spot', id });
     return true;
@@ -536,6 +793,7 @@ export class MapStore {
     this.#growth.update((g) =>
       syncGrowth({ ...g, stageJump: true }, clearedCount(lessons, this.progress())),
     );
+    this.#syncPath(true);
     this.#askScroll();
   }
 
@@ -838,6 +1096,7 @@ export class MapStore {
     this.#growth.update((g) =>
       syncGrowth({ ...g, stageJump: true }, clearedCount(lessons, this.progress())),
     );
+    this.#syncPath(true);
     this.#askScroll();
   }
 
@@ -915,6 +1174,7 @@ export class MapStore {
       this.#completed.set(null);
       this.#progress.set(done);
       this.#growth.update((g) => syncGrowth(g, clearedCount(this.#lessons(), done)));
+      this.#syncPath(false);
     }
     if (walk) {
       const from = this.#completedFrom;
@@ -961,6 +1221,7 @@ export class MapStore {
   #showWorld(): void {
     const lessons = this.#lessons();
     if (!lessons.length) return;
+    let jump = false;
     if (!this.#previewApplied) {
       this.#previewApplied = true;
       const done = this.#query.get('done') ?? '';
@@ -970,14 +1231,56 @@ export class MapStore {
         this.#progress.set(applyDone(lessons, this.progress(), Number(done)));
         this.#labStage.set(null);
         this.#growth.update((g) => ({ ...g, stageJump: true }));
+        jump = true;
       } else if (isPreset(stage)) {
         this.#quietMilestone = true;
         this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
         this.#labStage.set(stage);
         this.#growth.update((g) => ({ ...g, stageJump: true }));
+        jump = true;
       }
     }
+    this.#syncPath(jump);
     this.#growth.update((g) => syncGrowth(g, clearedCount(lessons, this.progress())));
+  }
+
+  /**
+   * The learning path's record made true for the chapters' states now (lesson-steps.js sync(), which ran before every
+   * drawing of the world; here whenever the world is shown and after every change of the lessons' progress). A Design Lab preview (`jump`) sets every lesson anew,
+   * and so the path; a chapter's own lesson just completed records its fifth lesson; a chapter finished in this visit
+   * gets its mint wave. The address's ?chapter=start and ?steps=N apply once.
+   */
+  #syncPath(jump: boolean): void {
+    if (!this.pathOn || !this.#lessons().length) return;
+    const status = this.progress().status;
+    if (jump) this.#pathLesson = null;
+    let rec = PATH.migrate(jump ? null : this.#pathRec(), status);
+    const lesson = this.#pathLesson;
+    if (lesson && status[lesson] === 'done') {
+      if (this.#pathPrev[lesson] === 'current') rec = PATH.coreDone(rec, status, lesson);
+      this.#pathLesson = null;
+    }
+    if (!jump)
+      for (const { id } of CATEGORIES) {
+        const was = this.#pathPrev[id];
+        if (was && was !== 'done' && status[id] === 'done') this.#fresh.add(id);
+      }
+    if (!this.#pathSeeded) {
+      this.#pathSeeded = true;
+      const n = Math.min(
+        STEP_COUNT - 1,
+        Math.max(0, Math.floor(Number(this.#query.get('steps') ?? 0) || 0)),
+      );
+      let nx = PATH.next(rec, status);
+      if (nx?.id === null && (n > 0 || this.#query.get('chapter') === 'start')) {
+        rec = PATH.startChapter(rec, status, nx.cat).rec;
+        nx = PATH.next(rec, status);
+      }
+      for (let k = 1; nx && k <= n; k++)
+        rec = PATH.complete(rec, status, `${nx.cat}.${String(k)}`).rec;
+    }
+    this.#pathPrev = { ...status };
+    this.#pathRec.set(rec);
   }
 
   /** The weather the visit starts with: simulated, or the condition and season in the address (?wx=, ?season=). */

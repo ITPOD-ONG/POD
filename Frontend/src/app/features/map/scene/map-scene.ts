@@ -3,7 +3,7 @@
  * by the map parity tests): ground, fields, river, road, buildings, landmarks, trees, the inhabitants and animals of
  * the living world, seasonal and festive scenes, fog over the regions not open yet, and the region ribbons.
  *
- *   createMapScene({ W, t, reduced, timeNow, currentIdx }) → { simulate, mapArt, mapLayers }
+ *   createMapScene({ W, t, reduced, timeNow, currentIdx, ws, roadIndex }) → { simulate, mapArt, mapLayers }
  *     simulate()   the living world for the current world state (W.life; the previous result moves to W.lifePrev)
  *     mapArt()     the svg.map-art content: everything that stands up is depth-sorted by its ground line
  *     mapLayers()  the light, weather and sky layers over it (atmosphere.ts)
@@ -30,7 +30,6 @@ import {
   NEST,
   POPLARS,
   REGIONS,
-  RIDX,
   ROUTE,
   SIGN,
   STALLS,
@@ -61,6 +60,7 @@ import { createInhabitants, type Inhabitant, type LifeId } from './inhabitants';
 import { createPlusArt, type CatPose } from './plus-art';
 import type { Season } from '../../../core/domain/map/weather';
 import { createAtmosphere, roofDrips } from './atmosphere';
+import { createHamlets } from './hamlets';
 
 type Regions = Record<RegionId, RegionInfo>;
 /** Adds a depth-sorted item (ground line y, markup) for an inhabitant or animal, optionally as a regional vignette. */
@@ -126,7 +126,10 @@ export type LifeReadout = Readonly<{
 type Critter = { flip?: boolean; d?: number; hat?: boolean };
 
 export function createMapScene(deps: SceneDeps) {
-  const { W, t, reduced, timeNow, currentIdx } = deps;
+  const { W, t, reduced, timeNow, currentIdx, ws: WS, roadIndex: roadTo } = deps;
+  /** The learning path's map (stones on the road, the world stretched for them); off on the classic map. */
+  const STEPS_ON = !WS.plain;
+  const RIVER_Y = 476; // ground line the river, its banks, the bridge and everything on the water move by
   const KIT = createSceneKit({ W });
   const { snowy, groundC, bld, roofFor, SKINS, TOPS, folk, hen, sheep, stork, duck } = KIT;
   const {
@@ -248,27 +251,31 @@ export function createMapScene(deps: SceneDeps) {
         24,
       );
       pts.forEach((p, k) => {
-        const c = FLOWER_C[k % 4],
-          y = p.y + reg.y0;
-        s +=
-          `<g class="w-flower${fresh ? ' is-blooming' : ''}" style="--d:${(k * 0.06).toFixed(2)}s"><path d="M${p.x} ${rd(y + 3)}v-3" stroke="${K.leafS}" stroke-width=".9"/>` +
-          (
-            [
-              [-2.2, 0],
-              [2.2, 0],
-              [0, -2],
-            ] as const
-          )
-            .map(
-              ([dx, dy]) =>
-                `<circle cx="${rd(p.x + dx)}" cy="${rd(y + dy - 1)}" r="1.9" fill="${c}"/>`,
-            )
-            .join('') +
-          `<circle cx="${p.x}" cy="${rd(y - 1.2)}" r=".9" fill="${K.yelS}"/></g>`;
+        const y = p.y + reg.y0;
+        s += WS.g(y, flowerArt(p.x, y, k, fresh));
       });
     });
     return s;
   }
+  /** One small flower (four colours in turn); `fresh` blooms it in. */
+  const flowerArt = (x: number, y: number, k: number, fresh: boolean) => {
+    const c = FLOWER_C[k % 4];
+    return (
+      `<g class="w-flower${fresh ? ' is-blooming' : ''}" style="--d:${(k * 0.06).toFixed(2)}s"><path d="M${x} ${rd(y + 3)}v-3" stroke="${K.leafS}" stroke-width=".9"/>` +
+      (
+        [
+          [-2.2, 0],
+          [2.2, 0],
+          [0, -2],
+        ] as const
+      )
+        .map(
+          ([dx, dy]) => `<circle cx="${rd(x + dx)}" cy="${rd(y + dy - 1)}" r="1.9" fill="${c}"/>`,
+        )
+        .join('') +
+      `<circle cx="${x}" cy="${rd(y - 1.2)}" r=".9" fill="${K.yelS}"/></g>`
+    );
+  };
 
   /** Fog over regions that are not open yet: picture-book cloud flats (lit puffs over a pale shade band). */
   const FOG_AT: Record<RegionId, Point> = {
@@ -287,7 +294,7 @@ export function createMapScene(deps: SceneDeps) {
     const lockPill = (reg: Region) => {
       const tx = esc(t(`r_${reg.id}`).toUpperCase()),
         lw = tx.length * 7.4 + 40,
-        [lx, ly] = FOG_AT[reg.id];
+        [lx, ly] = WS.at(FOG_AT[reg.id]);
       return (
         `<g class="w-locktag" transform="translate(${lx} ${ly})"><rect x=".8" y="2.2" width="${lw}" height="24" rx="12" fill="#0E1622" opacity=".25"/><rect width="${lw}" height="24" rx="12" fill="#243349"/><rect x="1.6" y="1.6" width="${lw - 3.2}" height="20.8" rx="10.4" fill="none" stroke="#E9B949" stroke-opacity=".7" stroke-width=".8"/>` +
         `<circle cx="17.5" cy="12" r="8.4" fill="#E9B949"/><path d="M15 11.6v-1.7a2.5 2.5 0 0 1 5 0v1.7M14.1 11.6h6.8v5h-6.8Z" stroke="#243349" stroke-width="1.4" fill="none" stroke-linejoin="round"/>` +
@@ -348,7 +355,7 @@ export function createMapScene(deps: SceneDeps) {
       [0, '#FFFFFF', 0.7],
       [1, '#FFFFFF', 0],
     ] as const)}</radialGradient></defs>`;
-    const still = REGIONS.filter(
+    const still = WS.REGIONS.filter(
       (reg) => ['locked', 'future'].includes(R[reg.id].st) && !W.fresh.opened.includes(reg.id),
     ).sort((a, b) => a.y0 - b.y0);
     const first = still[0],
@@ -358,7 +365,7 @@ export function createMapScene(deps: SceneDeps) {
         bot = last.y1;
       s += `<g class="w-fog w-fog-veil">${veil('w-fogm', top, bot, 0.68, 0.54, top > 0)}</g>${still.map(lockPill).join('')}`;
     }
-    REGIONS.filter((reg) => W.fresh.opened.includes(reg.id)).forEach((reg) => {
+    WS.REGIONS.filter((reg) => W.fresh.opened.includes(reg.id)).forEach((reg) => {
       const d = dens(R[reg.id].st);
       s += `<g class="w-fog is-clearing">${veil('w-fogc' + reg.id, reg.y0, reg.y1, d, d, true)}${lockPill(reg)}</g>`;
     });
@@ -402,20 +409,25 @@ export function createMapScene(deps: SceneDeps) {
   // Opus: puddles carry a sky reflection and two staggered ripple rings each, so rain reads on the ground at a glance.
   const puddles = () =>
     W.wx.condition === 'rain' || W.wx.condition === 'storm'
-      ? PUDDLES.map(
-          ([x, y, r], i) =>
+      ? PUDDLES.map(([x, y, r], i) =>
+          WS.g(
+            y,
             `<ellipse cx="${x}" cy="${rd(y + 0.6)}" rx="${r + 5}" ry="${rd(r * 0.62)}" fill="#7E9CB0" opacity=".55"/><ellipse cx="${x}" cy="${y}" rx="${r + 4}" ry="${rd(r * 0.55)}" fill="#A9C3D2"/><ellipse cx="${rd(x - r * 0.35)}" cy="${rd(y - r * 0.16)}" rx="${rd(r * 0.5)}" ry="${rd(r * 0.13)}" fill="#fff" opacity=".55"/>` +
-            [0, 1]
-              .map(
-                (j) =>
-                  `<ellipse class="w-ripple" cx="${x}" cy="${y}" rx="${r}" ry="${rd(r * 0.45)}" fill="none" stroke="#fff" stroke-width="1" style="--d:${rd((-i * 1.37 - j * 1.1) % 3.4)}s;--t:${(2.2 + (i % 3) * 0.5).toFixed(1)}s"/>`,
-              )
-              .join(''),
+              [0, 1]
+                .map(
+                  (j) =>
+                    `<ellipse class="w-ripple" cx="${x}" cy="${y}" rx="${r}" ry="${rd(r * 0.45)}" fill="none" stroke="#fff" stroke-width="1" style="--d:${rd((-i * 1.37 - j * 1.1) % 3.4)}s;--t:${(2.2 + (i % 3) * 0.5).toFixed(1)}s"/>`,
+                )
+                .join(''),
+          ),
         ).join('') +
-        RIVER_DROPS.map(
-          ([x, y], i) =>
-            `<ellipse class="w-ripple is-drop" cx="${x}" cy="${y}" rx="4.6" ry="1.6" fill="none" stroke="#EAF3F6" stroke-width=".8" style="--d:${rd((-i * 0.83) % 2.9)}s;--t:${(1.6 + (i % 4) * 0.4).toFixed(2)}s"/>`,
-        ).join('')
+        WS.g(
+          RIVER_Y,
+          RIVER_DROPS.map(
+            ([x, y], i) =>
+              `<ellipse class="w-ripple is-drop" cx="${x}" cy="${y}" rx="4.6" ry="1.6" fill="none" stroke="#EAF3F6" stroke-width=".8" style="--d:${rd((-i * 0.83) % 2.9)}s;--t:${(1.6 + (i % 4) * 0.4).toFixed(2)}s"/>`,
+          ).join(''),
+        )
       : '';
   /** Region name on a small painted ribbon. */
   const label = (x: number, y: number, txt: string, anchor = 'middle') => {
@@ -1051,13 +1063,18 @@ export function createMapScene(deps: SceneDeps) {
    *  calm or reduced motion, hidden in Lite). Drawn on the ground, under everything that stands up. */
   function snowLight() {
     const pool = (cx: number, cy: number, rx: number, ry: number, o = 1) =>
-      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#w-snsh)" opacity="${o}"/>`;
+      WS.g(
+        cy,
+        `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#w-snsh)" opacity="${o}"/>`,
+      );
     const sun = (cx: number, cy: number, rx: number, ry: number) =>
-      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#w-snsun)"/>`;
+      WS.g(cy, `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#w-snsun)"/>`);
     const glints = scatter(77, 30, MW, MH - 700, (x, y) => distPoly(x, y + 660, ROUTE) > 26, 34)
-      .map(
-        (p, i) =>
+      .map((p, i) =>
+        WS.g(
+          p.y + 657.6,
           `<path class="w-glint" style="--d:${-Number(((i * 1.37) % 5).toFixed(2))}s" d="M${rd(p.x)} ${rd(p.y + 657.6)}l.55 1.85 1.85.55-1.85.55-.55 1.85-.55-1.85-1.85-.55 1.85-.55Z" fill="#FFFFFF" stroke="#9DB0E6" stroke-width=".35"/>`,
+        ),
       )
       .join('');
     return (
@@ -1136,15 +1153,19 @@ export function createMapScene(deps: SceneDeps) {
     return (
       `<g class="w-festglow">${all
         .filter((_, i) => i % 2 === 0)
-        .map(
-          ([x, y], i) =>
+        .map(([x, y], i) =>
+          WS.g(
+            y,
             `<circle cx="${x}" cy="${y}" r="4.2" fill="${nth(FAIRY_C, i % 4)}" opacity=".34"/><circle cx="${x}" cy="${y}" r="1.4" fill="#FFF6D8"/>`,
+          ),
         )
         .join('')}` +
       XMAS.filter((_, i) => !i || town)
-        .map(
-          ([x, y, k]) =>
+        .map(([x, y, k]) =>
+          WS.g(
+            y,
             `<circle cx="${x}" cy="${rd(y - 24.6 * k)}" r="${rd(5 * k)}" fill="#FFD86B" opacity=".35"/>`,
+          ),
         )
         .join('') +
       `</g>`
@@ -1269,33 +1290,46 @@ export function createMapScene(deps: SceneDeps) {
       hills =
         `<defs><linearGradient id="w-hillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hc}"/><stop offset=".5" stop-color="${hc}" stop-opacity=".6"/><stop offset="1" stop-color="${hc}" stop-opacity="0"/></linearGradient></defs>` +
         `<g class="p-far"><path d="M0 46C40 20 80 18 120 32S200 8 250 24 340 14 400 30V104H0Z" fill="url(#w-hillg)" opacity=".5"/><path d="M0 60C50 40 100 44 150 52S240 34 300 46 370 42 400 50V122H0Z" fill="url(#w-hillg)" opacity=".7"/></g>`;
+    // Footpaths follow the world point by point (world-space.ts path()), so where the world is stretched they still
+    // join the building they lead from to the road.
     let s =
       hills +
-      path('M351 1275C334 1262 306 1236 278 1206') +
-      path('M201 1324Q197 1290 186 1252') +
-      path('M364 1132Q330 1136 292 1140') +
-      path('M66 1276Q80 1296 100 1300') +
-      (R.town.st !== 'locked' ? path('M130 354Q148 320 166 288') : '');
+      path(WS.path('M351 1275C334 1262 306 1236 278 1206')) +
+      path(WS.path('M201 1324Q197 1290 186 1252')) +
+      path(WS.path('M364 1132Q330 1136 292 1140')) +
+      path(WS.path('M66 1276Q80 1296 100 1300')) +
+      (R.town.st !== 'locked' ? path(WS.path('M130 354Q148 320 166 288')) : '');
     // Farmyard and sheep pasture as soft organic patches in the season's own tones (no summer-green or rectangle in snow).
     s +=
-      `<ellipse cx="350" cy="1150" rx="46" ry="26" fill="${groundC('village', 1)}" opacity=".3"/>` +
-      `<path d="M204 822C222 806 276 804 296 816S306 854 284 860 214 866 202 850 194 830 204 822Z" fill="${sn ? '#F7F9FE' : '#DDE7AE'}" opacity="${sn ? 0.9 : 0.8}"/>` +
-      X.vegGarden(12, 1242, 54, 28, A.veg, A);
+      WS.g(
+        1150,
+        `<ellipse cx="350" cy="1150" rx="46" ry="26" fill="${groundC('village', 1)}" opacity=".3"/>`,
+      ) +
+      WS.g(
+        822,
+        `<path d="M204 822C222 806 276 804 296 816S306 854 284 860 214 866 202 850 194 830 204 822Z" fill="${sn ? '#F7F9FE' : '#DDE7AE'}" opacity="${sn ? 0.9 : 0.8}"/>`,
+      ) +
+      WS.g(1242, X.vegGarden(12, 1242, 54, 28, A.veg, A));
     if (rich() && !sn)
       s +=
-        X.meadow(176, 1054, 58, 26, 41, A) +
-        X.meadow(312, 734, 46, 20, 43, A) +
-        X.meadow(214, 588, 38, 16, 42, A);
+        WS.g(1054, X.meadow(176, 1054, 58, 26, 41, A)) +
+        WS.g(734, X.meadow(312, 734, 46, 20, 43, A)) +
+        WS.g(588, X.meadow(214, 588, 38, 16, 42, A));
     if (sn)
-      s += `<ellipse cx="206" cy="1066" rx="38" ry="12" fill="#FBFBF8"/><ellipse cx="200" cy="1062" rx="26" ry="7" fill="#fff"/>`; // sledging slope
+      s += WS.g(
+        1066,
+        `<ellipse cx="206" cy="1066" rx="38" ry="12" fill="#FBFBF8"/><ellipse cx="200" cy="1062" rx="26" ry="7" fill="#fff"/>`,
+      ); // sledging slope
     if (A.footprints) s += footprints();
     if (rich() && W.wx.season === 'autumn' && !sn)
       s += trees()
         .filter((_, i) => i % 3 === 1)
         .slice(0, 18)
-        .map(
-          (p, i) =>
+        .map((p, i) =>
+          WS.g(
+            p.y,
             `<ellipse cx="${rd(p.x - 5 + (i % 3) * 4)}" cy="${rd(p.y + 2 + (i % 2))}" rx="1.4" ry=".8" class="${i % 2 ? 'tB' : 'tC'}"/><ellipse cx="${rd(p.x + 6)}" cy="${rd(p.y + 1)}" rx="1.2" ry=".7" class="tD"/>`,
+          ),
         )
         .join('');
     if (rich() && A.dew)
@@ -1314,9 +1348,11 @@ export function createMapScene(deps: SceneDeps) {
           [228, 596],
         ] as const
       )
-        .map(
-          ([x, y], i) =>
+        .map(([x, y], i) =>
+          WS.g(
+            y,
             `<g class="p-dew" style="--d:${(-i * 0.43).toFixed(2)}s"><path d="M${x} ${y - 1.8}l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5Z" fill="#fff"/></g>`,
+          ),
         )
         .join('');
     if (rich() && !sn)
@@ -1336,9 +1372,11 @@ export function createMapScene(deps: SceneDeps) {
           [220, 990],
         ] as const
       )
-        .map(
-          ([x, y], i) =>
+        .map(([x, y], i) =>
+          WS.g(
+            y,
             `<g class="p-grass" style="--d:${(-i * 0.61).toFixed(2)}s"><path d="M${x} ${y}q-1-4-2.6-6M${x} ${y}q.4-4.6.2-7M${x} ${y}q1.6-3.6 3.2-5" stroke="${K.leafS}" stroke-opacity=".55" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`,
+          ),
         )
         .join('');
     return s;
@@ -1355,7 +1393,7 @@ export function createMapScene(deps: SceneDeps) {
           o = i % 2 ? 1.3 : -1.3;
         s += `<ellipse cx="${rd(x0 + (x1 - x0) * t + px * o)}" cy="${rd(y0 + (y1 - y0) * t + py * o)}" rx="1.1" ry=".7" fill="#C3CED6"/>`;
       }
-      return s;
+      return WS.g(y0, s);
     };
     return (
       trail(60, 1354, 190, 1334) +
@@ -1409,21 +1447,23 @@ export function createMapScene(deps: SceneDeps) {
       c = sceneLife(W).ctx;
     let s = '';
     if (W.wx.condition === 'rain' || W.wx.condition === 'storm')
-      s += roofDrips(R.town.st !== 'locked');
+      s += roofDrips(R.town.st !== 'locked', WS.g);
     if (A.swallows === 'fly' && rich())
       s +=
-        `<g class="w-vig" data-region="village">${orbit(214, 1176, 24, 0)}</g>` +
+        WS.g(1176, `<g class="w-vig" data-region="village">${orbit(214, 1176, 24, 0)}</g>`) +
         (R.fields.st !== 'locked'
-          ? `<g class="w-vig" data-region="fields">${orbit(126, 716, 30, -4)}</g>`
+          ? WS.g(716, `<g class="w-vig" data-region="fields">${orbit(126, 716, 30, -4)}</g>`)
           : '');
     // Ground fog (Opus): separate soft wisps lying in hollows at staggered places and angles, drifting slowly; never a
     // full-width band and never aligned with a region border.
     if (c.foggy)
       s +=
         `<defs><radialGradient id="p-fogw"><stop offset="0" stop-color="#F6F3EC" stop-opacity=".58"/><stop offset=".6" stop-color="#F6F3EC" stop-opacity=".24"/><stop offset="1" stop-color="#F6F3EC" stop-opacity="0"/></radialGradient></defs><g class="p-fogwisps">` +
-        FOG_WISPS.map(
-          ([x, y, rx, ry, a], i) =>
+        FOG_WISPS.map(([x, y, rx, ry, a], i) =>
+          WS.g(
+            y,
             `<ellipse class="p-fogwisp" style="--d:${(-i * 2.7).toFixed(1)}s;--dx:${i % 2 ? 9 : -9}px" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="url(#p-fogw)"/>`,
+          ),
         ).join('') +
         `</g>`;
     return s;
@@ -1671,12 +1711,53 @@ export function createMapScene(deps: SceneDeps) {
     if (A.bats && st('town') >= 1)
       push(TOWER[1] - 50, bats(TOWER[0] + 14, TOWER[1] - 56), 'town', 1);
     plusLife(R, push);
+    if (STEPS_ON) polish(R, push);
     return items;
   }
   const owl = (x: number, y: number) =>
     `<g class="l-owl"><path d="M${x - 3.4} ${y}q-.4-7 3.4-7.6 3.8.6 3.4 7.6Z" fill="#8E6634"/><path d="M${x} ${y - 7.6}q3.8.6 3.4 7.6h-2.2q.6-5-1.2-7.6Z" fill="#6E4F28"/>` +
     `<path d="M${x - 3} ${y - 7.4}l.6-2 1.2 1.6M${x + 3} ${y - 7.4}l-.6-2-1.2 1.6" fill="#6E4F28"/><g class="l-owl-eyes"><circle cx="${x - 1.4}" cy="${y - 5.4}" r="1.3" fill="${K.yel}"/><circle cx="${x + 1.4}" cy="${y - 5.4}" r="1.3" fill="${K.yel}"/>` +
     `<circle cx="${x - 1.3}" cy="${y - 5.3}" r=".55" fill="${K.ink}"/><circle cx="${x + 1.5}" cy="${y - 5.3}" r=".55" fill="${K.ink}"/></g><path d="M${x - 0.5} ${y - 4.2}h1l-.5 1Z" fill="${K.ochre}"/></g>`;
+  /** A roe deer (doe), side on: it lowers its head to graze now and then and flicks an ear (styles/path.css). */
+  const deer = (x: number, y: number, flip: boolean) =>
+    `<g class="w-deer"><g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)"><ellipse cx=".4" cy=".5" rx="6" ry="1.2" fill="${K.ink}" opacity=".12"/>` +
+    `<path d="M-3.4 -4.4v4.2M-2.2 -4.2v4M2.4 -4.2v4M3.4 -4.4v4.2" stroke="#7E5230" stroke-width=".8" stroke-linecap="round"/>` +
+    `<ellipse cx="0" cy="-5.2" rx="4.6" ry="2.4" fill="#B97A45"/><ellipse cx=".3" cy="-4.3" rx="3.2" ry="1" fill="#E2B98A" opacity=".8"/><ellipse cx="-4.5" cy="-5.8" rx=".9" ry=".75" fill="#FBF8F3"/>` +
+    `<g class="w-deerhead"><path d="M2.8 -6.4 4.6 -9.8 6.2 -9.2 4.6 -5.4Z" fill="#B97A45"/><ellipse cx="6.2" cy="-9.9" rx="2" ry="1.2" fill="#B97A45"/>` +
+    `<circle cx="7.9" cy="-9.7" r=".45" fill="${K.ink}"/><circle cx="5.9" cy="-10.3" r=".34" fill="${K.ink}"/><path class="w-deerear" d="M5.2 -10.7l-1-1.9 1.8 1Z" fill="#A8693A"/></g></g></g>`;
+  /* Phase 8 world polish (only with the lesson path; the classic map stays as before): a few small clusters in the
+   * emptiest meadows, made of the map's own pieces, and a few animals that keep the same hours as the rest of the
+   * wildlife (life.ts ambient). Placed in design units, at least 30 units off the road and out of the fields. */
+  function polish(R: Regions, push: Push) {
+    const A = sceneLife(W).amb,
+      sn = snowy(),
+      put = (y: number, svg: string) => {
+        push(y, svg, regionAt(y).id, 1);
+      };
+    (
+      [
+        [126, 1040, 0.6, 1],
+        [146, 1030, 0.42, 2],
+        [166, 1044, 0.3, 5],
+        [264, 1104, 0.34, 6],
+      ] as const
+    ).forEach(([x, y, s, i]) => {
+      put(y, treeArt({ x, y, s }, i, R));
+    });
+    put(1046, X.edgeBush(110, 1046, 'l', 0.45));
+    put(1128, X.edgeBush(266, 1128, 'r', 0.4));
+    put(1048, X.stones(186, 1048));
+    put(1136, X.stones(276, 1136));
+    put(908, X.stones(172, 906));
+    put(912, X.logSeat(158, 912));
+    if (rich() && !sn) put(926, X.meadow(170, 926, 14, 6, 53, A));
+    if (A.deer) put(1046, deer(204, 1046, true));
+    if (A.foxRoam) put(822, fox(34, 822));
+    if (A.hedgehog) put(932, hedgehog(182, 932));
+    if (A.rabbits) put(1144, X.rabbit(256, 1144, -0.8, true));
+    if (A.sparrows === 'roof')
+      put(822, X.sparrow(232, 821, -0.6) + X.sparrow(268, 822, -1.9, true));
+  }
   const hedgehog = (x: number, y: number) =>
     `<g class="l-hog"><ellipse cx="${x + 0.6}" cy="${y + 0.3}" rx="5" ry="1.1" fill="${K.ink}" opacity=".14"/><path d="M${x - 4.6} ${y}q.4-5 4.6-5 3.8 0 4.4 3.4l1.8 1.2-1.8.4Z" fill="#7A5A3A"/>` +
     `<path d="M${x - 4.6} ${y}q.6-3.4 3-4.4M${x - 2.4} ${y - 4.4}l-.6-1.4M${x} ${y - 5}v-1.4M${x + 2.4} ${y - 4.4}l.6-1.4" stroke="#5A3F27" stroke-width=".7" fill="none"/><circle cx="${x + 6.6}" cy="${y - 0.4}" r=".5" fill="${K.ink}"/><circle cx="${x + 4.4}" cy="${y - 1.8}" r=".4" fill="${K.ink}"/></g>`;
@@ -1748,21 +1829,22 @@ export function createMapScene(deps: SceneDeps) {
       b = W.bridge,
       townOpen = R.town.st !== 'locked',
       riverOpen = R.river.st !== 'locked';
-    const full = smooth(ROUTE),
-      done = smooth(ROUTE.slice(0, nth(RIDX, cur) + 1));
+    // The classic map keeps its road as it was drawn; the path map's road has the stones as points (world-space.ts).
+    const full = WS.plain ? smooth(WS.ROUTE) : WS.road(),
+      done = WS.plain ? smooth(WS.ROUTE.slice(0, roadTo(cur) + 1)) : WS.road(roadTo(cur));
     const SN = snowy(),
       SEA = W.wx.season;
     // Tufts: grass in the green seasons; in snow, soft drifts with a lavender shadow and the odd exposed tuft.
+    const tuft = (x: number, y: number, c: string, i: number) =>
+      SN
+        ? `<path d="M${rd(x - 6)} ${rd(y + 1)}q3-3.6 6.5-3 2.4-1.6 5.5 3Z" fill="${c}"/><path d="M${rd(x - 5.4)} ${rd(y + 0.4)}q3-3.4 6.2-2.8 2-1.2 4.6 2.6Z" fill="#FFFFFF"/>` +
+          (i % 5 === 0
+            ? `<path d="M${x + 2} ${rd(y - 1)}q.6-2.6 1.6-3.4M${x + 3} ${rd(y - 1)}q1-2 2.2-2.4" stroke="#9AA77A" stroke-width=".8" fill="none" stroke-linecap="round"/>`
+            : '')
+        : `<path d="M${x - 3} ${rd(y)}q1.6-4 3-5 .6 2.6 0 5 1.4-3.6 3-4-.6 3-1 4Z" fill="${c}"/>`;
     const tufts = (y0: number, y1: number, c: string, seed: number) =>
       scatter(seed, 26, MW, y1 - y0, (x, y) => distPoly(x, y + y0, ROUTE) > 22, 30)
-        .map((p, i) =>
-          SN
-            ? `<path d="M${rd(p.x - 6)} ${rd(p.y + y0 + 1)}q3-3.6 6.5-3 2.4-1.6 5.5 3Z" fill="${c}"/><path d="M${rd(p.x - 5.4)} ${rd(p.y + y0 + 0.4)}q3-3.4 6.2-2.8 2-1.2 4.6 2.6Z" fill="#FFFFFF"/>` +
-              (i % 5 === 0
-                ? `<path d="M${p.x + 2} ${rd(p.y + y0 - 1)}q.6-2.6 1.6-3.4M${p.x + 3} ${rd(p.y + y0 - 1)}q1-2 2.2-2.4" stroke="#9AA77A" stroke-width=".8" fill="none" stroke-linecap="round"/>`
-                : '')
-            : `<path d="M${p.x - 3} ${rd(p.y + y0)}q1.6-4 3-5 .6 2.6 0 5 1.4-3.6 3-4-.6 3-1 4Z" fill="${c}"/>`,
-        )
+        .map((p, i) => WS.g(p.y + y0, tuft(p.x, p.y + y0, c, i)))
         .join('');
     const field = ([x, y, w, h, r]: (typeof FIELDS)[number], i: number) => {
       const wheat = i % 2 === 0,
@@ -1827,17 +1909,20 @@ export function createMapScene(deps: SceneDeps) {
       .map((p, i) => {
         const lt = i % 3 === 0,
           a = ((i * 29) % 40) - 20;
-        return `<ellipse cx="${p.x}" cy="${p.y}" rx="${72 + ((i * 37) % 64)}" ry="${34 + ((i * 23) % 30)}" fill="url(#w-mot-${lt ? 'l' : regionAt(p.y).id})" transform="rotate(${a} ${p.x} ${p.y})"/>`;
+        return WS.g(
+          p.y,
+          `<ellipse cx="${p.x}" cy="${p.y}" rx="${72 + ((i * 37) % 64)}" ry="${34 + ((i * 23) % 30)}" fill="url(#w-mot-${lt ? 'l' : regionAt(p.y).id})" transform="rotate(${a} ${p.x} ${p.y})"/>`,
+        );
       })
       .join('');
     let s =
-      `<defs><linearGradient id="w-ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${MH}">${GSTOP.map(([y, id]) => `<stop offset="${rd(y / MH)}" stop-color="${groundC(id, 0)}"/>`).join('')}</linearGradient>` +
+      `<defs><linearGradient id="w-ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${WS.WH}">${GSTOP.map(([y, id]) => `<stop offset="${rd(WS.wy(y) / WS.WH)}" stop-color="${groundC(id, 0)}"/>`).join('')}</linearGradient>` +
       REGIONS.map(
         (r) =>
           `<radialGradient id="w-mot-${r.id}"><stop offset="0" stop-color="${groundC(r.id, 1)}" stop-opacity="${SN ? 0.3 : 0.26}"/><stop offset=".55" stop-color="${groundC(r.id, 1)}" stop-opacity="${SN ? 0.14 : 0.12}"/><stop offset="1" stop-color="${groundC(r.id, 1)}" stop-opacity="0"/></radialGradient>`,
       ).join('') +
       `<radialGradient id="w-mot-l"><stop offset="0" stop-color="${SN ? '#FFFFFF' : '#FFFBE6'}" stop-opacity="${SN ? 0.7 : 0.34}"/><stop offset="1" stop-color="${SN ? '#FFFFFF' : '#FFFBE6'}" stop-opacity="0"/></radialGradient></defs>` +
-      `<rect x="-20" y="-20" width="${MW + 40}" height="${MH + 40}" fill="url(#w-ground)"/>` +
+      `<rect x="-20" y="-20" width="${MW + 40}" height="${WS.WH + 40}" fill="url(#w-ground)"/>` +
       mott +
       (SN ? snowLight() : '') +
       tufts(1050, 1390, groundC('village', 1), 31) +
@@ -1845,11 +1930,15 @@ export function createMapScene(deps: SceneDeps) {
       tufts(210, 430, groundC('town', 1), 33) +
       tufts(566, 664, groundC('river', 1), 34) +
       tufts(14, 204, groundC('camp', 1), 35) +
-      (SN
-        ? `<ellipse cx="320" cy="282" rx="74" ry="42" fill="#CFD8F0"/><ellipse cx="320" cy="279" rx="70" ry="38" fill="#F7F8FC"/>`
-        : `<ellipse cx="320" cy="282" rx="74" ry="42" fill="#D6C196"/><ellipse cx="320" cy="279" rx="70" ry="38" fill="#ECDDB8"/>`) +
-      FIELDS.map(field).join('') +
-      plusGround(R);
+      WS.g(
+        282,
+        SN
+          ? `<ellipse cx="320" cy="282" rx="74" ry="42" fill="#CFD8F0"/><ellipse cx="320" cy="279" rx="70" ry="38" fill="#F7F8FC"/>`
+          : `<ellipse cx="320" cy="282" rx="74" ry="42" fill="#D6C196"/><ellipse cx="320" cy="279" rx="70" ry="38" fill="#ECDDB8"/>`,
+      ) +
+      FIELDS.map((f, i) => WS.g(f[1], field(f, i))).join('') +
+      plusGround(R) +
+      (HAM ? HAM.ground(R) : '');
     // River: shade body, lit band under the north bank, soft bank edges, flowing highlights.
     const WC = SN
       ? ['#2F7F94', '#4E9FB0', '#C9EBF3']
@@ -1860,61 +1949,63 @@ export function createMapScene(deps: SceneDeps) {
           : SEA === 'winter'
             ? ['#3A8597', '#5AA5B2', '#BFE3EA']
             : [K.waterS, K.water, K.waterL];
-    s +=
+    s += WS.g(
+      RIVER_Y,
       `<path d="M0 476C80 448 150 464 200 472S322 496 400 462V558C330 582 262 562 200 558S80 540 0 566Z" fill="${groundC('river', 1)}"/>` +
-      `<path d="M0 480C80 452 150 468 200 476S322 500 400 466V552C330 576 262 556 200 552S80 534 0 560Z" fill="${WC[0]}"/>` +
-      `<path d="M0 480C80 452 150 468 200 476S322 500 400 466V530C330 552 262 534 200 530S80 514 0 538Z" fill="${WC[1]}"/>` +
-      `<path d="M0 486C80 458 150 474 200 482S322 506 400 472" stroke="${WC[2]}" stroke-width="3" fill="none"/>` +
-      // Winter: thin shelf ice and snowy lips along both banks; the middle keeps flowing.
-      // Winter (Opus): natural shelf ice growing out from both banks — broken into floes, a frost-blue lip on the water
-      // side, a few cracks and highlights; the middle of the river keeps flowing dark and cold.
-      (SN
-        ? (() => {
-            const NB = 'M0 480C80 452 150 468 200 476S322 500 400 466',
-              SB = 'M400 552C330 576 262 556 200 552S80 534 0 560';
-            const dash =
-              'stroke-dasharray="64 10 38 16 92 8 54 22 70 12" stroke-linecap="round" fill="none"';
-            const shelf = (d: string, dy: number) =>
-              `<path d="${d}" stroke="#7FB3C8" stroke-width="18" ${dash} transform="translate(0 ${dy * 1.15})" opacity=".55"/>` +
-              `<path d="${d}" stroke="#EAF5FB" stroke-width="17" ${dash}/>` +
-              `<path d="${d}" stroke="#FFFFFF" stroke-width="2.2" ${dash} transform="translate(0 ${-dy * 0.35})" opacity=".9"/>` +
-              `<path d="${d}" stroke="#A9D2E4" stroke-width="1.1" stroke-dasharray="3 9 1.5 14" fill="none" transform="translate(0 ${dy * 0.55})"/>`;
-            return shelf(NB, 7) + shelf(SB, -7);
-          })()
-        : '') +
-      (
-        [
-          ['M-20 504c40-8 70 6 110 0s70-8 110 0 70 6 110 0 60-6 90-2', 7],
-          ['M-30 524c40-6 70 6 110 0s70-8 110 0 70 6 110 0 60-6 90-2', 9.5],
-          ['M-10 542c40-8 70 4 110-2s70-6 110 0 70 6 110 0', 8],
-        ] as const
-      )
-        .map(
-          ([d, sp], i) =>
-            `<path class="w-flow" d="${d}" stroke="#fff" stroke-opacity="${SN ? 0.35 : 0.6}" stroke-width="2" fill="none" stroke-linecap="round" style="--sp:${SN ? sp * 1.6 : W.wx.condition === 'rain' || W.wx.condition === 'storm' ? sp * 0.55 : sp}s;--d:${-i * 2}s"/>`,
+        `<path d="M0 480C80 452 150 468 200 476S322 500 400 466V552C330 576 262 556 200 552S80 534 0 560Z" fill="${WC[0]}"/>` +
+        `<path d="M0 480C80 452 150 468 200 476S322 500 400 466V530C330 552 262 534 200 530S80 514 0 538Z" fill="${WC[1]}"/>` +
+        `<path d="M0 486C80 458 150 474 200 482S322 506 400 472" stroke="${WC[2]}" stroke-width="3" fill="none"/>` +
+        // Winter: thin shelf ice and snowy lips along both banks; the middle keeps flowing.
+        // Winter (Opus): natural shelf ice growing out from both banks — broken into floes, a frost-blue lip on the water
+        // side, a few cracks and highlights; the middle of the river keeps flowing dark and cold.
+        (SN
+          ? (() => {
+              const NB = 'M0 480C80 452 150 468 200 476S322 500 400 466',
+                SB = 'M400 552C330 576 262 556 200 552S80 534 0 560';
+              const dash =
+                'stroke-dasharray="64 10 38 16 92 8 54 22 70 12" stroke-linecap="round" fill="none"';
+              const shelf = (d: string, dy: number) =>
+                `<path d="${d}" stroke="#7FB3C8" stroke-width="18" ${dash} transform="translate(0 ${dy * 1.15})" opacity=".55"/>` +
+                `<path d="${d}" stroke="#EAF5FB" stroke-width="17" ${dash}/>` +
+                `<path d="${d}" stroke="#FFFFFF" stroke-width="2.2" ${dash} transform="translate(0 ${-dy * 0.35})" opacity=".9"/>` +
+                `<path d="${d}" stroke="#A9D2E4" stroke-width="1.1" stroke-dasharray="3 9 1.5 14" fill="none" transform="translate(0 ${dy * 0.55})"/>`;
+              return shelf(NB, 7) + shelf(SB, -7);
+            })()
+          : '') +
+        (
+          [
+            ['M-20 504c40-8 70 6 110 0s70-8 110 0 70 6 110 0 60-6 90-2', 7],
+            ['M-30 524c40-6 70 6 110 0s70-8 110 0 70 6 110 0 60-6 90-2', 9.5],
+            ['M-10 542c40-8 70 4 110-2s70-6 110 0 70 6 110 0', 8],
+          ] as const
         )
-        .join('') +
-      `<g fill="${K.leafS}">${(
-        [
-          [24, 470],
-          [36, 466],
-          [118, 470],
-          [300, 486],
-          [348, 474],
-          [70, 560],
-          [90, 556],
-          [292, 566],
-          [360, 548],
-        ] as const
-      )
-        .map(
-          ([x, y]) =>
-            `<path d="M${x} ${y}l-2 -8M${x} ${y}l2 -9M${x} ${y}l4 -7" stroke="${K.leafS}" stroke-width="1.6" stroke-linecap="round"/>`,
+          .map(
+            ([d, sp], i) =>
+              `<path class="w-flow" d="${d}" stroke="#fff" stroke-opacity="${SN ? 0.35 : 0.6}" stroke-width="2" fill="none" stroke-linecap="round" style="--sp:${SN ? sp * 1.6 : W.wx.condition === 'rain' || W.wx.condition === 'storm' ? sp * 0.55 : sp}s;--d:${-i * 2}s"/>`,
+          )
+          .join('') +
+        `<g fill="${K.leafS}">${(
+          [
+            [24, 470],
+            [36, 466],
+            [118, 470],
+            [300, 486],
+            [348, 474],
+            [70, 560],
+            [90, 556],
+            [292, 566],
+            [360, 548],
+          ] as const
         )
-        .join('')}</g>` +
-      (riverOpen && sceneLife(W).amb.ducks
-        ? `<g class="w-ducks w-react-t" id="r-ducks">${duck(96, 520, 0)}${sceneLife(W).amb.ducklings ? X.duckling(89, 521.6, 0) + X.duckling(85, 522.8, 0) + X.duckling(81, 521.8, 0) : ''}${duck(84, 528, -1.2, K.yelS)}${duck(110, 528, -2.2, K.coral)}</g>`
-        : '');
+          .map(
+            ([x, y]) =>
+              `<path d="M${x} ${y}l-2 -8M${x} ${y}l2 -9M${x} ${y}l4 -7" stroke="${K.leafS}" stroke-width="1.6" stroke-linecap="round"/>`,
+          )
+          .join('')}</g>` +
+        (riverOpen && sceneLife(W).amb.ducks
+          ? `<g class="w-ducks w-react-t" id="r-ducks">${duck(96, 520, 0)}${sceneLife(W).amb.ducklings ? X.duckling(89, 521.6, 0) + X.duckling(85, 522.8, 0) + X.duckling(81, 521.8, 0) : ''}${duck(84, 528, -1.2, K.yelS)}${duck(110, 528, -2.2, K.coral)}</g>`
+          : ''),
+    );
     // Road: warm two-tone dirt path; progress in teal on top.
     // Winter: soft snowbanks along the road, a packed-snow surface and a trail of small footprints; route stays clear.
     s +=
@@ -1933,8 +2024,8 @@ export function createMapScene(deps: SceneDeps) {
         ? `<path class="l-wetroad" d="${full}" fill="none" stroke="#FFFFFF" stroke-opacity=".2" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 9" transform="translate(-2 -2.4)"/>`
         : '') +
       puddles() +
-      plusRiver(R) +
-      bridgeMap(b);
+      WS.g(RIVER_Y, plusRiver(R)) +
+      WS.g(RIVER_Y, bridgeMap(b));
     // Everything that stands up is depth-sorted by its ground line, so near things overlap far things.
     W.shutOpening = !reduced() && W.lastShut === 'closed' && sceneLife(W).amb.shutters === 'open';
     W.lastShut = sceneLife(W).amb.shutters;
@@ -2013,20 +2104,24 @@ export function createMapScene(deps: SceneDeps) {
       ...plusStatic(R),
       ...lifeItems(R),
     );
+    // Sorted in world units (the same order as in design units); the path map's hamlets add their own standing pieces.
+    const sorted = items
+      .map(([y, svg]): [number, string] => [WS.wy(y), WS.g(y, svg)])
+      .concat(HAM ? HAM.items(R) : []);
     s +=
       flowers(R) +
-      items
+      sorted
         .sort((a, b2) => a[0] - b2[0])
         .map((i) => i[1])
         .join('') +
       plusTop(R) +
-      camp();
+      WS.g(96, camp());
     return (
       s +
-      label(20, 1032, t('r_village'), 'start') +
-      label(20, 652, t('r_fields'), 'start') +
-      label(346, 632, t('r_river')) +
-      label(300, 455, t('r_town')) +
+      WS.g(1032, label(20, 1032, t('r_village'), 'start')) +
+      WS.g(652, label(20, 652, t('r_fields'), 'start')) +
+      WS.g(632, label(346, 632, t('r_river'))) +
+      WS.g(455, label(300, 455, t('r_town'))) +
       fog(R)
     );
   }
@@ -2073,7 +2168,11 @@ export function createMapScene(deps: SceneDeps) {
 
   /* ================================================================== animated layers (decorative): art/atmosphere.js
    * Lighting, night sky, fauna and weather effects drawn over the map. */
-  const { mapLayers } = createAtmosphere({ W, reduced, festiveGlow, trees });
+  const { mapLayers } = createAtmosphere({ W, reduced, festiveGlow, trees, ws: WS });
+
+  /* The lived-in countryside of the path map: composed little scenes in the land the path stretched (hamlets.ts,
+   * core/domain/map/hamlets.ts). Off on the classic map (createHamlets returns null on the plain map). */
+  const HAM = createHamlets({ W, ws: WS, kit: KIT, X, lamp, treeArt, rich });
 
   /* Tappable reactions: each only while its subject is there; no XP, achievements or progression. */
   const REACT: readonly React[] = [
