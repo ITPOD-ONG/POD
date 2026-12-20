@@ -8,7 +8,7 @@ The sponsor demo should use resettable synthetic data and collect no personal da
 
 Demo progress may use browser storage only through the versioned `ProgressStore` adapter. Treat that storage as user-editable and untrusted: validate every read, recover from corruption/quota/unavailable storage, provide reset, and store no secret, token, identity, contact detail, real answer history, or authoritative ranking/eligibility state.
 
-## Accounts (D-038)
+## Accounts (D-039)
 
 The owner approved accounts on 2026-12-20. What is collected: a first name and a last name (stored separately), an email address, an optional phone number, the interface language, a password (stored only as a salted scrypt hash; a new one needs 8 characters, an uppercase letter and a special character) and the learner's progress. No birthday, age or sex is collected, and no age gate exists (D-009 is open). Legal counsel and the DPO have not yet reviewed this collection: until they have, create only synthetic accounts or the team's own.
 

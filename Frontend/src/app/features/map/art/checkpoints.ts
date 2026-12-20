@@ -1,3 +1,4 @@
+import type { StepState } from '../../../core/domain/map/lesson-progress';
 import type { LessonStatus, MapLesson, MedalTier } from '../../../core/domain/map/map-progress';
 import { gStops, rd, STAR_D } from './draw-kit';
 
@@ -9,7 +10,14 @@ import { gStops, rd, STAR_D } from './draw-kit';
  * Shape and label text carry the state, never colour alone. Gradient ids are unique per node.
  *
  * The prototype's lesson id, number and kind are the port's key, number and kind === 'podium'.
+ *
+ * Phase 8 (the learning path) adds 'open' for a chapter's checkpoint whose lessons are under way: the honey cookie
+ * without the glow and motes (those move to the current lesson's stone) and five progress beads on its rim; and
+ * stepArt(), the stones of the chapter's five lessons.
  */
+
+/** A checkpoint's drawn state: the lesson's status, or 'open' while a chapter's lessons are under way. */
+export type CheckpointState = LessonStatus | 'open';
 
 type Material = Readonly<{
   top: string;
@@ -21,7 +29,7 @@ type Material = Readonly<{
   inkLo: string;
   glow: string;
 }>;
-type MaterialKey = LessonStatus | 'teal' | MedalTier;
+type MaterialKey = CheckpointState | 'teal' | MedalTier;
 type Shape = 'round' | 'scallop' | 'rock';
 type ShapePoint = readonly [number, number, number];
 type Extras = Readonly<{ defs?: string; back?: string; mid?: string; front?: string }>;
@@ -91,6 +99,7 @@ const CPM: Readonly<Record<MaterialKey, Material>> = {
     glow: '#FFDCC2',
   },
   gold: CURRENT,
+  open: CURRENT,
 };
 
 /** Outline points of a platform top: round, scalloped (cookie) or rock (irregular, deterministic per seed). */
@@ -183,17 +192,18 @@ const cpNumeral = (n: number, m: Material): string =>
 const cpStar = (fill: string, dark: string): string =>
   `<path d="${STAR_D}" fill="${dark}" stroke="${dark}" stroke-width="3.4" stroke-linejoin="round" transform="translate(0 1.8)"/>` +
   `<path d="${STAR_D}" fill="${fill}" stroke="${fill}" stroke-width="3.4" stroke-linejoin="round"/>`;
-const CP_SHAPE: Readonly<Record<LessonStatus, Shape>> = {
+const CP_SHAPE: Readonly<Record<CheckpointState, Shape>> = {
   done: 'round',
   current: 'scallop',
   locked: 'rock',
+  open: 'scallop',
 };
 
-function discArt(l: MapLesson, st: LessonStatus, x: Extras = {}): string {
+function discArt(l: MapLesson, st: CheckpointState, x: Extras = {}): string {
   const m = CPM[st],
-    glyph = st === 'current' ? cpNumeral(l.number, m) : CP_GLYPH[st];
+    glyph = st === 'current' || st === 'open' ? cpNumeral(l.number, m) : CP_GLYPH[st];
   // Hand-placed platforms: a slight, steady tilt per lesson (the current one sits level under the learner).
-  const tilt = st === 'current' ? 0 : rd((((l.number * 37) % 5) - 2) * 0.9);
+  const tilt = st === 'current' || st === 'open' ? 0 : rd((((l.number * 37) % 5) - 2) * 0.9);
   const deco =
     st === 'done'
       ? tuft(11, 58, 1.1, '#5FB548', '#FFFFFF') +
@@ -261,9 +271,19 @@ export function checkpointBase(
  * Map checkpoint: the base platform plus its state signature. The current lesson gets a breathing pool of honey light
  * under the stone and motes that drift up and fade. The level test's medal is the progress's tier.
  */
-export function checkpoint(l: MapLesson, st: LessonStatus, tier: MedalTier | null): string {
+export function checkpoint(
+  l: MapLesson,
+  st: CheckpointState,
+  tier: MedalTier | null,
+  o: Readonly<{ done?: number; total?: number }> = {},
+): string {
   const pod = isPodium(l),
     id = `cp${l.key}${st.charAt(0)}`;
+  if (st === 'open') {
+    // A chapter under way; the level test has no lessons of its own, so it is never open
+    if (pod) return podiumArt('current', tier);
+    return discArt(l, st, { front: beads(o.done ?? 0, o.total ?? 5) });
+  }
   const [tx, ty, trx, tr] = pod ? [50, 39, 21, 8.5] : [36, 40, 26, 18];
   let x: Extras = {};
   if (st === 'current') {
@@ -293,4 +313,209 @@ export function checkpoint(l: MapLesson, st: LessonStatus, tier: MedalTier | nul
     };
   }
   return pod ? podiumArt(st, tier, x) : discArt(l, st, x);
+}
+
+/** Phase 8: progress beads set into the front rim of a chapter's checkpoint while its lessons are under way (cream when done). */
+function beads(done: number, total: number): string {
+  let s = '';
+  for (let i = 0; i < total; i++) {
+    const t = Math.PI / 2 + (total - 1 - 2 * i) * 0.14,
+      x = rd(36 + 26 * Math.cos(t)),
+      y = rd(40 + 18 * Math.sin(t) + 4.6);
+    s +=
+      i < done
+        ? `<circle cx="${String(x)}" cy="${n2(y + 0.8)}" r="2.5" fill="#C77A16"/><circle cx="${String(x)}" cy="${String(y)}" r="2.5" fill="#FFF8DC"/><circle cx="${n2(x - 0.7)}" cy="${n2(y - 0.7)}" r=".8" fill="#FFFFFF"/>`
+        : `<circle cx="${String(x)}" cy="${String(y)}" r="2.3" fill="#B86F14"/><circle cx="${String(x)}" cy="${n2(y + 0.5)}" r="1.4" fill="#9E5E0F"/>`;
+  }
+  return `<g class="cp-beads" aria-hidden="true">${s}</g>`;
+}
+
+/*
+ * Phase 8 (proposed): the stones of a chapter's five lessons. A miniature of the same platform (same silhouettes: round
+ * when done, scalloped when it is the current lesson, an irregular rock while locked), set into the road at 44 × 44 px.
+ * The lesson's number, 1–5, sits on the face in every state; a check engraved beside it or a small lock badge repeats
+ * the state, which the stone's name also says. Only the current stone has a soft honey pool under it (no motes).
+ * Static SVG: no animation of its own.
+ *
+ * Colours (accepted by the owner, 2026-12-16): by the lesson's difficulty level (lesson-path.ts DIFFICULTY), separate
+ * from its state. Current: the level's full colour, 1 easy honey #FFC83D/#C39527, 2 #F4B34D/#CC8B30, 3 medium apricot
+ * #EF9859/#C46D35, 4 #E77B62/#BD5746, 5 hard coral red #D96363/#AD4242. Locked: the same colour muted 60 % toward
+ * natural grey. A finished lesson keeps its level's colour, with the engraved check; mint #75BCA3 shaded #397D68
+ * (o.mint) marks a whole chapter finished. Inner faces, rims, lower bands and the numeral inks are derived from each
+ * pair; numerals reach 4.9–7.2:1 (current), 5.9–7.0:1 (locked), 6.4:1 (mint). The state never rests on colour alone:
+ * the shape, the check, the lock badge, the glow and the accessible name carry it. The main checkpoints (CPM above) are
+ * unchanged.
+ */
+type StoneMaterial = Omit<Material, 'glow'>;
+const STEP_LV: Readonly<Record<'current' | 'locked', readonly StoneMaterial[]>> = {
+  current: [
+    {
+      top: '#FFC83D',
+      inner: '#FFCF54',
+      rim: '#FFE49E',
+      side: '#C39527',
+      low: '#A07A20',
+      ink: '#4E3C10',
+      inkLo: '#FFE9B1',
+    },
+    {
+      top: '#F4B34D',
+      inner: '#F5BC62',
+      rim: '#FAD9A6',
+      side: '#CC8B30',
+      low: '#A77227',
+      ink: '#523813',
+      inkLo: '#FBE1B8',
+    },
+    {
+      top: '#EF9859',
+      inner: '#F1A46D',
+      rim: '#F7CCAC',
+      side: '#C46D35',
+      low: '#A1592B',
+      ink: '#4E2C15',
+      inkLo: '#F9D6BD',
+    },
+    {
+      top: '#E77B62',
+      inner: '#EA8B75',
+      rim: '#F3BDB1',
+      side: '#BD5746',
+      low: '#9B4739',
+      ink: '#4C231C',
+      inkLo: '#F5CAC0',
+    },
+    {
+      top: '#D96363',
+      inner: '#DE7676',
+      rim: '#ECB1B1',
+      side: '#AD4242',
+      low: '#8E3636',
+      ink: '#451A1A',
+      inkLo: '#F0C1C1',
+    },
+  ],
+  locked: [
+    {
+      top: '#C8B77B',
+      inner: '#CFC08B',
+      rim: '#E4DBBD',
+      side: '#928655',
+      low: '#786E46',
+      ink: '#373320',
+      inkLo: '#E9E2CA',
+    },
+    {
+      top: '#C4AE81',
+      inner: '#CBB890',
+      rim: '#E2D7C0',
+      side: '#968259',
+      low: '#7B6B49',
+      ink: '#393122',
+      inkLo: '#E7DFCD',
+    },
+    {
+      top: '#C2A386',
+      inner: '#C9AE95',
+      rim: '#E1D1C3',
+      side: '#93765B',
+      low: '#79614B',
+      ink: '#382D23',
+      inkLo: '#E7DACF',
+    },
+    {
+      top: '#BF988A',
+      inner: '#C7A498',
+      rim: '#DFCCC5',
+      side: '#906D62',
+      low: '#765950',
+      ink: '#372925',
+      inkLo: '#E5D6D0',
+    },
+    {
+      top: '#B98E8A',
+      inner: '#C19C98',
+      rim: '#DCC7C5',
+      side: '#8A6560',
+      low: '#71534F',
+      ink: '#342624',
+      inkLo: '#E3D2D0',
+    },
+  ],
+};
+const STEP_DONE: StoneMaterial = {
+  top: '#75BCA3',
+  inner: '#86C4AE',
+  rim: '#BADED1',
+  side: '#397D68',
+  low: '#2F6755',
+  ink: '#1A382F',
+  inkLo: '#C8E4DA',
+};
+/**
+ * A stone's material: its difficulty level (1–5) picks the colour, full when current or done, muted when locked; a
+ * finished chapter (mint) turns all five mint.
+ */
+function stepMat(st: StepState, lv: number, mint: boolean): StoneMaterial {
+  if (st === 'done' && mint) return STEP_DONE;
+  const list = STEP_LV[st === 'locked' ? 'locked' : 'current'];
+  return list[Math.min(5, Math.max(1, lv || 1)) - 1] ?? STEP_DONE;
+}
+const STONE = { cx: 22, cy: 23, rx: 15.5, ry: 10.5, h: 5 } as const;
+const STONE_LOCK = `<circle r="5.4" fill="#5D665F"/><circle r="5.4" cy="-.7" fill="#F4F1EA"/><path d="M-1.5 -1.4v-.9a1.5 1.5 0 0 1 3 0v.9" fill="none" stroke="#727C74" stroke-width="1.1" stroke-linecap="round"/><rect x="-2.4" y="-1.5" width="4.8" height="3.6" rx="1.1" fill="#727C74"/>`;
+
+export type StoneOptions = Readonly<{
+  /** The chapter's number (the tilt and the rock's outline vary with it). */
+  cat?: number;
+  /** Makes the gradient id unique where the same stone is drawn twice on a page. */
+  uid?: string;
+  /** The lesson's difficulty level, 1–5 (default: its number). */
+  level?: number;
+  /** The whole chapter is finished: a done stone is mint. */
+  mint?: boolean;
+  /** The lock badge goes on the upper right (where the road climbs to the left), away from the next stone. */
+  badgeRight?: boolean;
+}>;
+
+/** The stone of a chapter's lesson `n` (1–5) in its state. */
+export function stepArt(n: number, st: StepState, o: StoneOptions = {}): string {
+  const m = stepMat(st, o.level ?? n, !!o.mint),
+    { cx, cy, rx, ry, h } = STONE,
+    cat = o.cat ?? 1,
+    uid = `st${o.uid ?? ''}${String(n)}${st.charAt(0)}`;
+  const tilt = st === 'current' ? 0 : rd((((cat * 7 + n * 37) % 5) - 2) * 1.1);
+  const deco =
+    st === 'done'
+      ? tuft(6.4, 32.4, 0.62, '#5FB548', '#FFFFFF')
+      : st === 'locked'
+        ? `<ellipse cx="37.8" cy="32.2" rx="2.2" ry="1.5" fill="#8C948D"/><ellipse cx="37.6" cy="31.8" rx="1.6" ry=".9" fill="#BFC5BF"/>`
+        : sparkle(5.6, 18, 0.62, '#FFE7A0') + sparkle(39, 30, 0.5, '#FFF3C4');
+  const glow =
+    st === 'current'
+      ? `<defs><radialGradient id="${uid}g">${gStops([
+          [0, '#FFF3C4', 0.9],
+          [0.55, '#FFD45C', 0.42],
+          [1, '#FFC83D', 0],
+        ])}</radialGradient></defs>` +
+        `<ellipse class="st-glow" cx="${String(cx)}" cy="${String(cy + 6)}" rx="21" ry="13" fill="url(#${uid}g)"/>`
+      : '';
+  // The lesson's own number, 1–5, engraved in the face; a finished stone carries a check engraved beside it, in the
+  // same ink with the same light catch below, instead of a badge (owner direction, 2026-12-15).
+  const done = st === 'done',
+    nx = done ? -3.6 : 0;
+  const num = (fill: string, dy: number): string =>
+    `<text x="${String(nx)}" y="${n2(5.2 + dy)}" text-anchor="middle" font-family="${COZY}" font-weight="800" font-size="16" fill="${fill}">${String(n)}</text>` +
+    (done
+      ? `<path d="M2.4 ${n2(-0.2 + dy)} 4.6 ${n2(2.4 + dy)} 8.6 ${n2(-3.2 + dy)}" stroke="${fill}" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      : '');
+  const badge =
+    st === 'locked'
+      ? `<g transform="translate(${o.badgeRight ? '36.4' : '7.6'} 12.6)">${STONE_LOCK}</g>`
+      : '';
+  return (
+    `<svg viewBox="0 0 44 44">${glow}<ellipse cx="${String(cx + 0.6)}" cy="${String(cy + h + 4.2)}" rx="17.5" ry="4.6" fill="#1E2A3B" opacity=".16"/>${deco}` +
+    `<g${tilt ? ` transform="rotate(${String(tilt)} ${String(cx)} ${String(cy + 3)})"` : ''}>` +
+    platform(cx, cy, rx, ry, h, { ...m, glow: '' }, CP_SHAPE[st], cat * 5 + n, 0.6) +
+    `<g transform="translate(${String(cx)} ${String(cy + 0.4)}) scale(1 .82)">${num(m.inkLo, 1)}${num(m.ink, 0)}</g></g>${badge}</svg>`
+  );
 }

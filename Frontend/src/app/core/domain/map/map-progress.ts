@@ -1,6 +1,6 @@
 /*
  * The learning map's progress rules (the prototype's shared/core.js state and book.js previews). A visit starts from
- * what the account saved (D-038; features/map/services/map-save.ts), from nothing when it has saved nothing
+ * what the account saved (D-039; features/map/services/map-save.ts), from nothing when it has saved nothing
  * (startProgress), or from the ?done= / ?stage= preview in the address. Every rule is pure: it takes the current state
  * and returns the next one.
  */
@@ -107,7 +107,7 @@ export function applyStagePreset(
   };
 }
 
-/** Where a new account starts (D-038): nothing done, the first lesson current, no XP, no streak, no bridge. */
+/** Where a new account starts (D-039): nothing done, the first lesson current, no XP, no streak, no bridge. */
 export const startProgress = (lessons: readonly MapLesson[]): MapProgress =>
   applyStagePreset(lessons, initialProgress(lessons), 'start');
 

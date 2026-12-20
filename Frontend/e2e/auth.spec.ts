@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Response } from '@playwright/test';
 
-// Accounts against the real API (D-038): the sign-in pages in their three languages, registration, signing in and
+// Accounts against the real API (D-039): the sign-in pages in their three languages, registration, signing in and
 // out, the page a visitor asked for, a new account's empty map, progress that follows the account to another device,
 // and deleting the account. Nothing here is answered by the test: every request goes to the API. The tests of one
 // browser run in order and share one synthetic account, which the last test deletes. Together they sign in or
@@ -257,8 +257,10 @@ test('registers an account, which starts the map from nothing, saves its first l
   await page.goto('/login');
   await expect(page).toHaveURL(/\/map$/);
 
-  // A new account starts from nothing: no XP, no lesson done, the first lesson waiting, Podi still an egg.
-  await page.goto('/map?world=ro0&noscroll');
+  // A new account starts from nothing: no XP, no lesson done, the first lesson waiting, Podi still an egg. On the
+  // classic map (path=classic), where a checkpoint is its lesson: on the learning path, the map's default since D-038,
+  // it opens the chapter, whose own lesson comes fifth (map-path-flow.spec.ts). What is saved is the same on both.
+  await page.goto('/map?world=ro0&noscroll&path=classic');
   await expect(page.locator('.a-top .chip-xp b')).toHaveText('0');
   await expect(page.locator('#node-l1')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-0/);

@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
 import { isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 
-/** The language of the sign-in pages until one is chosen (owner decision, D-038). */
+/** The language of the sign-in pages until one is chosen (owner decision, D-039). */
 export const DEFAULT_AUTH_LOCALE: AccountLocale = 'en';
 /** The interface language chosen on the sign-in pages, kept for the next visit. Not personal data. */
 export const AUTH_LOCALE_KEY = 'pod.locale.v1';

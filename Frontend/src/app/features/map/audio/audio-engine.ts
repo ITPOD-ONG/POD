@@ -97,6 +97,8 @@ export type AudioEngine = {
   cineStop(outcome: CinematicOutcome, quiet?: boolean): void;
   lastCine: CinematicOutcome | null;
   playVoice(src: string, options?: Readonly<{ scene?: boolean }>): Promise<boolean>;
+  /** Stops the recordings playing outside a scene (a chapter's pronunciation), e.g. when their page closes. */
+  stopVoice(): void;
   voiceTest(seconds?: number): boolean;
   readonly voiceActive: boolean;
   stats(): AudioStats;
@@ -1675,6 +1677,9 @@ export function createAudioEngine(win: Window): AudioEngine {
           return false;
         },
       );
+    },
+    stopVoice() {
+      for (const v of [...voices]) if (!v.scene) v.stop();
     },
     /** Design Lab only: a soft non-speech placeholder on the voice channel that shows the ducking. */
     voiceTest(seconds = 2.6) {

@@ -338,9 +338,49 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - **Changes to earlier decisions:** D-002 and ADR-0001 are superseded. D-005 and ADR-0002 stay in force for progress (browser, synthetic, resettable); the deferral of PostgreSQL ends for content only. The React and Tailwind rules in `AGENTS.md` and `CLAUDE.md` were rewritten at cleanup (2026-12-19).
 - **Cleanup (2026-12-19):** after the owner confirmed parity, the Next.js application, the prototype with its tests, tools and docs, and the parity tools were removed (commit `627611a`) and archived outside the repository (`POD-archive/2026-12-19-restructure-cleanup/`). Earlier decisions keep their wording; their `prototype/`, `src/` and `pnpm` paths now refer to that archive and git history.
 
-### D-038: Accounts, sign-in and progress saved per account
+### D-038: The learning path in the Angular application (Phase 8 port)
 
-- **Status:** **Accepted** (2026-12-20) by the project owner. Implemented on the local branch `auth`. Not pushed, not deployed.
+- **Status:** **Proposed** (2026-12-19). Ported at the project owner's request from the Design Lab prototype (the legacy project, commit `b59cf7c`) on the local branch `feature/phase-8-angular-port` from `9c4591f`. Not merged, pushed or deployed. The prototype's own record of this feature was numbered D-037 in the legacy project, where this log already has a D-037 (the Angular restructure); it is recorded here under the next free number and no existing decision was renumbered.
+- **Accepted by the owner (2026-12-16, on the prototype) and carried over unchanged:**
+  - the stones' design on all eight chapters: placement on the original road at equal steps, the size per screen width, 1–5 numbering, engraved checks;
+  - difficulty colours, configured apart from state (levels 1–5 `#FFC83D`, `#F4B34D`, `#EF9859`, `#E77B62`, `#D96363`): the current lesson in full colour with the glow, a locked one muted toward grey with a lock, a finished one in its colour with a check. State is never told by colour alone;
+  - mint (`#75BCA3`) for all five stones of a finished chapter, with a short stone-by-stone wave the first time only (none on a later drawing, in Calm mode or with reduced motion);
+  - wording: a chapter is "Fejezet" / "Capitol", its lessons "Lecke" / "Lecție", numbered 1–5. Internal ids are unchanged.
+- **Still proposed (built, not approved):**
+  - the structure and rules below;
+  - the stretched map (400 × 1,770 units instead of 400 × 1,400) and the world polish (scenery clusters, the hamlets between checkpoints, the added animals);
+  - the chapter teaching page with its two tabs, its Start gate, the teaching-content schema and the media handling. They were in the prototype at `b59cf7c` without a decision record;
+  - the learning path as the map's default, with `?path=classic` for the map before it.
+- **Decision (proposed):**
+  - **A port, not a redesign.** The prototype is the reference for look and behaviour. The map's `path-*` reference snapshots were captured from the prototype itself and the port matches them in Chromium and WebKit.
+  - **Structure:** 8 chapters × 5 lessons = 40 stable lesson ids (`l1.1` … `l8.5`), walked in one line. The level test `p1` and the bridge stay between chapters 6 and 7.
+  - **Rules:** strictly sequential, enforced in the domain engine (`core/domain/map/lesson-progress.ts`), which every action goes through: a locked lesson can neither start nor be recorded, whatever a button shows. A chapter's lessons open after the Start on its teaching page; no video has to be watched, and starting awards nothing.
+  - **Rewards, existing behaviour kept:** lesson 5 is the chapter's existing lesson, so the existing milestone (+30 XP, a plank, Podi's growth when due, the walk on) runs exactly once per chapter. A replay stays +5 XP. Lessons 1–4 award nothing.
+  - **Content:** lessons 1–4 of every chapter and all eight teaching pages are pending placeholders. No curriculum, translation, video or recording was written or generated. Approved content must carry its source (owner, reviewer, licence, approval date) to be shown.
+  - **Data:** lesson records stay in memory, versioned (`{ v: 2, done, legacy, intro }`), like the map's lesson progress. No storage key was added or changed. No backend, database or API change.
+  - **Where it is:** `docs/LEARNING_PATH.md`.
+- **Differences from the prototype (deliberate):**
+  - the prototype's unused meadow-band mechanism (rejected on 2026-12-15) was not ported;
+  - a pronunciation recording stops when another starts, when the video plays, when the tab changes and when the page closes (the prototype let recordings overlap and outlive the page). This needed one added method in the audio engine (`stopVoice`);
+  - the jump button and the focus after the bridge cinematic go to the current lesson's stone in every chapter. In the prototype they went to the chapter's checkpoint in chapters 2–6 and 8, against its own description;
+  - a WebM source, when given, is validated like the MP4.
+- **Kept from the prototype as a proposed integration point:** approved content can be handed to the page as a content pack (`window.POD_CONTENT_PACK`), now read through one injection token (`CHAPTER_PACK`) that an API call can replace.
+- **Open for the owner:**
+  1. the stretched map and the world polish;
+  2. the chapter teaching page and its gate;
+  3. a reward for lessons 1–4 (none as now; a small first-time reward; or a chapter medal);
+  4. the curriculum of the 32 pending lessons and the teaching content of the eight chapters, and whether lesson 5 stays the existing lesson;
+  5. a player for a lesson's own questions;
+  6. storing lesson progress (the prototype proposed the key `pod.design-lab.book-dragon.lesson-path.v1`);
+  7. a native-speaker review of the new Hungarian and Romanian text, including the Romanian tab label "Materia" (the port request names it "Material de studiu");
+  8. whether every started chapter gets the open plaque (today chapters 1 and 7 only, as in the prototype).
+- **Verified (2026-12-19):** `npm run check` in `Frontend/` passes (lint, typecheck, 1,507 unit tests in 58 files, production build). Browser tests, Chromium 390 px: 266 of 266 pass (169 classic references with `path=classic`, 52 learning-path references captured from the prototype, 35 flow tests, 10 tests of the other pages). WebKit 375 px: 261 pass and 5 are skipped (four need Web Audio, which Playwright's WebKit on Windows lacks; one is the development page's existing Tab-focus skip). Screenshots of 25 map states at 320 to 1,366 px (day, night, rain, snow, Hungarian, Romanian), animations stilled, differ from the prototype's in at most 0.02 % of pixels. Details and commands: `PROGRESS.md`. Not verified: real devices, a screen reader, real media files (none exist).
+- **Integrity:** the classic map (`?path=classic`) matches all of its original reference snapshots, unchanged, in both engines. XP, planks, Podi's growth, the bridge, the treasures, the roleplay, weather and sound are unchanged.
+
+### D-039: Accounts, sign-in and progress saved per account
+
+- **Status:** **Accepted** (2026-12-20) by the project owner. Implemented on the local branch `auth` and merged into the local `main` on 2026-12-21, together with the learning path (D-038). Not pushed, not deployed.
+- **Number:** recorded as D-038 on the branch `auth`. `main` had meanwhile recorded the learning path under D-038, so at the merge this decision took the next free number and no decision on `main` was renumbered. The commit `6f6d31c` and the first line of migrations 005 and 006 still say D-038: an applied migration is checksummed and must not change.
 - **Decision:**
   - **Accounts:** a learner registers with a first name and a last name (stored separately), an email address, a password typed twice and an optional phone number, and must be signed in to use the app. A new password needs at least 8 characters, at least one uppercase letter and at least one special character (anything that is not a letter, a digit or a space); the app and the API both check it. No birthday and no sex are collected. Resetting a forgotten password is announced on the sign-in page as coming soon and is not built. There is one kind of user: no roles.
   - **Passwords and sessions:** passwords are stored only as salted scrypt hashes (Node's own `crypto`, no dependency). A session is an opaque random token in an HTTP-only, `SameSite=Strict` cookie scoped to `/api` (and `Secure` in production); the database holds only the token's SHA-256. Sessions last 30 days and are renewed on use. Requests that change something must come from the app's own origin. Registration and sign-in share a strict rate limit (`AUTH_RATE_LIMIT`, 20 per 15 minutes per client by default). Nothing about the account or the session is kept in browser storage.
@@ -352,4 +392,5 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - **Still open:** D-009 (audience, account age, guardian consent). No age gate was added and no age is collected. Legal counsel and the DPO have not reviewed the collection of names, email addresses and phone numbers: until they have, only synthetic or the team's own accounts may be created.
 - **Changes to earlier decisions:** this ends the deferral of authentication and server-side progress in D-037, D-005 and ADR-0002 (the browser is no longer the only place progress is kept). The identity-provider preference in `docs/SECURITY_PRIVACY.md` stays a recommendation for a pilot; the owner chose email and password for now.
 - **Existing accounts (migration 006):** an account created with one name gets it split: the last word becomes the last name, the rest the first name (a one-word name is used for both). Passwords set before the rules stay valid: the rules apply to new passwords.
+- **With the learning path (D-038):** the learning path's own record (which of a chapter's lessons 1–4 are done, which chapters were started on their teaching page) is not part of the saved document: it stays in memory, as D-038 decided, and storing it is D-038's open point 6. The chapters' lessons, XP and the rest are saved as above. So after a reload a finished chapter shows all five lessons done, and the chapter under way waits for its Start again with its lessons 1–4 not done.
 - **Approved change to the map's references:** the Profile tab's snapshots gained the account section (`e2e/map/golden*/`), and nothing else changed in them.

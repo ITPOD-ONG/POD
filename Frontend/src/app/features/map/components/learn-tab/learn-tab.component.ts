@@ -12,7 +12,7 @@ import { MapCardComponent } from '../map-card/map-card.component';
 import { BridgeCardComponent } from '../progress-cards/bridge-card.component';
 import { JourneyCardComponent } from '../progress-cards/journey-card.component';
 import { TreasureCardComponent } from '../treasure-card/treasure-card.component';
-import type { MapCamera } from '../../services/map-store.service';
+import type { MapCamera, PathView } from '../../services/map-store.service';
 import { mapCopy, translate } from '../../map.i18n';
 
 /**
@@ -77,6 +77,10 @@ export class LearnTabComponent {
   readonly holdWalk = input(false);
   /** Podi has just evolved. */
   readonly evolved = input(false);
+  /** The learning path as the map draws it; null on the classic map. */
+  readonly path = input<PathView | null>(null);
+  /** A stone was pressed. */
+  readonly openStep = output<string>();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly text = computed(() => {

@@ -7,7 +7,7 @@ import { parseMapSave, restoreProgress, type MapSave } from './map-save';
 import { MapStore, SAVE_DELAY_MS } from './map-store.service';
 import { DEMO_MAP_SAVE, mapVisit, type MapVisitOptions } from './testing';
 
-// What the account keeps of the learning map (D-038): a visit starts from it and saves what changes.
+// What the account keeps of the learning map (D-039): a visit starts from it and saves what changes.
 
 /** A map visit; the account has saved nothing (a new account) unless `options.saved` says otherwise. */
 function visit(query: Params = {}, options: MapVisitOptions = {}) {

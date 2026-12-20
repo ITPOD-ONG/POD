@@ -21,6 +21,7 @@ import { sceneLife, type SceneWorld } from '../scene/scene-world';
 import { MapMotionService } from './map-motion.service';
 import { MapStore } from './map-store.service';
 import type { MapDetail } from './map-preferences';
+import { MAP_WORLD } from './map-world';
 
 /** What the map card shows: its data attributes, the weather pill's facts and the drawn picture. */
 export type MapSceneView = Readonly<{
@@ -78,6 +79,7 @@ const record = <T>(of: (region: Region) => T): Record<RegionId, T> =>
 export class MapSceneService {
   readonly #store = inject(MapStore);
   readonly #motion = inject(MapMotionService);
+  readonly #ws = inject(MAP_WORLD);
   #world: SceneWorld | null = null;
   #scene: ReturnType<typeof createMapScene> | null = null;
   #prev: Snapshot | null = null;
@@ -218,6 +220,8 @@ export class MapSceneService {
       reduced: () => store.reduced(),
       timeNow: () => store.timeNow(),
       currentIdx: () => currentIndex(store.lessons(), store.progress()),
+      ws: this.#ws,
+      roadIndex: (current) => store.roadIndex(current),
     });
     return this.#scene;
   }

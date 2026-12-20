@@ -6,7 +6,7 @@
 
 import { ROLEPLAY_PROGRESS_KEY } from '../../../core/domain/saved-progress';
 
-/** 'pod.design-lab.book-dragon.roleplay.v1', as before; the account keeps a copy of it (D-038). */
+/** 'pod.design-lab.book-dragon.roleplay.v1', as before; the account keeps a copy of it (D-039). */
 export const STORE_KEY = ROLEPLAY_PROGRESS_KEY;
 
 export type RoleplayProgress = {
@@ -20,7 +20,7 @@ const empty = (): RoleplayProgress => ({ v: 1, done: {}, brand: null, tr: false 
 
 let written: ((progress: RoleplayProgress) => void) | null = null;
 
-/** Tells `listener` about every write, so the account's copy follows this key (D-038); null stops it. */
+/** Tells `listener` about every write, so the account's copy follows this key (D-039); null stops it. */
 export function onWrite(listener: ((progress: RoleplayProgress) => void) | null): void {
   written = listener;
 }

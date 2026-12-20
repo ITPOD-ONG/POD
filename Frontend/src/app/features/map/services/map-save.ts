@@ -6,7 +6,7 @@ import {
 } from '../../../core/domain/map/map-progress';
 
 /*
- * What the account keeps of the learning map (D-038), as one versioned document: the lessons done with their XP,
+ * What the account keeps of the learning map (D-039), as one versioned document: the lessons done with their XP,
  * goal, streak and bridge week, the medal, the form of Podi the learner has seen, the treasures found and the items
  * owned, and the learner's character (look, name, age group, job, Podi's outfit).
  *

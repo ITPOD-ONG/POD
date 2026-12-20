@@ -4,7 +4,7 @@
 
 POD is two independent npm projects (D-037, ADR-0003): an **Angular 22 application** in `Frontend/` (strict TypeScript, standalone components, signals, zoneless, plain CSS with centralized design tokens, no SSR) and an **Express 5 API** in `Backend/` (strict TypeScript, ES modules, `pg` with parameterized SQL, zod, no ORM) on **PostgreSQL 18**. Domain rules are framework-independent TypeScript modules.
 
-The demo uses synthetic data only. PostgreSQL holds the versioned content, imported from `content/`, and since D-038 the accounts and each account's saved progress. Learners sign in with an email address and a password; the session is an HTTP-only cookie. Roles, password reset, server-side checking of answers, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred.
+The demo uses synthetic data only. PostgreSQL holds the versioned content, imported from `content/`, and since D-039 the accounts and each account's saved progress. Learners sign in with an email address and a password; the session is an HTTP-only cookie. Roles, password reset, server-side checking of answers, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred.
 
 ## Context
 
@@ -27,7 +27,7 @@ Express API (Backend/)
 PostgreSQL (versioned synthetic content; accounts, sessions and saved progress)
 ```
 
-### Accounts and saved progress (D-038)
+### Accounts and saved progress (D-039)
 
 - **Session:** signing in sets `pod_session`, an opaque token in an HTTP-only, `SameSite=Strict` cookie scoped to `/api` (`Secure` in production). The API keeps only its SHA-256 (`user_sessions`), extends it on use and forgets it at sign-out. `requireAuth` guards every route except the health check and signing in; `sameOrigin` refuses changes started by another site.
 - **App:** `AuthService` (core) asks `GET /auth/me` once at startup; `authGuard` admits signed-in learners and sends everyone else to `/login?returnUrl=…`; the interceptor signs the app out on a 401. Nothing about the account is written to browser storage.
@@ -95,6 +95,8 @@ Routes and domain use cases remain the same. Layout variants are composed from s
 ### Learning map
 
 Use a vertically scrolling orthographic top-down map. Lightweight SVG/optimized tiles provide terrain; real semantic buttons provide 5–7 lesson stops plus a level podium. Keep node data (`id`, coordinates, state, content reference) separate from geometry and render a list alternative from the same model. Provide auto-scroll/jump-to-current. Do not implement free pan, zoom, canvas, WebGL, or heavy 3D for the demo.
+
+The learning path (D-038, Proposed) divides each of the eight lesson checkpoints into a chapter of five lessons, drawn as stones on the road, with a teaching page per chapter. Its rules are framework-free modules in `Frontend/src/app/core/domain/map/` (`lesson-path.ts` structure, `lesson-progress.ts` order and unlock, `world-space.ts` coordinates, `chapter-content.ts` the teaching-content schema); the map's state service applies them and the components only draw. `?path=classic` keeps the former map. Where each part is, how to extend it and the notes for a later server side are in `docs/LEARNING_PATH.md`.
 
 ### Viewport and input
 
@@ -277,7 +279,7 @@ Push notifications remain behind capability detection, user/guardian preference,
 
 ## Security and privacy architecture
 
-Accounts exist since D-038 (see "Accounts and saved progress" above), with synthetic or team accounts only until the legal review D-009 asks for. Built: HTTP-only same-site session cookies, an origin check for state changes, strict input validation, per-account authorization of saved progress, rate limits, and logs without personal data. The remaining items below are requirements for a real pilot/production system.
+Accounts exist since D-039 (see "Accounts and saved progress" above), with synthetic or team accounts only until the legal review D-009 asks for. Built: HTTP-only same-site session cookies, an origin check for state changes, strict input validation, per-account authorization of saved progress, rate limits, and logs without personal data. The remaining items below are requirements for a real pilot/production system.
 
 - Secure HTTP-only, same-site cookies; CSRF defense for state changes; strict input/output validation.
 - Resource-level authorization and least privilege; staff MFA before production.
@@ -309,6 +311,6 @@ Core journeys: onboarding, language switch, bottom/sidebar navigation, map verti
 
 ## Deployment evolution
 
-Phase/demo: the Angular application served as static files, the API, and a PostgreSQL database holding synthetic content, the accounts and their saved progress (D-038). No production analytics. The app and the API must be served from one origin (the session cookie is same-site and the app calls `/api` on its own origin). Hosting requirements are in `Frontend/README.md` and `Backend/README.md`. A preview must be access-controlled as appropriate and must not imply production security.
+Phase/demo: the Angular application served as static files, the API, and a PostgreSQL database holding synthetic content, the accounts and their saved progress (D-039). No production analytics. The app and the API must be served from one origin (the session cookie is same-site and the app calls `/api` on its own origin). Hosting requirements are in `Frontend/README.md` and `Backend/README.md`. A preview must be access-controlled as appropriate and must not imply production security.
 
 Pilot/production adds approved identity, database persistence, environment separation, backups/restore tests, observability, incident response, and vendor agreements. Introduce an ORM, Redis, queues, or NestJS only through new decisions backed by real requirements.

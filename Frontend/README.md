@@ -14,12 +14,12 @@ npm ci                                 # once, from package-lock.json
 npm start                              # http://localhost:4200 (proxies /api to http://127.0.0.1:4000)
 ```
 
-| Address          | What it shows                                                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Redirects to `/hu`                                                                                                                                                                                                                                                                                               |
-| `/hu`, `/ro`     | The development lesson page                                                                                                                                                                                                                                                                                      |
-| `/map?world=ro0` | The learning map (the Design Lab prototype, ported): treasures, Podi's growth, the bridge cinematic, the avatar studio, sound and its settings, Talk with Podi, the roleplay. Its address parameters are the prototype's (`lang`, `time`, `wx`, `season`, `done`, `stage`, `calm`, `noscroll`, `festive`, `rp`). |
-| anything else    | The 404 page                                                                                                                                                                                                                                                                                                     |
+| Address          | What it shows                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`              | Redirects to `/hu`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `/hu`, `/ro`     | The development lesson page                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `/map?world=ro0` | The learning map (the Design Lab prototype, ported): treasures, Podi's growth, the bridge cinematic, the avatar studio, sound and its settings, Talk with Podi, the roleplay. Its address parameters are the prototype's (`lang`, `time`, `wx`, `season`, `done`, `stage`, `calm`, `noscroll`, `festive`, `rp`). With the learning path (D-038, `../docs/LEARNING_PATH.md`): `steps`, `chapter=start`, and `path=classic` for the map before it. |
+| anything else    | The 404 page                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## Check it
 
@@ -37,9 +37,15 @@ npx playwright test                    # browser tests, 390 px Chromium and 375 
 Playwright starts the API (port 4000) and `ng serve` (port 4300) itself, or reuses ones already running. The API
 needs its database with the content imported. Its rate limit (300 requests in 15 minutes per client) is lower than one
 full run of both engines needs: run one engine at a time (`--project=mobile-chromium`, then `--project=mobile-webkit`),
-as CI does, or rerun the timed-out tests with `npx playwright test --last-failed`.
+or rerun the timed-out tests with `npx playwright test --last-failed`.
 
-The app is for signed-in learners (D-038). `e2e/auth.setup.ts` runs first and signs one synthetic learner in (it
+CI (`.github/workflows/ci.yml`) runs each engine in two parts (`--shard=1/2` and `--shard=2/2`), each in a job with a
+runner, a database and an API of its own, one test at a time: two map pages at once starve each other on its runners
+until actions time out, and a part's page loads stay well within the API's rate limit. A chosen part of the tests can
+be run there on demand (Actions, CI, Run workflow): a pattern for the tests' titles, how many times each runs, and how
+many run at once.
+
+The app is for signed-in learners (D-039). `e2e/auth.setup.ts` runs first and signs one synthetic learner in (it
 registers `e2e-learner@pod.test` in the API's database the first time); the other tests start with its session
 cookie. For them `e2e/fixtures.ts` answers the session check and the saved progress itself (the learner "has saved"
 the map's former starting state, `E2E_MAP_SAVE`, which the reference snapshots were captured from), so every test
@@ -51,8 +57,17 @@ and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to ru
 `e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
 `e2e/map/scenarios.ts` has one per engine (`e2e/map/golden/` for Chromium, `golden-webkit/` for WebKit, captured on
 Windows). They were captured from the prototype the map was ported from, and the port matched all of them before the
-prototype was removed (D-037). After an intended change, update the affected references with
+prototype was removed (D-037). Since the learning path (D-038) these classic scenarios run with `path=classic`, against
+the same references; the `path-*` scenarios have references captured from the Phase 8 prototype, and
+`e2e/map/map-path-flow.spec.ts` covers the path's behaviour. After an intended change, update the affected references with
 `$env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` and review their diff.
+
+A scenario whose reference shows a state that lasts only a moment (a toast, Podi's cheer, the camera's return, a
+cinematic's shot) pauses the page's timers before the step that starts it (a `pause` step, `held()` in
+`scenarios.ts`) and is captured at a fixed moment of the page's own time, so it matches however slow the machine is.
+To check that no scenario depends on the machine's speed, add a delay after every step and before every snapshot;
+every scenario must still pass:
+`$env:MAP_SLOW_MS = '3000'; npx playwright test e2e/map/map-snapshots.spec.ts --timeout=300000`.
 
 ## Layout
 
@@ -66,6 +81,8 @@ src/app/features/    lazy features: development (the lesson page), map, not-foun
   map/roleplay            the roleplay engine and its scenario (an imperative island, as in the prototype)
   map/talk                Talk with Podi's content
   map/components, services, styles   the page, its presentational parts, its state and its (unchanged) stylesheets
+                     (the learning path: core/domain/map/lesson-path.ts, lesson-progress.ts, world-space.ts,
+                     chapter-content.ts; map/components/path-overlay; see ../docs/LEARNING_PATH.md)
 e2e/                 Playwright tests and the map's snapshot scenarios
 ```
 

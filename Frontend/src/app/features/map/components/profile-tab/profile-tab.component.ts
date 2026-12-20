@@ -22,7 +22,7 @@ type OutfitChoice = Readonly<{ key: Outfit; pressed: string; thumb: string; labe
 /**
  * The Profile tab: the learner's character (book.js), the learner, the stats, the settings and Podi's wardrobe
  * (shared/core.js tabBody() and wardrobeHTML()). The dragon wears no outfit, so the wardrobe changes only which
- * choice is pressed, as before. Below them, the account section (D-038): signing out and deleting the account.
+ * choice is pressed, as before. Below them, the account section (D-039): signing out and deleting the account.
  */
 @Component({
   selector: 'pod-profile-tab',

@@ -35,6 +35,9 @@ export type AudioSheet = Readonly<{
   sounds: readonly string[];
 }>;
 
+/** How often a playing recording is checked for its end. */
+const SAY_POLL_MS = 250;
+
 /** Actions whose press makes no tap sound of its own (features/audio-settings.js NO_TAP). */
 const NO_TAP = new Set([
   'spot',
@@ -67,6 +70,11 @@ export class MapAudioService {
   #situation: AudioSituation | null = null;
   /** The click or key press that resumed a returning learner's sound. */
   #resumedBy: Event | null = null;
+  /** The recording playing on a chapter's teaching page, by its button's key. */
+  readonly #saying = signal<string | null>(null);
+  readonly saying = this.#saying.asReadonly();
+  #sayTok = 0;
+  #sayTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** On, muted, or off. */
   readonly state = computed((): SoundState => {
@@ -95,6 +103,7 @@ export class MapAudioService {
     inject(DestroyRef).onDestroy(() => {
       doc.removeEventListener('click', onClick, true);
       doc.removeEventListener('keydown', onKey, true);
+      clearTimeout(this.#sayTimer);
       engine.dispose();
     });
   }
@@ -220,6 +229,46 @@ export class MapAudioService {
 
   setVolume(channel: string, volume: number): void {
     this.#engine?.setVolume(channel, volume);
+  }
+
+  /**
+   * A pronunciation button on a chapter's teaching page (chapter-page.js chsay): the human recording plays on the voice
+   * channel, which ducks the rest. One recording at a time: the same button again stops it, another one replaces it.
+   * 'off' when sound is off or muted (sound is opt-in: the page says so); `failed` runs if the recording cannot start.
+   */
+  chapterSay(key: string, src: string, failed: () => void): 'playing' | 'stopped' | 'off' {
+    const e = this.#engine,
+      again = this.#saying() === key;
+    this.stopChapterVoice();
+    if (again || !e) return 'stopped';
+    const settings = e.getSettings();
+    if (!e.active || settings.muted || settings.volumes.voice === 0) return 'off';
+    const tok = this.#sayTok;
+    this.#saying.set(key);
+    void e.playVoice(src).then((ok) => {
+      if (tok !== this.#sayTok) return;
+      if (!ok) {
+        failed();
+        this.stopChapterVoice();
+        return;
+      }
+      // playVoice resolves when playback starts: the button's ring clears when the voice channel is free again
+      const poll = (): void => {
+        if (tok !== this.#sayTok) return;
+        if (e.voiceActive) this.#sayTimer = setTimeout(poll, SAY_POLL_MS);
+        else this.stopChapterVoice();
+      };
+      this.#sayTimer = setTimeout(poll, SAY_POLL_MS);
+    });
+    return 'playing';
+  }
+
+  /** The teaching page's recording stops: another one starts, its video plays, the tab changes or the page closes. */
+  stopChapterVoice(): void {
+    this.#sayTok++;
+    clearTimeout(this.#sayTimer);
+    this.#saying.set(null);
+    this.#engine?.stopVoice();
   }
 
   /** The Design Lab's ducking test on the voice channel (a non-speech tone). */

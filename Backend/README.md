@@ -22,7 +22,7 @@ npm start                              # http://127.0.0.1:4000/api/v1/health, re
 Never commit `.env` or `.env.test`. The configuration (`src/config.ts`, the only module that reads `process.env`)
 fails at startup on a missing or placeholder password, a `*` CORS origin, or plain-HTTP origins in production.
 
-## Accounts (D-038)
+## Accounts (D-039)
 
 Every route except `GET /api/v1/health` and signing in needs a session. `POST /auth/register` and `POST /auth/login`
 set the session cookie (`pod_session`: HTTP-only, `SameSite=Strict`, path `/api`, `Secure` in production);

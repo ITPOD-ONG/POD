@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -41,6 +42,10 @@ import {
   type AudioAction,
 } from './components/audio-overlay/audio-overlay.component';
 import { OppsTabComponent } from './components/opps-tab/opps-tab.component';
+import {
+  PathOverlayComponent,
+  type PathAction,
+} from './components/path-overlay/path-overlay.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
 import { SoundButtonComponent } from './components/sound-button/sound-button.component';
@@ -52,6 +57,7 @@ import { JourneyCardComponent } from './components/progress-cards/journey-card.c
 import { TreasureCardComponent } from './components/treasure-card/treasure-card.component';
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
+import { TODAY_NODE } from './services/today-node';
 import { MapPlatesService } from './services/map-plates.service';
 import { MapWalkService } from './services/map-walk.service';
 import { question } from '../../core/domain/map/lesson-session';
@@ -63,6 +69,7 @@ import { N, regionAt } from '../../core/domain/map/world-map';
 import { nth } from '../../core/domain/map/geometry';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
 import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
+import { MAP_WORLD, worldFor } from './services/map-world';
 
 /**
  * The page's own status text while the lessons load or when they cannot be loaded (the prototype had its lessons
@@ -123,6 +130,7 @@ const EVO_AFTER_LESSON_MS = 450,
     LearnTabComponent,
     LessonOverlayComponent,
     OppsTabComponent,
+    PathOverlayComponent,
     PracticeTabComponent,
     ProfileTabComponent,
     SoundButtonComponent,
@@ -137,6 +145,10 @@ const EVO_AFTER_LESSON_MS = 450,
   styleUrl: './map-page.component.css',
   encapsulation: ViewEncapsulation.None,
   providers: [
+    {
+      provide: MAP_WORLD,
+      useFactory: () => worldFor(inject(ActivatedRoute).snapshot.queryParamMap.get('path')),
+    },
     MapStore,
     MapDocumentService,
     MapMotionService,
@@ -192,6 +204,11 @@ export class MapPageComponent {
   });
   /** The sound settings, read by their sheet when it is drawn. */
   protected readonly audioSheet = () => this.audio.sheet();
+  /** The learning path as the map draws it: read afresh on every redraw of the world (null on the classic map). */
+  protected readonly pathView = computed(() => {
+    this.motion.redraws();
+    return this.store.pathView();
+  });
 
   constructor() {
     this.#roleplay.connect(() => {
@@ -204,6 +221,13 @@ export class MapPageComponent {
       if (this.view() === 'world')
         untracked(() => {
           this.motion.shown();
+        });
+    });
+    // A chapter's recording never outlives its teaching page: closing it, opening a lesson from it, anything else.
+    effect(() => {
+      if (this.store.overlay()?.overlay.type !== 'chapter')
+        untracked(() => {
+          this.audio.stopChapterVoice();
         });
     });
     // The Learn tab scrolls today's checkpoint into view on entry, after a tab change and after a preview (core.js
@@ -334,6 +358,57 @@ export class MapPageComponent {
     this.#document.refocus(OVERLAY_TITLE);
   }
 
+  /** The current lesson's stone opens its sheet; the sheet's title takes focus (lesson-steps.js step). */
+  protected openStep(id: string): void {
+    if (this.store.openStep(id)) this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /**
+   * The learning path's sheets (lesson-steps.js and chapter-page.js actions). Start on a teaching page and "mark as
+   * done" on a pending lesson change the path, close the sheet and draw the map again, on which the learner walks on;
+   * neither awards anything. A chapter's recording stops whenever its page is left.
+   */
+  protected pathAct(a: PathAction): void {
+    const store = this.store,
+      audio = this.audio;
+    switch (a.action) {
+      case 'close':
+        this.#closeOverlay();
+        return;
+      case 'start':
+        if (store.startLesson(a.id)) this.#document.refocus(OVERLAY_TITLE);
+        return;
+      case 'step':
+        if (store.openStep(a.id)) this.#document.refocus(OVERLAY_TITLE);
+        return;
+      case 'chapter':
+        if (store.openChapterPage(a.id, 'teach')) this.#document.refocus(OVERLAY_TITLE);
+        return;
+      case 'chstart':
+        if (store.startChapter(a.id)) this.#closeOverlay();
+        return;
+      case 'stepdone':
+        if (store.completeStep(a.id)) this.#closeOverlay();
+        return;
+      case 'chtab':
+        if (a.v !== 'teach') audio.stopChapterVoice();
+        store.setChapterTab(a.v);
+        return;
+      case 'chsay':
+        // sound is opt-in: with sound off the page says where to turn it on
+        if (
+          audio.chapterSay(a.key, a.src, () => {
+            store.showToast(store.pt('chSayFailed'));
+          }) === 'off'
+        )
+          store.showToast(store.pt('chSoundOff'));
+        return;
+      case 'chplay':
+        audio.stopChapterVoice();
+        return;
+    }
+  }
+
   /** A chest opens its treasure's sheet; the sheet's title takes focus (book.js spot()). */
   protected openSpot({ id, focus }: Readonly<{ id: string; focus: string }>): void {
     if (this.store.discover(id, focus)) this.#document.refocus(OVERLAY_TITLE);
@@ -405,7 +480,7 @@ export class MapPageComponent {
       this.audio.endCinematic(this.store.cinematic().end);
       this.#cineTok++;
       this.#later(CINE_FOCUS_MS, () => {
-        this.#document.refocus('.cp-current');
+        this.#document.refocus(TODAY_NODE);
       });
       const evo = this.store.evolution();
       if (evo && !evo.preview)

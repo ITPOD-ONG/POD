@@ -9,13 +9,15 @@ import {
   MAP_TIMEZONE,
   runStep,
   SCENARIO_CSS,
+  settleAfterSteps,
   withApprovedChanges,
 } from './scenarios';
 import { mapSnapshot } from './snapshot';
 
 // The map's states, compared with their reference snapshots (see scenarios.ts). The references were captured from the
 // prototype the map was ported from (archived in 2026-12, D-037), and the port matched every one before the prototype was
-// removed: a difference here is a change of the map's behaviour or look. The nameplates are sized and placed from the
+// removed: a difference here is a change of the map's behaviour or look. The learning path's references (path-*) were
+// captured the same way from the Phase 8 prototype (D-038). The nameplates are sized and placed from the
 // page's layout, which differs a little between engines and systems, so each engine has its own references, captured on
 // Windows (golden/ Chromium, golden-webkit/ WebKit).
 //
@@ -34,7 +36,15 @@ for (const scenario of MAP_SCENARIOS) {
     page.on('pageerror', (error) => errors.push(error.message));
     if (scenario.width) await page.setViewportSize({ width: scenario.width, height: 844 });
     await page.addInitScript(addScenarioCss, SCENARIO_CSS);
-    if (scenario.clock) await page.clock.setFixedTime(scenario.clock);
+    if (scenario.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
+    // A scenario that pauses the page's timers needs them to be Playwright's from the start: without a date of its
+    // own, today's is fixed.
+    const pauses = scenario.clicks?.some((step) => typeof step === 'object' && 'pause' in step);
+    if (scenario.clock ?? pauses) await page.clock.setFixedTime(scenario.clock ?? new Date());
+    if (scenario.pack)
+      await page.addInitScript((pack) => {
+        (window as Window & { POD_CONTENT_PACK?: unknown }).POD_CONTENT_PACK = pack;
+      }, scenario.pack);
     if (scenario.storage)
       await page.addInitScript((entries) => {
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
@@ -45,7 +55,7 @@ for (const scenario of MAP_SCENARIOS) {
     await page.waitForTimeout(FONT_SETTLE_MS);
     for (const step of scenario.clicks ?? []) await runStep(page, step);
     if (scenario.select) await page.locator(scenario.select[0]).selectOption(scenario.select[1]);
-    if (scenario.wait) await page.waitForTimeout(scenario.wait);
+    await settleAfterSteps(page, scenario.wait);
     const file = join(
       __dirname,
       browserName === 'webkit' ? 'golden-webkit' : 'golden',
@@ -62,5 +72,17 @@ for (const scenario of MAP_SCENARIOS) {
       .poll(() => page.evaluate(mapSnapshot, scenario.regions), { timeout: 10_000 })
       .toBe(expected);
     expect(errors).toEqual([]);
+    if (scenario.ends) {
+      // The timers are still paused: the page stays at the moment the clock reaches.
+      await page.clock.runFor(scenario.ends.run);
+      const ended = scenario.ends.changes.reduce(
+        (text, [from, to]) => text.split(from).join(to),
+        expected,
+      );
+      expect(ended).not.toBe(expected);
+      expect(await page.evaluate(mapSnapshot, scenario.regions)).toBe(ended);
+      if (scenario.ends.focused) await expect(page.locator(scenario.ends.focused)).toBeFocused();
+      expect(errors).toEqual([]);
+    }
   });
 }

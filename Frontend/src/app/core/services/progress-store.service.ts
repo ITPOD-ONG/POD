@@ -13,7 +13,7 @@ import { ProgressSyncService } from './progress-sync.service';
 
 // The development lesson's progress, ported from the former src/storage/browser-progress-store.ts. Same key, same v3
 // format, same recovery, and every read-modify-write runs under one Web Lock so two tabs never award the same lesson
-// twice. Since accounts (D-038) the key is this device's working copy of the account's progress: it is filled from
+// twice. Since accounts (D-039) the key is this device's working copy of the account's progress: it is filled from
 // the account after sign-in, and every write is also sent to the account (ProgressSyncService).
 
 /** 'pod.progress.v1', as before. */

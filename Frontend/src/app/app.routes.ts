@@ -6,7 +6,7 @@ import { localeGuard } from './core/guards/locale.guard';
 
 export const APP_TITLE = 'POD development foundation';
 
-// Top-level routes only; every feature is lazy loaded. The app is for signed-in learners (D-038): every page except
+// Top-level routes only; every feature is lazy loaded. The app is for signed-in learners (D-039): every page except
 // signing in, registering and the 404 page needs a session.
 export const routes: Routes = [
   {

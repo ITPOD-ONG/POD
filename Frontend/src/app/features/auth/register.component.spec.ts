@@ -46,7 +46,7 @@ describe('RegisterComponent', () => {
     expect(page.field('phone').type).toBe('tel');
     expect(page.element.querySelector('#password-hint')?.textContent).toBe(hu.passwordHint);
     expect(page.field('password').getAttribute('aria-describedby')).toBe('password-hint');
-    // No birthday and no sex (owner decision, D-038).
+    // No birthday and no sex (owner decision, D-039).
     expect(page.element.querySelector('[autocomplete="bday"], select')).toBeNull();
   });
 

@@ -12,11 +12,12 @@ import {
   WELL,
   type RegionId,
 } from './world-map';
+import type { WorldSpace } from './world-space';
 
 /*
  * The discoverable treasures on the world map (the prototype's config/treasures.js and features/treasure.js
  * visibleSpots()), verbatim: bonus words, a short dialogue, culture facts and cosmetics for the learner's character.
- * What was found and what is owned is saved with the account (D-038).
+ * What was found and what is owned is saved with the account (D-039).
  */
 
 export type TreasureKind = 'words' | 'culture' | 'dialog' | 'cosmetic';
@@ -31,6 +32,8 @@ export type Treasure = Readonly<{
   at: Point;
   /** The chest's position in map units (its 44 × 44 hit area is centred on it). */
   btn: Point;
+  /** With the learning path only: the chest's position there, where the stones push a plaque against it. */
+  pbtn?: Point;
   /** The chest half under water in the river. */
   wet?: boolean;
   kind: TreasureKind;
@@ -133,6 +136,7 @@ export const TREASURES: readonly Treasure[] = [
     id: 'market',
     at: STALLS,
     btn: [316, 266],
+    pbtn: [316, 284],
     kind: 'culture',
     title: { hu: 'Mărțișor', ro: 'Mărțișorul' },
     body: {
@@ -144,6 +148,15 @@ export const TREASURES: readonly Treasure[] = [
 
 export const treasureById = (id: string): Treasure | undefined =>
   TREASURES.find((t) => t.id === id);
+
+/**
+ * The chest button's spot in world units (features/treasure.js spotAt()): beside its landmark, moved with the
+ * landmark's ground line. On the learning path a chest may sit a little apart (`pbtn`), clear of the stones' plaques.
+ */
+export function spotAt(t: Treasure, ws: WorldSpace): Point {
+  const [bx, by] = (ws.plain ? undefined : t.pbtn) ?? t.btn;
+  return [bx, by + ws.dy(t.at[1])];
+}
 
 /** The region a treasure is in (its landmark's). */
 export const treasureRegion = (t: Treasure): RegionId => regionAt(t.at[1]).id;

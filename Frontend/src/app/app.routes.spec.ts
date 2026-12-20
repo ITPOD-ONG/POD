@@ -15,7 +15,7 @@ import { NotFoundComponent } from './features/not-found/not-found.component';
 import { APP_TITLE, routes } from './app.routes';
 
 // The former Next.js routes: / redirects to /hu; /hu and /ro show the lesson; everything else is the 404 page.
-// Since accounts (D-038) every page except signing in, registering and the 404 page needs a session.
+// Since accounts (D-039) every page except signing in, registering and the 404 page needs a session.
 
 const learner: User = {
   id: 'user-1',

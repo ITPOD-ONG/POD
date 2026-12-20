@@ -1,6 +1,6 @@
 import type { AccountLocale } from '../../core/domain/locale';
 
-// The sign-in and registration pages' interface text, in English, Romanian and Hungarian (D-038).
+// The sign-in and registration pages' interface text, in English, Romanian and Hungarian (D-039).
 
 export type AuthCopy = Readonly<{
   languageLabel: string;

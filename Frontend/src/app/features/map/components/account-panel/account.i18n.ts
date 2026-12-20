@@ -1,6 +1,6 @@
 import type { Locale } from '../../../../core/domain/locale';
 
-// The Profile tab's account section (D-038): signing out and deleting the account. Kept apart from map.i18n.ts,
+// The Profile tab's account section (D-039): signing out and deleting the account. Kept apart from map.i18n.ts,
 // whose text is the prototype's, string for string.
 
 export type AccountCopy = Readonly<{

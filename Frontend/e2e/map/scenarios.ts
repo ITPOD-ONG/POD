@@ -5,6 +5,12 @@
 // fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
 // may choose an option in a select (selector, value).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
+/** Playwright's page.clock.setFixedTime(string) parses a naive date-time string (no offset, as every clock below
+ * is written) in the test runner process's own time zone, not the browser's emulated one set below. Pinning the
+ * process to MAP_TIMEZONE here keeps that parse correct regardless of the host machine or CI runner's default zone
+ * (GitHub Actions runners default to UTC, which shifted every fixed clock here by the zone's offset and changed the
+ * simulated weather/time of day the goldens were captured against). */
+process.env['TZ'] = MAP_TIMEZONE;
 /** The nameplates are measured with the bundled web font: a scenario acts once the font has loaded and the plates'
  * re-measure after it (60 ms later) has run, so the order of the two never depends on how fast the page loaded. */
 export const FONT_SETTLE_MS = 150;
@@ -41,6 +47,30 @@ export function withApprovedChanges(golden: string, query: string): string {
  * before its scroll handlers ran, and Angular draws just after it, so a click in the same frame as the scroll would
  * race the jump button's check. */
 export const CLICK_SETTLE_MS = 100;
+/** A check that no scenario depends on the machine's speed: with MAP_SLOW_MS set, that much real time passes after
+ * every step and before the snapshot, as it would on a machine that slow, and every scenario must still match
+ * (Frontend/README.md). A scenario that fails it captures a passing state: give it a `pause` step. */
+const SLOW_MS = Number(process.env['MAP_SLOW_MS'] ?? 0);
+/** The pages whose timers a `pause` step has stopped. */
+const paused = new WeakSet<object>();
+type Settling = {
+  waitForTimeout(ms: number): Promise<void>;
+  clock: { runFor(ms: number): Promise<void> };
+};
+/** Lets the page settle for a time: real time, or the page's own once a `pause` step has stopped its timers (it
+ * then draws, and its motion goes on, only as far as they are advanced). What the browser itself delivers (a scroll
+ * event) still comes in real time, so a paused page gets a settle of that first. */
+export async function settle(page: Settling, ms: number): Promise<void> {
+  await page.waitForTimeout(paused.has(page) ? Math.min(ms, CLICK_SETTLE_MS) : ms);
+  if (paused.has(page)) await page.clock.runFor(ms);
+}
+/** The time a scenario waits after its steps. Paused, the page has not drawn its last step yet, so it settles at
+ * least once. */
+export async function settleAfterSteps(page: Settling, wait = 0): Promise<void> {
+  if (paused.has(page)) await settle(page, Math.max(wait, CLICK_SETTLE_MS));
+  else if (wait) await page.waitForTimeout(wait);
+  if (SLOW_MS) await page.waitForTimeout(SLOW_MS);
+}
 /** Runs a step in a Playwright page (typed loosely, so the capture tool can use it too). */
 export async function runStep(
   page: {
@@ -50,30 +80,41 @@ export async function runStep(
         click(options?: { force?: boolean }): Promise<void>;
         fill(text: string): Promise<void>;
         focus(): Promise<void>;
+        waitFor(): Promise<void>;
       };
     };
     keyboard: { press(key: string): Promise<void> };
     waitForTimeout(ms: number): Promise<void>;
+    evaluate(fn: () => number): Promise<number>;
+    clock: { pauseAt(time: number): Promise<void>; runFor(ms: number): Promise<void> };
   },
   step: Step,
 ): Promise<void> {
   // The page settles before each step: Angular draws just after a click, the prototype drew inside it.
-  await page.waitForTimeout(CLICK_SETTLE_MS);
+  await settle(page, CLICK_SETTLE_MS);
   if (typeof step === 'string') {
     const control = page.locator(step).first();
     await control.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(CLICK_SETTLE_MS);
+    await settle(page, CLICK_SETTLE_MS);
     await control.click();
   } else if ('force' in step) {
     // A control marked aria-disabled still answers a click in the map (a locked cosmetic says how to find it), but
     // Playwright waits for it to be enabled.
     const control = page.locator(step.force).first();
     await control.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(CLICK_SETTLE_MS);
+    await settle(page, CLICK_SETTLE_MS);
     await control.click({ force: true });
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else if ('focus' in step) await page.locator(step.focus).first().focus();
-  else await page.keyboard.press(step.press);
+  else if ('wait' in step) await settle(page, step.wait);
+  else if ('pause' in step) {
+    // Angular draws on the page's timers, so what the steps before led to must be drawn before they stop. The page's
+    // date is fixed (the spec fixes it for every scenario that pauses), so pausing at it moves nothing.
+    await page.locator(step.pause).first().waitFor();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+    paused.add(page);
+  } else await page.keyboard.press(step.press);
+  if (SLOW_MS) await page.waitForTimeout(SLOW_MS);
 }
 /** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
  * even requested, in WebKit). The worlds screen loads it too. */
@@ -96,26 +137,46 @@ export function addScenarioCss(css: string): void {
     }).observe(document, { childList: true, subtree: true });
 }
 /** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, focus moved
- * to a control (a slider, then moved with the arrow keys), or a key pressed. */
+ * to a control (a slider, then moved with the arrow keys), a key pressed, or a wait for motion to end.
+ *
+ * A state that lasts only a moment (a toast, Podi's cheer, the camera's return, a cinematic's shot) is gone by the
+ * time a slow machine takes the snapshot. A scenario that captures one has a `pause` step before the step that
+ * starts it: once its selector is shown, the page's timers stop (Playwright's clock), and from then on every wait of
+ * the scenario, between its steps and after them, advances them by exactly that time instead of letting real time
+ * pass. The snapshot is then taken at the same moment of the page's own time however fast the machine runs. */
 export type Step =
   | string
   | Readonly<{ force: string }>
   | Readonly<{ fill: readonly [string, string] }>
   | Readonly<{ focus: string }>
-  | Readonly<{ press: string }>;
+  | Readonly<{ press: string }>
+  | Readonly<{ wait: number }>
+  | Readonly<{ pause: string }>;
 export type MapScenario = Readonly<{
   name: string;
   query: string;
   clicks?: readonly Step[];
-  /** Extra time before the snapshot, for motion that ends later (a count-up, the marker's walk). */
+  /** Extra time before the snapshot, for motion that ends later (a count-up, the marker's walk); the page's own time
+   * once a step has paused its timers. */
   wait?: number;
   select?: readonly [string, string];
   regions: readonly string[];
   width?: number;
   clock?: string;
   storage?: Readonly<Record<string, string>>;
+  /** The device asks for reduced motion. */
+  reducedMotion?: boolean;
+  /** A content pack for the chapters' teaching pages, set as window.POD_CONTENT_PACK before the page loads. */
+  pack?: unknown;
   /** Only in these engines (Playwright's WebKit on Windows has no Web Audio, so sound never turns on there). */
   engines?: readonly ('chromium' | 'webkit')[];
+  /** After a moment captured with the timers paused: they advance `run` ms more, past its end, and the regions must
+   * then equal the reference with `changes` made ([reference text, final text]); `focused` then has focus. */
+  ends?: Readonly<{
+    run: number;
+    changes: readonly (readonly [string, string])[];
+    focused?: string;
+  }>;
 }>;
 
 const WORLD = 'world=ro0&done=3&time=day&wx=sunny&noscroll';
@@ -232,6 +293,9 @@ const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
 /** A Design Lab control: in the rail on desktop, below the map on mobile. */
 const lab = (action: string, v: string, desk = false) =>
   `${desk ? '.a-rail' : '.a-main .w-below'} [data-action="${action}"][data-v="${v}"]`;
+/** A click whose passing effect the scenario captures (a toast, Podi's cheer, an emote, a region arriving, the camera's
+ * return): the page's timers are paused before it, see Step. */
+const held = (selector: string): readonly Step[] => [{ pause: selector }, selector];
 
 /** The avatar studio: the overlay, the header behind it, the toast and Podi's greeting (the character behind). */
 const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-hello'];
@@ -299,7 +363,7 @@ const RP_RIGHT: readonly Step[] = ['b', 'b', 'a', 'b', 'c', 'a'].flatMap((k) => 
   { press: k },
 ]);
 
-export const MAP_SCENARIOS: readonly MapScenario[] = [
+const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   { name: 'worlds', query: '', regions: ['.w-worlds', '#pod-overlay', '.pod-toast'] },
   { name: 'worlds-ro', query: 'lang=ro', regions: ['.w-worlds'] },
   {
@@ -363,7 +427,7 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'act-concept',
     query: WORLD,
-    clicks: [tab('practice'), '[data-action="concept"]'],
+    clicks: [tab('practice'), ...held('[data-action="concept"]')],
     regions: SHELL,
   },
   map('day', 'done=3&time=day&wx=sunny'),
@@ -387,10 +451,10 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('poke', 'done=3&time=day&wx=sunny', { clicks: ['.w-poke'] }),
   map('poke-3', 'done=3&time=dusk&wx=rain', { clicks: ['.w-poke', '.w-poke', '.w-poke'] }),
   map('react-mill', 'done=3&time=day&wx=sunny', {
-    clicks: ['[data-action="react"][data-id="mill"]'],
+    clicks: held('[data-action="react"][data-id="mill"]'),
   }),
   map('react-cat', 'done=7&time=day&wx=sunny&season=summer', {
-    clicks: ['[data-action="react"][data-id="cat"]'],
+    clicks: held('[data-action="react"][data-id="cat"]'),
   }),
   map('lab-time-night', 'done=3&time=day&wx=sunny', { clicks: [lab('time', 'night')] }),
   map('lab-time-auto', 'done=3&time=day&wx=sunny', { clicks: [lab('time', 'auto')] }),
@@ -411,13 +475,13 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('lab-detail-lite', 'done=3&time=day&wx=sunny', { clicks: [lab('detail', 'lite')] }),
   map('lab-stage-town', 'done=3&time=day&wx=sunny', {
     width: 1280,
-    clicks: [lab('stage', 'town', true)],
+    clicks: held(lab('stage', 'town', true)),
   }),
   map('lab-stage-steps', 'stage=start&time=dusk&wx=cloudy', {
-    clicks: [lab('stage', 'today'), lab('stage', 'bridge')],
+    clicks: [...held(lab('stage', 'today')), lab('stage', 'bridge')],
   }),
   map('lab-stage-calm', 'stage=start&time=day&wx=sunny&calm', {
-    clicks: [lab('stage', 'end')],
+    clicks: held(lab('stage', 'end')),
     wait: 1000,
   }),
   // Slice 4a: the checkpoints at every state and the level test's medal, the marker with Podi at each form, the jump
@@ -431,7 +495,7 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   map('jump', 'done=3&time=day&wx=sunny', { clicks: ['.a-jump.is-on .jump'], wait: 1000 }),
   // The finished lesson's burst and the new planks last one drawing: Podi's next animation redraws without them.
   map('stage-then-poke', 'stage=start&time=day&wx=sunny', {
-    clicks: [lab('stage', 'bridge'), '.w-poke'],
+    clicks: [...held(lab('stage', 'bridge')), '.w-poke'],
     wait: 1000,
   }),
   // Slice 4b: the lesson flow. Sheets (current, locked, done, the level test before and after), the lesson's
@@ -550,17 +614,17 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   // the river chest's dialogue, cosmetics with "wear it"), the chest opening once its sheet closes and the next chest
   // of the region appearing, a found chest pressed again, calm mode, the rail at 1280 px.
   map('spot-open', 'done=3&time=day&wx=sunny', {
-    clicks: ['#spot-bakery'],
+    clicks: held('#spot-bakery'),
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-opened', 'done=3&time=day&wx=sunny', {
-    clicks: ['#spot-bakery', '#pod-overlay .sheet-foot .btn'],
+    clicks: ['#spot-bakery', ...held('#pod-overlay .sheet-foot .btn')],
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-calm', 'done=3&time=day&wx=sunny&calm', {
-    clicks: ['#spot-bakery'],
+    clicks: held('#spot-bakery'),
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   map('spot-again-ro', 'done=3&time=day&wx=sunny&lang=ro', {
@@ -568,37 +632,40 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
       '#spot-bakery',
       '#pod-overlay .sheet-foot .btn',
       '#spot-bakery',
+      // Paused before the found chest's sheet closes: the camera's return from it (1400 ms) ends 1200 ms after the
+      // next chest is pressed, and Podi's cheer for that one 1560 ms after it.
+      { pause: '#pod-overlay .sheet-foot .btn' },
       { press: 'Escape' },
       '#spot-well',
     ],
     regions: [...MAP_CARD, '#pod-overlay'],
-    wait: 600,
+    wait: 1400,
   }),
   map('spot-wear', 'done=3&time=day&wx=sunny', {
     clicks: [
       '#spot-hives',
       '#pod-overlay .sheet-foot .btn',
       '#spot-crow',
-      '#pod-overlay [data-action="wear"]',
+      ...held('#pod-overlay [data-action="wear"]'),
     ],
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-river', 'done=6&time=day&wx=sunny', {
-    clicks: ['#spot-boat'],
+    clicks: held('#spot-boat'),
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-town-1280', 'stage=end&time=day&wx=sunny', {
     width: 1280,
-    clicks: ['#spot-fountain'],
+    clicks: held('#spot-fountain'),
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   // Slice 6: Podi's growth and travel. The Design Lab's forms, evolution replays and "replay the move"; a lesson that
   // makes Podi grow (the evolution sheet first, then the walk in the new form; calm: at once and still); the winged
   // form flying to the next lesson, and its victory lap once every lesson is done.
-  map('lab-dstage-winged', 'done=3&time=day&wx=sunny', { clicks: [lab('dstage', '5')] }),
+  map('lab-dstage-winged', 'done=3&time=day&wx=sunny', { clicks: held(lab('dstage', '5')) }),
   map('lab-dstage-egg-1280', 'done=3&time=day&wx=sunny', {
     width: 1280,
     clicks: [lab('dstage', '0', true)],
@@ -649,10 +716,13 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#cine-play-m'],
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
+  // Skipped: the map eases back from the zoom for 1400 ms (is-returning). Captured 1000 ms into it, then the return
+  // ends at rest.
   map('cine-lab-skip', 'done=3&time=day&wx=sunny', {
-    clicks: ['#cine-play-m', '#pod-overlay .w-cine-skip'],
-    regions: [...MAP_CARD, '#pod-overlay'],
+    clicks: ['#cine-play-m', ...held('#pod-overlay .w-cine-skip')],
     wait: 1000,
+    regions: [...MAP_CARD, '#pod-overlay'],
+    ends: { run: 1000, changes: [['class="is-returning map"', 'class="map"']] },
   }),
   map('cine-lab-shot-a', 'done=3&time=day&wx=sunny', {
     clicks: ['#cine-play-m'],
@@ -673,10 +743,21 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#cine-play'],
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
+  // After the test's reward screen closes the walk ends and the cinematic opens (4.5 s later) on its first shot, which
+  // holds for 8.6 s. Captured 3.5 s into it (8 s after the click), then it ends on its second shot with Continue
+  // focused (10.4 s after it opens).
   map('cine-milestone', 'done=6&time=day&wx=sunny', {
-    clicks: [...P1_GOLD, MAIN_BTN],
+    clicks: [...P1_GOLD, MAIN_BTN, { pause: '#pod-overlay .w-cine' }],
+    wait: 3500,
     regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
-    wait: 8000,
+    ends: {
+      run: 15000,
+      changes: [
+        ['class="is-book w-cine"', 'class="is-book is-end w-cine"'],
+        ['data-shot="a"', 'data-shot="b"'],
+      ],
+      focused: '#pod-overlay .w-cine-continue',
+    },
   }),
   map('cine-milestone-evolve', 'done=6&time=day&wx=sunny&calm', {
     clicks: [...P1_GOLD, MAIN_BTN, '#pod-overlay .w-cine-continue'],
@@ -720,7 +801,12 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'studio-locked',
     query: WORLD,
-    clicks: ['#studio-open', studioBtn('stab', 'extras'), { force: av('hat', 'strawhat') }],
+    clicks: [
+      '#studio-open',
+      studioBtn('stab', 'extras'),
+      { pause: av('hat', 'strawhat') },
+      { force: av('hat', 'strawhat') },
+    ],
     regions: STUDIO,
   },
   map('studio-found', 'done=3&time=day&wx=sunny', {
@@ -854,17 +940,17 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: [...AUDIO_ON, { focus: '#vol-ambience' }, { press: 'Home' }, '#audio-mute'],
     wait: 300,
   }),
-  audio('motion-calm', 'time=day&wx=sunny', { clicks: ['#sound-btn', '#mo-calm'] }),
+  audio('motion-calm', 'time=day&wx=sunny', { clicks: ['#sound-btn', ...held('#mo-calm')] }),
   audio('motion-rich-lite', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn', '#mo-rich'],
+    clicks: ['#sound-btn', ...held('#mo-rich')],
     storage: { [DETAIL_KEY]: 'lite' },
   }),
   audio('motion-auto-saved', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn', '#mo-auto'],
+    clicks: ['#sound-btn', ...held('#mo-auto')],
     storage: { [MOTION_KEY]: 'calm' },
   }),
   audio('motion-close', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn', '#mo-calm', { press: 'Escape' }],
+    clicks: ['#sound-btn', ...held('#mo-calm'), { press: 'Escape' }],
     regions: [...AUDIO, ...MAP_CARD],
   }),
   audio('lab', 'time=day&wx=sunny', { clicks: ['#audio-lab-m'] }),
@@ -1048,4 +1134,260 @@ export const MAP_SCENARIOS: readonly MapScenario[] = [
     clicks: [tab('practice'), tab('learn')],
     wait: 1000,
   }),
+];
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * The learning path (Phase 8, D-038): chapters, their five lessons on the map, the chapter's teaching page.
+ * These references were captured from the Phase 8 prototype itself (the legacy project, commit b59cf7c, served
+ * read-only), with this file's steps and the same snapshot function: they say what the prototype drew, not what
+ * the port draws.
+ * ---------------------------------------------------------------------------------------------------------------- */
+/** A learning-path sheet: the overlay, where focus is, the header behind it and the toast. */
+const PATH_SHEET = ['#pod-overlay', '@:focus', '.a-top', '.pod-toast'];
+/** The map with the learning path, any sheet over it, and where focus is. */
+const PATH_MAP = [...MAP_CARD, '#pod-overlay', '@:focus'];
+const path = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+  name: `path-${name}`,
+  query: `world=ro0&noscroll&time=day&wx=sunny&${query}`,
+  regions: PATH_MAP,
+  clock: SPRING,
+  ...extra,
+});
+const pathSheet = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario =>
+  path(name, query, { regions: PATH_SHEET, ...extra });
+const LESSONS_TAB = '#ch-tab-lessons';
+/** The row of the chapter's lesson n on its sheet or its page's Lessons tab. */
+const row = (n: number) => `#pod-overlay .st-row:nth-child(${String(n)}) .st-rowbtn`;
+const MARK_DONE = '#pod-overlay [data-action="stepdone"]';
+/** The chapter's own lesson (its fifth) answered right at the first attempt, from its stone to its reward screen. */
+const own = (stone: string, lesson: readonly Step[]): readonly Step[] => [
+  stone,
+  ...lesson.slice(1),
+];
+/**
+ * TEST DATA ONLY, never shipped and never student-facing: a complete "approved" chapter in the content schema, with
+ * placeholder words and media paths that point at no real file. It shows how approved content is drawn (video with
+ * subtitles and transcript, text, figure, vocabulary with and without a recording, example sentences).
+ */
+const TEST_PACK = {
+  chapters: {
+    l4: {
+      v: 1,
+      id: 'l4',
+      status: 'approved',
+      objectives: {
+        status: 'approved',
+        items: [
+          { hu: 'TESZT cél egy', ro: 'TEST obiectiv unu' },
+          { hu: 'TESZT cél kettő', ro: 'TEST obiectiv doi' },
+        ],
+      },
+      sections: [
+        {
+          id: 'v',
+          type: 'video',
+          status: 'approved',
+          src: { mp4: 'assets/chapters/test/intro.mp4', webm: 'assets/chapters/test/intro.webm' },
+          poster: 'assets/chapters/test/poster.jpg',
+          captions: { hu: 'assets/chapters/test/hu.vtt', ro: 'assets/chapters/test/ro.vtt' },
+          transcript: { hu: 'TESZT átirat', ro: 'TEST transcriere' },
+          duration: 95,
+        },
+        {
+          id: 't',
+          type: 'text',
+          status: 'approved',
+          title: { hu: 'TESZT cím', ro: 'TEST titlu' },
+          body: { hu: ['TESZT bekezdés egy', 'TESZT bekezdés kettő'], ro: ['TEST paragraf unu'] },
+        },
+        {
+          id: 'f',
+          type: 'figure',
+          status: 'approved',
+          src: 'assets/chapters/test/fig.png',
+          alt: { hu: 'TESZT kép', ro: 'TEST imagine' },
+          caption: { hu: 'TESZT képaláírás', ro: 'TEST legendă' },
+        },
+        {
+          id: 'w',
+          type: 'vocab',
+          status: 'approved',
+          items: [
+            { id: 'w1', ro: 'TESTRO', hu: 'TESZTHU', audio: 'assets/chapters/test/w1.mp3' },
+            {
+              id: 'w2',
+              ro: 'TESTDOI',
+              hu: 'TESZTKETTŐ',
+              note: { hu: 'TESZT megjegyzés', ro: 'TEST notă' },
+            },
+          ],
+        },
+        { id: 'e', type: 'examples', status: 'pending', slots: 2 },
+      ],
+      source: {
+        owner: 'test fixture',
+        reviewedBy: 'test fixture',
+        licence: 'test fixture',
+        approvedAt: '2026-12-16',
+      },
+    },
+  },
+} as const;
+
+const PATH_SCENARIOS: readonly MapScenario[] = [
+  // The map: a fresh learner (chapter 1 waits for Start), a chapter under way, the level test, after the bridge, the
+  // late map and everything finished; day, night, rain and snow; Hungarian and Romanian; the widths the map is built for
+  path('map-fresh', 'done=0'),
+  path('map-started-ro', 'done=0&chapter=start&lang=ro'),
+  path('map-steps2', 'done=3&steps=2'),
+  path('map-steps4-320', 'done=3&steps=4', { width: 320 }),
+  path('map-steps1-360', 'done=3&steps=1', { width: 360 }),
+  path('map-steps3-412-ro', 'done=5&steps=3&lang=ro', { width: 412 }),
+  path('map-768', 'done=4', { width: 768 }),
+  path('map-steps2-1366', 'done=3&steps=2', { width: 1366 }),
+  path('map-test', 'done=6'),
+  path('map-bridge', 'done=7&steps=2'),
+  path('map-late', 'done=8&steps=3'),
+  path('map-complete', 'done=9'),
+  path('map-complete-ro-1366', 'done=9&lang=ro', { width: 1366 }),
+  {
+    ...path('map-night', 'done=4&steps=1'),
+    query: 'world=ro0&noscroll&time=night&wx=sunny&done=4&steps=1',
+  },
+  {
+    ...path('map-rain', 'done=2&steps=3'),
+    query: 'world=ro0&noscroll&time=day&wx=rain&done=2&steps=3',
+  },
+  {
+    ...path('map-snow-ro', 'done=5'),
+    query: 'world=ro0&noscroll&time=day&wx=snow&season=winter&done=5&lang=ro',
+  },
+  path('map-lite', 'done=3&steps=2', { storage: { [DETAIL_KEY]: 'lite' } }),
+  path('map-calm', 'done=3&steps=2&calm'),
+  {
+    ...path('map-scroll', ''),
+    query: 'world=ro0&time=day&wx=sunny&done=3&steps=2',
+    wait: 1000,
+  },
+  // The Design Lab still presets the whole map: the lessons of the path start over with it. (Focus is left out, as in
+  // the classic map's Design Lab scenarios: WebKit does not focus a button that is clicked.)
+  path('lab-stage-bridge', 'done=3&steps=2', {
+    clicks: held(lab('stage', 'bridge')),
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  path('lab-dstage-winged', 'done=3&steps=2', {
+    clicks: held(lab('dstage', '5')),
+    regions: [...MAP_CARD, '#pod-overlay'],
+  }),
+  // A chapter's checkpoint: its teaching page once unlocked (two tabs), its sheet while locked
+  pathSheet('chapter-open', 'done=3', { clicks: ['#node-l4'] }),
+  pathSheet('chapter-open-360', 'done=3', { clicks: ['#node-l4'], width: 360 }),
+  pathSheet('chapter-open-1366', 'done=3', { clicks: ['#node-l4'], width: 1366 }),
+  pathSheet('chapter-lessons-ro', 'done=3&lang=ro', { clicks: ['#node-l4', LESSONS_TAB] }),
+  pathSheet('chapter-progress', 'done=3&steps=2', { clicks: ['#node-l4'] }),
+  pathSheet('chapter-done', 'done=3', { clicks: ['#node-l1'] }),
+  pathSheet('chapter-done-teach-ro', 'done=3&lang=ro', { clicks: ['#node-l1', '#ch-tab-teach'] }),
+  pathSheet('chapter-locked', 'done=3', { clicks: ['#node-l6'] }),
+  pathSheet('chapter-tab-keys', 'done=3', {
+    clicks: ['#node-l4', { focus: '#ch-tab-teach' }, { press: 'ArrowRight' }],
+  }),
+  pathSheet('chapter-content', 'done=3', { clicks: ['#node-l4'], pack: TEST_PACK }),
+  pathSheet('chapter-content-ro', 'done=3&steps=1&lang=ro', {
+    clicks: ['#node-l4', '#ch-tab-teach'],
+    pack: TEST_PACK,
+  }),
+  pathSheet('test-sheet', 'done=6', { clicks: ['#node-p1'] }),
+  // A lesson's sheet: the current one, the chapter's own, locked ones, a finished one, and back to the teaching page
+  pathSheet('lesson-current', 'done=3&steps=2', { clicks: ['#step-l4-3'] }),
+  pathSheet('lesson-own-ro', 'done=3&steps=4&lang=ro', { clicks: ['#step-l4-5'] }),
+  pathSheet('lesson-locked', 'done=3&steps=1', { clicks: ['#node-l4', row(4)] }),
+  pathSheet('lesson-waiting', 'done=3', { clicks: ['#node-l4', LESSONS_TAB, row(1)] }),
+  pathSheet('lesson-done', 'done=3&steps=2', { clicks: ['#node-l4', row(1)] }),
+  pathSheet('lesson-revise', 'done=3&steps=2', {
+    clicks: ['#node-l4', row(1), '#pod-overlay .ch-back'],
+  }),
+  pathSheet('lesson-own-done', 'done=3', { clicks: ['#node-l2', row(5)] }),
+  path('lesson-escape', 'done=3&steps=1', { clicks: ['#step-l4-2', { press: 'Escape' }] }),
+  // Moving along the path: Start walks to lesson 1, a finished lesson walks to the next stone; neither awards anything
+  path('start', 'done=3', {
+    clicks: ['#node-l4', '#pod-overlay .ch-start'],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 3600,
+  }),
+  path('mark-done', 'done=3&steps=2', {
+    clicks: ['#step-l4-3', MARK_DONE],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 3600,
+  }),
+  path('mark-done-reduced', 'done=3&steps=1', {
+    clicks: ['#step-l4-2', MARK_DONE],
+    regions: [...PATH_MAP, '.a-top'],
+    reducedMotion: true,
+    wait: 600,
+  }),
+  // The chapter's own lesson is its milestone, once: the reward, the walk on, the stones turning mint in a wave
+  pathSheet('own-reward', 'done=3&steps=4', {
+    clicks: own('#step-l4-5', L4_RIGHT),
+    regions: OVERLAY,
+    wait: 1200,
+  }),
+  path('finish-wave', 'done=3&steps=4', {
+    clicks: [...own('#step-l4-5', L4_RIGHT), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 5200,
+  }),
+  // the wave has played: another drawing (the language) shows the stones mint, and plays nothing again. Focus is left
+  // out: the port keeps it on the language button, where the prototype, rebuilding the page, dropped it.
+  path('finish-wave-lang', 'done=3&steps=4', {
+    clicks: [
+      ...own('#step-l4-5', L4_RIGHT),
+      MAIN_BTN,
+      { wait: 5200 },
+      '.a-top [data-action="lang"][data-v="ro"]',
+    ],
+    regions: [...MAP_CARD, '#pod-overlay', '.a-top'],
+    wait: 1200,
+  }),
+  path('finish-calm', 'done=3&steps=4&calm', {
+    clicks: [...own('#step-l4-5', L4_RIGHT), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 1500,
+  }),
+  // Podi grows after chapter 5: its sheet comes first, the wave waits under it and plays once it is closed
+  path('finish-evo', 'done=4&steps=4', {
+    clicks: [...own('#step-l5-5', L5_RIGHT), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 2400,
+  }),
+  path('finish-evo-closed', 'done=4&steps=4', {
+    clicks: [...own('#step-l5-5', L5_RIGHT), MAIN_BTN, { wait: 2400 }, EVO_CLOSE],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 5200,
+  }),
+  // A finished chapter's own lesson replays for the small reward; nothing else happens again
+  pathSheet('replay-reward', 'done=4', {
+    clicks: ['#node-l4', row(5), ...L4_RIGHT.slice(1)],
+    regions: OVERLAY,
+    wait: 1200,
+  }),
+  path('replay-after', 'done=4', {
+    clicks: ['#node-l4', row(5), ...L4_RIGHT.slice(1), MAIN_BTN],
+    regions: [...PATH_MAP, '.a-top'],
+    wait: 3000,
+  }),
+];
+
+/** A scenario of the classic map: the same address with path=classic (the map before the learning path, D-038). */
+const classic = (s: MapScenario): MapScenario => ({
+  ...s,
+  query: s.query ? `${s.query}&path=classic` : 'path=classic',
+});
+/**
+ * Every state with a reference. The classic map's scenarios keep the references captured from the prototype the map
+ * was ported from (2026-12, D-037): since the learning path became the map's default (D-038) they run with
+ * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
+ */
+export const MAP_SCENARIOS: readonly MapScenario[] = [
+  ...CLASSIC_SCENARIOS.map(classic),
+  ...PATH_SCENARIOS,
 ];

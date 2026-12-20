@@ -13,7 +13,7 @@ import { MapStore } from './map-store.service';
  * (features/map/roleplay) is an imperative island, as in the prototype: its interface is a DOM layer the engine updates
  * frame by frame, kept in one persistent root that the overlay component hosts. This service links it to the page:
  * the language, calm mode, the toast, Talk, the learner's look, the detail level and the sound. Nothing it does touches
- * the map's progress, XP or bridge. Its own completions go to the account each time they are written (D-038). Provided
+ * the map's progress, XP or bridge. Its own completions go to the account each time they are written (D-039). Provided
  * by the map page; the scene stops with it.
  */
 @Injectable()

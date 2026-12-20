@@ -8,12 +8,26 @@ on:
   push:
     branches: [main, restructure]
   pull_request:
+  # A chosen part of the browser tests on demand (Actions, CI, Run workflow), for example to check a change to the
+  # tests' setup on the runner before a complete run.
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Browser tests to run, as a pattern for their titles (--grep); empty runs them all
+        default: ""
+      repeat:
+        description: How many times each chosen test runs (--repeat-each)
+        default: "1"
+      workers:
+        description: Tests run at once in each job (--workers); empty keeps the configured one
+        default: ""
 
 permissions:
   contents: read
 
+# A new push cancels the run before it on the same branch or pull request; runs started on demand stay apart.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
   cancel-in-progress: true
 
 env:
@@ -88,12 +102,22 @@ jobs:
       - run: npm run build
 
   e2e:
-    name: Browser tests (Chromium and WebKit)
+    name: Browser tests (${{ matrix.engine }}, part ${{ matrix.part }} of 2)
     needs: [backend, frontend]
     # The map's parity references were captured on Windows (layout-dependent markup such as the nameplates is
     # compared per engine), so the browser tests run on Windows. Its runner image has PostgreSQL installed but stopped.
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
+    # Each job has a runner, a database and an API of its own, and runs its tests one at a time (the Playwright
+    # config): two map pages at once, with the dev server, the API and the database beside them, starve each other on
+    # the runner until actions time out. The engines run side by side, and each engine's tests are split in two parts,
+    # so that a part's page loads (one API request each) stay well within the API's rate limit (300 requests in 15
+    # minutes per client) however fast the part runs, retries included.
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        part: [1, 2]
     env:
       NODE_ENV: test
       DATABASE_URL: postgres://pod:ci-throwaway-database-password@127.0.0.1:5432/pod
@@ -110,6 +134,11 @@ jobs:
           cache-dependency-path: |
             Backend/package-lock.json
             Frontend/package-lock.json
+      - name: Show the runner's size
+        shell: pwsh
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          "Processors: $env:NUMBER_OF_PROCESSORS; memory: $([math]::Round($os.TotalVisibleMemorySize / 1MB, 1)) GB"
       - name: Start PostgreSQL and create the database
         shell: pwsh
         env:
@@ -126,23 +155,29 @@ jobs:
           npm ci
           npm run migrate
           npm run content:import
-      - name: Install the frontend and the test browsers
+      - name: Install the frontend and the test browser
         working-directory: Frontend
         run: |
           npm ci
-          npx playwright install chromium webkit
-      # One engine per run: each run starts its own API, whose rate limit (300 requests in 15 minutes per client)
-      # one run of both engines exceeds.
-      - name: Browser tests in Chromium
+          npx playwright install ${{ matrix.engine }}
+      # The chosen tests reach Playwright as arguments of node itself: a pattern never passes through a command shell.
+      - name: Browser tests
         working-directory: Frontend
-        run: npx playwright test --project=mobile-chromium
-      - name: Browser tests in WebKit
-        working-directory: Frontend
-        run: npx playwright test --project=mobile-webkit
+        shell: pwsh
+        env:
+          TESTS: ${{ inputs.tests }}
+          REPEAT: ${{ inputs.repeat }}
+          WORKERS: ${{ inputs.workers }}
+        run: |
+          $chosen = @()
+          if ($env:TESTS) { $chosen += '--grep', $env:TESTS }
+          if ($env:REPEAT -match '^[0-9]+$') { $chosen += "--repeat-each=$env:REPEAT" }
+          if ($env:WORKERS -match '^[0-9]+$') { $chosen += "--workers=$env:WORKERS" }
+          node node_modules/@playwright/test/cli.js test --project=mobile-${{ matrix.engine }} --shard=${{ matrix.part }}/2 @chosen
       - name: Keep the report of failed tests
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.engine }}-${{ matrix.part }}
           path: Frontend/test-results
           retention-days: 7

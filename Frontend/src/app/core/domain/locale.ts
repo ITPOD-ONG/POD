@@ -7,7 +7,7 @@ export const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
 /**
- * The languages of the sign-in and registration pages, and of an account (D-038): English as well, in the order the
+ * The languages of the sign-in and registration pages, and of an account (D-039): English as well, in the order the
  * language menu lists them. The learning pages themselves are in Hungarian and Romanian only.
  */
 export const ACCOUNT_LOCALES = ['en', 'ro', 'hu'] as const;
