@@ -15,7 +15,7 @@ import {
 } from '../src/services/DevelopmentLessonService.ts';
 import { HttpError } from '../src/utils/httpError.ts';
 import { silentLogger } from '../src/utils/logger.ts';
-import { offlineConfig, testPool } from './helpers.ts';
+import { offlineConfig, signedIn, TEST_PASSWORD_COST, testPool } from './helpers.ts';
 
 const record = (overrides: Partial<ExerciseRecord>): ExerciseRecord => ({
   key: 'exercise',
@@ -160,10 +160,24 @@ describe('GET /api/v1/development-lesson', () => {
     await admin.end();
   });
 
-  const app = () => createApp({ config: offlineConfig, db: pool, logger: silentLogger });
+  const app = () =>
+    createApp({
+      config: offlineConfig,
+      db: pool,
+      logger: silentLogger,
+      passwordCost: TEST_PASSWORD_COST,
+    });
+  /** A signed-in learner: the content is served only to accounts. */
+  const learner = async () => (await signedIn(app())).agent;
+
+  it('answers 401 without a session', async () => {
+    const response = await request(app()).get('/api/v1/development-lesson');
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ success: false });
+  });
 
   it('rejects with 404 before any content is imported', async () => {
-    const response = await request(app()).get('/api/v1/development-lesson');
+    const response = await (await learner()).get('/api/v1/development-lesson');
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ success: false, message: LESSON_UNAVAILABLE_MESSAGE });
   });
@@ -177,13 +191,13 @@ describe('GET /api/v1/development-lesson', () => {
     const former: unknown = JSON.parse(
       await readFile(new URL('fixtures/former-development-lesson.json', import.meta.url), 'utf8'),
     );
-    const response = await request(app()).get('/api/v1/development-lesson');
+    const response = await (await learner()).get('/api/v1/development-lesson');
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ success: true, payload: former });
   });
 
   it('does not accept writes', async () => {
-    const response = await request(app()).post('/api/v1/development-lesson').send({});
+    const response = await (await learner()).post('/api/v1/development-lesson').send({});
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ success: false });
   });

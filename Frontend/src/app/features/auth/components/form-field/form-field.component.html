@@ -1,0 +1,56 @@
+<label class="auth-label" [attr.for]="fieldId()">
+  {{ label() }}
+  @if (optional(); as note) {
+    <span class="auth-optional">({{ note }})</span>
+  }
+</label>
+<div class="auth-control">
+  <input
+    class="auth-input"
+    [class.auth-input-reveal]="reveal()"
+    [id]="fieldId()"
+    [attr.name]="fieldId()"
+    [type]="inputType()"
+    [value]="value()"
+    [readOnly]="locked()"
+    [attr.placeholder]="placeholder()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.inputmode]="inputmode()"
+    [attr.maxlength]="maxLength()"
+    [attr.aria-invalid]="invalid()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.autocapitalize]="autocapitalize()"
+    spellcheck="false"
+    (input)="typed($event)"
+    (blur)="blurred.emit()"
+  />
+  @if (reveal()) {
+    <button
+      type="button"
+      class="auth-reveal"
+      [attr.aria-label]="revealLabel()"
+      [attr.aria-pressed]="revealed()"
+      (click)="toggleReveal()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+        @if (revealed()) {
+          <path d="M4 4l16 16" />
+        }
+      </svg>
+    </button>
+  }
+</div>
+<p class="auth-error" [id]="errorId()" aria-live="polite">
+  @if (error(); as text) {
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.5v.01" />
+    </svg>
+    <span>{{ text }}</span>
+  }
+</p>
+@if (hint(); as text) {
+  <p class="auth-hint" [id]="hintId()">{{ text }}</p>
+}

@@ -4,7 +4,7 @@
 
 POD is two independent npm projects (D-037, ADR-0003): an **Angular 22 application** in `Frontend/` (strict TypeScript, standalone components, signals, zoneless, plain CSS with centralized design tokens, no SSR) and an **Express 5 API** in `Backend/` (strict TypeScript, ES modules, `pg` with parameterized SQL, zod, no ORM) on **PostgreSQL 18**. Domain rules are framework-independent TypeScript modules.
 
-The demo uses synthetic data only. PostgreSQL holds the versioned content, imported from `content/`; learning progress stays in the browser behind a replaceable store (ADR-0002). Real authentication, roles, server-side progress, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred.
+The demo uses synthetic data only. PostgreSQL holds the versioned content, imported from `content/`, and since D-038 the accounts and each account's saved progress. Learners sign in with an email address and a password; the session is an HTTP-only cookie. Roles, password reset, server-side checking of answers, NestJS, Redis, queues, a separate admin app, production infrastructure, and complex offline synchronization are deferred.
 
 ## Context
 
@@ -24,10 +24,15 @@ Express API (Backend/)
   - route -> middleware -> controller -> service -> repository
         |
         v
-PostgreSQL (versioned synthetic content)
+PostgreSQL (versioned synthetic content; accounts, sessions and saved progress)
 ```
 
-The browser is the deliberate demo persistence boundary, not a production security boundary. It stores only versioned synthetic state and can be reset. A real multi-user pilot moves progress behind authenticated server persistence and server-authoritative attempts/progress while reusing the domain contracts.
+### Accounts and saved progress (D-038)
+
+- **Session:** signing in sets `pod_session`, an opaque token in an HTTP-only, `SameSite=Strict` cookie scoped to `/api` (`Secure` in production). The API keeps only its SHA-256 (`user_sessions`), extends it on use and forgets it at sign-out. `requireAuth` guards every route except the health check and signing in; `sameOrigin` refuses changes started by another site.
+- **App:** `AuthService` (core) asks `GET /auth/me` once at startup; `authGuard` admits signed-in learners and sends everyone else to `/login?returnUrl=…`; the interceptor signs the app out on a 401. Nothing about the account is written to browser storage.
+- **Progress:** `user_progress` holds one JSON document per account and area. The map (`MapStore`) loads its document with its lessons and saves changes after a short delay. A new account's map starts from nothing (`startProgress`). The development lesson and the roleplay keep their browser keys and formats: `ProgressSyncService` fills them from the account after sign-in, sends each write, and clears them at sign-out; whatever the device held that is not this account's own (from before accounts, or another account's) is removed, never shown or saved.
+- **Trust:** the documents are the app's own versioned formats and are validated again when read, like values from browser storage. The server stores what the app reports and does not yet re-check answers; the last save wins. A real multi-user pilot makes the server authoritative for attempts and progress while reusing the domain contracts.
 
 ## Repository shape
 
@@ -272,7 +277,7 @@ Push notifications remain behind capability detection, user/guardian preference,
 
 ## Security and privacy architecture
 
-The sponsor demo has no authentication or personal data. The following session, authorization, and vendor controls are migration requirements for a real pilot/production system; demo-specific controls are synthetic-data separation, safe browser-storage validation/reset, CSP-compatible code, headers, dependency/secret scanning, and access-controlled preview where appropriate.
+Accounts exist since D-038 (see "Accounts and saved progress" above), with synthetic or team accounts only until the legal review D-009 asks for. Built: HTTP-only same-site session cookies, an origin check for state changes, strict input validation, per-account authorization of saved progress, rate limits, and logs without personal data. The remaining items below are requirements for a real pilot/production system.
 
 - Secure HTTP-only, same-site cookies; CSRF defense for state changes; strict input/output validation.
 - Resource-level authorization and least privilege; staff MFA before production.
@@ -304,6 +309,6 @@ Core journeys: onboarding, language switch, bottom/sidebar navigation, map verti
 
 ## Deployment evolution
 
-Phase/demo: the Angular application served as static files, the API, and a PostgreSQL database holding synthetic content only; progress stays client-side. No authentication, user accounts, or production analytics. Hosting requirements are in `Frontend/README.md` and `Backend/README.md`. A preview must be access-controlled as appropriate and must not imply production security.
+Phase/demo: the Angular application served as static files, the API, and a PostgreSQL database holding synthetic content, the accounts and their saved progress (D-038). No production analytics. The app and the API must be served from one origin (the session cookie is same-site and the app calls `/api` on its own origin). Hosting requirements are in `Frontend/README.md` and `Backend/README.md`. A preview must be access-controlled as appropriate and must not imply production security.
 
 Pilot/production adds approved identity, database persistence, environment separation, backups/restore tests, observability, incident response, and vendor agreements. Introduce an ORM, Redis, queues, or NestJS only through new decisions backed by real requirements.

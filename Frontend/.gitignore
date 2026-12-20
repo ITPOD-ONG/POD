@@ -47,6 +47,8 @@ Thumbs.db
 /test-results
 /playwright-report
 /blob-report
+# The synthetic learner's session, saved by e2e/auth.setup.ts
+/e2e/.auth
 
 # Parity tool output (tools/parity)
 /tools/parity/out

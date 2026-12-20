@@ -1,0 +1,152 @@
+/*
+ * The account section and its dialogs, on the map's own tokens (styles/core.css) and beside its .panel and .btn.
+ * Mobile first: the buttons stack and fill the width; from 560 px they sit side by side.
+ */
+/* The game UI's buttons stand on a 5 px edge with a soft shadow: the gap leaves room for both. */
+.account-actions,
+.account-buttons {
+  display: grid;
+  gap: 18px;
+}
+/*
+ * The buttons are the game UI's .btn (styles/game-ui.css): a base colour with its inner shade, inner light and lower
+ * edge (--b, --sh, --li, --ed). The default is cream with navy text. The variants below keep that material and choose
+ * colours whose text passes 4.5:1, which the game UI's own teal and coral do not for text of this size.
+ */
+.account-btn {
+  width: 100%;
+}
+/* Delete account, on the tab: the cream button with its text in the error colour (5.3:1). */
+.account-danger {
+  color: var(--error);
+}
+/* Log out, confirmed: the brand teal (white text 5.9:1). */
+.account-confirm:not(:disabled) {
+  --b: var(--forest);
+  --sh: var(--forest-deep);
+  --li: var(--g-teal);
+  --ed: var(--g-teal-dk);
+  color: var(--on-primary);
+}
+/* Delete account, confirmed: the error colour (white text 5.6:1). */
+.account-confirm-danger:not(:disabled) {
+  --b: var(--error);
+  --sh: color-mix(in srgb, var(--error) 85%, black);
+  --li: var(--g-coral-sh);
+  --ed: color-mix(in srgb, var(--error) 62%, black);
+  color: var(--on-primary);
+}
+.account-ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.account-dialog {
+  width: min(calc(100vw - 32px), 440px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 22px 20px 20px;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.account-dialog::backdrop {
+  background: rgb(30 42 59 / 55%);
+}
+.account-form {
+  display: grid;
+  gap: 12px;
+}
+.account-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+}
+.account-text {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.account-label {
+  font-weight: 700;
+}
+.account-phrase {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  /* The sentence is there to be typed, not pasted. */
+  user-select: none;
+}
+.account-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  /* 16 px keeps iOS from zooming the page when the field takes the focus. */
+  font-size: 16px;
+}
+.account-input:focus-visible {
+  border-color: var(--focus);
+  outline: 3px solid var(--leaf);
+  outline-offset: 2px;
+}
+.account-input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.account-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.account-error:empty {
+  display: none;
+}
+.account-spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2.5px solid rgb(255 255 255 / 40%);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: account-spin 0.8s linear infinite;
+}
+@keyframes account-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* The label carries the state; the spinner turns only where motion is welcome. */
+@media (prefers-reduced-motion: reduce) {
+  .account-spinner {
+    animation: none;
+  }
+}
+
+@media (min-width: 560px) {
+  .account-actions,
+  .account-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+}

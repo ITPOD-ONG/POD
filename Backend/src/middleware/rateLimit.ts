@@ -5,7 +5,7 @@ export type RateLimitOptions = Readonly<{ windowMs: number; limit: number }>;
 
 /** General API budget per client IP. */
 export const GENERAL_LIMIT: RateLimitOptions = { windowMs: 15 * 60_000, limit: 300 };
-/** Stricter budget for authentication and anonymous write endpoints once they exist. */
+/** Stricter budget for registration and sign-in (its size is AUTH_RATE_LIMIT in the configuration). */
 export const STRICT_LIMIT: RateLimitOptions = { windowMs: 15 * 60_000, limit: 20 };
 
 /** A rate limiter that answers in the API's failure format with 429. */

@@ -11,6 +11,10 @@ import {
   type LearnerJob,
   type Outfit,
 } from '../../services/map-store.service';
+import {
+  AccountPanelComponent,
+  type AccountAction,
+} from '../account-panel/account-panel.component';
 import { LangToggleComponent } from '../lang-toggle/lang-toggle.component';
 
 type OutfitChoice = Readonly<{ key: Outfit; pressed: string; thumb: string; label: string }>;
@@ -18,11 +22,11 @@ type OutfitChoice = Readonly<{ key: Outfit; pressed: string; thumb: string; labe
 /**
  * The Profile tab: the learner's character (book.js), the learner, the stats, the settings and Podi's wardrobe
  * (shared/core.js tabBody() and wardrobeHTML()). The dragon wears no outfit, so the wardrobe changes only which
- * choice is pressed, as before.
+ * choice is pressed, as before. Below them, the account section (D-038): signing out and deleting the account.
  */
 @Component({
   selector: 'pod-profile-tab',
-  imports: [ArtDirective, LangToggleComponent],
+  imports: [AccountPanelComponent, ArtDirective, LangToggleComponent],
   templateUrl: './profile-tab.component.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +49,11 @@ export class ProfileTabComponent {
   readonly chooseLang = output<Locale>();
   readonly toggleCalm = output();
   readonly chooseOutfit = output<Outfit>();
+  /** The account action the page is carrying out, and whether deleting the account failed. */
+  readonly accountBusy = input<AccountAction | null>(null);
+  readonly deleteFailed = input(false);
+  readonly logout = output();
+  readonly deleteAccount = output();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly who = computed(() => {

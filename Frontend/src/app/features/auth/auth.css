@@ -1,0 +1,220 @@
+/*
+ * The sign-in and registration pages. Mobile first: one bounded column designed at 360 and 390 px, centred on wider
+ * screens. Colours come from the POD tokens in styles.css; the two extra tones below are measured against white
+ * (the field border 3.9:1, the hint text 5.0:1). Unencapsulated, as the pages' children share these rules; Angular
+ * removes the stylesheet when the page closes.
+ */
+pod-login,
+pod-register {
+  display: block;
+  --auth-border: #76828f;
+  --auth-hint: var(--color-muted);
+  --auth-tint: #e2f1ef;
+}
+.auth-page {
+  display: grid;
+  min-height: 100dvh;
+  align-content: start;
+  justify-items: center;
+  padding: 1.25rem 1rem calc(2rem + env(safe-area-inset-bottom));
+}
+.auth-card {
+  width: min(100%, 26rem);
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-top: 0.4rem solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.auth-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.auth-logo {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.auth-title {
+  font-size: clamp(1.6rem, 7vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.auth-lead {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--auth-hint);
+}
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+.auth-field {
+  display: grid;
+  gap: 0.35rem;
+}
+.auth-label {
+  font-weight: 700;
+}
+.auth-optional {
+  color: var(--auth-hint);
+  font-weight: 400;
+}
+.auth-control {
+  position: relative;
+}
+.auth-input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--auth-border);
+  border-radius: 0.8rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  /* 16 px keeps iOS from zooming the page when the field takes the focus. */
+  font-size: 1rem;
+}
+.auth-input::placeholder {
+  /* 5.0:1 on white: an example, quieter than a value, still readable. */
+  color: var(--auth-hint);
+  opacity: 1;
+}
+.auth-input:focus-visible {
+  border-color: var(--color-primary);
+}
+.auth-input[aria-invalid='true'] {
+  border-color: var(--color-error);
+  border-width: 2px;
+}
+.auth-input:read-only {
+  background: #f4f1ea;
+}
+.auth-input-reveal {
+  padding-inline-end: 3.25rem;
+}
+.auth-reveal {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 3rem;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.auth-page svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-hint {
+  margin: 0;
+  color: var(--auth-hint);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.auth-error,
+.auth-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.auth-error:empty,
+.auth-form-error:empty,
+.auth-note:empty {
+  display: none;
+}
+.auth-error svg,
+.auth-form-error svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.1rem;
+}
+.auth-submit {
+  display: inline-flex;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-submit[data-busy='true'] {
+  cursor: progress;
+}
+.auth-spinner {
+  animation: auth-spin 0.8s linear infinite;
+}
+.auth-spinner-track {
+  opacity: 0.35;
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.auth-foot {
+  display: grid;
+  justify-items: start;
+  margin-top: 0.75rem;
+}
+.auth-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.auth-note {
+  margin: 0 0 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-inline-start: 0.35rem solid var(--color-primary);
+  border-radius: 0.5rem;
+  background: var(--auth-tint);
+}
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4rem;
+  margin: 0;
+}
+
+/* Tablet and desktop: the same column, centred in the height, with more air. */
+@media (min-width: 48rem) {
+  .auth-page {
+    align-content: center;
+    padding-block: 3rem;
+  }
+  .auth-card {
+    padding: 2rem 2rem 2.25rem;
+  }
+}

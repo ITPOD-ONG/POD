@@ -274,6 +274,20 @@ theme=#0B4F4A
               "Tábori szett"
       <p class="art-note">
         "Végleges grafika: márkajóváhagyásra vár"
+  <section class="account-panel panel">
+    <h2 class="panel-h2">
+      "Fiók"
+    <p class="panel-text">
+      "A haladásod a fiókodba van mentve, így bármelyik eszközön folytathatod."
+    <div class="account-actions">
+      <button class="account-btn btn" id="account-logout" type="button">
+        <svg aria-hidden="true" class="account-ic" focusable="false" viewBox="0 0 24 24">
+          svg 9818d6ac 157
+        " Kijelentkezés "
+      <button class="account-btn account-danger btn" id="account-delete" type="button">
+        <svg aria-hidden="true" class="account-ic" focusable="false" viewBox="0 0 24 24">
+          svg d3106abc 124
+        " Fiók törlése "
 ### .a-rail .a-goal (1)
 <section class="a-card a-goal">
   <svg aria-label="Napi cél: 0 / 30 XP" class="ring" height="72" role="img" viewBox="0 0 64 64" width="72">

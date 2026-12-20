@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures';
 
 // The map's behaviour around the markup: document state, keyboard use, saved settings and the API states.
 

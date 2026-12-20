@@ -1,7 +1,8 @@
 /*
- * The learning map's progress rules (the prototype's shared/core.js state and book.js previews). Progress is not
- * stored: every visit starts from the seed below or from the ?done= / ?stage= preview in the address (D-037).
- * Every rule is pure: it takes the current state and returns the next one.
+ * The learning map's progress rules (the prototype's shared/core.js state and book.js previews). A visit starts from
+ * what the account saved (D-038; features/map/services/map-save.ts), from nothing when it has saved nothing
+ * (startProgress), or from the ?done= / ?stage= preview in the address. Every rule is pure: it takes the current state
+ * and returns the next one.
  */
 
 export type LessonStatus = 'done' | 'current' | 'locked';
@@ -45,7 +46,10 @@ export function statusesFor(
   );
 }
 
-/** The seed every visit starts from: three lessons done, the fourth current, 340 XP and a four-day bridge. */
+/**
+ * The Design Lab's "today" state (the prototype's seed): three lessons done, the fourth current, 340 XP and a
+ * four-day bridge. The previews are measured against it; an account does not start here (see startProgress).
+ */
 export function initialProgress(lessons: readonly MapLesson[]): MapProgress {
   return {
     status: statusesFor(lessons, 3),
@@ -101,6 +105,18 @@ export function applyStagePreset(
     tier: k === 'town' ? 'silver' : k === 'end' ? 'gold' : null,
     xp: { start: 0, today: 340, bridge: 430, town: 520, end: 640 }[k],
   };
+}
+
+/** Where a new account starts (D-038): nothing done, the first lesson current, no XP, no streak, no bridge. */
+export const startProgress = (lessons: readonly MapLesson[]): MapProgress =>
+  applyStagePreset(lessons, initialProgress(lessons), 'start');
+
+/** The Design Lab preset whose state `p` is exactly, or null: the Lab shows that preset as chosen. */
+export function matchingPreset(lessons: readonly MapLesson[], p: MapProgress): StagePreset | null {
+  const state = JSON.stringify(p);
+  return (
+    STAGE_PRESETS.find((k) => JSON.stringify(applyStagePreset(lessons, p, k)) === state) ?? null
+  );
 }
 
 /** The preset a lesson count belongs to (?done= uses its streak, week, goal and XP). */

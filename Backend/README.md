@@ -22,6 +22,20 @@ npm start                              # http://127.0.0.1:4000/api/v1/health, re
 Never commit `.env` or `.env.test`. The configuration (`src/config.ts`, the only module that reads `process.env`)
 fails at startup on a missing or placeholder password, a `*` CORS origin, or plain-HTTP origins in production.
 
+## Accounts (D-038)
+
+Every route except `GET /api/v1/health` and signing in needs a session. `POST /auth/register` and `POST /auth/login`
+set the session cookie (`pod_session`: HTTP-only, `SameSite=Strict`, path `/api`, `Secure` in production);
+`POST /auth/logout` ends it, `GET /auth/me` returns the account, `DELETE /auth/account` deletes it with everything it
+saved. `GET` and `PUT /progress/:scope` (`map`, `lesson`, `roleplay`) read and replace the signed-in account's saved
+document. A registration gives a first name, a last name, an email, a password (8 characters or more, with an
+uppercase letter and a special character), an optional phone number and a language (`en`, `ro` or `hu`).
+Passwords are stored as salted scrypt hashes; the database holds only the SHA-256 of a session token.
+`SESSION_TTL_DAYS` (30) is a session's life after its last use. `AUTH_RATE_LIMIT` (20) is the number of registrations
+and sign-ins a client may make in 15 minutes; raise it in your own `.env` when you run the browser tests repeatedly.
+The app and the API must share an origin: a request that changes something is refused when its `Origin` is neither
+the request's own host nor listed in `CORS_ORIGINS`.
+
 ## Check it
 
 ```powershell
@@ -38,7 +52,8 @@ npm run content:check                  # validate ../content without touching a 
 
 ```text
 src/routes/          URL → middleware → controller
-src/middleware/      rate limit (300 requests per 15 minutes per client), validation, the error handler
+src/middleware/      rate limit (300 requests per 15 minutes per client; 20 for registration and sign-in),
+                     the session check, the origin check, validation, the error handler
 src/controllers/     HTTP in and out only; every response is { success, payload } or { success: false, message }
 src/services/        rules, no Express
 src/repositories/    SQL through pg (the only place besides src/db.ts that imports pg)

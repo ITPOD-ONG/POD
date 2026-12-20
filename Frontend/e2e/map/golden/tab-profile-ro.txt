@@ -274,6 +274,20 @@ theme=#0B4F4A
               "Ținută de tabără"
       <p class="art-note">
         "Grafica finală: în așteptarea aprobării de brand"
+  <section class="account-panel panel">
+    <h2 class="panel-h2">
+      "Cont"
+    <p class="panel-text">
+      "Progresul tău este salvat în cont, așa că poți continua pe orice dispozitiv."
+    <div class="account-actions">
+      <button class="account-btn btn" id="account-logout" type="button">
+        <svg aria-hidden="true" class="account-ic" focusable="false" viewBox="0 0 24 24">
+          svg 9818d6ac 157
+        " Deconectare "
+      <button class="account-btn account-danger btn" id="account-delete" type="button">
+        <svg aria-hidden="true" class="account-ic" focusable="false" viewBox="0 0 24 24">
+          svg d3106abc 124
+        " Șterge contul "
 ### .a-rail .a-goal (1)
 <section class="a-card a-goal">
   <svg aria-label="Obiectivul zilei: 0 / 30 XP" class="ring" height="72" role="img" viewBox="0 0 64 64" width="72">

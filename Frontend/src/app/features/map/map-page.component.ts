@@ -12,7 +12,11 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { LOGIN_PATH } from '../../core/guards/auth.guard';
 import type { Locale } from '../../core/domain/locale';
+import { AuthService } from '../../core/services/auth.service';
+import type { AccountAction } from './components/account-panel/account-panel.component';
 import type { WorldId } from './art/world-art';
 import { BrandLogoComponent } from './components/brand-logo/brand-logo.component';
 import { DockComponent } from './components/dock/dock.component';
@@ -162,6 +166,11 @@ export class MapPageComponent {
   readonly #roleplay = inject(MapRoleplayService);
   /** The address's ?rp= opened the roleplay once (book.js W.rpAuto). */
   #rpAuto = false;
+  readonly #auth = inject(AuthService);
+  readonly #router = inject(Router);
+  /** The account action under way (the Profile tab's dialog shows it), and whether deleting the account failed. */
+  protected readonly accountBusy = signal<AccountAction | null>(null);
+  protected readonly deleteFailed = signal(false);
 
   protected readonly view = computed((): MapView => {
     if (!this.#document.stylesReady()) return 'loading';
@@ -268,6 +277,32 @@ export class MapPageComponent {
     this.motion.change(() => {
       if (this.store.enterWorld(id)) this.#document.refocus('#worlds-open');
     });
+  }
+
+  /** The account section's Log out, confirmed: what waits is saved, the session ends, the sign-in page opens. */
+  protected async logout(): Promise<void> {
+    if (this.accountBusy()) return;
+    this.accountBusy.set('logout');
+    await this.store.saved();
+    this.store.stopSaving();
+    await this.#auth.logout();
+    await this.#router.navigateByUrl(LOGIN_PATH);
+  }
+
+  /** The account section's Delete account, confirmed with its sentence: the account and all it saved are removed. */
+  protected async deleteAccount(): Promise<void> {
+    if (this.accountBusy()) return;
+    this.accountBusy.set('delete');
+    this.deleteFailed.set(false);
+    try {
+      await this.#auth.deleteAccount();
+    } catch {
+      this.deleteFailed.set(true);
+      this.accountBusy.set(null);
+      return;
+    }
+    this.store.stopSaving();
+    await this.#router.navigateByUrl(LOGIN_PATH);
   }
 
   protected chooseOutfit(outfit: Outfit): void {

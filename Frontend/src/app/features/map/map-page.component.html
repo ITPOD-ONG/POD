@@ -23,7 +23,7 @@
             <pod-opps-tab [lang]="store.lang()" [podiStage]="store.podiStage()" />
           }
           @case ('profile') {
-            <pod-profile-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [name]="store.name()" [age]="store.age()" [job]="store.job()" [xp]="progress().xp" [streak]="progress().streak" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [still]="store.reduced()" [outfit]="store.outfit()" (chooseLang)="chooseLang($event)" (toggleCalm)="toggleCalm()" (chooseOutfit)="chooseOutfit($event)" (openStudio)="openStudio('studio-open-2')" />
+            <pod-profile-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [name]="store.name()" [age]="store.age()" [job]="store.job()" [xp]="progress().xp" [streak]="progress().streak" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [still]="store.reduced()" [outfit]="store.outfit()" (chooseLang)="chooseLang($event)" (toggleCalm)="toggleCalm()" (chooseOutfit)="chooseOutfit($event)" (openStudio)="openStudio('studio-open-2')" [accountBusy]="accountBusy()" [deleteFailed]="deleteFailed()" (logout)="logout()" (deleteAccount)="deleteAccount()" />
           }
         }
       </main>

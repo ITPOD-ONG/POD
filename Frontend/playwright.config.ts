@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STORAGE_STATE } from './e2e/account';
 
 // Mobile first: the per-change tier runs 390 px Chromium and 375 px WebKit, as the old app did.
 export default defineConfig({
@@ -12,14 +13,27 @@ export default defineConfig({
     baseURL: 'http://localhost:4300',
     trace: 'on-first-retry',
   },
+  // The app is for signed-in learners: "setup" signs the synthetic learner in once, and the browser projects start
+  // with its session (e2e/fixtures.ts says what else the tests are given; auth.spec.ts signs in by itself).
   projects: [
+    { name: 'setup', testMatch: /auth\.setup\.ts$/ },
     {
       name: 'mobile-chromium',
-      use: { ...devices['Pixel 5'], viewport: { width: 390, height: 844 } },
+      dependencies: ['setup'],
+      use: {
+        ...devices['Pixel 5'],
+        viewport: { width: 390, height: 844 },
+        storageState: STORAGE_STATE,
+      },
     },
     {
       name: 'mobile-webkit',
-      use: { ...devices['iPhone 13'], viewport: { width: 375, height: 812 } },
+      dependencies: ['setup'],
+      use: {
+        ...devices['iPhone 13'],
+        viewport: { width: 375, height: 812 },
+        storageState: STORAGE_STATE,
+      },
     },
   ],
   // The API needs the database with content imported (Backend: npm run db:up, migrate, content:import).

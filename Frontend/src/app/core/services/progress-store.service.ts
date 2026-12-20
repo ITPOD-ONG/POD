@@ -3,17 +3,21 @@ import { inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { reconcileEvolution, type CompanionJourney } from '../domain/companion-evolution';
 import { companionJourneys } from '../domain/companion-journeys';
 import { recoverProgress } from '../domain/progress-migration';
+import { LESSON_PROGRESS_KEY } from '../domain/saved-progress';
 import {
   createInitialProgress,
   ProgressStateSchema,
   type ProgressState,
 } from '../domain/progress-state';
+import { ProgressSyncService } from './progress-sync.service';
 
-// Local learner progress (D-037: no accounts yet), ported from the former src/storage/browser-progress-store.ts.
-// Same key, same v3 format, same recovery, and every read-modify-write runs under one Web Lock so two tabs never
-// award the same lesson twice.
+// The development lesson's progress, ported from the former src/storage/browser-progress-store.ts. Same key, same v3
+// format, same recovery, and every read-modify-write runs under one Web Lock so two tabs never award the same lesson
+// twice. Since accounts (D-038) the key is this device's working copy of the account's progress: it is filled from
+// the account after sign-in, and every write is also sent to the account (ProgressSyncService).
 
-export const PROGRESS_STORAGE_KEY = 'pod.progress.v1';
+/** 'pod.progress.v1', as before. */
+export const PROGRESS_STORAGE_KEY = LESSON_PROGRESS_KEY;
 
 export type ProgressStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export type ProgressLocks = Pick<LockManager, 'request'>;
@@ -46,6 +50,7 @@ export class ProgressStoreService {
   readonly #storage = inject(PROGRESS_STORAGE);
   readonly #locks = inject(PROGRESS_LOCKS);
   readonly #journeys = inject(COMPANION_JOURNEYS);
+  readonly #sync = inject(ProgressSyncService);
   readonly #state = signal<ProgressState | null>(null);
 
   /** The last loaded or written progress; null until the first load. */
@@ -99,6 +104,7 @@ export class ProgressStoreService {
   #write(state: ProgressState): ProgressState {
     const validated = ProgressStateSchema.parse(state);
     this.#storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(validated));
+    this.#sync.push('lesson', validated);
     return validated;
   }
 }

@@ -1,0 +1,72 @@
+<pod-auth-shell
+  [locale]="page.locale()"
+  [languageLabel]="page.copy().languageLabel"
+  [heading]="page.copy().loginTitle"
+  [lead]="page.copy().loginLead"
+  (chooseLocale)="page.chooseLocale($event)"
+>
+  <form class="auth-form" novalidate [attr.aria-busy]="busy()" (submit)="submit($event)">
+    <pod-form-field
+      fieldId="email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      [label]="page.copy().email"
+      [value]="email()"
+      [error]="shown().email"
+      [locked]="busy()"
+      [maxLength]="254"
+      (valueChange)="type('email', $event)"
+      (blurred)="touch('email')"
+    />
+    <pod-form-field
+      fieldId="password"
+      type="password"
+      autocomplete="current-password"
+      [label]="page.copy().password"
+      [value]="password()"
+      [error]="shown().password"
+      [locked]="busy()"
+      [maxLength]="128"
+      [reveal]="reveal()"
+      (valueChange)="type('password', $event)"
+      (blurred)="touch('password')"
+    />
+    <p class="auth-form-error" role="alert">
+      @if (formError(); as text) {
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7.5v5.5M12 16.5v.01" />
+        </svg>
+        <span>{{ text }}</span>
+      }
+    </p>
+    <pod-submit-button
+      [label]="page.copy().loginSubmit"
+      [busyLabel]="page.copy().loginBusy"
+      [busy]="busy()"
+    />
+  </form>
+  <div class="auth-foot">
+    <button
+      type="button"
+      class="auth-link"
+      aria-controls="forgot-note"
+      [attr.aria-expanded]="forgotOpen()"
+      (click)="toggleForgot()"
+    >
+      {{ page.copy().forgot }}
+    </button>
+    <p class="auth-note" id="forgot-note" role="status">
+      @if (forgotOpen()) {
+        {{ page.copy().forgotSoon }}
+      }
+    </p>
+    <p class="auth-switch">
+      {{ page.copy().noAccount }}
+      <a class="auth-link" routerLink="/register" [queryParams]="linkParams()">{{
+        page.copy().toRegister
+      }}</a>
+    </p>
+  </div>
+</pod-auth-shell>

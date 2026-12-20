@@ -98,6 +98,9 @@ jobs:
       NODE_ENV: test
       DATABASE_URL: postgres://pod:ci-throwaway-database-password@127.0.0.1:5432/pod
       CORS_ORIGINS: http://localhost:4300
+      # The browser tests register and sign in on every run and retry; the default budget (20 in 15 minutes) is for
+      # real clients, not for this throwaway API.
+      AUTH_RATE_LIMIT: 500
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

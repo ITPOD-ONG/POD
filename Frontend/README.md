@@ -39,6 +39,15 @@ needs its database with the content imported. Its rate limit (300 requests in 15
 full run of both engines needs: run one engine at a time (`--project=mobile-chromium`, then `--project=mobile-webkit`),
 as CI does, or rerun the timed-out tests with `npx playwright test --last-failed`.
 
+The app is for signed-in learners (D-038). `e2e/auth.setup.ts` runs first and signs one synthetic learner in (it
+registers `e2e-learner@pod.test` in the API's database the first time); the other tests start with its session
+cookie. For them `e2e/fixtures.ts` answers the session check and the saved progress itself (the learner "has saved"
+the map's former starting state, `E2E_MAP_SAVE`, which the reference snapshots were captured from), so every test
+starts from the same state and a run asks the API for no more than before. `e2e/auth.spec.ts` uses none of that: it registers,
+signs in and out, saves and reads back progress and deletes its account against the API. It makes 12 registrations
+and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
+`AUTH_RATE_LIMIT` higher in `Backend/.env`.
+
 `e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
 `e2e/map/scenarios.ts` has one per engine (`e2e/map/golden/` for Chromium, `golden-webkit/` for WebKit, captured on
 Windows). They were captured from the prototype the map was ported from, and the port matched all of them before the

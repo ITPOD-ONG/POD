@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 // The first three tests are the former tests/e2e/development-flow.spec.ts, unchanged apart from formatting. The
 // rest pin behaviour measured on the former app (a locale switch restarts the lesson, keyboard play) and the

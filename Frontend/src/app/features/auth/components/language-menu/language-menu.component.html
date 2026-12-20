@@ -1,0 +1,75 @@
+<!-- The flags, drawn in their official colours: these are the flags' own, not interface colours. -->
+<ng-template #flag let-code>
+  <svg class="auth-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+    @switch (code) {
+      @case ('en') {
+        <rect width="30" height="20" fill="#012169" />
+        <path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4" />
+        <path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6" />
+        <path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.6" />
+        <path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4" />
+      }
+      @case ('ro') {
+        <rect width="10" height="20" fill="#002b7f" />
+        <rect x="10" width="10" height="20" fill="#fcd116" />
+        <rect x="20" width="10" height="20" fill="#ce1126" />
+      }
+      @case ('hu') {
+        <rect width="30" height="6.67" fill="#ce2939" />
+        <rect y="6.67" width="30" height="6.67" fill="#fff" />
+        <rect y="13.33" width="30" height="6.67" fill="#477050" />
+      }
+    }
+  </svg>
+</ng-template>
+
+<button
+  type="button"
+  class="auth-lang-button"
+  id="language-button"
+  aria-haspopup="menu"
+  aria-controls="language-menu"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="buttonLabel()"
+  (click)="toggle()"
+  (keydown)="buttonKey($event)"
+>
+  <ng-container [ngTemplateOutlet]="flag" [ngTemplateOutletContext]="{ $implicit: locale() }" />
+  <span class="auth-lang-name">{{ current() }}</span>
+  <svg class="auth-lang-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</button>
+@if (open()) {
+  <div
+    class="auth-lang-menu"
+    id="language-menu"
+    role="menu"
+    tabindex="-1"
+    [attr.aria-label]="label()"
+    (keydown)="menuKey($event)"
+  >
+    @for (option of options; track option.code) {
+      <button
+        type="button"
+        class="auth-lang-option"
+        role="menuitemradio"
+        [attr.aria-checked]="option.code === locale()"
+        [attr.lang]="option.code"
+        [attr.data-locale]="option.code"
+        (click)="pick(option.code)"
+      >
+        <ng-container
+          [ngTemplateOutlet]="flag"
+          [ngTemplateOutletContext]="{ $implicit: option.code }"
+        />
+        <span class="auth-lang-name">{{ option.name }}</span>
+        @if (option.code === locale()) {
+          <svg class="auth-lang-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        }
+      </button>
+    }
+  </div>
+}

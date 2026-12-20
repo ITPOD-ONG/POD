@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 // The shell as the former Next.js app served it: metadata, the / → /hu redirect, base styles and the 404 page.
 

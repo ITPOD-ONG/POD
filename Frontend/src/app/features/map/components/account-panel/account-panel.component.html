@@ -1,0 +1,117 @@
+<section class="panel account-panel">
+  <h2 class="panel-h2">{{ copy().title }}</h2>
+  <p class="panel-text">{{ copy().lead }}</p>
+  <div class="account-actions">
+    <button type="button" class="btn account-btn" id="account-logout" (click)="ask('logout', $event)">
+      <svg class="account-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+        <path d="M10 8l-4 4 4 4M6 12h10" />
+      </svg>
+      {{ copy().logout }}
+    </button>
+    <button
+      type="button"
+      class="btn account-btn account-danger"
+      id="account-delete"
+      (click)="ask('delete', $event)"
+    >
+      <svg class="account-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+      </svg>
+      {{ copy().deleteAccount }}
+    </button>
+  </div>
+</section>
+@if (dialog(); as kind) {
+  <dialog
+    #box
+    class="account-dialog"
+    aria-labelledby="account-dialog-title"
+    aria-describedby="account-dialog-body"
+    (cancel)="dismiss($event)"
+  >
+    <form class="account-form" novalidate [attr.aria-busy]="working()" (submit)="confirm($event)">
+      @if (kind === 'logout') {
+        <h2 class="account-title" id="account-dialog-title">{{ copy().logoutTitle }}</h2>
+        <p class="account-text" id="account-dialog-body">{{ copy().logoutBody }}</p>
+      } @else {
+        <h2 class="account-title" id="account-dialog-title">{{ copy().deleteTitle }}</h2>
+        <p class="account-text" id="account-dialog-body">{{ copy().deleteBody }}</p>
+        <label class="account-label" for="account-phrase">{{ copy().deleteInstruction }}</label>
+        <p class="account-phrase" id="account-phrase-text">{{ copy().deletePhrase }}</p>
+        <input
+          class="account-input"
+          id="account-phrase"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-describedby="account-phrase-text account-phrase-error"
+          [attr.aria-invalid]="invalid()"
+          [value]="typed()"
+          [readOnly]="working()"
+          (input)="type($event)"
+          (blur)="leave()"
+        />
+        <p class="account-error" id="account-phrase-error" aria-live="polite">
+          @if (mismatch()) {
+            <svg class="account-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5v5.5M12 16.5v.01" />
+            </svg>
+            <span>{{ copy().deleteMismatch }}</span>
+          }
+        </p>
+        <p class="account-error" role="alert">
+          @if (deleteFailed()) {
+            <svg class="account-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7.5v5.5M12 16.5v.01" />
+            </svg>
+            <span>{{ copy().deleteFailed }}</span>
+          }
+        </p>
+      }
+      <div class="account-buttons">
+        <button
+          type="button"
+          class="btn account-btn"
+          id="account-cancel"
+          [disabled]="working()"
+          (click)="dismiss()"
+        >
+          {{ copy().cancel }}
+        </button>
+        @if (kind === 'logout') {
+          <button
+            type="submit"
+            class="btn account-btn account-confirm"
+            id="account-confirm"
+            [attr.aria-busy]="working()"
+          >
+            @if (working()) {
+              <span class="account-spinner" aria-hidden="true"></span>{{ copy().logoutBusy }}
+            } @else {
+              {{ copy().logoutConfirm }}
+            }
+          </button>
+        } @else {
+          <button
+            type="submit"
+            class="btn account-btn account-confirm-danger"
+            id="account-confirm"
+            [disabled]="!matches()"
+            [attr.aria-busy]="working()"
+          >
+            @if (working()) {
+              <span class="account-spinner" aria-hidden="true"></span>{{ copy().deleteBusy }}
+            } @else {
+              {{ copy().deleteConfirm }}
+            }
+          </button>
+        }
+      </div>
+    </form>
+  </dialog>
+}

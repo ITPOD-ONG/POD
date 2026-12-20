@@ -26,6 +26,8 @@ describe('parseConfig', () => {
       databaseUrl: valid.DATABASE_URL,
       corsOrigins: ['http://localhost:4200', 'http://127.0.0.1:4200'],
       trustProxy: 0,
+      sessionTtlDays: 30,
+      authRateLimit: 20,
     });
   });
 

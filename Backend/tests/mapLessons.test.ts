@@ -5,6 +5,7 @@ import { readContentSources } from '../scripts/import-content.ts';
 import { runMigrations } from '../scripts/migrate.ts';
 import { createApp } from '../src/app.ts';
 import type { Pool } from '../src/db.ts';
+import { AUTH_REQUIRED_MESSAGE } from '../src/middleware/requireAuth.ts';
 import { MapLessonRepository } from '../src/repositories/MapLessonRepository.ts';
 import {
   MAP_LESSONS_UNAVAILABLE_MESSAGE,
@@ -17,7 +18,7 @@ import { HttpError } from '../src/utils/httpError.ts';
 import { silentLogger } from '../src/utils/logger.ts';
 import { ContentValidationError } from '../src/validators/content.validator.ts';
 import { parseMapLessons } from '../src/validators/mapLessons.validator.ts';
-import { offlineConfig, testPool } from './helpers.ts';
+import { offlineConfig, signedIn, TEST_PASSWORD_COST, testPool } from './helpers.ts';
 
 // The prototype's LESSONS array exactly as shared/core.js declared it, and the payload /map must receive.
 type FormerLesson = {
@@ -158,20 +159,34 @@ describe('GET /api/v1/map/lessons', () => {
     await admin.end();
   });
 
-  const app = () => createApp({ config: offlineConfig, db: pool, logger: silentLogger });
+  const app = () =>
+    createApp({
+      config: offlineConfig,
+      db: pool,
+      logger: silentLogger,
+      passwordCost: TEST_PASSWORD_COST,
+    });
+  /** A signed-in learner: the content is served only to accounts. */
+  const learner = async () => (await signedIn(app())).agent;
   const ids = async () =>
     (await pool.query<{ key: string; id: string }>('SELECT key, id FROM map_lessons ORDER BY key'))
       .rows;
 
-  it('rejects with 404 before the lessons are imported', async () => {
+  it('answers 401 without a session', async () => {
     const response = await request(app()).get('/api/v1/map/lessons');
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ success: false, message: AUTH_REQUIRED_MESSAGE });
+  });
+
+  it('rejects with 404 before the lessons are imported', async () => {
+    const response = await (await learner()).get('/api/v1/map/lessons');
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ success: false, message: MAP_LESSONS_UNAVAILABLE_MESSAGE });
   });
 
   it('returns the lessons in map order, as the prototype had them', async () => {
     expect(await importer.import(mapLessons)).toEqual({ lessons: 9, words: 32, removed: 0 });
-    const response = await request(app()).get('/api/v1/map/lessons');
+    const response = await (await learner()).get('/api/v1/map/lessons');
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ success: true, payload: fixture.payload });
   });
@@ -197,7 +212,7 @@ describe('GET /api/v1/map/lessons', () => {
   });
 
   it('does not accept writes', async () => {
-    const response = await request(app()).post('/api/v1/map/lessons').send({});
+    const response = await (await learner()).post('/api/v1/map/lessons').send({});
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ success: false });
   });

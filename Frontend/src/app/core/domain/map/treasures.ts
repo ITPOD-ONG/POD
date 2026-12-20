@@ -16,7 +16,7 @@ import {
 /*
  * The discoverable treasures on the world map (the prototype's config/treasures.js and features/treasure.js
  * visibleSpots()), verbatim: bonus words, a short dialogue, culture facts and cosmetics for the learner's character.
- * What was found and what is owned lasts the visit, as in the prototype.
+ * What was found and what is owned is saved with the account (D-038).
  */
 
 export type TreasureKind = 'words' | 'culture' | 'dialog' | 'cosmetic';

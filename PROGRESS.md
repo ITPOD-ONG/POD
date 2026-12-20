@@ -1,6 +1,18 @@
 # POD progress
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
+
+## Accounts (D-038, branch `auth`)
+
+Implemented and verified locally; not committed, not pushed, not deployed.
+
+- **Database:** `Backend/sql/005_users_and_sessions.sql` adds `users` (lowercase unique email, scrypt password hash, name, optional phone, language), `user_sessions` (only the SHA-256 of the session token, expiry) and `user_progress` (one JSON document per account and area: `map`, `lesson`, `roleplay`). Deleting a user removes their sessions and progress. `006_user_names_and_english.sql` replaces the name with `first_name` and `last_name` (existing names are split) and lets an account's language be English.
+- **API:** `POST /api/v1/auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `DELETE /auth/account`, `GET` and `PUT /progress/:scope`. The lesson and map content routes now need a session; the health check does not. Registration and sign-in share the strict rate limit. Requests that change something are refused from other origins.
+- **Registration:** first name, last name, email, password typed twice, optional phone; an example in every field; a new password needs 8 characters, an uppercase letter and a special character. The pages are in English (default), Romanian and Hungarian, chosen from a menu with flags.
+- **New accounts start from nothing:** no lesson done, no XP, Podi an egg; progress the device held before the account is not taken over.
+- **App:** `/login` and `/register` (lazy `features/auth`), an `authGuard` on the map and the development lesson, a guard that sends signed-in learners on, a 401 interceptor, and a skeleton while the session is checked at startup. The map loads the account's saved state with its lessons and saves changes; the development lesson's and the roleplay's browser keys are filled from the account after sign-in and sent after each write. The Profile tab has the account section (Log out, Delete account with a typed sentence).
+- **Tests:** the API suite (auth service, routes, validators, password hashing, progress, the migration on an empty database and on one with content); unit tests for the auth service, guards, interceptor, progress sync, the two pages, the account section and the map's saving; `e2e/auth.spec.ts` runs the whole flow against the API in Chromium and WebKit. The other browser tests run signed in as one synthetic learner (`e2e/auth.setup.ts`, `e2e/fixtures.ts`).
+- **Not built:** password reset (announced as coming soon), email verification, roles, server-side checking of answers.
 
 ## Restructure to Angular, Express and PostgreSQL (D-037, branch `restructure`)
 

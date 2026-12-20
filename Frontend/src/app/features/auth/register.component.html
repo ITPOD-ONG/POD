@@ -1,0 +1,128 @@
+<ng-template #firstNameField>
+  <pod-form-field
+    fieldId="firstName"
+    autocomplete="given-name"
+    autocapitalize="words"
+    [label]="page.copy().firstName"
+    [placeholder]="page.copy().firstNamePlaceholder"
+    [value]="firstName()"
+    [error]="shown().firstName"
+    [locked]="busy()"
+    [maxLength]="80"
+    (valueChange)="type('firstName', $event)"
+    (blurred)="touch('firstName')"
+  />
+</ng-template>
+<ng-template #lastNameField>
+  <pod-form-field
+    fieldId="lastName"
+    autocomplete="family-name"
+    autocapitalize="words"
+    [label]="page.copy().lastName"
+    [placeholder]="page.copy().lastNamePlaceholder"
+    [value]="lastName()"
+    [error]="shown().lastName"
+    [locked]="busy()"
+    [maxLength]="80"
+    (valueChange)="type('lastName', $event)"
+    (blurred)="touch('lastName')"
+  />
+</ng-template>
+
+<pod-auth-shell
+  [locale]="page.locale()"
+  [languageLabel]="page.copy().languageLabel"
+  [heading]="page.copy().registerTitle"
+  [lead]="page.copy().registerLead"
+  (chooseLocale)="page.chooseLocale($event)"
+>
+  <form class="auth-form" novalidate [attr.aria-busy]="busy()" (submit)="submit($event)">
+    @if (givenNameFirst()) {
+      <ng-container [ngTemplateOutlet]="firstNameField" />
+      <ng-container [ngTemplateOutlet]="lastNameField" />
+    } @else {
+      <ng-container [ngTemplateOutlet]="lastNameField" />
+      <ng-container [ngTemplateOutlet]="firstNameField" />
+    }
+    <pod-form-field
+      fieldId="email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      [label]="page.copy().email"
+      [placeholder]="page.copy().emailPlaceholder"
+      [value]="email()"
+      [error]="shown().email"
+      [locked]="busy()"
+      [maxLength]="254"
+      (valueChange)="type('email', $event)"
+      (blurred)="touch('email')"
+    />
+    <pod-form-field
+      fieldId="password"
+      type="password"
+      autocomplete="new-password"
+      [label]="page.copy().password"
+      [placeholder]="page.copy().passwordPlaceholder"
+      [value]="password()"
+      [hint]="page.copy().passwordHint"
+      [error]="shown().password"
+      [locked]="busy()"
+      [maxLength]="128"
+      [reveal]="reveal()"
+      (valueChange)="type('password', $event)"
+      (blurred)="touch('password')"
+    />
+    <pod-form-field
+      fieldId="confirm"
+      type="password"
+      autocomplete="new-password"
+      [label]="page.copy().confirmPassword"
+      [placeholder]="page.copy().confirmPlaceholder"
+      [value]="confirm()"
+      [error]="shown().confirm"
+      [locked]="busy()"
+      [maxLength]="128"
+      [reveal]="reveal()"
+      (valueChange)="type('confirm', $event)"
+      (blurred)="touch('confirm')"
+    />
+    <pod-form-field
+      fieldId="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      [label]="page.copy().phone"
+      [optional]="page.copy().optional"
+      [placeholder]="page.copy().phonePlaceholder"
+      [value]="phone()"
+      [error]="shown().phone"
+      [locked]="busy()"
+      [maxLength]="24"
+      (valueChange)="type('phone', $event)"
+      (blurred)="touch('phone')"
+    />
+    <p class="auth-form-error" role="alert">
+      @if (formError(); as text) {
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7.5v5.5M12 16.5v.01" />
+        </svg>
+        <span>{{ text }}</span>
+      }
+    </p>
+    <pod-submit-button
+      [label]="page.copy().registerSubmit"
+      [busyLabel]="page.copy().registerBusy"
+      [busy]="busy()"
+    />
+  </form>
+  <div class="auth-foot">
+    <p class="auth-switch">
+      {{ page.copy().haveAccount }}
+      <a class="auth-link" routerLink="/login" [queryParams]="linkParams()">{{
+        page.copy().toLogin
+      }}</a>
+    </p>
+  </div>
+</pod-auth-shell>

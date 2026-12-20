@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import type { Express } from 'express';
+import request from 'supertest';
 import { parseConfig, readConfig, type AppConfig } from '../src/config.ts';
 import { createPool, type Pool, type Queryable } from '../src/db.ts';
 import { silentLogger } from '../src/utils/logger.ts';
@@ -18,6 +21,32 @@ export function testPool(options?: { searchPath?: string }): Pool {
   const url = new URL(config.databaseUrl);
   if (options?.searchPath) url.searchParams.set('options', `-c search_path=${options.searchPath}`);
   return createPool({ databaseUrl: url.toString() }, silentLogger, 2);
+}
+
+/** A small scrypt cost, so tests that hash passwords stay fast. */
+export const TEST_PASSWORD_COST = 10;
+/** Passes the rules of a new password: 8 characters or more, an uppercase letter, a special character. */
+export const TEST_PASSWORD = 'Correct horse battery!';
+
+/** A synthetic account that no other test uses. */
+export function newAccount(overrides: Record<string, unknown> = {}) {
+  return {
+    firstName: 'Elek',
+    lastName: 'Teszt',
+    email: `learner-${randomUUID()}@pod.test`,
+    password: TEST_PASSWORD,
+    ...overrides,
+  };
+}
+
+/** Registers a synthetic account and returns an agent that carries its session cookie. */
+export async function signedIn(app: Express, overrides: Record<string, unknown> = {}) {
+  const account = newAccount(overrides);
+  const agent = request.agent(app);
+  const response = await agent.post('/api/v1/auth/register').send(account);
+  if (response.status !== 201)
+    throw new Error(`Registration failed with ${String(response.status)}`);
+  return { agent, account, user: response.body.payload.user as { id: string; email: string } };
 }
 
 export function fakeDb(query: Queryable['query']): Queryable {

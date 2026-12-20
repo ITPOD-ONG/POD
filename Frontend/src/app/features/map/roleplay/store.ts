@@ -4,7 +4,10 @@
  * Nothing personal is stored.
  */
 
-export const STORE_KEY = 'pod.design-lab.book-dragon.roleplay.v1';
+import { ROLEPLAY_PROGRESS_KEY } from '../../../core/domain/saved-progress';
+
+/** 'pod.design-lab.book-dragon.roleplay.v1', as before; the account keeps a copy of it (D-038). */
+export const STORE_KEY = ROLEPLAY_PROGRESS_KEY;
 
 export type RoleplayProgress = {
   v: 1;
@@ -14,6 +17,13 @@ export type RoleplayProgress = {
 };
 
 const empty = (): RoleplayProgress => ({ v: 1, done: {}, brand: null, tr: false });
+
+let written: ((progress: RoleplayProgress) => void) | null = null;
+
+/** Tells `listener` about every write, so the account's copy follows this key (D-038); null stops it. */
+export function onWrite(listener: ((progress: RoleplayProgress) => void) | null): void {
+  written = listener;
+}
 
 export function load(): RoleplayProgress {
   try {
@@ -50,6 +60,7 @@ export function save(d: RoleplayProgress): void {
   } catch {
     /* private mode */
   }
+  written?.(d);
 }
 
 export function reset(): void {
@@ -58,4 +69,5 @@ export function reset(): void {
   } catch {
     /* ignore */
   }
+  written?.(empty());
 }

@@ -22,6 +22,8 @@ const EnvSchema = z
           .filter(Boolean),
       ),
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+    SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(100_000).default(20),
   })
   .superRefine((env, context) => {
     const issue = (path: string, message: string) => {
@@ -64,6 +66,10 @@ export type AppConfig = Readonly<{
   databaseUrl: string;
   corsOrigins: readonly string[];
   trustProxy: number;
+  /** How long a session lasts after its last use. */
+  sessionTtlDays: number;
+  /** Registrations and sign-ins allowed per client IP in 15 minutes. */
+  authRateLimit: number;
 }>;
 
 export class ConfigError extends Error {
@@ -95,6 +101,8 @@ export function parseConfig(env: Readonly<Record<string, string | undefined>>): 
     databaseUrl: value.DATABASE_URL,
     corsOrigins: Object.freeze([...value.CORS_ORIGINS]),
     trustProxy: value.TRUST_PROXY,
+    sessionTtlDays: value.SESSION_TTL_DAYS,
+    authRateLimit: value.AUTH_RATE_LIMIT,
   });
 }
 

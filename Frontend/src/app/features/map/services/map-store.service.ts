@@ -1,6 +1,7 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { combineLatest, firstValueFrom } from 'rxjs';
 import type { Locale } from '../../../core/domain/locale';
 import {
   applyDone,
@@ -9,11 +10,12 @@ import {
   clearedCount,
   currentIndex,
   doneCount,
-  initialProgress,
   lessonCount,
+  matchingPreset,
   PLANKS,
   progressPercent,
   STAGE_PRESETS,
+  startProgress,
   type MapLesson,
   type MapProgress,
   type StagePreset,
@@ -55,14 +57,19 @@ import {
   type WeatherState,
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
+import { AuthService } from '../../../core/services/auth.service';
+import { ProgressApiService } from '../../../core/services/progress-api.service';
 import { translate, type MapCopyKey } from '../map.i18n';
 import { MapLessonsApiService } from './map-lessons-api.service';
+import { MAP_SAVE_VERSION, parseMapSave, restoreProgress, type MapSave } from './map-save';
 import { readDetail, readMotion, saveDetail, saveMotion, type MapDetail } from './map-preferences';
 
 /*
  * One visit to the learning map: the state of the prototype's shared core (S) and world (W), and its rules. Provided
- * by the map page, so every visit starts from the seed (progress is not stored, D-037) or from the Design Lab preview
- * in the address. Only the page's document service touches the DOM.
+ * by the map page. A visit starts from what the account saved (D-038), or from nothing when it has saved nothing (a
+ * new account: no lesson done, no XP), and what the learner earns or changes during the visit is saved to the account. A Design Lab progress preview
+ * (the address or the Lab's buttons) is only shown: from then on the visit's lessons and Podi's form are not saved.
+ * Only the page's document service touches the DOM.
  */
 
 export const MAP_TABS = ['learn', 'practice', 'opps', 'profile'] as const;
@@ -96,9 +103,12 @@ export type LearnerJob = (typeof JOBS)[number];
 /** The avatar studio's tabs: look, clothes, extras and "about me". */
 export const STUDIO_TABS = ['look', 'clothes', 'extras', 'about'] as const;
 export type StudioTab = (typeof STUDIO_TABS)[number];
-/** The learner's name until they give one (W.name), and its longest form. */
+/** The learner's name when the account gives none (W.name), and a name's longest form. */
 const DEFAULT_NAME = 'Bence',
   NAME_MAX = 16;
+const cleanName = (value: string): string => value.replace(/\s+/g, ' ').slice(0, NAME_MAX).trim();
+/** How long the map waits after a change before saving, so a burst of changes is one request. */
+export const SAVE_DELAY_MS = 400;
 
 export type LoadState = 'loading' | 'ready' | 'failed';
 /** The time of day the learner picked with the map's time button (?time=), or the weather's own. */
@@ -146,6 +156,10 @@ const isPreset = (v: string | null): v is StagePreset =>
 @Injectable()
 export class MapStore {
   readonly #api = inject(MapLessonsApiService);
+  readonly #saves = inject(ProgressApiService);
+  /** The learner's name until they give one in the studio: the account's first name, at a name's longest form. */
+  readonly #defaultName =
+    cleanName((inject(AuthService).user()?.firstName ?? '').trim()) || DEFAULT_NAME;
   readonly #destroyRef = inject(DestroyRef);
   readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
 
@@ -156,7 +170,7 @@ export class MapStore {
   readonly #tab = signal<MapTab>('learn');
   readonly #progress = signal<MapProgress | null>(null);
   /** The Design Lab progress preview selected (W.stage); null after a ?done= preview. */
-  readonly #labStage = signal<StagePreset | null>('today');
+  readonly #labStage = signal<StagePreset | null>('start');
   readonly #growth = signal<PodiGrowth>(initialGrowth);
   readonly #calm = signal(this.#query.has('calm') || readMotion() === 'calm');
   readonly #motionOn = signal(readMotion() === 'on');
@@ -164,8 +178,22 @@ export class MapStore {
   readonly #outfit = signal<Outfit>('none');
   readonly #avatar = signal<AvatarConfig>(clean(DEFAULT));
   /** The learner's name as typed in the studio (W.name); the page shows it from its next drawing on. */
-  #name = DEFAULT_NAME;
-  readonly #shownName = signal(DEFAULT_NAME);
+  #name = this.#defaultName;
+  readonly #shownName = signal(this.#defaultName);
+  /** The name as last typed, for the saved document (the page itself shows it from its next drawing on). */
+  readonly #typedName = signal(this.#defaultName);
+  /**
+   * The lessons and Podi's form as they were before a Design Lab preview replaced them: from then on the saved
+   * document keeps these, so a preview is never saved.
+   */
+  readonly #beforePreview = signal<Pick<MapSave, 'progress' | 'podiSeen'> | null>(null);
+  /** The saved document was read: from now on changes are saved. */
+  readonly #saveReady = signal(false);
+  /** The document the account has (as JSON), the one waiting to be sent, and the request under way. */
+  #savedJson = '';
+  #saveTimer: ReturnType<typeof setTimeout> | undefined;
+  #saveQueued: MapSave | null = null;
+  #saving: Promise<void> | null = null;
   readonly #age = signal<LearnerAge>('teen');
   readonly #job = signal<LearnerJob>('none');
   /** The studio's tab (W.studioTab), kept between openings. */
@@ -293,8 +321,8 @@ export class MapStore {
     return time !== 'auto' ? time : this.weatherNow().phase;
   });
 
-  /** The progress; the seed until the lessons arrive. */
-  readonly progress = computed(() => this.#progress() ?? initialProgress(this.#lessons()));
+  /** The progress; a new account's until the lessons and what the account saved arrive. */
+  readonly progress = computed(() => this.#progress() ?? startProgress(this.#lessons()));
   /** Calm mode, or the device's reduced-motion request unless the learner turned animations on. */
   readonly reduced = computed(() => this.#calm() || (this.#deviceReduce() && !this.#motionOn()));
   /** The form of Podi the learner has seen (the egg before the world was first shown). */
@@ -315,11 +343,53 @@ export class MapStore {
   /** Podi's line on the reward screen, after the lesson just completed. */
   readonly overlayPodiLine = computed(() => this.#podiLine(this.overlayProgress()));
 
+  /** What the account keeps of this visit (see map-save.ts). */
+  readonly #document = computed((): MapSave => {
+    const held = this.#beforePreview();
+    return {
+      v: MAP_SAVE_VERSION,
+      progress: held ? held.progress : this.progress(),
+      podiSeen: held ? held.podiSeen : this.#growth().seen,
+      found: [...this.#found()],
+      owned: [...this.#owned()],
+      avatar: this.#avatar(),
+      name: this.#typedName(),
+      age: this.#age(),
+      job: this.#job(),
+      outfit: this.#outfit(),
+    };
+  });
+
   constructor() {
     this.#destroyRef.onDestroy(() => {
       clearTimeout(this.#toastTimer);
+      // The page closes: what waits is sent now.
+      void this.saved();
+    });
+    effect(() => {
+      const document = this.#document();
+      if (!this.#saveReady()) return;
+      untracked(() => {
+        this.#queueSave(document);
+      });
     });
     this.#fetch();
+  }
+
+  /** The account is leaving (signed out or deleted): nothing more is saved in this visit. */
+  stopSaving(): void {
+    this.#saveReady.set(false);
+    clearTimeout(this.#saveTimer);
+    this.#saveTimer = undefined;
+    this.#saveQueued = null;
+  }
+
+  /** Sends what waits to be saved and resolves once the account has it (before signing out, and when the page closes). */
+  async saved(): Promise<void> {
+    clearTimeout(this.#saveTimer);
+    this.#saveTimer = undefined;
+    this.#send();
+    while (this.#saving) await this.#saving;
   }
 
   /** The interface text in the current language. */
@@ -529,6 +599,7 @@ export class MapStore {
       lessons = this.#lessons();
     if (!Number.isInteger(k) || k < 0 || k >= FIRST_AT.length || !lessons.length) return;
     const n = FIRST_AT[k as 0 | 1 | 2 | 3 | 4 | 5];
+    this.#holdSavedProgress();
     this.#quietMilestone = true;
     this.#progress.set(applyDone(lessons, this.progress(), n));
     this.#markerFrom.set(null);
@@ -673,7 +744,8 @@ export class MapStore {
    * default one. Nothing is drawn again; the page shows the name from its next drawing on. Returns the name kept.
    */
   typeName(value: string): string {
-    this.#name = value.replace(/\s+/g, ' ').slice(0, NAME_MAX).trim() || DEFAULT_NAME;
+    this.#name = cleanName(value) || this.#defaultName;
+    this.#typedName.set(this.#name);
     return this.#name;
   }
 
@@ -831,6 +903,7 @@ export class MapStore {
   previewStage(stage: string): void {
     const lessons = this.#lessons();
     if (!isPreset(stage) || !lessons.length) return;
+    this.#holdSavedProgress();
     this.#quietMilestone = true;
     this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
     this.#markerFrom.set(null);
@@ -966,11 +1039,13 @@ export class MapStore {
       const done = this.#query.get('done') ?? '';
       const stage = this.#query.get('stage');
       if (/^[0-9]$/.test(done)) {
+        this.#holdSavedProgress();
         this.#quietMilestone = true;
         this.#progress.set(applyDone(lessons, this.progress(), Number(done)));
         this.#labStage.set(null);
         this.#growth.update((g) => ({ ...g, stageJump: true }));
       } else if (isPreset(stage)) {
+        this.#holdSavedProgress();
         this.#quietMilestone = true;
         this.#progress.set(applyStagePreset(lessons, this.progress(), stage));
         this.#labStage.set(stage);
@@ -1007,21 +1082,79 @@ export class MapStore {
     return festive === 'on' || festive === 'off' ? festive : 'auto';
   }
 
+  /** The lessons and what the account saved arrive together: the map is never drawn from the seed and then changed. */
   #fetch(): void {
     this.#load.set('loading');
-    this.#api
-      .getLessons()
+    combineLatest([this.#api.getLessons(), this.#saves.load('map')])
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe({
-        next: (lessons) => {
+        next: ([lessons, raw]) => {
+          const saved = parseMapSave(raw);
           this.#lessons.set(lessons);
-          this.#progress.set(initialProgress(lessons));
+          if (saved) this.#restore(lessons, saved);
+          else this.#progress.set(startProgress(lessons));
+          // What was just read is what the account has: only a change from here on is sent.
+          this.#savedJson = JSON.stringify(this.#document());
+          this.#saveReady.set(true);
           if (this.#screen() === 'world') this.#showWorld();
           this.#load.set('ready');
         },
         error: () => {
           this.#load.set('failed');
         },
+      });
+  }
+
+  /** The visit continues where the account left the map. */
+  #restore(lessons: readonly MapLesson[], saved: MapSave): void {
+    const progress = restoreProgress(lessons, saved.progress);
+    this.#progress.set(progress);
+    // The Lab shows a preset as chosen only when the progress is exactly that preset's.
+    this.#labStage.set(matchingPreset(lessons, progress));
+    this.#growth.set({ seen: saved.podiSeen as PodiGrowth['seen'], evo: null, stageJump: false });
+    this.#found.set(new Set(saved.found.filter((id) => treasureById(id))));
+    this.#owned.set(new Set(saved.owned));
+    this.#avatar.set(clean(saved.avatar));
+    this.#name = cleanName(saved.name) || this.#defaultName;
+    this.#shownName.set(this.#name);
+    this.#typedName.set(this.#name);
+    this.#age.set(AGES.find((k) => k === saved.age) ?? this.#age());
+    this.#job.set(JOBS.find((k) => k === saved.job) ?? this.#job());
+    this.#outfit.set(OUTFITS.find((k) => k === saved.outfit) ?? this.#outfit());
+  }
+
+  /** A Design Lab preview is about to replace the progress: the saved document keeps what was there before. */
+  #holdSavedProgress(): void {
+    if (this.#beforePreview()) return;
+    this.#beforePreview.set({ progress: this.progress(), podiSeen: this.#growth().seen });
+  }
+
+  /** A change waits a moment for the ones that follow it, then is sent; one request at a time. */
+  #queueSave(document: MapSave): void {
+    if (JSON.stringify(document) === this.#savedJson && !this.#saveQueued) return;
+    this.#saveQueued = document;
+    clearTimeout(this.#saveTimer);
+    this.#saveTimer = setTimeout(() => {
+      this.#saveTimer = undefined;
+      this.#send();
+    }, SAVE_DELAY_MS);
+  }
+
+  #send(): void {
+    const document = this.#saveQueued;
+    if (!document || this.#saving) return;
+    this.#saveQueued = null;
+    const json = JSON.stringify(document);
+    if (json === this.#savedJson) return;
+    this.#saving = firstValueFrom(this.#saves.save('map', document))
+      .then(() => {
+        this.#savedJson = json;
+      })
+      // Not saved (offline, or the session ended): the next change sends the newer document.
+      .catch(() => undefined)
+      .finally(() => {
+        this.#saving = null;
+        if (this.#saveQueued && this.#saveTimer === undefined) this.#send();
       });
   }
 }

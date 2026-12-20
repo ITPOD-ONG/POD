@@ -2,21 +2,38 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { AppConfig } from './config.ts';
+import { AuthController } from './controllers/AuthController.ts';
 import { DevelopmentLessonController } from './controllers/DevelopmentLessonController.ts';
 import { HealthController } from './controllers/HealthController.ts';
 import { MapLessonController } from './controllers/MapLessonController.ts';
+import { ProgressController } from './controllers/ProgressController.ts';
 import type { Queryable } from './db.ts';
 import { errorHandler, notFoundHandler } from './middleware/error.ts';
-import { createRateLimiter, GENERAL_LIMIT, type RateLimitOptions } from './middleware/rateLimit.ts';
+import {
+  createRateLimiter,
+  GENERAL_LIMIT,
+  STRICT_LIMIT,
+  type RateLimitOptions,
+} from './middleware/rateLimit.ts';
+import { requireAuth } from './middleware/requireAuth.ts';
+import { sameOrigin } from './middleware/sameOrigin.ts';
 import { HealthRepository } from './repositories/HealthRepository.ts';
 import { LessonRepository } from './repositories/LessonRepository.ts';
 import { MapLessonRepository } from './repositories/MapLessonRepository.ts';
+import { ProgressRepository } from './repositories/ProgressRepository.ts';
+import { SessionRepository } from './repositories/SessionRepository.ts';
+import { UserRepository } from './repositories/UserRepository.ts';
+import { authRoutes } from './routes/auth.routes.ts';
 import { developmentLessonRoutes } from './routes/developmentLesson.routes.ts';
 import { healthRoutes } from './routes/health.routes.ts';
 import { mapRoutes } from './routes/map.routes.ts';
+import { progressRoutes } from './routes/progress.routes.ts';
+import { AuthService } from './services/AuthService.ts';
 import { DevelopmentLessonService } from './services/DevelopmentLessonService.ts';
 import { HealthService } from './services/HealthService.ts';
 import { MapLessonService } from './services/MapLessonService.ts';
+import { DEFAULT_PASSWORD_COST, PasswordService } from './services/PasswordService.ts';
+import { ProgressService } from './services/ProgressService.ts';
 import type { Logger } from './utils/logger.ts';
 
 export const API_PREFIX = '/api/v1';
@@ -27,6 +44,10 @@ export type AppDependencies = Readonly<{
   db: Queryable;
   logger: Logger;
   generalLimit?: RateLimitOptions;
+  /** The budget of registration and sign-in; by default the strict window with the configured size. */
+  authLimit?: RateLimitOptions;
+  /** log2 of scrypt's N for password hashes; tests pass a small one. */
+  passwordCost?: number;
 }>;
 
 /** Builds the Express application: security middleware, routers, then the 404 and error handlers. */
@@ -35,6 +56,8 @@ export function createApp({
   db,
   logger,
   generalLimit = GENERAL_LIMIT,
+  authLimit = { ...STRICT_LIMIT, limit: config.authRateLimit },
+  passwordCost = DEFAULT_PASSWORD_COST,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -50,16 +73,40 @@ export function createApp({
     }),
   );
   app.use(createRateLimiter(generalLimit));
+  app.use(sameOrigin(config.corsOrigins));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
+
+  const authService = new AuthService(
+    new UserRepository(db),
+    new SessionRepository(db),
+    new PasswordService(passwordCost),
+    config.sessionTtlDays,
+  );
+  // Everything except the health check and signing in needs a session.
+  const authenticated = requireAuth(authService, config);
 
   const health = new HealthController(new HealthService(new HealthRepository(db), logger));
   app.use(`${API_PREFIX}/health`, healthRoutes(health));
   const developmentLesson = new DevelopmentLessonController(
     new DevelopmentLessonService(new LessonRepository(db)),
   );
-  app.use(`${API_PREFIX}/development-lesson`, developmentLessonRoutes(developmentLesson));
+  app.use(
+    `${API_PREFIX}/auth`,
+    authRoutes(
+      new AuthController(authService, config),
+      createRateLimiter(authLimit),
+      authenticated,
+    ),
+  );
+  app.use(
+    `${API_PREFIX}/development-lesson`,
+    authenticated,
+    developmentLessonRoutes(developmentLesson),
+  );
   const mapLessons = new MapLessonController(new MapLessonService(new MapLessonRepository(db)));
-  app.use(`${API_PREFIX}/map`, mapRoutes(mapLessons));
+  app.use(`${API_PREFIX}/map`, authenticated, mapRoutes(mapLessons));
+  const progress = new ProgressController(new ProgressService(new ProgressRepository(db)));
+  app.use(`${API_PREFIX}/progress`, authenticated, progressRoutes(progress));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

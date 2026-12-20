@@ -8,6 +8,18 @@ The sponsor demo should use resettable synthetic data and collect no personal da
 
 Demo progress may use browser storage only through the versioned `ProgressStore` adapter. Treat that storage as user-editable and untrusted: validate every read, recover from corruption/quota/unavailable storage, provide reset, and store no secret, token, identity, contact detail, real answer history, or authoritative ranking/eligibility state.
 
+## Accounts (D-038)
+
+The owner approved accounts on 2026-12-20. What is collected: a first name and a last name (stored separately), an email address, an optional phone number, the interface language, a password (stored only as a salted scrypt hash; a new one needs 8 characters, an uppercase letter and a special character) and the learner's progress. No birthday, age or sex is collected, and no age gate exists (D-009 is open). Legal counsel and the DPO have not yet reviewed this collection: until they have, create only synthetic accounts or the team's own.
+
+- The session is an opaque token in an HTTP-only, `SameSite=Strict`, `/api`-scoped cookie (`Secure` in production); the database keeps only its SHA-256. Sessions last 30 days, renewed on use, and end at sign-out.
+- Browser storage holds no token, name, email or phone number. It holds the device's working copy of the progress and the opaque id of the account it belongs to, both removed at sign-out.
+- Each account reads and writes only its own progress: the user id comes from the session, never from the request.
+- Registration and sign-in share a strict rate limit; a wrong password and an unknown email get the same answer after the same work. Registration does tell when an email already has an account.
+- A learner can delete their account themselves; the account, its sessions and its progress are removed at once. Backups are not yet in scope.
+- Logs carry event names, status codes and paths only: never bodies, emails, tokens or passwords.
+- Not built: email verification, password reset, staff roles and MFA, export of a learner's data.
+
 ## Data principles
 
 - Purpose limitation and minimization: collect only fields needed for an approved learning purpose.

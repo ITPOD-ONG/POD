@@ -1,7 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
+import { ProgressSyncService } from '../../../core/services/progress-sync.service';
 import { createRoleplay, type Roleplay } from '../roleplay/engine';
 import { mamaManu } from '../roleplay/scenario-mama-manu';
+import { onWrite } from '../roleplay/store';
 import { MapAudioService } from './map-audio.service';
 import { MapStore } from './map-store.service';
 
@@ -11,7 +13,8 @@ import { MapStore } from './map-store.service';
  * (features/map/roleplay) is an imperative island, as in the prototype: its interface is a DOM layer the engine updates
  * frame by frame, kept in one persistent root that the overlay component hosts. This service links it to the page:
  * the language, calm mode, the toast, Talk, the learner's look, the detail level and the sound. Nothing it does touches
- * the map's progress, XP or bridge. Provided by the map page; the scene stops with it.
+ * the map's progress, XP or bridge. Its own completions go to the account each time they are written (D-038). Provided
+ * by the map page; the scene stops with it.
  */
 @Injectable()
 export class MapRoleplayService {
@@ -71,11 +74,16 @@ export class MapRoleplayService {
     const onVisibility = (): void => {
       rp.visibility(doc.hidden);
     };
+    const sync = inject(ProgressSyncService);
+    onWrite((progress) => {
+      sync.push('roleplay', progress);
+    });
     view?.addEventListener('keydown', onEsc, true);
     doc.addEventListener('visibilitychange', onVisibility);
     inject(DestroyRef).onDestroy(() => {
       view?.removeEventListener('keydown', onEsc, true);
       doc.removeEventListener('visibilitychange', onVisibility);
+      onWrite(null);
       rp.dispose();
     });
   }
