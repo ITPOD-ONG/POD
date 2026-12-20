@@ -56,10 +56,13 @@ export async function runStep(
         click(options?: { force?: boolean }): Promise<void>;
         fill(text: string): Promise<void>;
         focus(): Promise<void>;
+        waitFor(): Promise<void>;
       };
     };
     keyboard: { press(key: string): Promise<void> };
     waitForTimeout(ms: number): Promise<void>;
+    evaluate(fn: () => number): Promise<number>;
+    clock: { pauseAt(time: number): Promise<void>; runFor(ms: number): Promise<void> };
   },
   step: Step,
 ): Promise<void> {
@@ -80,6 +83,12 @@ export async function runStep(
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else if ('focus' in step) await page.locator(step.focus).first().focus();
   else if ('wait' in step) await page.waitForTimeout(step.wait);
+  else if ('pause' in step) {
+    // Angular draws on the page's timers, so what the steps before led to must be drawn before they stop. The page's
+    // date is fixed, so pausing at it moves nothing.
+    await page.locator(step.pause).first().waitFor();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+  } else if ('run' in step) await page.clock.runFor(step.run);
   else await page.keyboard.press(step.press);
 }
 /** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
@@ -103,14 +112,19 @@ export function addScenarioCss(css: string): void {
     }).observe(document, { childList: true, subtree: true });
 }
 /** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, focus moved
- * to a control (a slider, then moved with the arrow keys), a key pressed, or a pause for motion to end. */
+ * to a control (a slider, then moved with the arrow keys), a key pressed, or a pause for motion to end. For a state
+ * that lasts a moment (a cinematic's shot, the camera's return), `pause` stops the page's timers once its selector is
+ * shown (Playwright's clock) and `run` advances them by that many milliseconds at once: the snapshot is then taken at
+ * that exact moment of the page's own time, however fast the machine runs. */
 export type Step =
   | string
   | Readonly<{ force: string }>
   | Readonly<{ fill: readonly [string, string] }>
   | Readonly<{ focus: string }>
   | Readonly<{ press: string }>
-  | Readonly<{ wait: number }>;
+  | Readonly<{ wait: number }>
+  | Readonly<{ pause: string }>
+  | Readonly<{ run: number }>;
 export type MapScenario = Readonly<{
   name: string;
   query: string;
@@ -128,6 +142,13 @@ export type MapScenario = Readonly<{
   pack?: unknown;
   /** Only in these engines (Playwright's WebKit on Windows has no Web Audio, so sound never turns on there). */
   engines?: readonly ('chromium' | 'webkit')[];
+  /** After a moment captured with the timers paused: they advance `run` ms more, past its end, and the regions must
+   * equal the reference with `changes` made ([reference text, final text]); `focused` then has focus. */
+  ends?: Readonly<{
+    run: number;
+    changes: readonly (readonly [string, string])[];
+    focused?: string;
+  }>;
 }>;
 
 const WORLD = 'world=ro0&done=3&time=day&wx=sunny&noscroll';
@@ -661,15 +682,17 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#cine-play-m'],
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
+  // Skipped: the map eases back from the zoom for 1400 ms (is-returning). Captured 1000 ms into it on the page's own
+  // timers (a real wait raced the class's removal and lost it on a slow machine), then the return ends at rest.
   map('cine-lab-skip', 'done=3&time=day&wx=sunny', {
-    // Captured while the map eases back from the cinematic's zoom (is-returning, removed 1400 ms after the skip):
-    // a fixed wait raced that removal and lost it under load, so the snapshot waits for the class itself instead.
     clicks: [
       '#cine-play-m',
+      { pause: '#pod-overlay .w-cine-skip' },
       '#pod-overlay .w-cine-skip',
-      { focus: '.a-main .w-mapcard > .map.is-returning' },
+      { run: 1000 },
     ],
     regions: [...MAP_CARD, '#pod-overlay'],
+    ends: { run: 1000, changes: [['class="is-returning map"', 'class="map"']] },
   }),
   map('cine-lab-shot-a', 'done=3&time=day&wx=sunny', {
     clicks: ['#cine-play-m'],
@@ -690,10 +713,20 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#cine-play'],
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
+  // After the test's reward screen closes the walk ends and the cinematic opens (4.5 s later) on its first shot, which
+  // holds for 8.6 s. Captured 3.5 s into it on the page's own timers (8 s after the click, as a real wait did before it
+  // raced a slow machine), then it ends on its second shot with Continue focused (10.4 s after it opens).
   map('cine-milestone', 'done=6&time=day&wx=sunny', {
-    clicks: [...P1_GOLD, MAIN_BTN],
+    clicks: [...P1_GOLD, MAIN_BTN, { pause: '#pod-overlay .w-cine' }, { run: 3500 }],
     regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
-    wait: 8000,
+    ends: {
+      run: 15000,
+      changes: [
+        ['class="is-book w-cine"', 'class="is-book is-end w-cine"'],
+        ['data-shot="a"', 'data-shot="b"'],
+      ],
+      focused: '#pod-overlay .w-cine-continue',
+    },
   }),
   map('cine-milestone-evolve', 'done=6&time=day&wx=sunny&calm', {
     clicks: [...P1_GOLD, MAIN_BTN, '#pod-overlay .w-cine-continue'],

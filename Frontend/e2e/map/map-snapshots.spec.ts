@@ -68,5 +68,17 @@ for (const scenario of MAP_SCENARIOS) {
       .poll(() => page.evaluate(mapSnapshot, scenario.regions), { timeout: 10_000 })
       .toBe(expected);
     expect(errors).toEqual([]);
+    if (scenario.ends) {
+      // The timers are still paused: the page stays at the moment the clock reaches.
+      await page.clock.runFor(scenario.ends.run);
+      const ended = scenario.ends.changes.reduce(
+        (text, [from, to]) => text.split(from).join(to),
+        expected,
+      );
+      expect(ended).not.toBe(expected);
+      expect(await page.evaluate(mapSnapshot, scenario.regions)).toBe(ended);
+      if (scenario.ends.focused) await expect(page.locator(scenario.ends.focused)).toBeFocused();
+      expect(errors).toEqual([]);
+    }
   });
 }
