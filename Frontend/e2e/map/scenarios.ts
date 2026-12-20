@@ -662,9 +662,14 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   map('cine-lab-skip', 'done=3&time=day&wx=sunny', {
-    clicks: ['#cine-play-m', '#pod-overlay .w-cine-skip'],
+    // Captured while the map eases back from the cinematic's zoom (is-returning, removed 1400 ms after the skip):
+    // a fixed wait raced that removal and lost it under load, so the snapshot waits for the class itself instead.
+    clicks: [
+      '#cine-play-m',
+      '#pod-overlay .w-cine-skip',
+      { focus: '.a-main .w-mapcard > .map.is-returning' },
+    ],
     regions: [...MAP_CARD, '#pod-overlay'],
-    wait: 1000,
   }),
   map('cine-lab-shot-a', 'done=3&time=day&wx=sunny', {
     clicks: ['#cine-play-m'],
