@@ -37,7 +37,13 @@ npx playwright test                    # browser tests, 390 px Chromium and 375 
 Playwright starts the API (port 4000) and `ng serve` (port 4300) itself, or reuses ones already running. The API
 needs its database with the content imported. Its rate limit (300 requests in 15 minutes per client) is lower than one
 full run of both engines needs: run one engine at a time (`--project=mobile-chromium`, then `--project=mobile-webkit`),
-as CI does, or rerun the timed-out tests with `npx playwright test --last-failed`.
+or rerun the timed-out tests with `npx playwright test --last-failed`.
+
+CI (`.github/workflows/ci.yml`) runs each engine in two parts (`--shard=1/2` and `--shard=2/2`), each in a job with a
+runner, a database and an API of its own, one test at a time: two map pages at once starve each other on its runners
+until actions time out, and a part's page loads stay well within the API's rate limit. A chosen part of the tests can
+be run there on demand (Actions, CI, Run workflow): a pattern for the tests' titles, how many times each runs, and how
+many run at once.
 
 `e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
 `e2e/map/scenarios.ts` has one per engine (`e2e/map/golden/` for Chromium, `golden-webkit/` for WebKit, captured on
@@ -46,6 +52,13 @@ prototype was removed (D-037). Since the learning path (D-038) these classic sce
 the same references; the `path-*` scenarios have references captured from the Phase 8 prototype, and
 `e2e/map/map-path-flow.spec.ts` covers the path's behaviour. After an intended change, update the affected references with
 `$env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` and review their diff.
+
+A scenario whose reference shows a state that lasts only a moment (a toast, Podi's cheer, the camera's return, a
+cinematic's shot) pauses the page's timers before the step that starts it (a `pause` step, `held()` in
+`scenarios.ts`) and is captured at a fixed moment of the page's own time, so it matches however slow the machine is.
+To check that no scenario depends on the machine's speed, add a delay after every step and before every snapshot;
+every scenario must still pass:
+`$env:MAP_SLOW_MS = '3000'; npx playwright test e2e/map/map-snapshots.spec.ts --timeout=300000`.
 
 ## Layout
 

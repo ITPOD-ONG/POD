@@ -9,6 +9,7 @@ import {
   MAP_TIMEZONE,
   runStep,
   SCENARIO_CSS,
+  settleAfterSteps,
   withApprovedChanges,
 } from './scenarios';
 import { mapSnapshot } from './snapshot';
@@ -36,7 +37,10 @@ for (const scenario of MAP_SCENARIOS) {
     if (scenario.width) await page.setViewportSize({ width: scenario.width, height: 844 });
     await page.addInitScript(addScenarioCss, SCENARIO_CSS);
     if (scenario.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
-    if (scenario.clock) await page.clock.setFixedTime(scenario.clock);
+    // A scenario that pauses the page's timers needs them to be Playwright's from the start: without a date of its
+    // own, today's is fixed.
+    const pauses = scenario.clicks?.some((step) => typeof step === 'object' && 'pause' in step);
+    if (scenario.clock ?? pauses) await page.clock.setFixedTime(scenario.clock ?? new Date());
     if (scenario.pack)
       await page.addInitScript((pack) => {
         (window as Window & { POD_CONTENT_PACK?: unknown }).POD_CONTENT_PACK = pack;
@@ -51,7 +55,7 @@ for (const scenario of MAP_SCENARIOS) {
     await page.waitForTimeout(FONT_SETTLE_MS);
     for (const step of scenario.clicks ?? []) await runStep(page, step);
     if (scenario.select) await page.locator(scenario.select[0]).selectOption(scenario.select[1]);
-    if (scenario.wait) await page.waitForTimeout(scenario.wait);
+    await settleAfterSteps(page, scenario.wait);
     const file = join(
       __dirname,
       browserName === 'webkit' ? 'golden-webkit' : 'golden',

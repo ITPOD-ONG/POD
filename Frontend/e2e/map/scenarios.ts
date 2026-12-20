@@ -47,6 +47,30 @@ export function withApprovedChanges(golden: string, query: string): string {
  * before its scroll handlers ran, and Angular draws just after it, so a click in the same frame as the scroll would
  * race the jump button's check. */
 export const CLICK_SETTLE_MS = 100;
+/** A check that no scenario depends on the machine's speed: with MAP_SLOW_MS set, that much real time passes after
+ * every step and before the snapshot, as it would on a machine that slow, and every scenario must still match
+ * (Frontend/README.md). A scenario that fails it captures a passing state: give it a `pause` step. */
+const SLOW_MS = Number(process.env['MAP_SLOW_MS'] ?? 0);
+/** The pages whose timers a `pause` step has stopped. */
+const paused = new WeakSet<object>();
+type Settling = {
+  waitForTimeout(ms: number): Promise<void>;
+  clock: { runFor(ms: number): Promise<void> };
+};
+/** Lets the page settle for a time: real time, or the page's own once a `pause` step has stopped its timers (it
+ * then draws, and its motion goes on, only as far as they are advanced). What the browser itself delivers (a scroll
+ * event) still comes in real time, so a paused page gets a settle of that first. */
+export async function settle(page: Settling, ms: number): Promise<void> {
+  await page.waitForTimeout(paused.has(page) ? Math.min(ms, CLICK_SETTLE_MS) : ms);
+  if (paused.has(page)) await page.clock.runFor(ms);
+}
+/** The time a scenario waits after its steps. Paused, the page has not drawn its last step yet, so it settles at
+ * least once. */
+export async function settleAfterSteps(page: Settling, wait = 0): Promise<void> {
+  if (paused.has(page)) await settle(page, Math.max(wait, CLICK_SETTLE_MS));
+  else if (wait) await page.waitForTimeout(wait);
+  if (SLOW_MS) await page.waitForTimeout(SLOW_MS);
+}
 /** Runs a step in a Playwright page (typed loosely, so the capture tool can use it too). */
 export async function runStep(
   page: {
@@ -67,29 +91,30 @@ export async function runStep(
   step: Step,
 ): Promise<void> {
   // The page settles before each step: Angular draws just after a click, the prototype drew inside it.
-  await page.waitForTimeout(CLICK_SETTLE_MS);
+  await settle(page, CLICK_SETTLE_MS);
   if (typeof step === 'string') {
     const control = page.locator(step).first();
     await control.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(CLICK_SETTLE_MS);
+    await settle(page, CLICK_SETTLE_MS);
     await control.click();
   } else if ('force' in step) {
     // A control marked aria-disabled still answers a click in the map (a locked cosmetic says how to find it), but
     // Playwright waits for it to be enabled.
     const control = page.locator(step.force).first();
     await control.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(CLICK_SETTLE_MS);
+    await settle(page, CLICK_SETTLE_MS);
     await control.click({ force: true });
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else if ('focus' in step) await page.locator(step.focus).first().focus();
-  else if ('wait' in step) await page.waitForTimeout(step.wait);
+  else if ('wait' in step) await settle(page, step.wait);
   else if ('pause' in step) {
     // Angular draws on the page's timers, so what the steps before led to must be drawn before they stop. The page's
-    // date is fixed, so pausing at it moves nothing.
+    // date is fixed (the spec fixes it for every scenario that pauses), so pausing at it moves nothing.
     await page.locator(step.pause).first().waitFor();
     await page.clock.pauseAt(await page.evaluate(() => Date.now()));
-  } else if ('run' in step) await page.clock.runFor(step.run);
-  else await page.keyboard.press(step.press);
+    paused.add(page);
+  } else await page.keyboard.press(step.press);
+  if (SLOW_MS) await page.waitForTimeout(SLOW_MS);
 }
 /** Runs in the page: whether the map's display font has loaded (document.fonts.ready can resolve before the font is
  * even requested, in WebKit). The worlds screen loads it too. */
@@ -112,10 +137,13 @@ export function addScenarioCss(css: string): void {
     }).observe(document, { childList: true, subtree: true });
 }
 /** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, focus moved
- * to a control (a slider, then moved with the arrow keys), a key pressed, or a pause for motion to end. For a state
- * that lasts a moment (a cinematic's shot, the camera's return), `pause` stops the page's timers once its selector is
- * shown (Playwright's clock) and `run` advances them by that many milliseconds at once: the snapshot is then taken at
- * that exact moment of the page's own time, however fast the machine runs. */
+ * to a control (a slider, then moved with the arrow keys), a key pressed, or a wait for motion to end.
+ *
+ * A state that lasts only a moment (a toast, Podi's cheer, the camera's return, a cinematic's shot) is gone by the
+ * time a slow machine takes the snapshot. A scenario that captures one has a `pause` step before the step that
+ * starts it: once its selector is shown, the page's timers stop (Playwright's clock), and from then on every wait of
+ * the scenario, between its steps and after them, advances them by exactly that time instead of letting real time
+ * pass. The snapshot is then taken at the same moment of the page's own time however fast the machine runs. */
 export type Step =
   | string
   | Readonly<{ force: string }>
@@ -123,13 +151,13 @@ export type Step =
   | Readonly<{ focus: string }>
   | Readonly<{ press: string }>
   | Readonly<{ wait: number }>
-  | Readonly<{ pause: string }>
-  | Readonly<{ run: number }>;
+  | Readonly<{ pause: string }>;
 export type MapScenario = Readonly<{
   name: string;
   query: string;
   clicks?: readonly Step[];
-  /** Extra time before the snapshot, for motion that ends later (a count-up, the marker's walk). */
+  /** Extra time before the snapshot, for motion that ends later (a count-up, the marker's walk); the page's own time
+   * once a step has paused its timers. */
   wait?: number;
   select?: readonly [string, string];
   regions: readonly string[];
@@ -143,7 +171,7 @@ export type MapScenario = Readonly<{
   /** Only in these engines (Playwright's WebKit on Windows has no Web Audio, so sound never turns on there). */
   engines?: readonly ('chromium' | 'webkit')[];
   /** After a moment captured with the timers paused: they advance `run` ms more, past its end, and the regions must
-   * equal the reference with `changes` made ([reference text, final text]); `focused` then has focus. */
+   * then equal the reference with `changes` made ([reference text, final text]); `focused` then has focus. */
   ends?: Readonly<{
     run: number;
     changes: readonly (readonly [string, string])[];
@@ -265,6 +293,9 @@ const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
 /** A Design Lab control: in the rail on desktop, below the map on mobile. */
 const lab = (action: string, v: string, desk = false) =>
   `${desk ? '.a-rail' : '.a-main .w-below'} [data-action="${action}"][data-v="${v}"]`;
+/** A click whose passing effect the scenario captures (a toast, Podi's cheer, an emote, a region arriving, the camera's
+ * return): the page's timers are paused before it, see Step. */
+const held = (selector: string): readonly Step[] => [{ pause: selector }, selector];
 
 /** The avatar studio: the overlay, the header behind it, the toast and Podi's greeting (the character behind). */
 const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-hello'];
@@ -396,7 +427,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'act-concept',
     query: WORLD,
-    clicks: [tab('practice'), '[data-action="concept"]'],
+    clicks: [tab('practice'), ...held('[data-action="concept"]')],
     regions: SHELL,
   },
   map('day', 'done=3&time=day&wx=sunny'),
@@ -420,10 +451,10 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('poke', 'done=3&time=day&wx=sunny', { clicks: ['.w-poke'] }),
   map('poke-3', 'done=3&time=dusk&wx=rain', { clicks: ['.w-poke', '.w-poke', '.w-poke'] }),
   map('react-mill', 'done=3&time=day&wx=sunny', {
-    clicks: ['[data-action="react"][data-id="mill"]'],
+    clicks: held('[data-action="react"][data-id="mill"]'),
   }),
   map('react-cat', 'done=7&time=day&wx=sunny&season=summer', {
-    clicks: ['[data-action="react"][data-id="cat"]'],
+    clicks: held('[data-action="react"][data-id="cat"]'),
   }),
   map('lab-time-night', 'done=3&time=day&wx=sunny', { clicks: [lab('time', 'night')] }),
   map('lab-time-auto', 'done=3&time=day&wx=sunny', { clicks: [lab('time', 'auto')] }),
@@ -444,13 +475,13 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('lab-detail-lite', 'done=3&time=day&wx=sunny', { clicks: [lab('detail', 'lite')] }),
   map('lab-stage-town', 'done=3&time=day&wx=sunny', {
     width: 1280,
-    clicks: [lab('stage', 'town', true)],
+    clicks: held(lab('stage', 'town', true)),
   }),
   map('lab-stage-steps', 'stage=start&time=dusk&wx=cloudy', {
-    clicks: [lab('stage', 'today'), lab('stage', 'bridge')],
+    clicks: [...held(lab('stage', 'today')), lab('stage', 'bridge')],
   }),
   map('lab-stage-calm', 'stage=start&time=day&wx=sunny&calm', {
-    clicks: [lab('stage', 'end')],
+    clicks: held(lab('stage', 'end')),
     wait: 1000,
   }),
   // Slice 4a: the checkpoints at every state and the level test's medal, the marker with Podi at each form, the jump
@@ -464,7 +495,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('jump', 'done=3&time=day&wx=sunny', { clicks: ['.a-jump.is-on .jump'], wait: 1000 }),
   // The finished lesson's burst and the new planks last one drawing: Podi's next animation redraws without them.
   map('stage-then-poke', 'stage=start&time=day&wx=sunny', {
-    clicks: [lab('stage', 'bridge'), '.w-poke'],
+    clicks: [...held(lab('stage', 'bridge')), '.w-poke'],
     wait: 1000,
   }),
   // Slice 4b: the lesson flow. Sheets (current, locked, done, the level test before and after), the lesson's
@@ -583,17 +614,17 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   // the river chest's dialogue, cosmetics with "wear it"), the chest opening once its sheet closes and the next chest
   // of the region appearing, a found chest pressed again, calm mode, the rail at 1280 px.
   map('spot-open', 'done=3&time=day&wx=sunny', {
-    clicks: ['#spot-bakery'],
+    clicks: held('#spot-bakery'),
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-opened', 'done=3&time=day&wx=sunny', {
-    clicks: ['#spot-bakery', '#pod-overlay .sheet-foot .btn'],
+    clicks: ['#spot-bakery', ...held('#pod-overlay .sheet-foot .btn')],
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-calm', 'done=3&time=day&wx=sunny&calm', {
-    clicks: ['#spot-bakery'],
+    clicks: held('#spot-bakery'),
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   map('spot-again-ro', 'done=3&time=day&wx=sunny&lang=ro', {
@@ -601,37 +632,40 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
       '#spot-bakery',
       '#pod-overlay .sheet-foot .btn',
       '#spot-bakery',
+      // Paused before the found chest's sheet closes: the camera's return from it (1400 ms) ends 1200 ms after the
+      // next chest is pressed, and Podi's cheer for that one 1560 ms after it.
+      { pause: '#pod-overlay .sheet-foot .btn' },
       { press: 'Escape' },
       '#spot-well',
     ],
     regions: [...MAP_CARD, '#pod-overlay'],
-    wait: 600,
+    wait: 1400,
   }),
   map('spot-wear', 'done=3&time=day&wx=sunny', {
     clicks: [
       '#spot-hives',
       '#pod-overlay .sheet-foot .btn',
       '#spot-crow',
-      '#pod-overlay [data-action="wear"]',
+      ...held('#pod-overlay [data-action="wear"]'),
     ],
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-river', 'done=6&time=day&wx=sunny', {
-    clicks: ['#spot-boat'],
+    clicks: held('#spot-boat'),
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   map('spot-town-1280', 'stage=end&time=day&wx=sunny', {
     width: 1280,
-    clicks: ['#spot-fountain'],
+    clicks: held('#spot-fountain'),
     regions: [...MAP_CARD, '#pod-overlay'],
     wait: 600,
   }),
   // Slice 6: Podi's growth and travel. The Design Lab's forms, evolution replays and "replay the move"; a lesson that
   // makes Podi grow (the evolution sheet first, then the walk in the new form; calm: at once and still); the winged
   // form flying to the next lesson, and its victory lap once every lesson is done.
-  map('lab-dstage-winged', 'done=3&time=day&wx=sunny', { clicks: [lab('dstage', '5')] }),
+  map('lab-dstage-winged', 'done=3&time=day&wx=sunny', { clicks: held(lab('dstage', '5')) }),
   map('lab-dstage-egg-1280', 'done=3&time=day&wx=sunny', {
     width: 1280,
     clicks: [lab('dstage', '0', true)],
@@ -682,15 +716,11 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#cine-play-m'],
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
-  // Skipped: the map eases back from the zoom for 1400 ms (is-returning). Captured 1000 ms into it on the page's own
-  // timers (a real wait raced the class's removal and lost it on a slow machine), then the return ends at rest.
+  // Skipped: the map eases back from the zoom for 1400 ms (is-returning). Captured 1000 ms into it, then the return
+  // ends at rest.
   map('cine-lab-skip', 'done=3&time=day&wx=sunny', {
-    clicks: [
-      '#cine-play-m',
-      { pause: '#pod-overlay .w-cine-skip' },
-      '#pod-overlay .w-cine-skip',
-      { run: 1000 },
-    ],
+    clicks: ['#cine-play-m', ...held('#pod-overlay .w-cine-skip')],
+    wait: 1000,
     regions: [...MAP_CARD, '#pod-overlay'],
     ends: { run: 1000, changes: [['class="is-returning map"', 'class="map"']] },
   }),
@@ -714,10 +744,11 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   // After the test's reward screen closes the walk ends and the cinematic opens (4.5 s later) on its first shot, which
-  // holds for 8.6 s. Captured 3.5 s into it on the page's own timers (8 s after the click, as a real wait did before it
-  // raced a slow machine), then it ends on its second shot with Continue focused (10.4 s after it opens).
+  // holds for 8.6 s. Captured 3.5 s into it (8 s after the click), then it ends on its second shot with Continue
+  // focused (10.4 s after it opens).
   map('cine-milestone', 'done=6&time=day&wx=sunny', {
-    clicks: [...P1_GOLD, MAIN_BTN, { pause: '#pod-overlay .w-cine' }, { run: 3500 }],
+    clicks: [...P1_GOLD, MAIN_BTN, { pause: '#pod-overlay .w-cine' }],
+    wait: 3500,
     regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
     ends: {
       run: 15000,
@@ -770,7 +801,12 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'studio-locked',
     query: WORLD,
-    clicks: ['#studio-open', studioBtn('stab', 'extras'), { force: av('hat', 'strawhat') }],
+    clicks: [
+      '#studio-open',
+      studioBtn('stab', 'extras'),
+      { pause: av('hat', 'strawhat') },
+      { force: av('hat', 'strawhat') },
+    ],
     regions: STUDIO,
   },
   map('studio-found', 'done=3&time=day&wx=sunny', {
@@ -904,17 +940,17 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: [...AUDIO_ON, { focus: '#vol-ambience' }, { press: 'Home' }, '#audio-mute'],
     wait: 300,
   }),
-  audio('motion-calm', 'time=day&wx=sunny', { clicks: ['#sound-btn', '#mo-calm'] }),
+  audio('motion-calm', 'time=day&wx=sunny', { clicks: ['#sound-btn', ...held('#mo-calm')] }),
   audio('motion-rich-lite', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn', '#mo-rich'],
+    clicks: ['#sound-btn', ...held('#mo-rich')],
     storage: { [DETAIL_KEY]: 'lite' },
   }),
   audio('motion-auto-saved', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn', '#mo-auto'],
+    clicks: ['#sound-btn', ...held('#mo-auto')],
     storage: { [MOTION_KEY]: 'calm' },
   }),
   audio('motion-close', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn', '#mo-calm', { press: 'Escape' }],
+    clicks: ['#sound-btn', ...held('#mo-calm'), { press: 'Escape' }],
     regions: [...AUDIO, ...MAP_CARD],
   }),
   audio('lab', 'time=day&wx=sunny', { clicks: ['#audio-lab-m'] }),
@@ -1236,11 +1272,11 @@ const PATH_SCENARIOS: readonly MapScenario[] = [
   // The Design Lab still presets the whole map: the lessons of the path start over with it. (Focus is left out, as in
   // the classic map's Design Lab scenarios: WebKit does not focus a button that is clicked.)
   path('lab-stage-bridge', 'done=3&steps=2', {
-    clicks: [lab('stage', 'bridge')],
+    clicks: held(lab('stage', 'bridge')),
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   path('lab-dstage-winged', 'done=3&steps=2', {
-    clicks: [lab('dstage', '5')],
+    clicks: held(lab('dstage', '5')),
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   // A chapter's checkpoint: its teaching page once unlocked (two tabs), its sheet while locked
