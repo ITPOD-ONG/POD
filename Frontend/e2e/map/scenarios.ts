@@ -5,6 +5,12 @@
 // fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
 // may choose an option in a select (selector, value).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
+/** Playwright's page.clock.setFixedTime(string) parses a naive date-time string (no offset, as every clock below
+ * is written) in the test runner process's own time zone, not the browser's emulated one set below. Pinning the
+ * process to MAP_TIMEZONE here keeps that parse correct regardless of the host machine or CI runner's default zone
+ * (GitHub Actions runners default to UTC, which shifted every fixed clock here by the zone's offset and changed the
+ * simulated weather/time of day the goldens were captured against). */
+process.env['TZ'] = MAP_TIMEZONE;
 /** The nameplates are measured with the bundled web font: a scenario acts once the font has loaded and the plates'
  * re-measure after it (60 ms later) has run, so the order of the two never depends on how fast the page loaded. */
 export const FONT_SETTLE_MS = 150;
