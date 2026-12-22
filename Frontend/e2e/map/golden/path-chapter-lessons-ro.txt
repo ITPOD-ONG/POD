@@ -292,12 +292,6 @@ theme=#0B4F4A
             "340"
       <span class="sr-only">
         "340 XP în total · Obiectivul zilei: 0 / 30 XP"
-    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
-      <span aria-hidden="true" class="lang-knob" style="--i:1">
-      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
-        "HU"
-      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
-        "RO"
     <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
       <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
         svg 49cac84e 1628

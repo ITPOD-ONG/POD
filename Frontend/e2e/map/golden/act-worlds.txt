@@ -7,11 +7,6 @@ theme=#0B4F4A
 <div class="w-worlds">
   <header class="w-worlds-top">
     <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="44" src="assets/brand/pod_logo.png" style="height:44px">
-    <div aria-label="A felület nyelve" class="seg" role="group">
-      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
-        "HU"
-      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
-        "RO"
   <main class="w-worlds-main" id="main">
     <h1 class="w-worlds-h" tabindex="-1">
       "Válassz világot"

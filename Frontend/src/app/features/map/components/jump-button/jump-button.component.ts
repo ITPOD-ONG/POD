@@ -7,7 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate } from '../../map.i18n';
@@ -26,7 +26,7 @@ import { MapJumpService } from '../../services/map-jump.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JumpButtonComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   /** Counts the page's redraws: the button is re-checked after each (book.js ctaWatch() in afterRender()). */
   readonly redraws = input(0);
   readonly jump = output();

@@ -50,8 +50,8 @@ registers `e2e-learner@pod.test` in the API's database the first time); the othe
 cookie. For them `e2e/fixtures.ts` answers the session check and the saved progress itself (the learner "has saved"
 the map's former starting state, `E2E_MAP_SAVE`, which the reference snapshots were captured from), so every test
 starts from the same state and a run asks the API for no more than before. `e2e/auth.spec.ts` uses none of that: it registers,
-signs in and out, saves and reads back progress and deletes its account against the API. It makes 12 registrations
-and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
+signs in and out, saves and reads back progress on two devices, plays with the network cut and deletes its account
+against the API. It makes 18 registrations and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
 `AUTH_RATE_LIMIT` higher in `Backend/.env`.
 
 `e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
@@ -89,9 +89,26 @@ e2e/                 Playwright tests and the map's snapshot scenarios
 Comments in the map name the prototype file a part was ported from (for example `features/audio-settings.js`). The
 prototype was removed in commit `627611a`; it is in git history before that commit and archived outside the repository.
 
+### Opening with no network
+
+The production build has a service worker (`ngsw-config.json`, D-042): after one visit online the app opens with no
+network for the account that last signed in on the device, and saves what was played once the network is back. The
+dev server (`npm start`) has none, so this can only be tried on a build:
+
+```
+npm run e2e:offline    # builds, serves dist/ on port 4320 (e2e/offline/serve-dist.mjs) and runs the offline test
+```
+
+The test (`e2e/offline/offline-start.pwa.ts`, both engines) registers its own synthetic account against the API on
+port 4000 (set `POD_API` for another one) and deletes it. `node e2e/offline/serve-dist.mjs` alone serves the build
+for a look by hand: open it once, then cut the network. A real host must serve `ngsw-worker.js`, `ngsw.json` and
+`index.html` without caching, over HTTPS, and answer every page address with `index.html`.
+
 Conventions: pages are containers and children are presentational; only services call the API; private signals are
-exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text. Learning
-progress stays in the browser under the existing keys; nothing personal is stored.
+exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text; the
+sign-in pages and the map also have English, the default. Their one language is `InterfaceLocaleService` (D-043). Learning
+progress and settings are saved with the account (D-039, D-040, D-041); the existing browser keys are the device's
+working copy of them, and what was not sent yet waits in a pending record that is removed once the account has it.
 
 ## Production
 

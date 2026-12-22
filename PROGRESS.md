@@ -9,24 +9,26 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Application:** Angular frontend, Express API and PostgreSQL (D-037). The former Next.js application and the prototype are removed.
 - **Learning map** (`/map`): the ported Living Picture-Book map with lessons, treasures, Podi's growth, the bridge cinematic, the avatar studio, sound, Talk and one roleplay.
 - **Learning path** (D-038, Proposed): eight chapters of five lessons, the map's default; `?path=classic` shows the map before it. Lessons 1–4 of each chapter and all teaching pages are labelled placeholders.
-- **Accounts** (D-039): registration, sign-in, account deletion, and progress saved per account for the map, the development lesson and the roleplay.
+- **Accounts** (D-039): registration, sign-in and account deletion.
+- **Progress and settings follow the account** (D-040, D-041) on every device: the map, the development lesson and the roleplay. What a device could not send is kept and sent later, and two devices' progress is put together.
+- **Offline** (D-042): the production build opens with no network, through a service worker, for the account the device last held.
+- **Interface language** (D-043): Hungarian, Romanian or English (the default), chosen at sign-in or in the map's Settings. Lesson content is Hungarian and Romanian only.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
-
-## In progress (not on `main`)
-
-- Branch `auth`: progress and settings that follow the account on every device, and playing through a network outage (D-040, D-041). Their records arrive with that branch.
 
 ## Known limits
 
 - The server stores the progress the app reports and does not re-check answers (SEC-001): required before a real pilot.
-- The learning path's own record (a chapter started, its lessons 1–4 done) is lost on reload (D-038, open point 6).
+- The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
+- CI does not run the offline test (`npm run e2e:offline` in `Frontend/`), and the host's rules for the service worker are untested.
+- At 1,280 px the Profile tab's accessory list runs past its panel; at 320 px the dock shortens two labels.
 - Not built: password reset, email verification, roles.
-- Not verified: real devices, a screen reader, Firefox and Edge.
+- Not verified: real devices, an installed app, a screen reader, Firefox and Edge.
 
 ## Waiting for the owner
 
 - Sponsor-demo scope and script (D-006; was needed by 2026-12-18), hosting and region (D-007).
+- The details of how D-040 to D-043 were built (merge rules, what stays on a device and for how long), and the new English interface text.
 - Audience, age and guardian consent with legal/DPO (D-009). Until then, only synthetic or team accounts.
 - Curriculum, teaching content and named pedagogical/Hungarian reviewers; a native-speaker review of the learning path's text.
 - Art, logo and character rights (D-008, D-018); human recordings and their releases (D-012).
@@ -35,10 +37,9 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 
 ## Next
 
-1. Review and merge the work on `auth`.
-2. Replace the illustrative content with reviewed curriculum, through the content validator.
-3. Extend Playwright to the full viewport and browser matrix, and profile mobile performance.
-4. Deployment, only after separate authorization.
+1. Replace the illustrative content with reviewed curriculum, through the content validator.
+2. Extend Playwright to the full viewport and browser matrix, and profile mobile performance.
+3. Deployment, only after separate authorization.
 
 ## Blockers
 

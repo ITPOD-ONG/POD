@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import type { AccountLocale } from '../../core/domain/locale';
 import type { User } from '../../core/domain/user';
 import { AuthService, type Credentials, type Registration } from '../../core/services/auth.service';
-import { AUTH_LOCALE_KEY } from './services/auth-locale.service';
+import { INTERFACE_LOCALE_KEY } from '../../core/services/interface-locale.service';
 
 /** Spec-only: a sign-in or registration page with an AuthService whose answers the test decides. */
 
@@ -25,7 +25,7 @@ export async function renderAuthPage<T>(
   options: { locale?: AccountLocale; returnUrl?: string } = {},
 ) {
   localStorage.clear();
-  if (options.locale) localStorage.setItem(AUTH_LOCALE_KEY, options.locale);
+  if (options.locale) localStorage.setItem(INTERFACE_LOCALE_KEY, options.locale);
   const logins: Credentials[] = [];
   const registrations: Registration[] = [];
   /** The request under way: the test answers it. */

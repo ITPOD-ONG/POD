@@ -16,7 +16,8 @@ import { TODAY_NODE } from './today-node';
  * Everything the learning map does to the document outside its own view, as the prototype did it: the theme colour
  * and icon (the route sets the title), the <html> lang, the html.pod-map / html.pod-motion / body.is-calm / body.is-worlds classes,
  * the map's stylesheet, the reduced-motion media query, focus after a screen change, and the Design Lab's messages
- * from a parent frame, and the weather's refresh while the page is visible. All of it is undone when the map closes.
+ * from a parent frame, the weather's refresh while the page is visible, and the saving of what waits when the page
+ * is hidden and the look at the account when it is shown again. All of it is undone when the map closes.
  */
 
 /** The map's stylesheet: the "map" bundle in angular.json (not injected), linked while the map is open. */
@@ -109,13 +110,38 @@ export class MapDocumentService {
       const timer = window.setInterval(() => {
         if (!doc.hidden) this.#store.refreshWeather();
       }, WEATHER_REFRESH_MS);
+      // Hidden (another tab or app, the screen off, the page closing): what waits to be saved is sent now, since a
+      // hidden page may never run again. Shown again: another device may have saved meanwhile (D-040).
       const onVisible = () => {
-        if (!doc.hidden) this.#store.wakeWeather();
+        if (doc.hidden) {
+          void this.#store.saved();
+          return;
+        }
+        this.#store.wakeWeather();
+        this.#store.reconnect();
+        this.#store.refresh();
+      };
+      // The network is back: what waited on the device is sent now (D-041).
+      const onOnline = () => {
+        this.#store.reconnect();
+      };
+      const onHide = () => {
+        void this.#store.saved();
+      };
+      // A page brought back from the browser's back/forward cache was not loaded again.
+      const onShow = (e: PageTransitionEvent) => {
+        if (e.persisted) this.#store.refresh();
       };
       doc.addEventListener('visibilitychange', onVisible);
+      window.addEventListener('pagehide', onHide);
+      window.addEventListener('pageshow', onShow);
+      window.addEventListener('online', onOnline);
       restore.push(() => {
         window.clearInterval(timer);
         doc.removeEventListener('visibilitychange', onVisible);
+        window.removeEventListener('pagehide', onHide);
+        window.removeEventListener('pageshow', onShow);
+        window.removeEventListener('online', onOnline);
       });
 
       const onMessage = (e: MessageEvent<unknown>) => {

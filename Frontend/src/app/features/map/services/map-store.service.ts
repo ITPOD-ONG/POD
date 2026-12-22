@@ -1,8 +1,8 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { combineLatest, firstValueFrom } from 'rxjs';
-import type { Locale } from '../../../core/domain/locale';
+import { catchError, combineLatest, firstValueFrom, of, throwError } from 'rxjs';
+import { contentLocale, isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
   applyDone,
   applyStagePreset,
@@ -78,20 +78,59 @@ import {
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
 import { AuthService } from '../../../core/services/auth.service';
-import { ProgressApiService } from '../../../core/services/progress-api.service';
+import { InterfaceLocaleService } from '../../../core/services/interface-locale.service';
+import { PendingProgressService } from '../../../core/services/pending-progress.service';
+import {
+  ACCOUNT_CHECK_MIN_MS,
+  isStaleSave,
+  isTransientFailure,
+  ProgressApiService,
+  saveRetryDelay,
+} from '../../../core/services/progress-api.service';
+import { accountCopy } from '../components/account-panel/account.i18n';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
 import { MapLessonsApiService } from './map-lessons-api.service';
 import { CHAPTER_PACK } from './chapter-pack';
-import { MAP_SAVE_VERSION, parseMapSave, restoreProgress, type MapSave } from './map-save';
+import {
+  MAP_SAVE_VERSION,
+  mergeMapSaves,
+  parseMapSave,
+  restoreProgress,
+  type MapSave,
+  type SavedPath,
+  type SavedSound,
+} from './map-save';
 import { MAP_WORLD } from './map-world';
-import { readDetail, readMotion, saveDetail, saveMotion, type MapDetail } from './map-preferences';
+import {
+  readDetail,
+  readMotion,
+  saveDetail,
+  saveMotion,
+  type MapDetail,
+  type SavedMotion,
+} from './map-preferences';
 
 /*
  * One visit to the learning map: the state of the prototype's shared core (S) and world (W), and its rules. Provided
  * by the map page. A visit starts from what the account saved (D-039), or from nothing when it has saved nothing (a
  * new account: no lesson done, no XP), and what the learner earns or changes during the visit is saved to the account. A Design Lab progress preview
- * (the address or the Lab's buttons) is only shown: from then on the visit's lessons and Podi's form are not saved.
+ * (the address or the Lab's buttons) is only shown: from then on the visit's lessons, its learning path and Podi's
+ * form are not saved.
+ *
+ * The account is the truth on every device (D-040): each save says which revision of the account's document the
+ * visit last saw, and when another device saved meanwhile the visit continues from the account's document (see
+ * refresh() and takeAccount()).
+ *
+ * With no network the learner plays on (D-041). Every change is written to the device at once (the pending record)
+ * and removed when the account has it: it is sent again with growing pauses, at once when the network returns, and
+ * by the next visit if the page was closed first. If another device saved meanwhile, what both earned is kept
+ * (mergeMapSaves). The learner's settings (sound, animations, detail) are part of the saved document.
+ *
+ * The map also opens with no network (D-042): the device keeps the account's document as the visit last knew it
+ * (the snapshot), and a visit that cannot read the account starts from that, and from what an earlier visit left
+ * unsent. The lessons then come from the service worker's copy. When the server can be reached, the visit goes on
+ * as after any outage.
  * Only the page's document service touches the DOM.
  */
 
@@ -215,9 +254,12 @@ const isPreset = (v: string | null): v is StagePreset =>
 export class MapStore {
   readonly #api = inject(MapLessonsApiService);
   readonly #saves = inject(ProgressApiService);
+  readonly #pending = inject(PendingProgressService);
+  readonly #user = inject(AuthService).user();
+  /** The account's id: what waits on the device to be sent is kept for this account only. */
+  readonly #owner = this.#user?.id ?? null;
   /** The learner's name until they give one in the studio: the account's first name, at a name's longest form. */
-  readonly #defaultName =
-    cleanName((inject(AuthService).user()?.firstName ?? '').trim()) || DEFAULT_NAME;
+  readonly #defaultName = cleanName((this.#user?.firstName ?? '').trim()) || DEFAULT_NAME;
   readonly #destroyRef = inject(DestroyRef);
   readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** The visit's world space: the learning path's map, or the classic map (plain). */
@@ -225,7 +267,9 @@ export class MapStore {
 
   readonly #load = signal<LoadState>('loading');
   readonly #lessons = signal<readonly MapLesson[]>([]);
-  readonly #lang = signal<Locale>(this.#query.get('lang') === 'ro' ? 'ro' : 'hu');
+  /** The interface's language, the same as the sign-in pages'. */
+  readonly #locales = inject(InterfaceLocaleService);
+  readonly #lang = this.#locales.locale;
   readonly #screen = signal<MapScreen>(this.#query.get('world') === 'ro0' ? 'world' : 'worlds');
   readonly #tab = signal<MapTab>('learn');
   readonly #progress = signal<MapProgress | null>(null);
@@ -234,6 +278,12 @@ export class MapStore {
   readonly #growth = signal<PodiGrowth>(initialGrowth);
   readonly #calm = signal(this.#query.has('calm') || readMotion() === 'calm');
   readonly #motionOn = signal(readMotion() === 'on');
+  /** The animation choice as it is saved (the address's ?calm and the Design Lab frame's switch are not). */
+  readonly #savedMotion = signal<SavedMotion>(readMotion());
+  /** The sound settings, as the page's sound engine reports them; null on a page without sound. */
+  readonly #sound = signal<SavedSound | null>(null);
+  /** The account's sound settings, for the sound engine to take over when the map continues from the account. */
+  readonly #accountSound = signal<SavedSound | null>(null);
   readonly #deviceReduce = signal(false);
   readonly #outfit = signal<Outfit>('none');
   readonly #avatar = signal<AvatarConfig>(clean(DEFAULT));
@@ -246,7 +296,7 @@ export class MapStore {
    * The lessons and Podi's form as they were before a Design Lab preview replaced them: from then on the saved
    * document keeps these, so a preview is never saved.
    */
-  readonly #beforePreview = signal<Pick<MapSave, 'progress' | 'podiSeen'> | null>(null);
+  readonly #beforePreview = signal<Pick<MapSave, 'progress' | 'podiSeen' | 'path'> | null>(null);
   /** The saved document was read: from now on changes are saved. */
   readonly #saveReady = signal(false);
   /** The document the account has (as JSON), the one waiting to be sent, and the request under way. */
@@ -254,6 +304,37 @@ export class MapStore {
   #saveTimer: ReturnType<typeof setTimeout> | undefined;
   #saveQueued: MapSave | null = null;
   #saving: Promise<void> | null = null;
+  /** The document of the request under way. */
+  #sendingDoc: MapSave | null = null;
+  /** The revision of the account's document this visit last read or saved (0: the account had saved nothing). */
+  #revision = 0;
+  /** The account's document at that revision: what a change is told from when two copies are made one. */
+  #accountDoc: MapSave | null = null;
+  /** Something waited on the device (the server could not be reached, or an earlier visit left it): the learner
+   *  is told when the account has it. */
+  #backlog = false;
+  /** The visit started from the device's copy, and the account has not been read or saved to since. */
+  #unconfirmed = false;
+  /** What the map will continue from once an overlay that was open has closed (see closeOverlay()). */
+  #incomingTarget: Readonly<{ doc: MapSave; merged: boolean; localJson: string }> | null = null;
+  /** Saves in a row that the server could not be reached for: the next one waits longer. */
+  #failures = 0;
+  /** A save was refused because another device saved first: nothing is sent until the account was read again. */
+  #behind = false;
+  /** The account's document is being read again, and when that was last asked for by refresh(). */
+  #checking: Promise<void> | null = null;
+  #checkedAt = Number.NEGATIVE_INFINITY;
+  /** The page closed or the account left: nothing is sent again or read again. */
+  #closed = false;
+  /** What another device saved, until the map continues from it (takeAccount()). Nothing is saved meanwhile. */
+  readonly #incoming = signal<Readonly<{ saved: MapSave; revision: number }> | null>(null);
+  /**
+   * The learning path's record as the account saved it. The classic map (?path=classic) has no path of its own and
+   * saves this one back unchanged.
+   */
+  #loadedPath: SavedPath | undefined;
+  /** The language the learner switched the map to (saved with the account); null until they do. */
+  readonly #langChoice = signal<AccountLocale | null>(null);
   readonly #age = signal<LearnerAge>('teen');
   readonly #job = signal<LearnerJob>('none');
   /** The studio's tab (W.studioTab), kept between openings. */
@@ -318,7 +399,8 @@ export class MapStore {
   #lastFocus: string | null = null;
   /**
    * The learning path (features/lesson-steps.js): which lessons of each chapter are done and which chapters were
-   * started on their teaching page. In memory, like the lessons' own progress; it holds no reward.
+   * started on their teaching page. Saved with the account, like the lessons' own progress (D-040); it holds no
+   * reward.
    */
   readonly #pathRec = signal<PathRecord>(PATH.fresh());
   /**
@@ -345,7 +427,7 @@ export class MapStore {
 
   readonly load = this.#load.asReadonly();
   readonly lessons = this.#lessons.asReadonly();
-  readonly lang = this.#lang.asReadonly();
+  readonly lang = this.#lang;
   readonly screen = this.#screen.asReadonly();
   readonly tab = this.#tab.asReadonly();
   readonly labStage = this.#labStage.asReadonly();
@@ -390,6 +472,13 @@ export class MapStore {
     );
   });
   readonly overlayKind = this.#overlayKind.asReadonly();
+  /**
+   * Another device saved newer progress, which waits for the map to continue from it: the page calls takeAccount()
+   * once no overlay is open.
+   */
+  readonly accountChanged = computed(() => this.#incoming() !== null);
+  /** The account's sound settings, which the page's sound engine takes over (null until the account has any). */
+  readonly accountSound = this.#accountSound.asReadonly();
   /** The learning path is on the map (every address but ?path=classic). */
   readonly pathOn = !this.#ws.plain;
   readonly pathRecord = this.#pathRec.asReadonly();
@@ -439,28 +528,43 @@ export class MapStore {
   /** What the account keeps of this visit (see map-save.ts). */
   readonly #document = computed((): MapSave => {
     const held = this.#beforePreview();
+    // A lesson counts from the moment it is completed, and a treasure from the moment it is found: neither waits
+    // for its screen to be closed, which a learner who leaves the app there never does.
+    const done = held ? null : this.#completed();
+    const path = held ? held.path : this.#pathToSave(done);
+    const lang = this.#langChoice();
+    const sound = this.#sound();
     return {
       v: MAP_SAVE_VERSION,
-      progress: held ? held.progress : this.progress(),
+      progress: held ? held.progress : (done ?? this.progress()),
       podiSeen: held ? held.podiSeen : this.#growth().seen,
-      found: [...this.#found()],
+      found: [...(this.#foundNow() ?? this.#found())],
       owned: [...this.#owned()],
       avatar: this.#avatar(),
       name: this.#typedName(),
       age: this.#age(),
       job: this.#job(),
       outfit: this.#outfit(),
+      ...(path ? { path } : {}),
+      ...(lang ? { lang } : {}),
+      settings: {
+        motion: this.#savedMotion(),
+        detail: this.#detail(),
+        ...(sound ? { sound } : {}),
+      },
     };
   });
 
   constructor() {
+    this.#locales.useForVisit(this.#query.get('lang'));
     const pack = resolveContent(CHAPTER_CONTENT, inject(CHAPTER_PACK));
     this.chapterContent = pack.content;
     if (pack.rejected.length) console.warn('POD content pack rejected:', pack.rejected);
     this.#destroyRef.onDestroy(() => {
       clearTimeout(this.#toastTimer);
-      // The page closes: what waits is sent now.
+      // The page closes: what waits is sent now, once.
       void this.saved();
+      this.#closed = true;
     });
     effect(() => {
       const document = this.#document();
@@ -475,17 +579,114 @@ export class MapStore {
   /** The account is leaving (signed out or deleted): nothing more is saved in this visit. */
   stopSaving(): void {
     this.#saveReady.set(false);
+    this.#closed = true;
     clearTimeout(this.#saveTimer);
     this.#saveTimer = undefined;
     this.#saveQueued = null;
   }
 
-  /** Sends what waits to be saved and resolves once the account has it (before signing out, and when the page closes). */
+  /**
+   * Sends what waits to be saved and resolves once the account has it, or could not be given it (before signing
+   * out, when the page is hidden, and when it closes).
+   */
   async saved(): Promise<void> {
     clearTimeout(this.#saveTimer);
-    this.#saveTimer = undefined;
-    this.#send();
+    // What the timer would have done later is done now (and waits again if it fails).
+    this.#tick();
     while (this.#saving) await this.#saving;
+  }
+
+  /**
+   * The page is shown again: another device may have saved since. The account is asked, at most once per
+   * ACCOUNT_CHECK_MIN_MS, unless this visit has changes of its own on the way (the answer to their save tells).
+   */
+  refresh(): void {
+    if (this.#closed || !this.#saveReady()) return;
+    if (this.#behind) {
+      void this.#check();
+      return;
+    }
+    if (this.#incoming() || this.#saving || this.#saveQueued) return;
+    const now = Date.now();
+    if (now - this.#checkedAt < ACCOUNT_CHECK_MIN_MS) return;
+    this.#checkedAt = now;
+    void this.#check();
+  }
+
+  /**
+   * The network is back, or the page is shown again: what waits is sent now instead of at its next attempt, and a
+   * map that could not be loaded is loaded again.
+   */
+  reconnect(): void {
+    if (this.#closed) return;
+    if (this.#load() === 'failed') {
+      this.retry();
+      return;
+    }
+    if (!this.#saveReady() || this.#saving) return;
+    if (this.#behind || this.#saveQueued) {
+      clearTimeout(this.#saveTimer);
+      this.#tick();
+    }
+    // Nothing to send after a start from the device's copy: the account is read, in case another device saved.
+    else if (this.#unconfirmed) void this.#check();
+  }
+
+  /** The page's sound engine reports its settings (on or off, mute, volumes): they are saved with the account. */
+  reportSound(sound: SavedSound): void {
+    if (JSON.stringify(sound) !== JSON.stringify(this.#sound())) this.#sound.set(sound);
+  }
+
+  /**
+   * The map continues from what another device saved (accountChanged): the lessons, the learning path, Podi, the
+   * treasures, the character and the settings become the account's. If this visit holds changes the account never
+   * received, nothing earned on either device is lost (mergeMapSaves), and the result is saved. Not while an overlay
+   * is open: it is taken once the overlay closes. No cinematic plays for a milestone reached on the other device.
+   * Returns whether it was taken; the page draws the world again around it.
+   */
+  takeAccount(): boolean {
+    const incoming = this.#incoming();
+    if (!incoming || this.#overlay()) return false;
+    const target = this.#incomingTarget ?? this.#meet(incoming.saved);
+    this.#incoming.set(null);
+    this.#incomingTarget = null;
+    this.#dropUnsaved();
+    this.#pendingWalk = null;
+    this.#walkHeld.set(false);
+    this.#evoDue = false;
+    this.#evoOpen = false;
+    this.#camera.set(null);
+    this.#opening.set(null);
+    this.#markerFrom.set(null);
+    this.#beforePreview.set(null);
+    this.#fresh.clear();
+    this.#stepWalk = null;
+    this.#pathLesson = null;
+    this.#pathPrev = {};
+    this.#quietMilestone = true;
+    clearTimeout(this.#saveTimer);
+    this.#saveTimer = undefined;
+    this.#saveQueued = null;
+    const lessons = this.#lessons();
+    // First the account's own document, to know it as this visit would save it; then what both have earned.
+    this.#restore(lessons, incoming.saved);
+    this.#accountDoc = incoming.saved;
+    this.#revision = incoming.revision;
+    this.#keepSnapshot();
+    this.#behind = false;
+    this.#failures = 0;
+    this.#savedJson = JSON.stringify(this.#document());
+    if (target.merged) this.#restore(lessons, target.doc);
+    const document = this.#document();
+    // What this device had earned beyond the account goes to the account; else nothing waits any more.
+    if (JSON.stringify(document) !== this.#savedJson) this.#queueSave(document);
+    else this.#keep();
+    if (this.#screen() === 'world') this.#showWorld();
+    this.#askScroll();
+    // The learner is told when something changed for them (not when only this device's changes were sent).
+    if (JSON.stringify(document) !== target.localJson)
+      this.showToast(accountCopy[this.#lang()].synced);
+    return true;
   }
 
   /** The road point the teal progress line reaches: the current stone, else the current lesson's checkpoint. */
@@ -650,8 +851,10 @@ export class MapStore {
   }
 
   setLang(lang: string): boolean {
-    if (lang !== 'hu' && lang !== 'ro') return false;
-    this.#lang.set(lang);
+    if (!isAccountLocale(lang)) return false;
+    this.#locales.keep(lang);
+    // The learner's choice follows the account to the next visit and device.
+    this.#langChoice.set(lang);
     // The prototype redrew the page and the overlay: the page shows a completed lesson's progress and the treasures
     // found from now on.
     this.#commitCompleted(false);
@@ -743,6 +946,13 @@ export class MapStore {
       spot = this.#overlay()?.overlay.type === 'spot',
       evo = this.#evoOpen,
       cine = this.#cineOpen();
+    // Another device saved newer progress, which the map continues from as soon as the overlay is closed. What this
+    // overlay earned is put together with it now, and is not shown on top of the older progress first.
+    const incoming = this.#incoming();
+    if (incoming) {
+      this.#incomingTarget ??= this.#meet(incoming.saved);
+      this.#dropUnsaved();
+    }
     this.#overlay.set(null);
     this.#session.set(null);
     this.#dirty = false;
@@ -1063,7 +1273,7 @@ export class MapStore {
       this.#calm.set(false);
       if (this.#deviceReduce()) this.#motionOn.set(true);
     } else this.#calm.set(true);
-    saveMotion(this.#calm() ? 'calm' : this.#motionOn() ? 'on' : 'auto');
+    this.#keepMotion(this.#calm() ? 'calm' : this.#motionOn() ? 'on' : 'auto');
     this.showToast(`${this.t('calm')}: ${this.reduced() ? 'ON' : 'OFF'}`);
   }
 
@@ -1071,7 +1281,7 @@ export class MapStore {
   allowMotion(): void {
     this.#calm.set(false);
     this.#motionOn.set(true);
-    saveMotion('on');
+    this.#keepMotion('on');
     this.showToast(`${this.t('calm')}: OFF`);
   }
 
@@ -1084,16 +1294,16 @@ export class MapStore {
     if (mode === 'calm') {
       this.#calm.set(true);
       this.#motionOn.set(false);
-      saveMotion('calm');
+      this.#keepMotion('calm');
     } else if (mode === 'rich') {
       this.#calm.set(false);
       this.#motionOn.set(true);
-      saveMotion('on');
+      this.#keepMotion('on');
       if (this.#detail() === 'lite') this.setDetail('rich');
     } else if (mode === 'auto') {
       this.#calm.set(false);
       this.#motionOn.set(false);
-      saveMotion('auto');
+      this.#keepMotion('auto');
     } else return false;
     this.#dirty = true;
     this.#redrawOverlay();
@@ -1210,11 +1420,19 @@ export class MapStore {
     }, TOAST_MS);
   }
 
+  /** The animation choice is kept on the device and, with the next save, in the account. */
+  #keepMotion(motion: SavedMotion): void {
+    saveMotion(motion);
+    this.#savedMotion.set(motion);
+  }
+
   #podiLine(progress: MapProgress): string {
     const status = progress.status;
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+    return next
+      ? this.t('podiNext', next.title[contentLocale(this.#lang())])
+      : this.t('podiAllDone');
   }
 
   #commitFound(): void {
@@ -1346,6 +1564,8 @@ export class MapStore {
         STEP_COUNT - 1,
         Math.max(0, Math.floor(Number(this.#query.get('steps') ?? 0) || 0)),
       );
+      // The address's path preview is shown but, like every preview, never saved.
+      if (n > 0 || this.#query.get('chapter') === 'start') this.#holdSavedProgress();
       let nx = PATH.next(rec, status);
       if (nx?.id === null && (n > 0 || this.#query.get('chapter') === 'start')) {
         rec = PATH.startChapter(rec, status, nx.cat).rec;
@@ -1388,19 +1608,55 @@ export class MapStore {
   /** The lessons and what the account saved arrive together: the map is never drawn from the seed and then changed. */
   #fetch(): void {
     this.#load.set('loading');
-    combineLatest([this.#api.getLessons(), this.#saves.load('map')])
+    // With no network the visit starts from the account's document as the device last knew it.
+    const account = this.#saves.load('map').pipe(
+      catchError((error: unknown) => {
+        const kept =
+          this.#owner && isTransientFailure(error) ? this.#pending.mapSnapshot(this.#owner) : null;
+        if (!kept) return throwError(() => error);
+        this.#unconfirmed = true;
+        return of(kept);
+      }),
+    );
+    this.#unconfirmed = false;
+    combineLatest([this.#api.getLessons(), account])
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe({
-        next: ([lessons, raw]) => {
-          const saved = parseMapSave(raw);
+        next: ([lessons, { state, revision }]) => {
+          const saved = parseMapSave(state);
           this.#lessons.set(lessons);
+          this.#revision = revision;
+          this.#accountDoc = saved;
+          if (!this.#unconfirmed) this.#keepSnapshot();
+          // Chosen on the sign-in pages since the account was last seen: newer than what the account has (D-043).
+          const chosenLang = this.#locales.takeChoice();
           if (saved) this.#restore(lessons, saved);
           else this.#progress.set(startProgress(lessons));
           // What was just read is what the account has: only a change from here on is sent.
           this.#savedJson = JSON.stringify(this.#document());
+          // What an earlier visit could not send (no network, or the page closed first): the visit continues from
+          // it, with what another device saved since, and it is sent now.
+          const owed = this.#owed();
+          if (owed) {
+            const moved = saved && owed.revision !== revision;
+            this.#restore(
+              lessons,
+              moved ? mergeMapSaves(saved, owed.state, owed.base) : owed.state,
+            );
+            this.#backlog = true;
+          }
+          if (chosenLang) {
+            this.#langChoice.set(chosenLang);
+            if (!this.#query.has('lang')) this.#locales.keep(chosenLang);
+          }
           this.#saveReady.set(true);
           if (this.#screen() === 'world') this.#showWorld();
           this.#load.set('ready');
+          if (this.#unconfirmed) {
+            // Opened with no network: the learner is told that what they do is kept until it can be saved.
+            this.#backlog = true;
+            this.showToast(accountCopy[this.#lang()].offlineKept);
+          }
         },
         error: () => {
           this.#load.set('failed');
@@ -1424,40 +1680,237 @@ export class MapStore {
     this.#age.set(AGES.find((k) => k === saved.age) ?? this.#age());
     this.#job.set(JOBS.find((k) => k === saved.job) ?? this.#job());
     this.#outfit.set(OUTFITS.find((k) => k === saved.outfit) ?? this.#outfit());
+    // The learning path continues where it was left; its engine makes the record true for the lessons' states.
+    this.#loadedPath = saved.path;
+    if (this.pathOn) this.#pathRec.set(PATH.migrate(saved.path ?? null, progress.status));
+    // The language the learner chose, unless the address asks for one.
+    if (saved.lang) {
+      this.#langChoice.set(saved.lang);
+      if (!this.#query.has('lang')) this.#locales.keep(saved.lang);
+    }
+    // The learner's settings: they replace the device's (the address's ?calm still calms this visit).
+    const settings = saved.settings;
+    if (settings?.motion) {
+      this.#keepMotion(settings.motion);
+      this.#calm.set(this.#query.has('calm') || settings.motion === 'calm');
+      this.#motionOn.set(settings.motion === 'on');
+    }
+    if (settings?.detail) {
+      this.#detail.set(settings.detail);
+      saveDetail(settings.detail);
+    }
+    if (settings?.sound) {
+      this.#sound.set(settings.sound);
+      this.#accountSound.set(settings.sound);
+    }
+  }
+
+  /** What an earlier visit of this account left on the device for the account, if it can be read. */
+  #owed(): Readonly<{ revision: number | null; state: MapSave; base: MapSave | null }> | null {
+    const pending = this.#owner ? this.#pending.read('map', this.#owner) : null;
+    if (!pending) return null;
+    const state = parseMapSave(pending.state);
+    if (!state) {
+      this.#pending.remove('map');
+      return null;
+    }
+    return { revision: pending.revision, state, base: parseMapSave(pending.base) };
+  }
+
+  /** The account's document is known: the device keeps it, to start from when the account cannot be read. */
+  #keepSnapshot(): void {
+    if (this.#owner) this.#pending.keepMapSnapshot(this.#owner, this.#revision, this.#accountDoc);
+  }
+
+  /**
+   * The device's record of what the account is still owed follows what waits to be sent: written while something
+   * waits or is on its way, removed when nothing does.
+   */
+  #keep(): void {
+    if (!this.#owner) return;
+    const unsent = this.#saveQueued ?? this.#sendingDoc;
+    if (!unsent) this.#pending.remove('map');
+    else
+      this.#pending.write('map', {
+        owner: this.#owner,
+        revision: this.#revision,
+        base: this.#accountDoc,
+        state: unsent,
+      });
+  }
+
+  /**
+   * What the map continues from when the account's document (`account`) arrives: the account's, or, if this visit
+   * holds changes the account never received, what both have earned.
+   */
+  #meet(account: MapSave): Readonly<{ doc: MapSave; merged: boolean; localJson: string }> {
+    const local = untracked(() => this.#document()),
+      localJson = JSON.stringify(local),
+      merged = localJson !== this.#savedJson;
+    return {
+      doc: merged ? mergeMapSaves(account, local, this.#accountDoc) : account,
+      merged,
+      localJson,
+    };
   }
 
   /** A Design Lab preview is about to replace the progress: the saved document keeps what was there before. */
   #holdSavedProgress(): void {
     if (this.#beforePreview()) return;
-    this.#beforePreview.set({ progress: this.progress(), podiSeen: this.#growth().seen });
+    this.#beforePreview.set({
+      progress: this.progress(),
+      podiSeen: this.#growth().seen,
+      path: this.#pathToSave(null),
+    });
+  }
+
+  /**
+   * The learning path's record for the saved document: with a lesson just completed (`done`), as it will be once
+   * its reward screen closes. The classic map saves back the record the account had.
+   */
+  #pathToSave(done: MapProgress | null): SavedPath | undefined {
+    if (!this.pathOn) return this.#loadedPath;
+    return PATH.serialize(done ? this.#pathAfter(done.status) : this.#pathRec());
+  }
+
+  /** The learning path's record made true for `status`, the chapter's own lesson recorded if it was just done. */
+  #pathAfter(status: Statuses): PathRecord {
+    const rec = PATH.migrate(this.#pathRec(), status),
+      lesson = this.#pathLesson;
+    return lesson && status[lesson] === 'done' && this.#pathPrev[lesson] === 'current'
+      ? PATH.coreDone(rec, status, lesson)
+      : rec;
+  }
+
+  /** What this visit earned and has not shown on the page yet (a completed lesson, a treasure just found). */
+  #dropUnsaved(): void {
+    this.#completed.set(null);
+    this.#completedFrom = null;
+    this.#completedBefore = null;
+    this.#foundNow.set(null);
+    this.#openedNow = null;
+  }
+
+  /** Nothing is sent while the account's document is ahead of this visit's. */
+  #paused(): boolean {
+    return this.#behind || this.#incoming() !== null;
   }
 
   /** A change waits a moment for the ones that follow it, then is sent; one request at a time. */
   #queueSave(document: MapSave): void {
     if (JSON.stringify(document) === this.#savedJson && !this.#saveQueued) return;
     this.#saveQueued = document;
+    // Kept on the device from this moment: it reaches the account even if this page never gets to send it.
+    this.#keep();
+    if (this.#paused()) return;
     clearTimeout(this.#saveTimer);
     this.#saveTimer = setTimeout(() => {
-      this.#saveTimer = undefined;
-      this.#send();
+      this.#tick();
     }, SAVE_DELAY_MS);
+  }
+
+  /** The wait is over: what is queued is sent, or, after a refused save, the account is read again. */
+  #tick(): void {
+    this.#saveTimer = undefined;
+    if (this.#behind) void this.#check();
+    else this.#send();
+  }
+
+  /** Tries again later, a little longer after each failure, unless something already waits to be sent sooner. */
+  #later(): void {
+    if (this.#saveTimer !== undefined || this.#closed) return;
+    this.#failures++;
+    this.#saveTimer = setTimeout(() => {
+      this.#tick();
+    }, saveRetryDelay(this.#failures));
   }
 
   #send(): void {
     const document = this.#saveQueued;
-    if (!document || this.#saving) return;
+    if (!document || this.#saving || this.#paused()) return;
     this.#saveQueued = null;
     const json = JSON.stringify(document);
-    if (json === this.#savedJson) return;
-    this.#saving = firstValueFrom(this.#saves.save('map', document))
-      .then(() => {
+    if (json === this.#savedJson) {
+      // Changed back before it was sent: the account already has it.
+      this.#keep();
+      return;
+    }
+    this.#sendingDoc = document;
+    this.#saving = firstValueFrom(this.#saves.save('map', document, this.#revision))
+      .then((revision) => {
         this.#savedJson = json;
+        this.#accountDoc = document;
+        this.#revision = revision;
+        this.#unconfirmed = false;
+        this.#keepSnapshot();
+        this.#failures = 0;
+        this.#sendingDoc = null;
+        // The account has it: the device's copy goes (or holds only the newer change that still waits).
+        this.#keep();
+        if (this.#backlog && !this.#saveQueued) {
+          this.#backlog = false;
+          this.showToast(accountCopy[this.#lang()].offlineSynced);
+        }
       })
-      // Not saved (offline, or the session ended): the next change sends the newer document.
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        this.#sendingDoc = null;
+        if (isStaleSave(error)) {
+          // Another device saved first. Nothing is sent until the account was read: the map then continues from
+          // what both have (takeAccount()). The device keeps this document meanwhile.
+          this.#saveQueued ??= document;
+          this.#behind = true;
+          void this.#check();
+        } else if (isTransientFailure(error) && !this.#closed) {
+          // The server could not be reached: the newest document stays on the device and is sent again later (not
+          // by a page that has closed, whose attempts nothing would stop: the next visit sends it).
+          this.#saveQueued ??= document;
+          this.#later();
+          if (!this.#backlog) {
+            this.#backlog = true;
+            this.showToast(accountCopy[this.#lang()].offlineKept);
+          }
+        } else if (!isTransientFailure(error)) {
+          // Refused for good (an unknown format, the session ended): it is not kept to be refused again.
+          this.#keep();
+        }
+      })
       .finally(() => {
         this.#saving = null;
         if (this.#saveQueued && this.#saveTimer === undefined) this.#send();
       });
+  }
+
+  /**
+   * Reads the account's document again. When another device saved since this visit last saw it, that document waits
+   * for the map to continue from it (accountChanged, takeAccount()).
+   */
+  #check(): Promise<void> {
+    this.#checking ??= firstValueFrom(this.#saves.load('map'))
+      .then(({ state, revision }) => {
+        // While a save of this visit's own is under way, its answer tells (and the document read may be that save).
+        if (this.#closed || this.#saving) return;
+        // Revisions only grow: an answer that is not ahead was overtaken by a save of this visit's own.
+        const saved = revision > this.#revision ? parseMapSave(state) : null;
+        this.#failures = 0;
+        this.#unconfirmed = false;
+        if (saved) {
+          this.#incomingTarget = null;
+          this.#incoming.set({ saved, revision });
+        } else {
+          // Nothing newer, or nothing this app can read: the visit goes on with its own, and what it kept back is
+          // tried again.
+          this.#revision = Math.max(revision, this.#revision);
+          this.#behind = false;
+          if (this.#saveQueued) this.#later();
+        }
+      })
+      .catch(() => {
+        // Unreachable. After a refused save nothing may be sent before the account was read: it is asked again.
+        if (this.#behind) this.#later();
+      })
+      .finally(() => {
+        this.#checking = null;
+      });
+    return this.#checking;
   }
 }

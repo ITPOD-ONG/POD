@@ -12,6 +12,9 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | --- | --- | --- |
 | D-037 | Accepted | Angular, Express and PostgreSQL replace Next.js (also ADR-0003) |
 | D-039 | Accepted | Accounts, sign-in, and progress saved per account |
+| D-040 | Accepted in part | All progress follows the account, on every device |
+| D-041 | Accepted in part; its offline-start limit ended with D-042 | Settings follow the account, and playing goes on with no network |
+| D-042 | Accepted | The app opens with no network (service worker) |
 | D-036 | Accepted | Private GitHub repository for the code |
 | D-005 | Accepted, partly replaced by D-039 | Synthetic data only; versioned `ProgressStore` (also ADR-0002) |
 | D-019 | Accepted | Deterministic exercise evaluation |
@@ -21,7 +24,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-021 | Accepted in part | Modular scripted conversation engine |
 | D-020 | Proposed | Locale routes and first-run language |
 | D-007 | Open | Hosting and EU data region |
-| D-013 | Open | Offline demand and synchronization |
+| D-013 | Open; partly built by D-041 and D-042 | Offline demand and synchronization |
 | D-014 | Open | Browser and device support floor |
 
 ## Product, content and legal
@@ -31,6 +34,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-001 | Accepted | Mobile-first is a release gate |
 | D-023 | Accepted in part | Concept A Evolution, three worlds, and character roles |
 | D-024 | Accepted in part | World evolution, rewards, weather, and cinematics |
+| D-043 | Accepted | One interface language, chosen at sign-in or in Settings |
 | D-012 | Accepted in part | Human-recorded learning audio only |
 | D-006 | Open | Sponsor demo scope |
 | D-008 | Open | Content and visual approval (palette confirmed) |

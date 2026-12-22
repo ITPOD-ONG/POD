@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PLANKS, type BridgeCount } from '../../../../core/domain/map/map-progress';
 import { icon } from '../../art/icons';
 import { bridgeArt } from '../../art/progress-cards';
@@ -19,7 +19,7 @@ import { translate } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BridgeCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly bridge = input.required<BridgeCount>();
   readonly streak = input.required<number>();
   /** Planks laid since the drawing before, in the order they were laid. */

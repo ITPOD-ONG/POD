@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PLANKS, type MapLesson, type MapProgress } from '../../../../core/domain/map/map-progress';
 import type { AvatarConfig } from '../../art/avatar';
 import { ring } from '../../art/core-art';
@@ -36,7 +36,7 @@ import { mapCopy, translate } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LearnTabComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly percent = input.required<number>();
   readonly done = input.required<number>();
   readonly lessonCount = input.required<number>();

@@ -5,3 +5,11 @@
 html.pod-map pod-root {
   display: block;
 }
+/* The language menu in the settings, in the map's own colours. */
+html.pod-map .lang-menu {
+  --lang-menu-ink: var(--ink);
+  --lang-menu-surface: var(--surface);
+  --lang-menu-primary: var(--forest);
+  --lang-menu-muted: var(--muted);
+  --lang-menu-shadow: 0 0.75rem 2rem rgb(30 42 59 / 18%);
+}

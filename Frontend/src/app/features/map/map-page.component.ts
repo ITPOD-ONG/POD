@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { LOGIN_PATH } from '../../core/guards/auth.guard';
-import type { Locale } from '../../core/domain/locale';
+import type { AccountLocale } from '../../core/domain/locale';
 import { AuthService } from '../../core/services/auth.service';
 import type { AccountAction } from './components/account-panel/account-panel.component';
 import type { WorldId } from './art/world-art';
@@ -25,7 +25,6 @@ import { GoalCardComponent } from './components/goal-card/goal-card.component';
 import { HelloCardComponent } from './components/hello-card/hello-card.component';
 import { LabCardComponent, type LabAction } from './components/lab-card/lab-card.component';
 import { HudMetersComponent } from './components/hud-meters/hud-meters.component';
-import { LangToggleComponent } from './components/lang-toggle/lang-toggle.component';
 import { LearnTabComponent } from './components/learn-tab/learn-tab.component';
 import {
   LessonOverlayComponent,
@@ -76,6 +75,11 @@ import { MAP_WORLD, worldFor } from './services/map-world';
  * built in). The retry wording is the lesson page's.
  */
 const STATUS = {
+  en: {
+    loading: 'Loading the map…',
+    failed: 'The map could not be loaded.',
+    retry: 'Try again',
+  },
   hu: {
     loading: 'A térkép betöltése…',
     failed: 'A térkép nem tölthető be.',
@@ -86,7 +90,7 @@ const STATUS = {
     failed: 'Harta nu a putut fi încărcată.',
     retry: 'Încearcă din nou',
   },
-} as const satisfies Record<Locale, Record<string, string>>;
+} as const satisfies Record<AccountLocale, Record<string, string>>;
 
 type MapView = 'loading' | 'failed' | 'worlds' | 'world';
 
@@ -126,7 +130,6 @@ const EVO_AFTER_LESSON_MS = 450,
     HelloCardComponent,
     HudMetersComponent,
     LabCardComponent,
-    LangToggleComponent,
     LearnTabComponent,
     LessonOverlayComponent,
     OppsTabComponent,
@@ -230,6 +233,17 @@ export class MapPageComponent {
           this.audio.stopChapterVoice();
         });
     });
+    // Another device saved newer progress (D-040): the map continues from it as soon as no overlay is open, drawn
+    // again as after a progress preview.
+    effect(() => {
+      if (!this.store.accountChanged() || this.store.overlay()) return;
+      untracked(() => {
+        this.motion.change(() => {
+          this.store.takeAccount();
+        });
+        this.#jump.watch();
+      });
+    });
     // The Learn tab scrolls today's checkpoint into view on entry, after a tab change and after a preview (core.js
     // render()).
     effect(() => {
@@ -275,7 +289,7 @@ export class MapPageComponent {
     });
   }
 
-  protected chooseLang(lang: Locale): void {
+  protected chooseLang(lang: AccountLocale): void {
     this.motion.change(() => {
       if (this.store.setLang(lang)) this.#document.announceLang(lang);
     });

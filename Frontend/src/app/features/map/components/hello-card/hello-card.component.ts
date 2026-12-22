@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import type { PodiContext } from '../../../../core/domain/map/life';
 import { nth } from '../../../../core/domain/map/geometry';
 import { MOVE, nextIn } from '../../../../core/domain/map/podi-growth';
@@ -30,7 +30,7 @@ const POKE_ANIMS = ['wave', 'nod', 'celebrate', 'point'] as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HelloCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly time = input.required<Phase>();
   /** Podi's companion behaviour for the time, season and weather. */
   readonly podi = input.required<PodiContext>();

@@ -74,13 +74,6 @@ export type AuthErrorKey = {
     : never;
 }[keyof AuthCopy];
 
-/** Each language's own name, as the language menu shows it whatever the page's language. */
-export const LANGUAGE_NAMES: Readonly<Record<AccountLocale, string>> = {
-  en: 'English',
-  ro: 'Română',
-  hu: 'Magyar',
-};
-
 export const authCopy = {
   en: {
     languageLabel: 'Language',

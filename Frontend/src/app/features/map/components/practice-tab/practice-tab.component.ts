@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { gameCoreIcon } from '../../art/core-icons';
 import { render as renderDragon } from '../../art/dragon';
 import { ArtDirective } from '../../directives/art.directive';
@@ -22,7 +22,7 @@ const REVIEW_WORDS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PracticeTabComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly podiStage = input.required<number>();
   readonly review = output();
   readonly talk = output();

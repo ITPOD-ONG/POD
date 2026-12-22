@@ -65,7 +65,9 @@ export function mapSnapshot(regions: readonly string[]): string {
     }
     tagLine(node, pad);
     if (tag === 'svg') {
-      const inner = ids(node.innerHTML.replace(/\s+/g, ' ').replace(/ is-idle(?=")/g, ''), seen);
+      // Without the comments Angular leaves where a template has a condition (the language menu's flags).
+      const markup = node.innerHTML.replace(/<!--.*?-->/g, '');
+      const inner = ids(markup.replace(/\s+/g, ' ').replace(/ is-idle(?=")/g, ''), seen);
       lines.push(`${pad}  svg ${fnv(inner)} ${String(inner.length)}`);
       return;
     }

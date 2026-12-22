@@ -11,17 +11,20 @@ Rules and app-wide services. Core imports nothing from `features/` (ESLint enfor
 
 ## Where to look
 
-| Task                                          | File                                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Chapters and lessons, their order and locks   | `domain/map/lesson-path.ts`, `domain/map/lesson-progress.ts`                          |
-| Teaching content and its approval rules       | `domain/map/chapter-content.ts`                                                       |
-| Playing a lesson on the map, its reward       | `domain/map/lesson-session.ts`, `domain/map/map-progress.ts`                          |
-| Podi's growth, treasures                      | `domain/map/podi-growth.ts`, `domain/map/treasures.ts`                                |
-| Weather, who is outdoors                      | `domain/map/weather.ts`, `domain/map/life.ts`                                         |
-| Positions on the map                          | `domain/map/world-map.ts` (classic), `domain/map/world-space.ts` (learning path)      |
-| The development lesson's progress and rewards | `domain/educational-progress.ts`, `domain/progression.ts`, `domain/progress-state.ts` |
-| Talking to the API (services only)            | `services/api.service.ts`                                                             |
-| Session, and progress saved with the account  | `services/auth.service.ts`, `services/progress-sync.service.ts`                       |
+| Task                                          | File                                                                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Chapters and lessons, their order and locks   | `domain/map/lesson-path.ts`, `domain/map/lesson-progress.ts`                                                                     |
+| Teaching content and its approval rules       | `domain/map/chapter-content.ts`                                                                                                  |
+| Playing a lesson on the map, its reward       | `domain/map/lesson-session.ts`, `domain/map/map-progress.ts`                                                                     |
+| Podi's growth, treasures                      | `domain/map/podi-growth.ts`, `domain/map/treasures.ts`                                                                           |
+| Weather, who is outdoors                      | `domain/map/weather.ts`, `domain/map/life.ts`                                                                                    |
+| Positions on the map                          | `domain/map/world-map.ts` (classic), `domain/map/world-space.ts` (learning path)                                                 |
+| The development lesson's progress and rewards | `domain/educational-progress.ts`, `domain/progression.ts`, `domain/progress-state.ts`                                            |
+| Talking to the API (services only)            | `services/api.service.ts`                                                                                                        |
+| Session, and progress saved with the account  | `services/auth.service.ts`, `services/progress-sync.service.ts`                                                                  |
+| Unsent progress, merging two devices          | `services/pending-progress.service.ts`, `domain/roleplay-progress.ts`; the map's merge is in `features/map/services/map-save.ts` |
+| Interface language (HU/RO/EN)                 | `services/interface-locale.service.ts`                                                                                           |
+| What works offline                            | `ngsw-config.json` in `Frontend/`, `services/auth.service.ts`                                                                    |
 
 ## Traps
 

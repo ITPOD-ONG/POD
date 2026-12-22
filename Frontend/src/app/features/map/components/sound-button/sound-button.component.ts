@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { mapCopy } from '../../map.i18n';
@@ -16,7 +16,7 @@ const LABEL = { on: 'audioBtnOn', muted: 'audioBtnMuted', off: 'audioBtnOff' } a
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SoundButtonComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly state = input.required<SoundState>();
   readonly buttonId = input.required<string>();
   /** The press, which the page reads (a returning learner's first press on the icon only resumes the sound). */

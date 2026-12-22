@@ -9,7 +9,7 @@ import type { SceneEnv, SceneDef } from './scene';
  * opaque (`object`); the scenario's own functions read it with its own type.
  */
 
-/** Text in both interface languages. */
+/** Text in both content languages. */
 export type LText = Readonly<Record<Locale, string>>;
 
 /** One answer of a step: its line, its explanation, and the reaction it plays (a wrong one returns its undo). */

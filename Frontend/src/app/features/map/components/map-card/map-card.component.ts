@@ -13,7 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLocale, type AccountLocale } from '../../../../core/domain/locale';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import type { Phase } from '../../../../core/domain/map/weather';
 import { STONE_LIFT } from '../../../../core/domain/map/path-map';
@@ -103,7 +103,7 @@ type Emote = Readonly<{ key: number; cls: string; left: string; top: string; ico
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly scene = input.required<MapSceneView>();
   readonly lessons = input.required<readonly MapLesson[]>();
   readonly progress = input.required<MapProgress>();
@@ -407,7 +407,9 @@ export class MapCardComponent {
         // A chest whose state changes is drawn afresh, as the prototype drew it.
         track: `${t.id} ${cls}`,
         style: `--d:${chestDelay(t.id)};left:${percent(bx, MW)};top:${percent(by, this.ws.WH)}`,
-        label: f ? translate(lang, 'foundLbl', t.title[lang]) : translate(lang, 'hidden'),
+        label: f
+          ? translate(lang, 'foundLbl', t.title[contentLocale(lang)])
+          : translate(lang, 'hidden'),
         art: chestArt(f ? t.kind : null, open, !!t.wet),
       };
     });

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import type { Locale } from '../../../core/domain/locale';
+import type { AccountLocale } from '../../../core/domain/locale';
 import { matchAnswer, pickReg, type RegText, type Register } from '../../../core/domain/map/talk';
 import {
   NOT_YET,
@@ -31,7 +31,7 @@ export type TalkScreen = 'setup' | 'chat' | 'done';
 
 /** The conversation's state (the prototype's T), kept across openings of the overlay for the whole visit. */
 type TalkState = {
-  lang: Locale;
+  lang: AccountLocale;
   calm: boolean;
   closeAction: boolean;
   screen: TalkScreen;
@@ -74,13 +74,11 @@ export type TalkDrawing = Readonly<{
 }>;
 
 export type TalkMountOptions = Readonly<{
-  lang: Locale;
+  lang: AccountLocale;
   calm: boolean;
   closeAction: boolean;
   /** The learner's age group (the studio's), the default audience. */
   age: TalkAge;
-  /** The interface language chosen inside the conversation. */
-  onLang: (lang: Locale) => void;
 }>;
 
 /*
@@ -121,7 +119,6 @@ export class MapTalkService {
     learned: [],
   };
   #root: HTMLElement | null = null;
-  #onLang: ((lang: Locale) => void) | null = null;
   #n = 0;
   readonly #drawing = signal<TalkDrawing | null>(null);
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
@@ -140,7 +137,6 @@ export class MapTalkService {
     if (this.#root && this.#root !== root) this.unmount();
     const T = this.#T;
     this.#root = root;
-    this.#onLang = o.onLang;
     T.lang = o.lang;
     T.calm = o.calm;
     T.closeAction = o.closeAction;
@@ -168,7 +164,7 @@ export class MapTalkService {
   }
 
   /** The page's language or calm mode changed while the overlay is open (PODTALK.update). */
-  update(o: Readonly<{ lang: Locale; calm: boolean }>): void {
+  update(o: Readonly<{ lang: AccountLocale; calm: boolean }>): void {
     const inp = this.#input();
     if (inp) this.#T.typed = inp.value;
     this.#T.lang = o.lang;
@@ -180,11 +176,6 @@ export class MapTalkService {
   act(action: string, v = ''): void {
     const T = this.#T;
     switch (action) {
-      case 'lang':
-        T.lang = v === 'ro' ? 'ro' : 'hu';
-        this.#render(`[data-t="lang"][data-v="${T.lang}"]`);
-        this.#onLang?.(T.lang);
-        return;
       case 'age': {
         const age = (['kid', 'teen', 'adult'] as const).find((a) => a === v);
         if (!age) return;

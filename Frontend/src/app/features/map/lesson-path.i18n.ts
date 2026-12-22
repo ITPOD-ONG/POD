@@ -1,4 +1,5 @@
-import type { Locale } from '../../core/domain/locale';
+import type { AccountLocale } from '../../core/domain/locale';
+import { en } from './lesson-path.i18n.en';
 
 /*
  * The learning path's interface text (Phase 8): the chapters, their five lessons and the teaching page. Every string
@@ -132,11 +133,15 @@ const ro: Readonly<Record<PathCopyKey, string>> = {
   chStepLocked: 'Se deschide după ce începi materia capitolului.',
 };
 
-export const pathCopy: Readonly<Record<Locale, Readonly<Record<PathCopyKey, string>>>> = { hu, ro };
+export const pathCopy: Readonly<Record<AccountLocale, Readonly<Record<PathCopyKey, string>>>> = {
+  en,
+  hu,
+  ro,
+};
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function pathText(
-  locale: Locale,
+  locale: AccountLocale,
   key: PathCopyKey,
   ...args: readonly (string | number)[]
 ): string {

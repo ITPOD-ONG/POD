@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { icon } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { mapCopy } from '../../map.i18n';
@@ -13,7 +13,7 @@ import { mapCopy } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorldBarComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly worlds = output();
 
   protected readonly kicker = computed(() => mapCopy[this.lang()].worldKicker);

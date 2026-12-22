@@ -5,7 +5,7 @@ title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art dire
 theme=#0B4F4A
 ### #pod-overlay (1)
 <div data-kind="talk" id="pod-overlay">
-  <div aria-label="Beszélgetés Podival" aria-modal="true" class="is-enter pod-talk" role="dialog">
+  <div aria-label="Conversație cu Podi" aria-modal="true" class="is-enter pod-talk" role="dialog">
     <div class="is-calm pod-talk-root t-screen-chat" id="talk-root" lang="ro">
       <header class="t-head">
         <button aria-label="Înapoi" class="t-icon-btn" data-t="setup" type="button">
@@ -17,11 +17,6 @@ theme=#0B4F4A
           <span>
             "La magazin"
         <div class="t-head-end">
-          <div aria-label="HU / RO" class="seg t-lang" role="group">
-            <button aria-pressed="false" data-t="lang" data-v="hu" lang="hu" type="button">
-              "HU"
-            <button aria-pressed="true" data-t="lang" data-v="ro" lang="ro" type="button">
-              "RO"
           <button aria-label="Închide" class="t-icon-btn" data-action="close" type="button">
             <svg aria-hidden="true" class="t-ic" focusable="false" viewBox="0 0 24 24">
               svg e13692c9 38
@@ -159,12 +154,6 @@ theme=#0B4F4A
             "340"
       <span class="sr-only">
         "340 XP în total · Obiectivul zilei: 0 / 30 XP"
-    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
-      <span aria-hidden="true" class="lang-knob" style="--i:1">
-      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
-        "HU"
-      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
-        "RO"
     <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
       <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
         svg 49cac84e 1628
@@ -174,7 +163,7 @@ theme=#0B4F4A
 ### .pod-toast (1)
 <div class="pod-toast" role="status">
 ### .a-main (1)
-<main class="a-main" id="main">
+<main class="a-main" id="main" tabindex="-1">
   <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
     <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
       svg 722dc1d5 758

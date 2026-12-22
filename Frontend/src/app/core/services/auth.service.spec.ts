@@ -99,6 +99,112 @@ describe('AuthService', () => {
     expect(await again).toBe(true);
   });
 
+  describe('with no network', () => {
+    const unreachable = () => {
+      http.expectOne(`${API}/auth/me`).error(new ProgressEvent('error'));
+    };
+    /** The app opened with no network on a device that holds user-1's progress. */
+    const openOffline = async () => {
+      storage.setItem(PROGRESS_OWNER_KEY, 'user-1');
+      const restored = auth.restore();
+      unreachable();
+      expect(await restored).toBe(true);
+    };
+
+    it('opens for the account whose progress the device holds, knowing only its id', async () => {
+      await openOffline();
+      expect(auth.status()).toBe('signedIn');
+      expect(auth.offline()).toBe(true);
+      expect(auth.user()).toMatchObject({ id: 'user-1', firstName: '', email: '' });
+      // Answered from memory from now on.
+      expect(await auth.restore()).toBe(true);
+    });
+
+    it('opens the same way when the service worker answers for the missing network (504)', async () => {
+      storage.setItem(PROGRESS_OWNER_KEY, 'user-1');
+      const restored = auth.restore();
+      http.expectOne(`${API}/auth/me`).flush(null, { status: 504, statusText: 'Gateway Timeout' });
+      expect(await restored).toBe(true);
+      expect(auth.offline()).toBe(true);
+    });
+
+    it('does not take a server error for a missing network', async () => {
+      storage.setItem(PROGRESS_OWNER_KEY, 'user-1');
+      const restored = auth.restore();
+      http.expectOne(`${API}/auth/me`).flush(denied('Broken'), {
+        status: 500,
+        statusText: 'Internal Server Error',
+      });
+      expect(await restored).toBe(false);
+      expect(auth.status()).toBe('unknown');
+    });
+
+    it('stays out on a device that holds no account’s progress', async () => {
+      const restored = auth.restore();
+      unreachable();
+      expect(await restored).toBe(false);
+      expect(auth.offline()).toBe(false);
+    });
+
+    it('does not open for the held account when the server says there is no session', async () => {
+      storage.setItem(PROGRESS_OWNER_KEY, 'user-1');
+      const restored = auth.restore();
+      http.expectOne(`${API}/auth/me`).flush(denied('Not signed in'), {
+        status: 401,
+        statusText: 'Unauthorized',
+      });
+      expect(await restored).toBe(false);
+      expect(auth.status()).toBe('signedOut');
+    });
+
+    it('has the session confirmed when the server is back, and then knows the account', async () => {
+      await openOffline();
+      const confirmed = auth.confirm();
+      // Asked once, however often it is asked meanwhile.
+      void auth.confirm();
+      http.expectOne(`${API}/auth/me`).flush(session);
+      expect(await confirmed).toBe(true);
+      expect(auth.offline()).toBe(false);
+      expect(auth.user()).toEqual(user);
+      // Confirmed: nothing more to ask.
+      expect(await auth.confirm()).toBe(true);
+    });
+
+    it('goes on with what the device has while the server still cannot be reached', async () => {
+      await openOffline();
+      const confirmed = auth.confirm();
+      unreachable();
+      expect(await confirmed).toBe(true);
+      expect(auth.offline()).toBe(true);
+      expect(auth.signedIn()).toBe(true);
+    });
+
+    it('signs out, and takes the progress off the device, when the session ended meanwhile', async () => {
+      await openOffline();
+      storage.setItem(LESSON_PROGRESS_KEY, '{"schemaVersion":3}');
+      const confirmed = auth.confirm();
+      http.expectOne(`${API}/auth/me`).flush(denied('Not signed in'), {
+        status: 401,
+        statusText: 'Unauthorized',
+      });
+      expect(await confirmed).toBe(false);
+      expect(auth.status()).toBe('signedOut');
+      expect(auth.offline()).toBe(false);
+      expect(storage.getItem(LESSON_PROGRESS_KEY)).toBeNull();
+      expect(storage.getItem(PROGRESS_OWNER_KEY)).toBeNull();
+    });
+
+    it('signs out when the session turns out to be another account’s', async () => {
+      await openOffline();
+      const confirmed = auth.confirm();
+      http
+        .expectOne(`${API}/auth/me`)
+        .flush({ success: true, payload: { user: { ...user, id: 'user-2' } } });
+      expect(await confirmed).toBe(false);
+      expect(auth.status()).toBe('signedOut');
+    });
+  });
+
   it('does not accept an answer that is not an account', async () => {
     const restored = auth.restore();
     http.expectOne(`${API}/auth/me`).flush({ success: true, payload: { user: { id: 'x' } } });

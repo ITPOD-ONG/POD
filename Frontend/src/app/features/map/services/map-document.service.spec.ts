@@ -1,9 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import { ApiError } from '../../../core/services/api.service';
 import { MAP_STYLESHEET_HREF, MapDocumentService } from './map-document.service';
 import { MapStore } from './map-store.service';
-import { mapVisit } from './testing';
+import { DEMO_MAP_SAVE, mapVisit } from './testing';
 
 function open(query = {}, href: string | null = null) {
   const visit = mapVisit(query);
@@ -14,7 +15,7 @@ function open(query = {}, href: string | null = null) {
   const service = TestBed.inject(MapDocumentService);
   visit.lessons.next(MAP_LESSONS);
   TestBed.tick();
-  return { store, service, doc: TestBed.inject(DOCUMENT) };
+  return { store, service, doc: TestBed.inject(DOCUMENT), visit };
 }
 
 describe('MapDocumentService', () => {
@@ -75,6 +76,69 @@ describe('MapDocumentService', () => {
     expect(service.stylesReady()).toBe(true);
     TestBed.resetTestingModule();
     expect(doc.querySelector('link[href="map.css"]')).toBeNull();
+  });
+
+  it('saves what waits as soon as the page is hidden or left, without waiting for the save delay', async () => {
+    const { store, doc, visit } = open({ world: 'ro0' });
+    const hidden = vi.spyOn(doc, 'hidden', 'get');
+    try {
+      await store.saved();
+      const before = visit.saves.length;
+
+      store.setOutfit('camp');
+      TestBed.tick();
+      expect(visit.saves.length).toBe(before);
+      hidden.mockReturnValue(true);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      await store.saved();
+      expect(visit.saves.length).toBe(before + 1);
+      expect(visit.saves.at(-1)).toMatchObject({ outfit: 'camp' });
+
+      store.setOutfit('doctor');
+      TestBed.tick();
+      window.dispatchEvent(new Event('pagehide'));
+      await store.saved();
+      expect(visit.saves.at(-1)).toMatchObject({ outfit: 'doctor' });
+    } finally {
+      hidden.mockRestore();
+    }
+  });
+
+  it('looks at the account when the page is shown again, and only while the map is open', async () => {
+    const { store, doc, visit } = open({ world: 'ro0' });
+    await store.saved();
+    const loads = visit.account.loads;
+    visit.otherDevice({ ...DEMO_MAP_SAVE, outfit: 'camp' });
+
+    doc.dispatchEvent(new Event('visibilitychange'));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(visit.account.loads).toBe(loads + 1);
+    expect(store.accountChanged()).toBe(true);
+    expect(store.takeAccount()).toBe(true);
+    expect(store.outfit()).toBe('camp');
+
+    TestBed.resetTestingModule();
+    doc.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    expect(visit.account.loads).toBe(loads + 1);
+  });
+
+  it('sends what waited as soon as the network is back', async () => {
+    const { store, visit } = open({ world: 'ro0' });
+    await store.saved();
+    const before = visit.saves.length;
+    visit.account.failure = new ApiError(0, 'unreachable');
+    store.setOutfit('camp');
+    TestBed.tick();
+    await store.saved();
+    expect(visit.saves.length).toBe(before);
+
+    visit.account.failure = null;
+    window.dispatchEvent(new Event('online'));
+    await store.saved();
+    expect(visit.saves.length).toBe(before + 1);
+    expect(visit.saves.at(-1)).toMatchObject({ outfit: 'camp' });
   });
 
   it('follows the Design Lab frame: language, calm mode', () => {
