@@ -15,6 +15,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Interface language** (D-043): Hungarian, Romanian or English (the default), chosen at sign-in or in the map's Settings. Lesson content is Hungarian and Romanian only.
 - **Real time and weather on the map** (D-044): the map follows the device's clock and shows the real weather, at the device's position when the learner lets the browser share it (rounded to about 10 km), otherwise at the chosen city. The API reads Open-Meteo (`GET /api/v1/weather`). The former simulation is the labelled estimate when the real weather cannot be read.
 - **World selector** (D-045): in the Profile tab only.
+- **Opportunities** (D-046): the 2027 winter camp, the POD team meetings (coming soon) and a teaser of what comes next.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
 

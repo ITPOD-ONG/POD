@@ -1,5 +1,6 @@
 /*
- * The learning map's stylesheet: the prototype's stylesheets, byte for byte, in the prototype's order (index.html).
+ * The learning map's stylesheet: the prototype's stylesheets, byte for byte, in the prototype's order (index.html),
+ * then the application's own.
  * Built as its own bundle (angular.json "map", not injected); the map page links it while it is open, together with
  * html.pod-map, which switches the other pages' global styles off (src/styles.css).
  *
@@ -10,6 +11,7 @@
  *   path.css        styles/path.css            Phase 8: the lessons' stones on the road, their sheets, the mint wave
  *   chapter.css     styles/chapter.css         Phase 8: a chapter's teaching page
  *   rp.css          roleplay/rp.css            roleplay
+ *   opps.css        not the prototype's        the Opportunities tab's "coming soon" cards (D-046)
  */
 @import './core.css';
 @import './talk.css';
@@ -22,3 +24,4 @@
 @import './path.css';
 @import './chapter.css';
 @import './rp.css';
+@import './opps.css';

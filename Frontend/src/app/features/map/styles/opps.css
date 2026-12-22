@@ -1,0 +1,8 @@
+/* The Opportunities tab (D-046): the "coming soon" badge under a title, and the card that hints at what comes next. */
+.panel-h2 + .badge { margin-top: 6px; }
+.panel-more { border: 2px dashed var(--sun); background: color-mix(in srgb, var(--sun) 12%, var(--surface)); text-align: center; }
+.more-art { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 10px; }
+.more-art svg { width: 28px; height: 28px; flex: none; }
+.more-art svg:nth-child(1) { align-self: flex-start; }
+.more-art svg:nth-child(2) { width: 72px; height: 72px; }
+.more-art svg:nth-child(3) { align-self: flex-end; }
