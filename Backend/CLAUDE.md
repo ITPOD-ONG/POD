@@ -12,6 +12,7 @@ Where things are in the API. The rules are in `../AGENTS.md`; setup, commands an
 | Saved progress, one JSON document per area       | `services/ProgressService.ts`, `repositories/ProgressRepository.ts`                                                                      |
 | The map's lessons                                | `services/MapLessonService.ts`, `repositories/MapLessonRepository.ts`                                                                    |
 | The development lesson                           | `services/DevelopmentLessonService.ts`, `repositories/LessonRepository.ts`                                                               |
+| The map's real weather (D-044)                   | `services/WeatherService.ts`, `repositories/WeatherRepository.ts` (the only caller of the weather source)                                |
 | Content import from `../content`                 | `scripts/import-content.ts`, `services/ContentImportService.ts`, `services/contentRules.ts` (760 lines: search it, do not read it whole) |
 | Configuration (the only reader of `process.env`) | `config.ts`                                                                                                                              |
 

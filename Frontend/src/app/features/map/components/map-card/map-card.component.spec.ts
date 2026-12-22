@@ -83,6 +83,16 @@ describe('MapCardComponent', () => {
     expect(pill?.querySelector('em')?.textContent).toBe('Szimulált');
   });
 
+  it('names real weather as live, with its own temperature', async () => {
+    ref.setInput('scene', { ...VIEW, source: 'live', condition: 'cloudy', time: 'day', tempC: 8 });
+    await fixture.whenStable();
+    const pill = element.querySelector('.w-wxpill');
+    expect([...(pill?.classList ?? [])].sort()).toEqual(['is-live', 'w-wxpill']);
+    expect(pill?.getAttribute('aria-label')).toBe('Időjárás: Felhős, 8 °C. Forrás: Élő');
+    expect(pill?.querySelector('span')?.textContent).toBe('8°');
+    expect(pill?.querySelector('em')?.textContent).toBe('Élő');
+  });
+
   it('draws the picture and its layers inside the map', () => {
     const map = element.querySelector('.map');
     expect(map?.getAttribute('style')).toBe('aspect-ratio:400/1400');

@@ -13,11 +13,13 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Progress and settings follow the account** (D-040, D-041) on every device: the map, the development lesson and the roleplay. What a device could not send is kept and sent later, and two devices' progress is put together.
 - **Offline** (D-042): the production build opens with no network, through a service worker, for the account the device last held.
 - **Interface language** (D-043): Hungarian, Romanian or English (the default), chosen at sign-in or in the map's Settings. Lesson content is Hungarian and Romanian only.
+- **Real time and weather on the map** (D-044): the map follows the device's clock and shows the real weather, at the device's position when the learner lets the browser share it (rounded to about 10 km), otherwise at the chosen city. The API reads Open-Meteo (`GET /api/v1/weather`). The former simulation is the labelled estimate when the real weather cannot be read.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
 
 ## Known limits
 
+- One browser test (`map-flow.spec.ts`, "lets Podi grow after a lesson…") timed out once in each of two full runs while D-044 was verified, passed when repeated, and is not explained.
 - The server stores the progress the app reports and does not re-check answers (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
 - CI does not run the offline test (`npm run e2e:offline` in `Frontend/`), and the host's rules for the service worker are untested.
@@ -34,6 +36,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - Art, logo and character rights (D-008, D-018); human recordings and their releases (D-012).
 - Visual review of the learning path (D-038), the game UI (D-033), the Opus art direction (D-031), and the roleplay's art and sound (D-032).
 - Rich or Lite as the map's default detail, after real-device testing.
+- For D-044, before real learners use it: legal/DPO review of device location, Open-Meteo's licence and attribution, a native-speaker review of the new text, and whether learners keep the time button.
 
 ## Next
 

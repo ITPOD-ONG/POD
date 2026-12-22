@@ -28,7 +28,24 @@ describe('parseConfig', () => {
       trustProxy: 0,
       sessionTtlDays: 30,
       authRateLimit: 20,
+      weatherApiUrl: 'https://api.open-meteo.com/v1/forecast',
     });
+  });
+
+  it('takes another weather source, which must be a web address and use https in production', () => {
+    const local = 'http://127.0.0.1:9000/forecast';
+    expect(parseConfig({ ...valid, WEATHER_API_URL: local }).weatherApiUrl).toBe(local);
+    expect(problemsOf({ ...valid, WEATHER_API_URL: 'ftp://weather.example/forecast' })).toEqual([
+      expect.stringMatching(/^WEATHER_API_URL:/),
+    ]);
+    expect(
+      problemsOf({
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgres://pod:a-long-production-password@db/pod',
+        CORS_ORIGINS: 'https://pod.example',
+        WEATHER_API_URL: local,
+      }),
+    ).toEqual(['WEATHER_API_URL: must use https in production']);
   });
 
   it('fails fast when a required variable is missing', () => {

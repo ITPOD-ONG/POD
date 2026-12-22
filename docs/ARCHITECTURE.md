@@ -207,6 +207,14 @@ interface WeatherProvider {
 
 Start with a seeded `SimulatedWeatherProvider` and neutral fallback. A future live provider is enabled only by explicit opt-in and policy approval, uses coarse city choice rather than GPS by default, is cached/time-bounded, and never writes learning progress. Day/night and season are presentation snapshots that render independently of provider availability.
 
+**The learning map's weather since D-044** (the interface above is the earlier Next.js design and no longer exists):
+
+- **Rules:** `Frontend/src/app/core/domain/map/weather.ts`, pure functions over an immutable state. It holds the estimate (the former simulation), the real reading when one is known, the place (the device's rounded position, or a chosen city) and which of them the map shows: `live`, `simulated`, `manual`, or `fallback` (live wanted, not readable). `conditionOf` maps the weather source's WMO codes to the map's seven conditions.
+- **Device:** `DeviceLocationService` asks the browser for the position and returns it rounded to a tenth of a degree; nothing finer leaves it. `MapWeatherApiService` reads `GET /api/v1/weather`. `MapStore` owns the state: it asks at start, every 15 minutes, on return of the page or the network, and takes a reading only for the place it was asked for. `MapDocumentService` reads the device's clock every 30 seconds while the page is visible. The weather signals compare by value, so a clock tick that changes nothing does not draw the map again.
+- **API:** route → `WeatherController` → `WeatherService` (rounds the position, caches per rounded position in memory, serves a stale reading for up to an hour when the source fails, else 503) → `WeatherRepository` (the only code that calls the weather source, Open-Meteo, with a 5 s limit). Signed-in accounts only. Coordinates are never logged.
+- **Never stored:** no weather or position in browser storage, in the saved progress or in the service worker's cache. With no network the map shows the estimate.
+- **Never an input to learning:** unchanged from D-024.
+
 ### Phase 3 world integration
 
 1. Define a typed `WorldMap` per learning world. Each region has an entrance, and transitions refer to destination entrances by stable ID. A client container calls `enterWorld` and passes the result and the current learning snapshot to `useWorldNavigation`. Render the same location restrictions for the map and its accessible list. Interpret returned movement, lesson, building, discovery and transition intents by ID. Discovery IDs are stable and deduplicated within the navigation session. Persistent reward consumers should use the event ID as their idempotency key.

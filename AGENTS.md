@@ -46,7 +46,7 @@ Use the tiered verification cadence below rather than running the full matrix fo
 - Avoid a generic AI-generated appearance, childish overload, Duolingo imitation, excessive emoji, and inconsistent platform glyphs. UI icons use a consistent vector system.
 - Progressive bridge construction is accepted product direction; exact contribution sources, streak mapping, counts, thresholds, and rewards remain configurable and unapproved.
 - Concept A Evolution is the preferred implementation foundation. The product has three reusable learning worlds—`ro_zero`, `school`, and `job`—and implementation begins with `ro_zero` (Română de la 0). The customizable learner avatar is the main character; Podi is the companion.
-- Progressive bridge construction, region unlocks/evolution, discoverable surprises, cosmetic rewards, deterministic day/night/seasons/weather, and rare milestone cinematics are product direction. Keep learning rules independent from all presentation/environment effects.
+- Progressive bridge construction, region unlocks/evolution, discoverable surprises, cosmetic rewards, day/night/seasons/weather (the real ones for the device since D-044, with a deterministic estimate as fallback), and rare milestone cinematics are product direction. Keep learning rules independent from all presentation/environment effects.
 - Living Picture-Book Plus is the approved artistic direction and map arrangement. Preserve its checkpoint order and existing educational access rules. Google Santa Tracker remains a high-level experience reference. Use original POD assets.
 
 ## Architecture guardrails

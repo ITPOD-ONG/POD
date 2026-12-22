@@ -33,8 +33,9 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | --- | --- | --- |
 | D-001 | Accepted | Mobile-first is a release gate |
 | D-023 | Accepted in part | Concept A Evolution, three worlds, and character roles |
-| D-024 | Accepted in part | World evolution, rewards, weather, and cinematics |
+| D-024 | Accepted in part; its weather rule replaced by D-044 | World evolution, rewards, weather, and cinematics |
 | D-043 | Accepted | One interface language, chosen at sign-in or in Settings |
+| D-044 | Accepted; privacy and licensing reviews open | The map shows the real time and the real weather |
 | D-012 | Accepted in part | Human-recorded learning audio only |
 | D-006 | Open | Sponsor demo scope |
 | D-008 | Open | Content and visual approval (palette confirmed) |

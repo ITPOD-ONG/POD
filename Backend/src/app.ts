@@ -7,6 +7,7 @@ import { DevelopmentLessonController } from './controllers/DevelopmentLessonCont
 import { HealthController } from './controllers/HealthController.ts';
 import { MapLessonController } from './controllers/MapLessonController.ts';
 import { ProgressController } from './controllers/ProgressController.ts';
+import { WeatherController } from './controllers/WeatherController.ts';
 import type { Queryable } from './db.ts';
 import { errorHandler, notFoundHandler } from './middleware/error.ts';
 import {
@@ -23,17 +24,20 @@ import { MapLessonRepository } from './repositories/MapLessonRepository.ts';
 import { ProgressRepository } from './repositories/ProgressRepository.ts';
 import { SessionRepository } from './repositories/SessionRepository.ts';
 import { UserRepository } from './repositories/UserRepository.ts';
+import { WeatherRepository, type Fetch } from './repositories/WeatherRepository.ts';
 import { authRoutes } from './routes/auth.routes.ts';
 import { developmentLessonRoutes } from './routes/developmentLesson.routes.ts';
 import { healthRoutes } from './routes/health.routes.ts';
 import { mapRoutes } from './routes/map.routes.ts';
 import { progressRoutes } from './routes/progress.routes.ts';
+import { weatherRoutes } from './routes/weather.routes.ts';
 import { AuthService } from './services/AuthService.ts';
 import { DevelopmentLessonService } from './services/DevelopmentLessonService.ts';
 import { HealthService } from './services/HealthService.ts';
 import { MapLessonService } from './services/MapLessonService.ts';
 import { DEFAULT_PASSWORD_COST, PasswordService } from './services/PasswordService.ts';
 import { ProgressService } from './services/ProgressService.ts';
+import { WeatherService } from './services/WeatherService.ts';
 import type { Logger } from './utils/logger.ts';
 
 export const API_PREFIX = '/api/v1';
@@ -48,6 +52,8 @@ export type AppDependencies = Readonly<{
   authLimit?: RateLimitOptions;
   /** log2 of scrypt's N for password hashes; tests pass a small one. */
   passwordCost?: number;
+  /** How the weather source is asked; tests pass their own, so none of them leaves the machine. */
+  fetch?: Fetch;
 }>;
 
 /** Builds the Express application: security middleware, routers, then the 404 and error handlers. */
@@ -58,6 +64,7 @@ export function createApp({
   generalLimit = GENERAL_LIMIT,
   authLimit = { ...STRICT_LIMIT, limit: config.authRateLimit },
   passwordCost = DEFAULT_PASSWORD_COST,
+  fetch: fetcher = globalThis.fetch,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -107,6 +114,10 @@ export function createApp({
   app.use(`${API_PREFIX}/map`, authenticated, mapRoutes(mapLessons));
   const progress = new ProgressController(new ProgressService(new ProgressRepository(db)));
   app.use(`${API_PREFIX}/progress`, authenticated, progressRoutes(progress));
+  const weather = new WeatherController(
+    new WeatherService(new WeatherRepository(config.weatherApiUrl, fetcher), logger),
+  );
+  app.use(`${API_PREFIX}/weather`, authenticated, weatherRoutes(weather));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));
