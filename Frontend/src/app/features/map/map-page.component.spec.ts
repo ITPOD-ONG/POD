@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
+import { initialProgress, statusesFor } from '../../core/domain/map/map-progress';
 import { MAP_LESSONS } from '../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from './audio/testing';
 import { MapPageComponent } from './map-page.component';
 import { MAP_STYLESHEET_HREF } from './services/map-document.service';
-import { mapVisit } from './services/testing';
+import { accountCopy } from './components/account-panel/account.i18n';
+import { SAVE_DELAY_MS } from './services/map-store.service';
+import { DEMO_MAP_SAVE, mapVisit } from './services/testing';
 
 async function render(query: Params = {}, loaded = true) {
   const visit = mapVisit(query);
@@ -166,6 +169,36 @@ describe('MapPageComponent', () => {
     expect(talk?.getAttribute('data-action')).toBe('rphub');
     expect(talk?.getAttribute('aria-label')).toBe('Beszélgetés Podival');
     expect(talk?.querySelector('.nav-podi')?.classList.contains('ds-3')).toBe(true);
+  });
+
+  it('continues from what another device saved once the page is shown again and no sheet is open', async () => {
+    const { element, visit, stable, click } = await render({ world: 'ro0', noscroll: '' });
+    // The XP meter's title (its number counts up to a gain).
+    const xp = () =>
+      element.querySelectorAll('.a-top .g-meter')[1]?.getAttribute('title')?.split(' ')[0];
+    expect(xp()).toBe('340');
+    // What entering the world changed (Podi was seen) has been saved: nothing of this visit's own is on the way.
+    await new Promise((resolve) => setTimeout(resolve, SAVE_DELAY_MS + 50));
+    // The learner went on, on another device, while this page stayed open with a lesson's sheet up.
+    await click('#node-l4');
+    expect(element.querySelector('#pod-overlay [role="dialog"]')).not.toBeNull();
+    visit.otherDevice({
+      ...DEMO_MAP_SAVE,
+      progress: { ...initialProgress(MAP_LESSONS), status: statusesFor(MAP_LESSONS, 5), xp: 400 },
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await stable();
+    // Nothing changes under an open sheet.
+    expect(xp()).toBe('340');
+    expect(element.querySelector('#node-l4')?.getAttribute('aria-current')).toBe('step');
+
+    await click('#pod-overlay .icon-btn[data-action="close"]');
+    expect(xp()).toBe('400');
+    expect(element.querySelector('#node-l4')?.getAttribute('aria-current')).toBeNull();
+    expect(element.querySelector('#node-l6')?.getAttribute('aria-current')).toBe('step');
+    expect(text(element, '.pod-toast')).toBe(accountCopy.hu.synced);
+    // Taking the account's progress sends nothing back.
+    expect(visit.saves.every((save) => (save['progress'] as { xp: number }).xp !== 400)).toBe(true);
   });
 
   it('switches the interface language from the header', async () => {

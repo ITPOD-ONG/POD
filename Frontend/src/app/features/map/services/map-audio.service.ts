@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import {
+  AUDIO_OPTIN_KEY,
   audibleSounds,
   soundscape,
   type AudioChannel,
@@ -11,6 +12,7 @@ import type { Condition, Phase, Season } from '../../../core/domain/map/weather'
 import type { RegionId } from '../../../core/domain/map/world-map';
 import { createAudioEngine, type AudioEngine, type PlayOptions } from '../audio/audio-engine';
 import type { RoleplayAudio } from '../roleplay/engine';
+import type { SavedSound } from './map-save';
 import { MapStore } from './map-store.service';
 
 /** Sound state of the header gear: 'off' until the learner turns sound on. */
@@ -56,6 +58,10 @@ const NO_TAP = new Set([
  * the click as browsers require; a learner who turned it on before hears it again from their first click or tap.
  * Button taps and the lesson's answer, reward and medal sounds come from reading the lesson state just before and after
  * each click or Enter in the answer field, as in the prototype. Provided by the map page; the engine stops with it.
+ *
+ * The sound settings (on or off, mute, the volumes) are the learner's and are saved with the account (D-041): the
+ * engine keeps them under its own browser keys, as before, this service reports every change of them to the store,
+ * and it takes over the account's when the map continues from the account.
  */
 @Injectable()
 export class MapAudioService {
@@ -88,8 +94,20 @@ export class MapAudioService {
     this.#engine = win ? createAudioEngine(win) : null;
     const engine = this.#engine;
     if (!engine) return;
+    const account = this.#store.accountSound();
+    if (account) this.#takeSound(account);
+    this.#reportSound();
     engine.subscribe(() => {
       this.#rev.update((n) => n + 1);
+      this.#reportSound();
+    });
+    // The map continues from the account (at its start, or after another device saved): so does the sound.
+    effect(() => {
+      const sound = this.#store.accountSound();
+      if (sound)
+        untracked(() => {
+          this.#takeSound(sound);
+        });
     });
     const doc = this.#document;
     const onClick = (e: Event): void => {
@@ -106,6 +124,38 @@ export class MapAudioService {
       clearTimeout(this.#sayTimer);
       engine.dispose();
     });
+  }
+
+  /** The engine's settings as the account keeps them: sound turned on or not, mute, and the four volumes. */
+  #reportSound(): void {
+    const e = this.#engine;
+    if (!e) return;
+    const { muted, volumes } = e.getSettings();
+    this.#store.reportSound({ on: e.optedIn, muted, volumes });
+  }
+
+  /**
+   * The account's sound settings become the device's. Sound that the account has on is not started here (a browser
+   * starts sound only inside a click): it is marked as turned on, so the learner's first click or tap resumes it,
+   * as for any returning learner.
+   */
+  #takeSound(sound: SavedSound): void {
+    const e = this.#engine;
+    if (!e) return;
+    e.setMuted(sound.muted);
+    for (const channel of e.CHANNELS) e.setVolume(channel, sound.volumes[channel]);
+    if (sound.on === e.optedIn) return;
+    if (!sound.on) {
+      e.deactivate();
+      return;
+    }
+    try {
+      this.#document.defaultView?.localStorage.setItem(AUDIO_OPTIN_KEY, '1');
+    } catch {
+      /* private mode: sound stays off until it is turned on again */
+    }
+    this.#rev.update((n) => n + 1);
+    this.#reportSound();
   }
 
   /** Whether this click or key press resumed a returning learner's sound (it was turned on in an earlier visit). */

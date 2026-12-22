@@ -1,7 +1,9 @@
 import type { Locale } from '../../../../core/domain/locale';
 
-// The Profile tab's account section (D-039): signing out and deleting the account. Kept apart from map.i18n.ts,
-// whose text is the prototype's, string for string.
+// The Profile tab's account section (D-039): signing out and deleting the account, and the map's words about the
+// account's progress: when it continues from what another device saved (D-040), when the server cannot be reached
+// and the progress is kept on the device, and when it has been sent (D-041). Kept apart from map.i18n.ts, whose
+// text is the prototype's, string for string.
 
 export type AccountCopy = Readonly<{
   title: string;
@@ -22,6 +24,12 @@ export type AccountCopy = Readonly<{
   deleteConfirm: string;
   deleteBusy: string;
   deleteFailed: string;
+  /** The map's toast when it continues from progress another device saved. */
+  synced: string;
+  /** The map's toast when a save could not be sent: the progress waits on the device. */
+  offlineKept: string;
+  /** The map's toast when progress that waited on the device has reached the account. */
+  offlineSynced: string;
 }>;
 
 export const accountCopy = {
@@ -44,6 +52,10 @@ export const accountCopy = {
     deleteConfirm: 'Fiók törlése',
     deleteBusy: 'Törlés…',
     deleteFailed: 'A fiókot nem sikerült törölni. Próbáld újra.',
+    synced: 'Frissítettük a haladásodat a fiókodból: egy másik eszközön is tanultál.',
+    offlineKept:
+      'Nincs internetkapcsolat. A haladásodat ezen az eszközön őrizzük, és elmentjük, amint újra lesz.',
+    offlineSynced: 'Újra van kapcsolat: a haladásod elmentve a fiókodba.',
   },
   ro: {
     title: 'Cont',
@@ -64,6 +76,10 @@ export const accountCopy = {
     deleteConfirm: 'Șterge contul',
     deleteBusy: 'Se șterge…',
     deleteFailed: 'Contul nu a putut fi șters. Încearcă din nou.',
+    synced: 'Ți-am actualizat progresul din cont: ai învățat și pe alt dispozitiv.',
+    offlineKept:
+      'Nu există conexiune la internet. Îți păstrăm progresul pe acest dispozitiv și îl salvăm imediat ce revine.',
+    offlineSynced: 'Conexiunea a revenit: progresul tău a fost salvat în cont.',
   },
 } as const satisfies Record<Locale, AccountCopy>;
 

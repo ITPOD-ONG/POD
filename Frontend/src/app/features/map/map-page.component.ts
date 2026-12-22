@@ -230,6 +230,17 @@ export class MapPageComponent {
           this.audio.stopChapterVoice();
         });
     });
+    // Another device saved newer progress (D-040): the map continues from it as soon as no overlay is open, drawn
+    // again as after a progress preview.
+    effect(() => {
+      if (!this.store.accountChanged() || this.store.overlay()) return;
+      untracked(() => {
+        this.motion.change(() => {
+          this.store.takeAccount();
+        });
+        this.#jump.watch();
+      });
+    });
     // The Learn tab scrolls today's checkpoint into view on entry, after a tab change and after a preview (core.js
     // render()).
     effect(() => {

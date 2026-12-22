@@ -22,7 +22,14 @@ export class ProgressController {
 
   readonly save: RequestHandler = async (_req, res) => {
     const { params, body } = validated(res, saveProgressSchemas);
-    await this.#service.save(currentUser(res).id, params.scope, body.state);
-    sendSuccess(res, {});
+    sendSuccess(
+      res,
+      await this.#service.save(
+        currentUser(res).id,
+        params.scope,
+        body.state,
+        body.baseRevision ?? null,
+      ),
+    );
   };
 }

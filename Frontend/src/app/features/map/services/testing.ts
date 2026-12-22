@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, type Params } from '@angular/router';
 import { signal } from '@angular/core';
-import { of, Subject, type Observable } from 'rxjs';
+import { of, Subject, throwError, type Observable } from 'rxjs';
 import { initialProgress, type MapLesson } from '../../../core/domain/map/map-progress';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
-import type { ProgressDocument } from '../../../core/domain/saved-progress';
+import type { ProgressDocument, SavedProgress } from '../../../core/domain/saved-progress';
+import { ApiError } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProgressApiService } from '../../../core/services/progress-api.service';
 import { DEFAULT } from '../art/avatar';
@@ -15,7 +16,24 @@ export type MapVisitOptions = Readonly<{
   saved?: ProgressDocument | null;
   /** The signed-in account's first name; none by default, so the learner is called Bence, as in the prototype. */
   firstName?: string;
+  /** The signed-in account's id; none by default, and then nothing is kept on the device for it (D-041). */
+  userId?: string;
 }>;
+
+/**
+ * The account of a map test, as the API keeps it: its document and the count of its saves. A test changes it to
+ * play another device (`otherDevice`), and sets `failure` to make the next saves fail.
+ */
+export type TestAccount = {
+  state: ProgressDocument | null;
+  revision: number;
+  /** When set, saving fails with it (an ApiError, as the API service would throw). */
+  failure: ApiError | null;
+  /** When set, the account cannot be read. */
+  unreadable: boolean;
+  /** How often the account's document was read. */
+  loads: number;
+};
 
 /**
  * What the account of the map's tests has saved: the prototype's starting state (three lessons done, the fourth
@@ -37,15 +55,28 @@ export const DEMO_MAP_SAVE: ProgressDocument = {
 
 /**
  * Providers for a map visit at /map?<query>, with lessons the test sends through `lessons`. The account has saved
- * DEMO_MAP_SAVE unless `saved` says otherwise; every document the map saves is appended to `saves`.
+ * DEMO_MAP_SAVE unless `saved` says otherwise; every document the map saves is appended to `saves`. The account
+ * counts its saves and refuses one based on an older revision, as the API does.
  */
 export function mapVisit(
   query: Params = {},
-  { saved = DEMO_MAP_SAVE, firstName }: MapVisitOptions = {},
+  { saved = DEMO_MAP_SAVE, firstName, userId }: MapVisitOptions = {},
 ) {
   const lessons = new Subject<readonly MapLesson[]>();
   const requests = { count: 0 };
   const saves: ProgressDocument[] = [];
+  const account: TestAccount = {
+    state: saved,
+    revision: saved ? 1 : 0,
+    failure: null,
+    unreadable: false,
+    loads: 0,
+  };
+  /** Another device saves `state` to the account. */
+  const otherDevice = (state: ProgressDocument): void => {
+    account.state = state;
+    account.revision++;
+  };
   TestBed.configureTestingModule({
     providers: [
       {
@@ -64,22 +95,37 @@ export function mapVisit(
       {
         provide: ProgressApiService,
         useValue: {
-          load: (): Observable<ProgressDocument | null> => of(saved),
-          save: (_scope: string, state: ProgressDocument): Observable<void> => {
+          load: (): Observable<SavedProgress> => {
+            account.loads++;
+            return account.unreadable
+              ? throwError(() => new ApiError(0, 'unreachable'))
+              : of({ state: account.state, revision: account.revision });
+          },
+          save: (
+            _scope: string,
+            state: ProgressDocument,
+            baseRevision: number,
+          ): Observable<number> => {
+            if (account.failure) return throwError(() => account.failure);
+            if (baseRevision !== account.revision)
+              return throwError(() => new ApiError(409, 'stale'));
             saves.push(state);
-            return of(undefined);
+            account.state = state;
+            return of(++account.revision);
           },
         },
       },
       {
         provide: AuthService,
         useValue: {
-          user: signal(firstName === undefined ? null : { firstName }),
+          user: signal(
+            firstName === undefined && userId === undefined ? null : { id: userId, firstName },
+          ),
           logout: () => Promise.resolve(),
           deleteAccount: () => Promise.resolve(),
         },
       },
     ],
   });
-  return { lessons, requests, saves };
+  return { lessons, requests, saves, account, otherDevice };
 }

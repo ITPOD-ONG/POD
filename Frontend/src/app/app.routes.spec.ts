@@ -47,6 +47,7 @@ async function open(user: User | null) {
             return Promise.resolve();
           },
           push: () => undefined,
+          onReplaced: () => () => undefined,
         },
       },
     ],
