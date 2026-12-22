@@ -7,12 +7,14 @@ POD is a Romanian–Hungarian learning platform for the Hungarian-speaking commu
 Use the following precedence when requirements conflict:
 
 1. Explicit current user instructions.
-2. Accepted decisions in `DECISIONS.md` and accepted ADRs in `docs/adr/`.
+2. Accepted decisions in `docs/decisions/` (indexed in `DECISIONS.md`) and accepted ADRs in `docs/adr/`.
 3. Requirements in `docs/REQUIREMENTS.md`, architecture in `docs/ARCHITECTURE.md`, and approved acceptance criteria in `docs/DEMO_SCOPE.md`.
 4. `DESIGN_SYSTEM.md` for canonical visual and interaction rules.
 5. The original files in `/reference`, which are read-only source material rather than production code.
 
-Record material product or architecture changes in `DECISIONS.md`. Keep `PROGRESS.md` factual and current.
+Record material product or architecture changes as `docs/decisions/D-<number>.md`, with a line in `DECISIONS.md`. Keep `PROGRESS.md` factual and current: it is a status page of under 60 lines that is overwritten, never a log. What changed and how it was verified goes in the commit message or pull request.
+
+Read only what the task needs: this file, `PROGRESS.md`, the guide of the folder you work in (`Backend/CLAUDE.md`, `Frontend/src/app/core/CLAUDE.md`, `Frontend/src/app/features/map/CLAUDE.md`), then the decision records and specifications the task touches. `docs/history/` is an archive; do not read it by default.
 
 ## Non-negotiable mobile-first contract
 
