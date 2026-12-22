@@ -38,7 +38,7 @@ const EVO_TITLES = ['evoT1', 'evoT2', 'evoT3', 'evoT4', 'evoT5'] as const;
 const EVO_LINES = ['evoL1', 'evoL2', 'evoL3', 'evoL4', 'evoL5'] as const;
 
 export type OverlayAction =
-  | Readonly<{ action: 'close' | 'check' | 'next' }>
+  | Readonly<{ action: 'close' | 'check' | 'next' | 'enter' }>
   | Readonly<{ action: 'start' | 'wear'; id: string }>
   | Readonly<{ action: 'pick'; v: string; byKey: boolean }>;
 
@@ -437,7 +437,9 @@ export class LessonOverlayComponent {
     if (!s || s.done) return;
     if (e.key === 'Enter' && (e.target as Element | null)?.id === 'type-in') {
       e.preventDefault();
-      this.act.emit({ action: s.phase === 'feedback' ? 'next' : 'check' });
+      // The page chooses between checking and going on, from the lesson as it is now: the session here is the one
+      // last drawn, so a second Enter straight after the first would check again and be lost.
+      this.act.emit({ action: 'enter' });
       return;
     }
     const q = question(s);

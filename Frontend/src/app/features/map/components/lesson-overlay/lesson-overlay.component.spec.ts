@@ -98,7 +98,8 @@ describe('LessonOverlayComponent', () => {
     const field = element.querySelector<HTMLInputElement>('#type-in');
     if (!field) throw new Error('no field');
     key('Enter', field);
-    expect(actions.at(-1)).toEqual({ action: 'check' });
+    // Enter is passed on as it is: the page checks or goes on, by the lesson's state when the key was pressed.
+    expect(actions.at(-1)).toEqual({ action: 'enter' });
     // The diacritic keys insert at the cursor.
     const typed: string[] = [];
     fixture.componentRef.instance.typed.subscribe((v) => typed.push(v));

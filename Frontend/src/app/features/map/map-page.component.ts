@@ -464,6 +464,10 @@ export class MapPageComponent {
         if (store.pickOption(a.v, a.byKey))
           this.#document.refocus(`#pod-overlay .opt[data-v="${CSS.escape(a.v)}"]`);
         return;
+      case 'enter':
+        // Enter in the answer field (core.js onKey()): checks the answer, then goes on.
+        this.overlayAct({ action: store.session()?.phase === 'feedback' ? 'next' : 'check' });
+        return;
       case 'check': {
         const s = store.session(),
           outcome = store.checkAnswer();
