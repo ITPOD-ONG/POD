@@ -1,0 +1,386 @@
+/*
+ * D-047 and D-048: the Profile tab's character card and progress panel, Podi's sheet, and the language row of the
+ * settings sheet. These are the map's own additions, not the prototype's, on its tokens (core.css, game-ui.css).
+ * Loaded after the prototype's stylesheets, so the card's rules replace the smaller card of book.css
+ * (.w-profile-char) at the same specificity.
+ */
+
+/*
+ * The character card. Mobile first: the stage with the learner's character and Podi, then who the learner is, and
+ * the two buttons one above the other, each as wide as the card.
+ */
+.w-profile-char {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 20px;
+  /* Room for the buttons' lower edge and shadow inside the card. */
+  padding: 16px 16px 24px;
+}
+.w-profile-art {
+  position: relative;
+  justify-content: center;
+  min-height: 148px;
+  padding: 18px 12px 0;
+  border-radius: 22px;
+  overflow: hidden;
+}
+/* The ground the two stand on. */
+.w-profile-art::before {
+  content: '';
+  position: absolute;
+  inset: auto 10% -18px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--g-leaf) 38%, var(--g-cream));
+}
+.w-profile-art svg {
+  position: relative;
+}
+.w-profile-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+.w-profile-name {
+  margin: 0;
+  color: var(--g-navy);
+  font-family: var(--g-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.w-profile-level {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Who the learner is: a label and its value on each line. */
+.w-profile-facts {
+  margin: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.w-profile-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 11px 14px;
+}
+.w-profile-facts div + div {
+  border-top: 2px dashed var(--g-cream-sh);
+}
+.w-profile-facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.w-profile-facts dd {
+  margin: 0;
+  color: var(--g-navy);
+  font-weight: 700;
+}
+
+/* The game UI's buttons stand on a 5 px edge with a soft shadow: the gap leaves room for both. */
+.w-profile-actions {
+  display: grid;
+  gap: 18px;
+  margin-top: 4px;
+}
+.w-profile-char .w-profile-actions .btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 16px;
+  font-size: 17px;
+  line-height: 1.15;
+  text-align: center;
+}
+/*
+ * The card's and Podi's sheet's main buttons: the game UI's material (styles/game-ui.css .btn) in the brand teal,
+ * whose white text passes 4.5:1 (5.9:1). The game UI's own teal does not for text of this size, nor does its kicker
+ * on the card's cream (as in components/account-panel).
+ */
+.w-profile-actions .btn-primary,
+.w-suggest .btn-primary,
+.w-podisheet .sheet-foot .btn-primary {
+  --b: var(--forest);
+  --sh: var(--forest-deep);
+  --li: var(--g-teal);
+  --ed: var(--g-teal-dk);
+  color: var(--on-primary);
+}
+.w-world .w-profile-char .a-kicker {
+  color: var(--forest-deep);
+}
+
+@media (min-width: 560px) {
+  /* The stage on the left; the name and the details beside it; the buttons across the card. */
+  .w-profile-char {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 20px 20px 28px;
+  }
+  .w-profile-art {
+    grid-row: span 2;
+    align-self: stretch;
+    align-items: flex-end;
+  }
+  .w-profile-id {
+    align-self: end;
+    text-align: start;
+  }
+  .w-profile-actions {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/*
+ * The progress panel (D-048): the three figures, the daily learning-time goal with its ring, and what to learn now.
+ * Mobile first: a suggestion's text, then its button as wide as the panel.
+ */
+.w-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 16px 24px;
+}
+.w-progress-title,
+.w-suggest-title {
+  margin: 0;
+  color: var(--g-navy);
+  font-family: var(--g-display);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.w-progress-title {
+  font-size: 22px;
+}
+.w-suggest-title {
+  margin-top: 4px;
+  font-size: 18px;
+}
+.w-progress .stat-grid div {
+  background: var(--surface);
+}
+.w-progress .stat-grid dt {
+  font-size: 13px;
+  line-height: 1.25;
+}
+.w-progress .stat-grid dd {
+  color: var(--g-navy);
+}
+.w-goal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.w-goal-ring {
+  display: grid;
+}
+.w-goal-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.w-goal-label,
+.w-goal-value,
+.w-goal-lead,
+.w-goal-note,
+.w-suggest-why,
+.w-suggest-name,
+.w-suggest-meta {
+  margin: 0;
+}
+.w-goal-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+.w-goal-value {
+  color: var(--g-navy);
+  font-family: var(--g-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.w-goal-lead {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.w-goal-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.w-suggest {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w-suggest-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The game UI's buttons stand on a 5 px edge with a soft shadow: the padding leaves room for both. */
+  gap: 12px;
+  padding: 14px 14px 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.w-suggest-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.w-suggest-why {
+  color: var(--forest-deep);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.w-suggest-name {
+  color: var(--g-navy);
+  font-family: var(--g-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.w-suggest-meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+.w-suggest .btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 16px;
+  font-size: 16px;
+  line-height: 1.15;
+  text-align: center;
+}
+.w-suggest .btn .ic {
+  width: 20px;
+  height: 20px;
+}
+.w-suggest-none {
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (min-width: 560px) {
+  .w-progress {
+    padding: 20px 20px 28px;
+  }
+  /* A suggestion's button beside its text. */
+  .w-suggest-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 14px 16px 18px;
+  }
+  .w-suggest .btn {
+    width: auto;
+    min-width: 12rem;
+  }
+}
+
+/*
+ * Podi's sheet: what was the Profile tab's wardrobe panel (core.css .wardrobe-stage, .acc-grid, .acc-btn), in a
+ * sheet. Three choices in a row at every width, as the sheet is never wider than 480 px.
+ */
+.w-podisheet .wardrobe-stage {
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 -4px 0 var(--g-cream-sh),
+    0 3px 0 var(--g-cream-ed);
+}
+.w-podisheet .acc-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.w-podisheet .acc-btn {
+  position: relative;
+  color: var(--g-navy);
+  font-family: var(--g-display);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+/* The chosen one carries a tick as well as its colour. */
+.w-podisheet .acc-btn[aria-pressed='true']::before,
+.w-podisheet .acc-btn[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+}
+.w-podisheet .acc-btn[aria-pressed='true']::before {
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--forest);
+}
+.w-podisheet .acc-btn[aria-pressed='true']::after {
+  top: 10px;
+  right: 13px;
+  width: 6px;
+  height: 10px;
+  border: solid var(--on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.w-podisheet .art-note {
+  font-family: var(--font);
+}
+/*
+ * Done stays at the sheet's lower edge while the accessories scroll under it. The sheet's own padding (styles/core.css
+ * .pod-sheet) becomes the footer's, so it looks the same at the end of the list; a focused accessory is scrolled clear
+ * of it.
+ */
+.w-podisheet {
+  --sheet-side: 20px;
+  --sheet-end: calc(20px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: 112px;
+}
+.w-podisheet .sheet-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 12px calc(-1 * var(--sheet-side)) calc(-1 * var(--sheet-end));
+  padding: 12px var(--sheet-side) var(--sheet-end);
+  border-top: 2px dashed var(--g-cream-sh);
+  background: var(--g-cream);
+}
+@media (min-width: 900px) {
+  .w-podisheet {
+    --sheet-side: 24px;
+    --sheet-end: 24px;
+  }
+}
+
+/* The settings sheet's first row, the interface's language: no rule above it, as nothing stands before it. */
+.w-audiosheet .w-langrow {
+  min-height: 0;
+  margin-bottom: 16px;
+  padding: 0 2px;
+  border-top: 0;
+}
+/* At 320 px the sheet's one-word Hungarian title is as wide as its place: smaller, the close button stays inside. */
+@media (max-width: 359px) {
+  .w-audiosheet .sheet-head h2 {
+    font-size: 22px;
+  }
+}

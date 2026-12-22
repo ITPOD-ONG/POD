@@ -1,8 +1,20 @@
-import { chooseMapLanguage, expect, test } from '../fixtures';
+import AxeBuilder from '@axe-core/playwright';
+import { chooseMapLanguage, expect, openMapSettings, test, type Page } from '../fixtures';
 
 // The map's behaviour around the markup: document state, keyboard use, saved settings and the API states.
 // The tests that walk the map's checkpoints run on the classic map (path=classic), which they were written for; the
 // learning path, the map's default since D-038, has its own in map-path-flow.spec.ts.
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+/** No serious accessibility violation inside `within` (the rest of the map is the prototype's markup). */
+async function expectAccessible(page: Page, within: string) {
+  const scan = await new AxeBuilder({ page }).include(within).analyze();
+  expect(
+    scan.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'),
+  ).toEqual([]);
+}
 
 test('opens on the world selection with the prototype page metadata', async ({ page }) => {
   await page.goto('/map');
@@ -61,16 +73,230 @@ test('switches the language in the settings, English included', async ({ page })
   ).toBeVisible();
 });
 
+test('keeps the list of languages open under Escape without closing the settings', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&noscroll');
+  await openMapSettings(page);
+  const sheet = page.getByRole('dialog', { name: 'Beállítások' });
+  // The language is the sheet's first setting, above the animations and the sound.
+  await expect(sheet.locator('.sheet-body > :first-child #language-button')).toBeVisible();
+  await page.locator('#language-button').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu', { name: 'A felület nyelve' })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: 'Magyar' })).toBeFocused();
+  await expectAccessible(page, '.w-langrow');
+  // The whole list is inside the sheet: nothing of it is cut off.
+  const list = await page.locator('#language-menu').boundingBox();
+  const box = await sheet.boundingBox();
+  expect(list && box && list.y + list.height <= box.y + box.height).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#language-button')).toBeFocused();
+  // Chosen from the keyboard: the sheet is in Romanian at once, and the focus stays on the language.
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Setări' })).toBeVisible();
+  await expect(page.locator('#language-button')).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pod-overlay')).toBeHidden();
+  await expect(page.locator('#sound-btn')).toBeFocused();
+  await expect(page.locator('#sound-btn')).toHaveAttribute('aria-label', 'Setări · sunet oprit');
+});
+
 test('remembers calm mode on this device under the prototype key', async ({ page }) => {
   await page.goto('/map?world=ro0');
-  await page.locator('.a-bottom [data-v="profile"]').click();
-  await page.getByRole('switch').click();
-  await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('.pod-toast')).toHaveText('Nyugodt mód: ON');
+  await openMapSettings(page);
+  await page.locator('#mo-calm').click();
+  await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pod-toast')).toHaveText('Animációk: Nyugodt');
   expect(await page.evaluate(() => localStorage.getItem('pod.book-dragon.motion'))).toBe('calm');
   await page.reload();
   await expect(page.locator('body')).toHaveClass(/is-calm/);
 });
+
+test('shows the learner in one character card and dresses Podi in its sheet, from the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  const card = page.locator('.w-profile-char');
+  await expect(card.getByRole('heading', { level: 1, name: 'Bence' })).toBeVisible();
+  await expect(card.locator('.w-profile-facts dd')).toHaveText(['Tinédzser', 'Nincs megadva']);
+  // The figures are in the progress panel below the card (D-048).
+  await expect(card.locator('.stat-grid')).toHaveCount(0);
+  await expect(page.locator('.w-progress .stat-grid dd')).toHaveText(['340', '4', '3/8']);
+  // The settings and the wardrobe left the tab (D-047): the card, the progress, then the account section.
+  await expect(page.locator('.a-main .lang-menu, .a-main .acc-grid, .a-main .switch')).toHaveCount(
+    0,
+  );
+  await expect(page.locator('.a-main .panel')).toHaveCount(1);
+  await expectAccessible(page, '.w-profile-char');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  for (const id of ['#studio-open-2', '#podi-open'])
+    expect((await page.locator(id).boundingBox())?.height).toBeGreaterThanOrEqual(44);
+
+  const edit = page.locator('#podi-open');
+  await edit.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Podi kiegészítői' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#podi-title')).toBeFocused();
+  // Focus stays inside: from the last control, Tab wraps to the first.
+  await page.locator('#podi-done').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#pod-overlay .icon-btn[data-action="close"]')).toBeFocused();
+  const doctor = sheet.locator('[data-action="outfit"][data-v="doctor"]');
+  await doctor.focus();
+  await page.keyboard.press('Enter');
+  await expect(doctor).toHaveAttribute('aria-pressed', 'true');
+  await expect(doctor).toBeFocused();
+  await expect(sheet.locator('[data-action="outfit"][aria-pressed="true"]')).toHaveCount(1);
+  await expectAccessible(page, '.w-podisheet .sheet-body');
+  await expectAccessible(page, '.w-podisheet .sheet-foot');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(edit).toBeFocused();
+  // The choice is kept: it is the pressed one when the sheet opens again; Done closes it too.
+  await edit.click();
+  await expect(doctor).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#podi-done').click();
+  await expect(sheet).toBeHidden();
+  await expect(edit).toBeFocused();
+});
+
+for (const [lang, editChar, editPodi, sheetName] of [
+  ['ro', 'Editează personajul', 'Editează-l pe Podi', 'Accesoriile lui Podi'],
+  ['hu', 'Karakter szerkesztése', 'Podi szerkesztése', 'Podi kiegészítői'],
+] as const)
+  test(`fits the character card and Podi’s sheet at 320 px (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/map?world=ro0&done=3&noscroll&lang=${lang}`);
+    await page.locator('.a-bottom [data-v="profile"]').click();
+    const card = page.locator('.w-profile-char');
+    await expect(card.getByRole('button', { name: editChar })).toBeVisible();
+    await expect(card.getByRole('button', { name: editPodi })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    // Nothing in the card is wider than the card.
+    expect(
+      await card.evaluate((el) =>
+        [...el.querySelectorAll('*')].every(
+          (x) => x.getBoundingClientRect().right <= el.getBoundingClientRect().right + 0.5,
+        ),
+      ),
+    ).toBe(true);
+    await card.getByRole('button', { name: editPodi }).click();
+    const sheet = page.getByRole('dialog', { name: sheetName });
+    await expect(sheet).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    // Done stays inside the window while the accessories scroll.
+    await expect(page.locator('#podi-done')).toBeInViewport({ ratio: 1 });
+    await sheet.locator('[data-action="outfit"]').last().scrollIntoViewIfNeeded();
+    await expect(page.locator('#podi-done')).toBeInViewport({ ratio: 1 });
+  });
+
+test('counts the day’s learning time in the progress panel, and changes what it suggests', async ({
+  page,
+}) => {
+  const at = (minutes: number) => new Date(2026, 11, 22, 9, minutes);
+  await page.clock.setFixedTime(at(0));
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
+  const profile = page.locator('.a-bottom [data-v="profile"]');
+  await profile.click();
+  const panel = page.getByRole('region', { name: 'Haladás' });
+  await expect(panel.locator('.stat-grid dd')).toHaveText(['340', '4', '3/8']);
+  await expect(panel.locator('.w-goal-value')).toHaveText('0 / 10 perc');
+  await expect(panel.locator('.w-goal-lead')).toHaveText('Ma még nem tanultál. 10 perc elég.');
+  await expect(panel.locator('.w-suggest-name')).toHaveText(['Színek', 'Család']);
+  await expect(panel.locator('.w-suggest-why')).toHaveText([
+    'Egy mai lecke új deszkát tesz a hidadra.',
+    'Ismételj át egy kész leckét, hogy megmaradjanak a szavak.',
+  ]);
+  await expectAccessible(page, '.w-progress');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  const go = panel.getByRole('button', { name: 'Ugrás a leckéhez: Színek' });
+  for (const button of await panel.getByRole('button').all())
+    expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+
+  // From the keyboard: the suggestion leads to its lesson on the Learn tab, and its title takes the focus.
+  await go.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'Színek' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#pod-overlay [tabindex="-1"]').first()).toBeFocused();
+  await expect(page.locator('.a-bottom [data-v="learn"]')).toHaveAttribute('aria-current', 'page');
+  // Four minutes in the lesson, then out of it.
+  await sheet.getByRole('button', { name: 'Lecke indítása' }).click();
+  await expect(page.locator('#pod-overlay')).toHaveAttribute('data-kind', 'lesson');
+  await page.clock.setFixedTime(at(4));
+  await page.locator('#pod-overlay [data-action="close"]').first().click();
+  await expect(page.locator('#pod-overlay')).toBeHidden();
+  await expect(page.locator('#node-l4')).toBeFocused();
+  await profile.click();
+  await expect(panel.locator('.w-goal-value')).toHaveText('4 / 10 perc');
+  await expect(panel.locator('.w-goal-lead')).toHaveText('Még 6 perc a mai célig.');
+
+  // The goal reached: the next lesson is an extra, and no repeat is asked for.
+  await go.click();
+  await sheet.getByRole('button', { name: 'Lecke indítása' }).click();
+  await expect(page.locator('#pod-overlay')).toHaveAttribute('data-kind', 'lesson');
+  await page.clock.setFixedTime(at(11));
+  await page.locator('#pod-overlay [data-action="close"]').first().click();
+  await expect(page.locator('#pod-overlay')).toBeHidden();
+  await profile.click();
+  await expect(panel.locator('.w-goal-value')).toHaveText('10 / 10 perc');
+  await expect(panel.locator('.w-goal-lead')).toHaveText('A mai cél megvan. Szép munka!');
+  await expect(panel.locator('.w-suggest-why')).toHaveText([
+    'A cél megvan. Ha van még kedved, folytasd.',
+  ]);
+  await expectAccessible(page, '.w-progress');
+});
+
+test('leads from a suggestion to the chapter’s lesson on the learning path', async ({ page }) => {
+  await page.goto('/map?world=ro0&done=3&steps=2&noscroll&lang=ro');
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  const panel = page.getByRole('region', { name: 'Progres' });
+  await expect(panel.locator('.w-suggest-meta')).toHaveText([
+    'Lecția 3 din 5',
+    'Lecția 5 din 5 · cam 3 min',
+  ]);
+  await panel.getByRole('button', { name: 'Mergi la lecție: Culorile' }).click();
+  await expect(page.locator('#pod-overlay')).toHaveAttribute('data-kind', 'step');
+  await expect(page.locator('#pod-overlay [tabindex="-1"]').first()).toBeFocused();
+  await expect(page.locator('.a-bottom [data-v="learn"]')).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pod-overlay')).toBeHidden();
+  // Back on the map, at that lesson's stone.
+  await expect(page.locator('#step-l4-3')).toBeFocused();
+});
+
+for (const [lang, title] of [
+  ['ro', 'Progres'],
+  ['hu', 'Haladás'],
+] as const)
+  test(`fits the progress panel at 320 px (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/map?world=ro0&done=3&steps=2&noscroll&lang=${lang}`);
+    await page.locator('.a-bottom [data-v="profile"]').click();
+    const panel = page.getByRole('region', { name: title });
+    await expect(panel.getByRole('button')).toHaveCount(2);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    // Nothing in the panel is wider than the panel.
+    expect(
+      await panel.evaluate((el) =>
+        [...el.querySelectorAll('*')].every(
+          (x) => x.getBoundingClientRect().right <= el.getBoundingClientRect().right + 0.5,
+        ),
+      ),
+    ).toBe(true);
+    await expectAccessible(page, '.w-progress');
+  });
 
 test('explains a still map under a reduced-motion request and turns animations on', async ({
   page,
@@ -296,7 +522,7 @@ test('dresses the character in the studio from the keyboard and returns to its b
   await expect(page.locator('.w-hello .a-kicker')).toContainText('Ana');
 });
 
-test('sets sound and animations from the keyboard, kept for the next visit, and returns to the gear', async ({
+test('sets sound and animations in the settings from the keyboard, kept for the next visit, and returns to the gear', async ({
   page,
   browserName,
 }) => {
@@ -304,7 +530,7 @@ test('sets sound and animations from the keyboard, kept for the next visit, and 
   const gear = page.locator('#sound-btn');
   await gear.focus();
   await page.keyboard.press('Enter');
-  const sheet = page.getByRole('dialog', { name: 'Hang és animációk' });
+  const sheet = page.getByRole('dialog', { name: 'Beállítások' });
   await expect(sheet).toBeVisible();
   await expect(page.locator('#audio-title')).toBeFocused();
   // Focus stays inside: from the last control, Tab wraps to the first.

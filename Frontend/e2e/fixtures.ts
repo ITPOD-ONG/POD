@@ -52,12 +52,24 @@ export const test = base.extend<{ signedIn: undefined }>({
   ],
 });
 
-/** Chooses the map's language where the learner does, in the Profile tab's settings, and returns to the Learn tab. */
+/** Opens the map's settings sheet from the gear: the header's on mobile, the side rail's on desktop (D-047). */
+export async function openMapSettings(page: Page): Promise<void> {
+  await page.locator('#sound-btn:visible, #sound-btn-d:visible').first().click();
+  await page.locator('#audio-title').waitFor();
+}
+
+/** Closes the sheet or dialog the map shows, with its close button. */
+export async function closeMapSheet(page: Page): Promise<void> {
+  await page.locator('#pod-overlay .icon-btn[data-action="close"]').click();
+  await page.locator('#pod-overlay').waitFor({ state: 'hidden' });
+}
+
+/** Chooses the map's language where the learner does, in the settings sheet, and closes the sheet. */
 export async function chooseMapLanguage(page: Page, locale: 'en' | 'ro' | 'hu'): Promise<void> {
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await openMapSettings(page);
   await page.locator('#language-button').click();
   await page.locator(`[data-locale="${locale}"]`).click();
-  await page.locator('.a-bottom [data-v="learn"]').click();
+  await closeMapSheet(page);
 }
 
 export { expect } from '@playwright/test';

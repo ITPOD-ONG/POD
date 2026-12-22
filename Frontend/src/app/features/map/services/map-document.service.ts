@@ -117,6 +117,8 @@ export class MapDocumentService {
       // Hidden (another tab or app, the screen off, the page closing): what waits to be saved is sent now, since a
       // hidden page may never run again. Shown again: another device may have saved meanwhile (D-040).
       const onVisible = () => {
+        // A hidden page learns nothing: the learning time stops with it and goes on when it is shown (D-048).
+        this.#store.studyVisible(!doc.hidden);
         if (doc.hidden) {
           void this.#store.saved();
           return;

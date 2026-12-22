@@ -47,7 +47,7 @@ async function render(
   await set({ lang: 'hu', state: audio(1, true), motion: 'auto', deviceReduce: false, ...inputs });
   const element = fixture.nativeElement as HTMLElement;
   const text = (sel: string) => element.querySelector(sel)?.textContent;
-  return { element, acts, set, text };
+  return { element, acts, set, text, fixture };
 }
 
 describe('AudioOverlayComponent', () => {
@@ -66,7 +66,7 @@ describe('AudioOverlayComponent', () => {
   it('offers to turn sound on while it is off, with the channels and no readout', async () => {
     const { element, text } = await render();
     expect(text('.sheet-kicker')).toBe('Hang: ki');
-    expect(text('#audio-title')).toBe('Hang és animációk');
+    expect(text('#audio-title')).toBe('Beállítások');
     expect(element.querySelector('#audio-on')?.textContent).toBe('Hang bekapcsolása');
     expect(element.querySelector('#audio-mute')?.getAttribute('aria-checked')).toBe('false');
     expect([...element.querySelectorAll('.w-vol input')].map((i) => i.id)).toEqual([
@@ -102,6 +102,22 @@ describe('AudioOverlayComponent', () => {
     expect(element.querySelector<HTMLButtonElement>('[data-action="voicetest"]')?.disabled).toBe(
       true,
     );
+  });
+
+  it('has the interface language first, in the menu of the sign-in pages, and reports the choice', async () => {
+    const { element, text, fixture } = await render({ lang: 'ro' });
+    const chosen: string[] = [];
+    fixture.componentInstance.chooseLang.subscribe((lang) => chosen.push(lang));
+    const row = element.querySelector('.sheet-body > :first-child');
+    expect(row?.classList.contains('setting-row')).toBe(true);
+    expect(text('.w-langrow b')).toBe('Limba interfeței');
+    expect(row?.querySelector('#language-button')?.getAttribute('aria-label')).toBe(
+      'Limba interfeței: Română',
+    );
+    row?.querySelector<HTMLElement>('#language-button')?.click();
+    await fixture.whenStable();
+    row?.querySelector<HTMLElement>('[data-locale="hu"]')?.click();
+    expect(chosen).toEqual(['hu']);
   });
 
   it('shows the animation choice and what it does now', async () => {

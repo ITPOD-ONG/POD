@@ -146,36 +146,13 @@ describe('MapStore', () => {
       expect(store.reduced()).toBe(true);
     });
 
-    it('turns calm on and off and saves the choice', () => {
-      vi.useFakeTimers();
-      const { store } = visit();
-      store.toggleCalm();
-      expect(store.calm()).toBe(true);
-      expect(localStorage.getItem(MOTION_KEY)).toBe('calm');
-      expect(store.toast()).toMatchObject({ text: 'Nyugodt mód: ON', on: true });
-      store.toggleCalm();
-      expect(store.calm()).toBe(false);
-      expect(localStorage.getItem(MOTION_KEY)).toBe('auto');
-      expect(store.toast()?.text).toBe('Nyugodt mód: OFF');
-      vi.useRealTimers();
-    });
-
-    it('treats switching calm off under a device reduced-motion request as "animations on"', () => {
-      const { store } = visit();
-      store.setDeviceReduce(true);
-      expect(store.reduced()).toBe(true);
-      expect(store.motionNote()).toBe(true);
-      store.toggleCalm();
-      expect(store.motionOn()).toBe(true);
-      expect(store.reduced()).toBe(false);
-      expect(store.motionNote()).toBe(false);
-      expect(localStorage.getItem(MOTION_KEY)).toBe('on');
-    });
-
     it('lets the map note turn animations on', () => {
       const { store } = visit({ calm: '' });
       store.setDeviceReduce(true);
+      expect(store.reduced()).toBe(true);
       store.allowMotion();
+      expect(store.reduced()).toBe(false);
+      expect(store.motionNote()).toBe(false);
       expect(store.calm()).toBe(false);
       expect(store.motionOn()).toBe(true);
       expect(localStorage.getItem(MOTION_KEY)).toBe('on');
@@ -935,6 +912,23 @@ describe('MapStore', () => {
       expect(store.closeOverlay().focus).toBe('studio-open');
       store.openStudio('studio-open-2');
       expect(store.studioTab()).toBe('extras');
+    });
+
+    it("opens Podi's accessories once, keeps a choice, and closes back to its button without a redraw", () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.openPodi('podi-open')).toBe(true);
+      expect(store.overlay()?.overlay).toEqual({ type: 'podi' });
+      expect(store.overlayKind()).toBe('podi');
+      expect(store.openPodi('podi-open')).toBe(false);
+      expect(store.openStudio('studio-open-2')).toBe(false);
+      const draw = store.overlay()?.draw;
+      store.setOutfit('camp');
+      expect(store.outfit()).toBe('camp');
+      // the sheet is not drawn again: the pressed button keeps the focus
+      expect(store.overlay()?.draw).toBe(draw);
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.closeOverlay().focus).toBe('podi-open');
+      expect(store.overlay()).toBeNull();
     });
 
     it('draws the page again on close only after a choice', () => {

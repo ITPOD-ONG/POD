@@ -216,12 +216,19 @@ describe('MapPageComponent', () => {
     expect(visit.saves.every((save) => (save['progress'] as { xp: number }).xp !== 400)).toBe(true);
   });
 
-  it('switches the interface language in the settings, and only there', async () => {
-    const { element, click } = await render({ world: 'ro0' });
+  it('switches the interface language in the settings sheet, and only there', async () => {
+    const { element, click, stable } = await render({ world: 'ro0' });
+    const focused = () => element.ownerDocument.activeElement;
     expect(element.querySelector('.lang-menu')).toBeNull();
     expect(element.querySelector('[data-action="lang"]')).toBeNull();
+    // Not in the Profile tab any more (D-047).
     await click('.a-bottom [data-v="profile"]');
-    const button = () => element.querySelector('.setting-row #language-button');
+    expect(element.querySelector('.lang-menu')).toBeNull();
+    expect(element.querySelector('.a-main .setting-row')).toBeNull();
+
+    await click('#sound-btn');
+    expect(text(element, '#audio-title')).toBe('Beállítások');
+    const button = () => element.querySelector('#pod-overlay .setting-row #language-button');
     expect(button()?.getAttribute('aria-label')).toBe('A felület nyelve: Magyar');
 
     await click('#language-button');
@@ -230,41 +237,122 @@ describe('MapPageComponent', () => {
       'Română',
       'Magyar',
     ]);
+    // Escape closes the open list, not the sheet under it.
+    element.ownerDocument.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await stable();
+    expect(element.querySelector('.lang-menu-list')).toBeNull();
+    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('audio');
+
+    await click('#language-button');
     await click('[data-locale="ro"]');
+    // The sheet is drawn again in Romanian, and its language button has the focus.
+    expect(text(element, '#audio-title')).toBe('Setări');
     expect(button()?.getAttribute('aria-label')).toBe('Limba interfeței: Română');
+    expect(focused()).toBe(button());
     expect(localStorage.getItem('pod.locale.v1')).toBe('ro');
 
     await click('#language-button');
     await click('[data-locale="en"]');
     expect(button()?.getAttribute('aria-label')).toBe('Interface language: English');
     expect(element.ownerDocument.documentElement.lang).toBe('en');
+    expect(element.querySelector('#sound-btn')?.getAttribute('aria-label')).toBe(
+      'Settings · sound off',
+    );
+    await click('#pod-overlay .icon-btn[data-action="close"]');
+    expect(focused()?.id).toBe('sound-btn');
     await click('.a-bottom [data-v="learn"]');
     expect(text(element, '.a-main h1')).toBe('Your way to the camp');
     // The lessons' names are content: Hungarian, and marked so.
     expect(element.querySelector('#node-l4 .cp-name')?.getAttribute('lang')).toBe('hu');
   });
 
-  it('runs the Profile settings: calm switch and wardrobe', async () => {
-    const { element, click } = await render({ world: 'ro0' });
+  it('shows the learner in the character card, and dresses Podi in the sheet "Edit Podi" opens', async () => {
+    const { element, click, stable } = await render({ world: 'ro0' });
+    const focused = () => element.ownerDocument.activeElement;
     await click('.a-bottom [data-v="profile"]');
-    expect(text(element, '.w-profile-char .a-msg')).toBe('Bence · Tinédzser · Nincs megadva');
-    expect(all(element, '.stat-grid dd')).toEqual(['340', '4', '3/8']);
-    const calm = () => element.querySelector('[data-action="calm"]');
-    expect(calm()?.getAttribute('aria-checked')).toBe('false');
-    await click('[data-action="calm"]');
-    expect(calm()?.getAttribute('aria-checked')).toBe('true');
-    expect(text(element, '.pod-toast')).toBe('Nyugodt mód: ON');
-    expect(element.querySelector('.pod-toast')?.classList.contains('is-on')).toBe(true);
+    expect(text(element, '.w-profile-char .a-kicker')).toBe('Karaktered');
+    expect(text(element, '.w-profile-char h1')).toBe('Bence');
+    expect(text(element, '.w-profile-level')).toBe('1. szint · Kezdő');
+    expect(all(element, '.w-profile-facts dt')).toEqual(['Korosztály', 'Szakma vagy cél']);
+    expect(all(element, '.w-profile-facts dd')).toEqual(['Tinédzser', 'Nincs megadva']);
+    // The figures are in the progress panel, below the card (D-048).
+    expect(element.querySelector('.w-profile-char .stat-grid')).toBeNull();
+    expect(all(element, '.w-progress .stat-grid dd')).toEqual(['340', '4', '3/8']);
+    expect(all(element, '.w-profile-actions .btn')).toEqual([
+      'Karakter szerkesztése',
+      'Podi szerkesztése',
+    ]);
+    // One card and the account section: no settings, no wardrobe on the tab.
+    expect(element.querySelectorAll('.a-main .panel')).toHaveLength(1);
+    expect(element.querySelector('.a-main [data-action="calm"]')).toBeNull();
+    expect(element.querySelector('.a-main [data-action="outfit"]')).toBeNull();
 
+    await click('#podi-open');
+    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('podi');
+    expect(focused()?.id).toBe('podi-title');
+    expect(text(element, '#podi-title')).toBe('Podi kiegészítői');
+    expect(text(element, '.w-podisheet .sheet-kicker')).toBe('Sárkányfióka');
+    const outfit = (v: string) => element.querySelector(`[data-action="outfit"][data-v="${v}"]`);
+    expect(element.querySelectorAll('[data-action="outfit"]')).toHaveLength(9);
+    expect(outfit('none')?.getAttribute('aria-pressed')).toBe('true');
     await click('[data-action="outfit"][data-v="doctor"]');
+    expect(outfit('doctor')?.getAttribute('aria-pressed')).toBe('true');
+    expect(outfit('none')?.getAttribute('aria-pressed')).toBe('false');
+
+    // Done, the close button, the backdrop and Escape close it back to its button; the choice is kept.
+    await click('#podi-done');
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+    expect(focused()?.id).toBe('podi-open');
+    await click('#podi-open');
+    expect(outfit('doctor')?.getAttribute('aria-pressed')).toBe('true');
+    element.ownerDocument.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await stable();
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+    expect(focused()?.id).toBe('podi-open');
+  });
+
+  it('shows the progress panel in the Profile tab, and a suggestion leads straight to its lesson', async () => {
+    const { element, click } = await render({ world: 'ro0' });
+    const focused = () => element.ownerDocument.activeElement;
+    const current = (tab: string) =>
+      element.querySelector(`.a-bottom [data-v="${tab}"]`)?.getAttribute('aria-current');
+    await click('.a-bottom [data-v="profile"]');
+    // After the character card, before the account section.
     expect(
-      element
-        .querySelector('[data-action="outfit"][data-v="doctor"]')
-        ?.getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(
-      element.querySelector('[data-action="outfit"][data-v="none"]')?.getAttribute('aria-pressed'),
-    ).toBe('false');
+      [...element.querySelectorAll('.a-main :is(.w-profile-char, .w-progress, .panel)')].map((s) =>
+        s.classList.item(s.classList.length - 1),
+      ),
+    ).toEqual(['w-profile-char', 'w-progress', 'account-panel']);
+    expect(text(element, '#progress-title')).toBe('Haladás');
+    expect(text(element, '.w-goal-value')).toBe('0 / 10 perc');
+    expect(all(element, '.w-suggest-name')).toEqual(['Színek', 'Család']);
+    // The fourth chapter waits to be started: its teaching page comes first.
+    expect(all(element, '.w-suggest [data-action="suggest"]')).toEqual([
+      'Fejezet megnyitása',
+      'Lecke ismétlése',
+    ]);
+
+    await click('.w-suggest [data-action="suggest"][data-id="l4"]');
+    expect(current('learn')).toBe('page');
+    expect(current('profile')).toBeNull();
+    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('chapter');
+    expect(focused()?.closest('#pod-overlay')).not.toBeNull();
+    expect(focused()?.getAttribute('tabindex')).toBe('-1');
+    expect(focused()?.textContent).toBe('Színek');
+    // Closed, the learner is on the map, at that chapter's checkpoint.
+    await click('#pod-overlay [data-action="close"]');
+    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
+    expect(focused()?.id).toBe('node-l4');
+
+    // The lesson finished last, to repeat it: the third chapter's fifth.
+    await click('.a-bottom [data-v="profile"]');
+    await click('.w-suggest [data-action="suggest"][data-id="l3.5"]');
+    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('step');
+    expect(focused()?.textContent).toBe('Család');
   });
 
   it('answers the review button with the concept note', async () => {
@@ -303,7 +391,7 @@ describe('MapPageComponent', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       await stable();
       expect(gearState()).toBe('is-on');
-      expect(gear()?.getAttribute('aria-label')).toBe('Hang és animációk · hang bekapcsolva');
+      expect(gear()?.getAttribute('aria-label')).toBe('Beállítások · hang bekapcsolva');
       expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: be');
       expect(text(element, '#pod-overlay .w-audio-now span')).toContain('Most szól:');
       expect(focused()?.id).toBe('audio-mute');
@@ -461,6 +549,7 @@ describe('MapPageComponent', () => {
     await click('#pod-overlay [data-action="job"][data-v="doctor"]');
     await click('#pod-overlay .w-studio-done');
     expect(focused()?.id).toBe('studio-open-2');
-    expect(text(element, '.w-profile-char .a-msg')).toBe('Ana Maria · Tinédzser · Egészségügy');
+    expect(text(element, '.w-profile-char h1')).toBe('Ana Maria');
+    expect(all(element, '.w-profile-facts dd')).toEqual(['Tinédzser', 'Egészségügy']);
   });
 });

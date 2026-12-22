@@ -2,12 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import type { AccountLocale } from '../../../../core/domain/locale';
 import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
-import { mapCopy } from '../../map.i18n';
+import { profileCopy } from '../../profile.i18n';
 import type { SoundState } from '../../services/map-audio.service';
 
-const LABEL = { on: 'audioBtnOn', muted: 'audioBtnMuted', off: 'audioBtnOff' } as const;
+const LABEL = { on: 'gearOn', muted: 'gearMuted', off: 'gearOff' } as const;
 
-/** The settings gear in the header and side rail, with a badge for the sound state (features/audio-settings.js). */
+/**
+ * The settings gear in the header and side rail, with a badge for the sound state (features/audio-settings.js). It
+ * opens every setting (D-047), so it is named Settings, with the state of the sound.
+ */
 @Component({
   selector: 'pod-sound-button',
   imports: [ArtDirective],
@@ -23,7 +26,7 @@ export class SoundButtonComponent {
   readonly open = output<MouseEvent>();
 
   protected readonly classes = computed(() => `w-soundbtn g-gear is-${this.state()}`);
-  protected readonly label = computed(() => mapCopy[this.lang()][LABEL[this.state()]]);
+  protected readonly label = computed(() => profileCopy[this.lang()][LABEL[this.state()]]);
   protected readonly gear = gameIcon('gear', 'g-gear-ic');
   protected readonly badge = computed(() => gameIcon(this.state() === 'on' ? 'sound' : 'soundOff'));
 }

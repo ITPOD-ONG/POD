@@ -1,0 +1,34 @@
+<section class="a-card w-progress" aria-labelledby="progress-title">
+  <h2 class="w-progress-title" id="progress-title">{{ own().progressTitle }}</h2>
+  <dl class="stat-grid">
+    <div><dt>XP</dt><dd>{{ xp() }}</dd></div>
+    <div><dt>{{ copy().streakTitle }}</dt><dd>{{ streak() }}</dd></div>
+    <div><dt>{{ copy().lessonsLbl }}</dt><dd>{{ lessonsDone() }}</dd></div>
+  </dl>
+  <div class="w-goal">
+    <span class="w-goal-ring" [podArt]="goal().ring"></span>
+    <div class="w-goal-text">
+      <p class="w-goal-label">{{ own().timeGoal }}</p>
+      <p class="w-goal-value">{{ goal().value }}</p>
+      <p class="w-goal-lead">{{ goal().lead }}</p>
+    </div>
+  </div>
+  <h3 class="w-suggest-title" id="suggest-title">{{ own().suggestTitle }}</h3>
+  <ul class="w-suggest" aria-labelledby="suggest-title">
+    @for (s of items(); track s.id + s.label) {
+      <li class="w-suggest-item">
+        <div class="w-suggest-text">
+          <p class="w-suggest-why">{{ s.why }}</p>
+          <p class="w-suggest-name" [attr.lang]="contentLang()">{{ s.title }}</p>
+          @if (s.meta) {
+            <p class="w-suggest-meta">{{ s.meta }}</p>
+          }
+        </div>
+        <button type="button" class="btn" [class.btn-primary]="s.primary" data-action="suggest" [attr.data-kind]="s.target.kind" [attr.data-id]="s.id" [attr.aria-label]="s.label + ': ' + s.title" (click)="open.emit(s.target)">{{ s.label }}<ng-container [podArt]="arrow" /></button>
+      </li>
+    } @empty {
+      <li class="w-suggest-none">{{ own().allDone }}</li>
+    }
+  </ul>
+  <p class="w-goal-note">{{ own().timeNote }}</p>
+</section>

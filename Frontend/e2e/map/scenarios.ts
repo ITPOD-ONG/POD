@@ -29,7 +29,9 @@ export const SCENARIO_CSS =
  * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself.
  * - 2026-12-22: the Design Lab's description of live weather, which the prototype announced for later and the map now
  *   has (D-044): it says what is read, how the position is used, and names the weather source; and the label of the
- *   place, which promised "no GPS" (APPROVED_TEXT_CHANGES). */
+ *   place, which promised "no GPS" (APPROVED_TEXT_CHANGES).
+ * - 2026-12-22: the settings gear's name (D-047). The gear opens every setting now, the interface's language with
+ *   the sound and the animations, so it is named Settings (APPROVED_TEXT_CHANGES). */
 export const APPROVED_CHANGES: Readonly<
   Record<'hu' | 'ro', readonly (readonly [string, string])[]>
 > = {
@@ -43,7 +45,7 @@ export const APPROVED_CHANGES: Readonly<
   ],
 };
 /** Approved differences that are whole sentences of one language: replaced wherever a reference shows them, also
- * where a scenario changes the language inside the page (D-044, 2026-12-22). */
+ * where a scenario changes the language inside the page (D-044 and D-047, 2026-12-22). */
 export const APPROVED_TEXT_CHANGES: readonly (readonly [string, string])[] = [
   [
     'Később: városszintű adat, kb. 30 percenként frissítve, hiba esetén szimulált tartalékkal. Ebben a prototípusban nincs hálózati kérés.',
@@ -55,6 +57,12 @@ export const APPROVED_TEXT_CHANGES: readonly (readonly [string, string])[] = [
   ],
   ['Város – kézi választás, GPS nélkül', 'Hely – a készülék helye vagy egy választott város'],
   ['Oraș – ales manual, fără GPS', 'Loc – locul dispozitivului sau un oraș ales'],
+  ['Hang és animációk · hang bekapcsolva', 'Beállítások · hang bekapcsolva'],
+  ['Hang és animációk · hang kikapcsolva', 'Beállítások · hang kikapcsolva'],
+  ['Hang és animációk · némítva', 'Beállítások · némítva'],
+  ['Sunet și animații · sunet pornit', 'Setări · sunet pornit'],
+  ['Sunet și animații · sunet oprit', 'Setări · sunet oprit'],
+  ['Sunet și animații · fără sunet', 'Setări · fără sunet'],
 ];
 /** The golden as the port should draw it: the prototype's capture with the approved changes. */
 export function withApprovedChanges(golden: string, query: string): string {
@@ -436,6 +444,33 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'act-enter',
     query: '',
     clicks: ['[data-action="enter"]', tab('profile')],
+    regions: SHELL,
+  },
+  // D-047: the Profile tab is one character card, and "Edit Podi" opens Podi's accessories in a sheet: opened, a
+  // choice made in Romanian, at 1280 px from the side rail, and closed with Done after a choice.
+  { name: 'podi-open', query: WORLD, clicks: [tab('profile'), '#podi-open'], regions: SHELL },
+  {
+    name: 'podi-outfit-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [tab('profile'), '#podi-open', '#pod-overlay [data-action="outfit"][data-v="camp"]'],
+    regions: SHELL,
+  },
+  {
+    name: 'podi-1280',
+    query: 'world=ro0&done=9&calm&noscroll',
+    width: 1280,
+    clicks: ['.a-sidenav [data-action="tab"][data-v="profile"]', '#podi-open'],
+    regions: SHELL,
+  },
+  {
+    name: 'podi-done',
+    query: WORLD,
+    clicks: [
+      tab('profile'),
+      '#podi-open',
+      '#pod-overlay [data-action="outfit"][data-v="doctor"]',
+      '#podi-done',
+    ],
     regions: SHELL,
   },
   {
@@ -1024,6 +1059,13 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     wait: 300,
   }),
   audio('calm-360', 'time=day&wx=sunny&calm', { width: 360, clicks: AUDIO_ON, wait: 300 }),
+  // D-047: the interface's language is the settings' first row: its list open, and Romanian chosen in it (the sheet
+  // and the page behind it are drawn again in Romanian).
+  audio('lang-list', 'time=day&wx=sunny', { clicks: ['#sound-btn', '#language-button'] }),
+  audio('lang-ro', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn', '#language-button', '[data-locale="ro"]'],
+    regions: [...AUDIO, '.a-bottom'],
+  }),
   // Slice 10a: Talk with Podi. The setup (audiences, situations, the Hungarian help), each kind of step (choices with
   // a miss, typed answers right, without diacritics, missed twice, the hint), the end, the conversation in Romanian,
   // Escape and reopening (the conversation is kept), with motion, in Romanian and at 1280 px.
@@ -1363,10 +1405,10 @@ const PATH_SCENARIOS: readonly MapScenario[] = [
       ...own('#step-l4-5', L4_RIGHT),
       MAIN_BTN,
       { wait: 5200 },
-      tab('profile'),
+      '#sound-btn',
       '#language-button',
       '[data-locale="ro"]',
-      tab('learn'),
+      '#pod-overlay .icon-btn[data-action="close"]',
     ],
     regions: [...MAP_CARD, '#pod-overlay', '.a-top'],
     wait: 1200,

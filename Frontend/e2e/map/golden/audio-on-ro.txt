@@ -16,11 +16,22 @@ theme=#0B4F4A
         <p class="sheet-kicker">
           "Sunet: pornit"
         <h2 id="audio-title" tabindex="-1">
-          "Sunet și animații"
+          "Setări"
       <button aria-label="Închide" class="icon-btn" data-action="close" type="button">
         <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
           svg 1c7500df 1006
     <div class="sheet-body">
+      <div class="setting-row w-langrow">
+        <span>
+          <b>
+            "Limba interfeței"
+        <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Limba interfeței: Română" class="lang-menu-button" id="language-button" type="button">
+          <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
+            svg 4aa38afe 167
+          <span class="lang-menu-name">
+            "Română"
+          <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
+            svg eaa85326 30
       <section aria-labelledby="motion-lbl" class="w-motionset">
         <p class="w-motionhead">
           <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
