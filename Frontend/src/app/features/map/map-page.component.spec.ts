@@ -242,6 +242,34 @@ describe('MapPageComponent', () => {
     expect(visit.saves.every((save) => (save['progress'] as { xp: number }).xp !== 400)).toBe(true);
   });
 
+  it('checks a typed answer with Enter and goes on with the next Enter, also before the first is drawn', async () => {
+    const { element, stable, click } = await render({
+      world: 'ro0',
+      path: 'classic',
+      noscroll: '',
+    });
+    await click('#node-l4');
+    await click('#pod-overlay [data-action="start"]');
+    // Two choices, then the typed word.
+    for (const answer of ['verde', 'albastru']) {
+      await click(`#pod-overlay .opt[data-v="${answer}"]`);
+      await click('#pod-overlay .lesson-foot .btn');
+      await click('#pod-overlay .lesson-foot .btn');
+    }
+    const field = element.querySelector<HTMLInputElement>('#type-in');
+    if (!field) throw new Error('no field');
+    field.value = 'roșu';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await stable();
+    const enter = () =>
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    // The second press comes before the page has drawn the first one's feedback: it still goes on.
+    enter();
+    enter();
+    await stable();
+    expect(text(element, '#done-title')).toBe('Lecke kész');
+  });
+
   it('switches the interface language in the settings sheet, and only there', async () => {
     const { element, click, stable } = await render({ world: 'ro0' });
     const focused = () => element.ownerDocument.activeElement;

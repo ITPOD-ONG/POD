@@ -17,18 +17,15 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **World selector** (D-045): in the Profile tab only.
 - **Opportunities** (D-046): the 2027 winter camp, the POD team meetings (coming soon) and a teaser of what comes next.
 - **Profile tab** (D-047, D-048): a character card with the learner's details and the buttons "Edit your character" and "Edit Podi" (Podi's accessories open in a sheet); a progress panel with XP, bridge and lessons, the day's learning time against a goal of 10 minutes, and up to two suggestions, each with a button to its lesson. The interface language is in the settings sheet the gear opens; the Profile tab has no settings.
+- **Practice** (D-049, D-051; merged 2026-12-22): the map's second tab holds nine mini games, open at once, with automatic difficulty and ten-round sessions. Practice gives no XP or map progress. Its 80 rounds are draft content.
+- **Map clean-up** (D-050): no Design Lab controls for learners (the live weather stays on); the bridge card is the Learn tab's one progress panel.
+- **Complete localization** (D-052): titles, labels, hints and notes follow the interface in English, Hungarian and Romanian; only learning material keeps its language. `e2e/localization` checks every screen in the three languages. Lesson titles come from the API in Hungarian and Romanian only; their English is a frontend table until the contract carries it.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
 
-## On the branch `feature/phase-9-practice-minigames` (local, not on `main`)
-
-- **Practice** (D-049, D-051): the map's second tab holds nine mini games, open at once, with automatic difficulty and ten-round sessions. Practice gives no XP or map progress. Its 80 rounds are draft content.
-- **Map clean-up** (D-050): no Design Lab controls for learners (the live weather stays on); the bridge card is the Learn tab's one progress panel.
-- **Complete localization** (D-052): titles, labels, hints and notes follow the interface in English, Hungarian and Romanian; only learning material keeps its language. `e2e/localization` checks every screen in the three languages. Lesson titles come from the API in Hungarian and Romanian only; their English is a frontend table until the contract carries it.
-
 ## Known limits
 
-- One browser test (`map-flow.spec.ts`, "lets Podi grow after a lesson…") timed out once in each of two full runs while D-044 was verified, passed when repeated, and is not explained. It is not caused by D-045: 20 repeats with the map page of main failed 4 times, at the same step. The one failure examined had stayed on the typed question, after Enter was pressed twice.
+- Two WebKit browser tests (`auth.spec.ts`, "keeps a chapter's lessons and the language…"; `localization.spec.ts`, "practice: fire…" in English) each timed out once in the full run of 2026-12-22 (1,023 tests) and passed when repeated (4 and 10 times); not explained. The earlier timeout of "lets Podi grow after a lesson…" is fixed: a second Enter in the answer field, pressed before the first was drawn, was lost.
 - The server stores the progress the app reports and does not re-check answers or the learning time (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
 - CI does not run the offline test (`npm run e2e:offline` in `Frontend/`), and the host's rules for the service worker are untested.
@@ -46,7 +43,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - Rich or Lite as the map's default detail, after real-device testing.
 - For D-047: confirmation of how it was carried out (the calm switch replaced by the sheet's animation choice, the gear named "Settings"), and a native-speaker review of the new text.
 - For D-048, a first version: the goal's length (10 minutes), what counts as learning time, the suggestion rules, one daily goal or two (the XP goal is still shown), and the legal/DPO view of saving a day's learning time.
-- For D-044, before real learners use it: legal/DPO review of device location, Open-Meteo's licence and attribution, and a native-speaker review of the new text. On this branch learners have no time button (D-050).
+- For D-044, before real learners use it: legal/DPO review of device location, Open-Meteo's licence and attribution, and a native-speaker review of the new text. Learners have no time button (D-050).
 
 ## Next
 
