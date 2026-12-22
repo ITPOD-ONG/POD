@@ -11,6 +11,7 @@ import {
   type Condition,
   type Phase,
   type Season,
+  type WeatherStatus,
 } from '../../../core/domain/map/weather';
 import type { PodiContext } from '../../../core/domain/map/life';
 import { PLANKS } from '../../../core/domain/map/map-progress';
@@ -30,8 +31,8 @@ export type MapSceneView = Readonly<{
   season: Season;
   detail: MapDetail;
   /** The weather's source as the pill names it. */
-  source: 'simulated' | 'manual' | 'fallback';
-  /** The temperature the living world uses (season-plausible), rounded. */
+  source: WeatherStatus;
+  /** The temperature shown: the real one, or the one the living world uses for the estimate (season-plausible). */
   tempC: number;
   /** The map picture (svg.map-art content). */
   art: string;
@@ -146,7 +147,7 @@ export class MapSceneService {
       season: wx.season,
       detail,
       source: sourceKey(store.weather()),
-      tempC: Math.round(W.life?.ctx.tempC ?? wx.tempC),
+      tempC: wx.source === 'live' ? wx.tempC : Math.round(W.life?.ctx.tempC ?? wx.tempC),
       art,
       layers,
       reactions: scene.reactions(),

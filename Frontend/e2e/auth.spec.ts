@@ -5,13 +5,23 @@ import { expect, test, type Page, type Response } from '@playwright/test';
 // Accounts against the real API (D-039): the sign-in pages in their three languages, registration, signing in and
 // out, the page a visitor asked for, a new account's empty map, progress that follows the account to another device,
 // the one language of signing in and of the app, and deleting the account. Nothing here is answered by the test: every
-// request goes to the API. The tests of one
+// request goes to the API, except the one for the real weather (D-044), which the API would read from the weather
+// source, another company's server: the map shows its estimate. The tests of one
 // browser run in order and share one synthetic account, which the last test deletes. Together they sign in or
 // register nine times, inside the API's strict limit (20 in 15 minutes for both browsers and the setup; raise
 // AUTH_RATE_LIMIT in Backend/.env to run them repeatedly).
 
 test.use({ storageState: { cookies: [], origins: [] } });
 test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(async ({ context }) => {
+  await context.route('**/api/v1/weather?*', (route) =>
+    route.fulfill({
+      status: 503,
+      json: { success: false, message: 'The weather is not available' },
+    }),
+  );
+});
 
 // 8 characters or more, an uppercase letter and a special character.
 const PASSWORD = 'Synthetic-e2e-password1';

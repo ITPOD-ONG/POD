@@ -2,6 +2,21 @@
 
 Last updated: 2026-12-22
 
+## The map shows the real time and weather (D-044, branch `live-weather`, 2026-12-22)
+
+On the branch `live-weather` (worktree `POD-live-weather`), based on `main` after D-043. Not merged, not pushed, not deployed.
+
+- **Done:** the map follows the device's clock and shows the real weather: at the device's position when the learner lets the browser share it (rounded to about 10 km), otherwise at the chosen city. The API has a new signed-in route, `GET /api/v1/weather`, which reads Open-Meteo and caches per rounded position. The former simulation is the labelled estimate when the real weather cannot be read, and what `live=off` shows. New text in Hungarian, Romanian and English.
+- **Verified (Windows):**
+  - Backend `npm run check`: lint, typecheck, 145 tests, build. Frontend `npm run check`: lint, typecheck, 1,781 unit tests, production build.
+  - Browser tests, Chromium 390 px and WebKit 375 px, against a separate API instance. The last full run: 561 passed, 5 skipped (as before), 1 failed. All map references match without being captured again (they run with `live=off`; two Design Lab texts are replaced when compared). Seven new tests per engine cover the real weather (`e2e/map/map-weather.spec.ts`).
+  - **The one failure is not explained:** `map-flow.spec.ts` "lets Podi grow after a lesson, then walks on in the new form" timed out once in each of two full runs (WebKit, then Chromium). It passed in a third Chromium run (284 of 284), 8 times alone and 6 times with its file. A weather answer that arrives while a lesson is open was tested separately and does not disturb the lesson.
+  - The offline test on the production build (D-042): 4 passed, with live weather on.
+  - Against the real source, once, with nothing intercepted: a device position in Budapest was asked for as `47.5, 19`, the map showed rain and 7 °C, Open-Meteo asked directly said drizzle and 6.7 °C, and the browser contacted only the app's own origin.
+  - Screens looked at: the map at 390 px, the Design Lab's weather controls at 360 px in Hungarian and Romanian. No horizontal overflow at 360, 375 and 390 px in the three languages.
+- **Not verified:** real devices and how their browsers ask for the location, a screen reader, a native-speaker review of the new text, desktop widths for the changed text, more than one day of real weather (snow, fog, storm and wind were tested with made-up readings only).
+- **Open (D-044):** legal/DPO review of device location where learners may be minors; Open-Meteo's licence and attribution; whether learners keep the time button.
+
 ## One interface language, in Settings (D-043, branch `app-cleanup`)
 
 Merged into the local `main` on 2026-12-22 at the owner's request, on top of D-040 to D-042. Not pushed, not deployed.

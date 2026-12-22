@@ -29,7 +29,7 @@ In an 8–12 minute resettable demonstration, the presenter starts on a real or 
 - Real leaderboard, camp selection, eligibility, anti-abuse adjudication, or fairness policy.
 - AI/robotic speech, voice cloning, speech recognition, pronunciation scoring, or microphone capture. Approved human-recorded playback may be added only as non-blocking enhancement with a written alternative.
 - Full Level 1, school/job curricula, endless mode, review algorithm, conversational scenarios/dialogues, avatar wardrobe, certificates, messaging, notifications, or CMS. A single scripted conversation may enter scope only through explicit approval that removes comparable breadth; it must remain deterministic and use no external AI or speech APIs.
-- Full Școală/Job worlds, broad cosmetic catalogue, live weather synchronization, or multiple cinematics. Concept A Evolution may supply the approved visual foundation without implying all evolution systems are demo scope.
+- Full Școală/Job worlds, broad cosmetic catalogue, or multiple cinematics. (Live weather was excluded here until the owner asked for it on 2026-12-22: D-044.) Concept A Evolution may supply the approved visual foundation without implying all evolution systems are demo scope.
 - Real teacher/parent accounts and production sponsor reporting/export.
 - Complex offline lesson/progress synchronization and push notifications.
 - Separate NestJS API, Redis, queues, multi-service deployment, or heavy 3D/animation systems.

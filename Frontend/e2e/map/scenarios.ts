@@ -4,6 +4,10 @@
 // Europe/Bucharest time zone. The map's weather, season and time of day follow the clock: a scenario with a clock
 // fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
 // may choose an option in a select (selector, value).
+//
+// The references show the map's estimate of the weather, as the prototype drew it. Since the map shows the real
+// weather (D-044), every scenario runs with live=off (MAP_SCENARIOS), which shows that estimate unchanged and asks
+// the network and the device for nothing; the real weather has its own tests (map-weather.spec.ts).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
 /** Playwright's page.clock.setFixedTime(string) parses a naive date-time string (no offset, as every clock below
  * is written) in the test runner process's own time zone, not the browser's emulated one set below. Pinning the
@@ -22,7 +26,10 @@ export const SCENARIO_CSS =
   '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; }';
 /** Differences from the prototype that the owner approved, as [prototype text, port text] per language. The goldens stay
  * the prototype's own capture; the spec applies these to them before comparing (snapshot text nodes are JSON strings).
- * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself. */
+ * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself.
+ * - 2026-12-22: the Design Lab's description of live weather, which the prototype announced for later and the map now
+ *   has (D-044): it says what is read, how the position is used, and names the weather source; and the label of the
+ *   place, which promised "no GPS" (APPROVED_TEXT_CHANGES). */
 export const APPROVED_CHANGES: Readonly<
   Record<'hu' | 'ro', readonly (readonly [string, string])[]>
 > = {
@@ -35,10 +42,24 @@ export const APPROVED_CHANGES: Readonly<
     ['podi_leaf', 'Podi se joacă printre frunze, dar e mereu gata de o lecție.'],
   ],
 };
+/** Approved differences that are whole sentences of one language: replaced wherever a reference shows them, also
+ * where a scenario changes the language inside the page (D-044, 2026-12-22). */
+export const APPROVED_TEXT_CHANGES: readonly (readonly [string, string])[] = [
+  [
+    'Később: városszintű adat, kb. 30 percenként frissítve, hiba esetén szimulált tartalékkal. Ebben a prototípusban nincs hálózati kérés.',
+    'A valódi időjárás a készülék helyén (ha megosztod a böngészővel), különben a választott városban, kb. 15 percenként frissítve. A helyedet csak kerekítve, kb. 10 km pontossággal használjuk. Hiba esetén szimulált tartalék. Adatok: Open-Meteo.',
+  ],
+  [
+    'Mai târziu: date la nivel de oraș, actualizate cam la 30 de minute, cu rezervă simulată la erori. În acest prototip nu există cereri în rețea.',
+    'Vremea reală din locul în care se află dispozitivul (dacă îl partajezi cu browserul), altfel din orașul ales, actualizată cam la 15 minute. Locația ta este folosită doar rotunjită, cu o precizie de circa 10 km. La erori, rezervă simulată. Date: Open-Meteo.',
+  ],
+  ['Város – kézi választás, GPS nélkül', 'Hely – a készülék helye vagy egy választott város'],
+  ['Oraș – ales manual, fără GPS', 'Loc – locul dispozitivului sau un oraș ales'],
+];
 /** The golden as the port should draw it: the prototype's capture with the approved changes. */
 export function withApprovedChanges(golden: string, query: string): string {
   const lang = /(^|&)lang=ro(&|$)/.test(query) ? 'ro' : 'hu';
-  return APPROVED_CHANGES[lang].reduce(
+  return [...APPROVED_CHANGES[lang], ...APPROVED_TEXT_CHANGES].reduce(
     (text, [from, to]) => text.split(JSON.stringify(from)).join(JSON.stringify(to)),
     golden,
   );
@@ -1385,12 +1406,18 @@ const classic = (s: MapScenario): MapScenario => ({
   ...s,
   query: s.query ? `${s.query}&path=classic` : 'path=classic',
 });
+/** A scenario with the map's estimate of the weather: the same address with live=off (the map before D-044). */
+const estimated = (s: MapScenario): MapScenario => ({
+  ...s,
+  query: s.query ? `${s.query}&live=off` : 'live=off',
+});
 /**
  * Every state with a reference. The classic map's scenarios keep the references captured from the prototype the map
  * was ported from (2026-12, D-037): since the learning path became the map's default (D-038) they run with
  * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
+ * All of them run with live=off, which shows the weather the references were captured with (D-044).
  */
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   ...CLASSIC_SCENARIOS.map(classic),
   ...PATH_SCENARIOS,
-];
+].map(estimated);

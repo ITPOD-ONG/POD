@@ -3,9 +3,14 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import {
   current,
   initialWeather,
+  liveFailed,
+  setCity,
   setCondition,
-  setLiveOptIn,
+  setDevice,
+  withLive,
+  type WeatherState,
 } from '../../../../core/domain/map/weather';
+import { LIVE_READING } from '../../services/testing';
 import type { LifeReadout } from '../../scene/map-scene';
 import { LabCardComponent, type LabAction } from './lab-card.component';
 
@@ -95,7 +100,7 @@ describe('LabCardComponent', () => {
   it('lists the cities and reports a change', () => {
     const select = element.querySelector<HTMLSelectElement>('#w-city-m');
     expect(element.querySelector('label[for="w-city-m"]')?.textContent).toBe(
-      'Város – kézi választás, GPS nélkül',
+      'Hely – a készülék helye vagy egy választott város',
     );
     expect(select?.querySelector('[selected]')?.getAttribute('value')).toBe('cluj');
     if (!select) throw new Error('no city select');
@@ -111,14 +116,72 @@ describe('LabCardComponent', () => {
     expect(status?.querySelector('small')?.textContent).toMatch(
       /^Forrás: Kézi · Napkelte \d\d:\d\d · napnyugta \d\d:\d\d/,
     );
-    expect(element.querySelector('#wx-live-m')?.getAttribute('aria-checked')).toBe('false');
+    // live weather is on unless the learner turns it off
+    expect(element.querySelector('#wx-live-m')?.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('shows live weather as switched on once chosen', async () => {
-    ref.setInput('weather', setLiveOptIn(initialWeather(NOW), true, NOW));
+  const show = async (weather: WeatherState, at = NOW) => {
+    ref.setInput('weather', weather);
+    ref.setInput('weatherNow', current(weather, at));
     await fixture.whenStable();
+    return element.querySelector('.w-wxstatus');
+  };
+
+  it('names the estimate while live weather is off, not yet read, or cannot be read', async () => {
+    const off = await show(initialWeather(NOW, false));
+    expect(off?.classList.contains('is-simulated')).toBe(true);
+    expect(element.querySelector('#wx-live-m')?.getAttribute('aria-checked')).toBe('false');
+    expect(off?.querySelector('small')?.textContent).toMatch(/^Forrás: Szimulált · .*\(becsült\)$/);
+
+    const waiting = await show(initialWeather(NOW));
+    expect(waiting?.classList.contains('is-simulated')).toBe(true);
     expect(element.querySelector('#wx-live-m')?.getAttribute('aria-checked')).toBe('true');
-    expect(element.querySelector('.w-wxstatus')?.classList.contains('is-fallback')).toBe(true);
+
+    const failed = await show(liveFailed(initialWeather(NOW), NOW));
+    expect(failed?.classList.contains('is-fallback')).toBe(true);
+    expect(failed?.querySelector('small')?.textContent).toMatch(
+      /^Forrás: Szimulált · élő nem elérhető · /,
+    );
+  });
+
+  it('shows the real weather: its condition and temperature, named live, with the day’s sun times', async () => {
+    const noon = new Date((LIVE_READING.sunrise + LIVE_READING.sunset) * 500);
+    const status = await show(withLive(initialWeather(noon), LIVE_READING, noon), noon);
+    expect(status?.classList.contains('is-live')).toBe(true);
+    expect(status?.querySelector('b')?.textContent).toBe('Felhős · 8 °C · Tél');
+    // today's own times, not an estimate
+    expect(status?.querySelector('small')?.textContent).toMatch(
+      /^Forrás: Élő · Napkelte \d\d:\d\d · napnyugta \d\d:\d\d$/,
+    );
+  });
+
+  it('says where the live weather comes from and how the position is used', () => {
+    const text = element.querySelector('.w-liverow small')?.textContent ?? '';
+    expect(text).toContain('Open-Meteo');
+    expect(text).toContain('10 km');
+  });
+
+  it('offers the device’s place once the learner shared it, and a city in its place', async () => {
+    const select = () => element.querySelector<HTMLSelectElement>('#w-city-m');
+    const values = () => [...(select()?.options ?? [])].map((o) => o.value);
+    // not before: nothing says the device has a place to offer
+    expect(values()).not.toContain('device');
+
+    const found = setDevice(initialWeather(NOW), { lat: 47.5, lon: 19 }, NOW);
+    await show(found);
+    expect(values()[0]).toBe('device');
+    expect(select()?.options[0]?.textContent).toBe('A készülék helye');
+    expect(select()?.querySelector('[selected]')?.getAttribute('value')).toBe('device');
+
+    await show(setCity(found, 'oradea', NOW));
+    expect(values()[0]).toBe('device');
+    expect(select()?.querySelector('[selected]')?.getAttribute('value')).toBe('oradea');
+
+    const field = select();
+    if (!field) throw new Error('no city select');
+    field.value = 'device';
+    field.dispatchEvent(new Event('change'));
+    expect(acts.at(-1)).toEqual({ action: 'city', value: 'device' });
   });
 
   it('reads out where the villagers are and why', () => {

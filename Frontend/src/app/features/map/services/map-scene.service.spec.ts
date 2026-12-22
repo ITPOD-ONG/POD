@@ -10,13 +10,13 @@ import { MapMotionService } from './map-motion.service';
 import { MapSceneService } from './map-scene.service';
 import { MapStore } from './map-store.service';
 import { MAP_WORLD } from './map-world';
-import { mapVisit } from './testing';
+import { LIVE_READING, mapVisit, settled } from './testing';
 
 /** The learning path's world for the visit (without it a visit draws the classic map). */
 const ON_THE_PATH: Provider[] = [{ provide: MAP_WORLD, useValue: PATH_WORLD }];
 
 function scene(query: Params = {}, world: Provider[] = []) {
-  const { lessons } = mapVisit({
+  const { lessons, weather } = mapVisit({
     world: 'ro0',
     time: 'day',
     wx: 'sunny',
@@ -28,7 +28,7 @@ function scene(query: Params = {}, world: Provider[] = []) {
   });
   const store = TestBed.inject(MapStore);
   lessons.next(MAP_LESSONS);
-  return { store, scene: TestBed.inject(MapSceneService) };
+  return { store, scene: TestBed.inject(MapSceneService), weather };
 }
 
 describe('MapSceneService', () => {
@@ -50,6 +50,35 @@ describe('MapSceneService', () => {
     expect(v.art).toContain('data-region="village"');
     expect(v.art).toContain('>FALU</text>');
     expect(v.layers).toContain('class="w-lights"');
+  });
+
+  it('draws the real weather once it is read, with the real temperature', async () => {
+    vi.useFakeTimers({
+      now: new Date((LIVE_READING.sunrise + LIVE_READING.sunset) * 500),
+      toFake: ['Date'],
+    });
+    try {
+      const { store, scene: s, weather } = scene({ wx: undefined, season: undefined });
+      // the estimate until then
+      expect(s.view().source).toBe('simulated');
+      await settled();
+      // 13 °C in December: outside what the living world takes for a winter day, and shown as it is
+      weather.answer({ ...LIVE_READING, code: 61, tempC: 13.2 });
+      const v = s.view();
+      expect(v).toMatchObject({
+        source: 'live',
+        condition: 'rain',
+        season: 'winter',
+        tempC: 13,
+        gear: 'rain',
+      });
+      expect(v.layers).toContain('w-wxfront');
+      // a clock tick that changes nothing does not draw the map again
+      store.tick();
+      expect(s.view()).toBe(v);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('redraws in the chosen language and time of day', () => {

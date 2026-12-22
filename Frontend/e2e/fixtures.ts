@@ -10,7 +10,10 @@ import { E2E_MAP_SAVE, E2E_USER } from './account';
  * - the saved progress: the account has saved the map's former starting state (E2E_MAP_SAVE) and nothing else, and
  *   every save is accepted, so each test starts from the same state whatever ran before it, in any order and in
  *   parallel. A document that was saved is at revision 1, one that was not at 0, and a save answers with the
- *   revision after the one it was based on, as the API does (D-040).
+ *   revision after the one it was based on, as the API does (D-040);
+ * - the real weather (D-044), which the API would read from the weather source: it is "not available", so the map
+ *   shows its estimate of the weather, the same on every run, and no test depends on the sky or on another
+ *   company's server. A test of the real weather answers it itself (map/map-weather.spec.ts).
  *
  * The device has Hungarian chosen as the interface's language (it is English until one is chosen), the language the
  * map's reference snapshots were captured in; ?lang= in an address still decides that visit.
@@ -34,6 +37,12 @@ export const test = base.extend<{ signedIn: undefined }>({
         const { baseRevision } = request.postDataJSON() as { baseRevision: number };
         return route.fulfill({ json: { success: true, payload: { revision: baseRevision + 1 } } });
       });
+      await context.route('**/api/v1/weather?*', (route) =>
+        route.fulfill({
+          status: 503,
+          json: { success: false, message: 'The weather is not available' },
+        }),
+      );
       await context.addInitScript(() => {
         if (!localStorage.getItem('pod.locale.v1')) localStorage.setItem('pod.locale.v1', 'hu');
       });

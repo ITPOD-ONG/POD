@@ -102,7 +102,7 @@ This document separates binding foundation requirements from proposed demo/produ
 | PRIV-002 | Guardian consent, legal basis, retention, rights handling, vendor processing, and DPIA require qualified legal/DPO approval before public minor-data processing. | Must |
 | PRIV-003 | Voice capture is explicit and bounded, provides fallback, and is deleted after processing unless separate approved consent permits retention. | Production Must |
 | PRIV-004 | No advertising trackers or sponsor access to identifiable learner data. | Must |
-| PRIV-005 | Future real-world weather is explicit opt-in, coarse-location/city based by default, vendor/licensing reviewed, cached, revocable, and never affects learning outcomes. | Future |
+| PRIV-005 | Real-world weather (D-044) uses a coarse location only: the device's position with the browser's permission, rounded to a tenth of a degree, or a chosen city. The position is never stored or logged, the weather source is asked by the API and not by the learner's browser, readings are cached, live weather can be turned off, and it never affects learning outcomes. Vendor/licensing and legal/DPO review are still required before real learners use it. | Built; reviews open |
 
 ## Testing and quality
 

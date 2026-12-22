@@ -1,7 +1,19 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { catchError, combineLatest, firstValueFrom, of, throwError } from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  EMPTY,
+  firstValueFrom,
+  from,
+  of,
+  Subject,
+  switchMap,
+  tap,
+  throwError,
+  type Observable,
+} from 'rxjs';
 import { contentLocale, isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
   applyDone,
@@ -64,16 +76,27 @@ import {
 } from '../../../core/domain/map/podi-growth';
 import {
   current,
+  forgetDevice,
   initialWeather,
   isCondition,
   isSeason,
+  LIVE_REFRESH_MS,
+  LIVE_RETRY_MS,
+  liveFailed,
+  placeKey,
+  placeOf,
   refresh,
+  sameWeather,
   setCity,
   setCondition,
+  setDevice,
   setLiveOptIn,
   setMode,
   setSeason,
+  wantsLive,
+  withLive,
   type Phase,
+  type Place,
   type WeatherState,
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
@@ -90,7 +113,9 @@ import {
 import { accountCopy } from '../components/account-panel/account.i18n';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
+import { DeviceLocationService } from './device-location.service';
 import { MapLessonsApiService } from './map-lessons-api.service';
+import { MapWeatherApiService } from './map-weather-api.service';
 import { CHAPTER_PACK } from './chapter-pack';
 import {
   MAP_SAVE_VERSION,
@@ -344,9 +369,21 @@ export class MapStore {
   #dirty = false;
   readonly #detail = signal<MapDetail>(readDetail());
   readonly #toast = signal<Toast | null>(null);
-  /** The clock the weather and the time of day were last read at (book.js read it at every render). */
+  /** The device's clock as the weather and the time of day last read it (tick(), and every weather action). */
   readonly #now = signal(new Date());
-  readonly #weather = signal<WeatherState>(this.#startWeather());
+  /** Changes only when something in it does, so the clock's ticks do not draw the map again. */
+  readonly #weather = signal<WeatherState>(this.#startWeather(), { equal: sameWeather });
+  readonly #weatherApi = inject(MapWeatherApiService);
+  readonly #location = inject(DeviceLocationService);
+  /**
+   * Asks for the real weather (D-044); an ask replaces the one under way. With `true` the browser may ask the
+   * learner for the device's position.
+   */
+  readonly #liveAsks = new Subject<boolean>();
+  /** When the real weather was last asked for (the device's clock, ms). */
+  #liveAskedAt = Number.NEGATIVE_INFINITY;
+  /** The browser has asked the learner for the position in this visit: it is not asked again by itself. */
+  #positionAsked = false;
   readonly #time = signal<MapTime>(this.#startTime());
   readonly #festive = signal<Festive>(this.#startFestive());
   /** Counts the times the world was entered: each visit draws the map afresh, without the growth of the last one. */
@@ -495,9 +532,14 @@ export class MapStore {
   /** The time of day chosen in the Design Lab or with the time button ('auto' follows the sun). */
   readonly time = this.#time.asReadonly();
 
-  /** The weather now: simulated, or the condition and season chosen in the Design Lab, with the time of day. */
-  readonly weatherNow = computed(() => current(this.#weather(), this.#now()));
-  /** The map's time of day: the learner's choice, else the simulated sunrise and sunset of the city. */
+  /**
+   * The weather now, with the time of day: the real weather at the device's place (or the chosen city), the estimate
+   * while that is not known, or the condition and season chosen in the Design Lab.
+   */
+  readonly weatherNow = computed(() => current(this.#weather(), this.#now()), {
+    equal: sameWeather,
+  });
+  /** The map's time of day: the learner's choice, else where the device's clock is between sunrise and sunset. */
   readonly timeNow = computed((): Phase => {
     const time = this.#time();
     return time !== 'auto' ? time : this.weatherNow().phase;
@@ -566,6 +608,14 @@ export class MapStore {
       void this.saved();
       this.#closed = true;
     });
+    this.#liveAsks
+      .pipe(
+        switchMap((prompt) => this.#readLive(prompt)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe();
+    // The real weather is asked for at once; the device's position only once the map itself is shown.
+    this.#askLive(this.#screen() === 'world');
     effect(() => {
       const document = this.#document();
       if (!this.#saveReady()) return;
@@ -1257,6 +1307,9 @@ export class MapStore {
     this.#visit.update((n) => n + 1);
     this.#showWorld();
     this.#askScroll();
+    // The map and its weather are shown now: the browser may ask the learner for the device's position.
+    const weather = this.#weather();
+    if (wantsLive(weather) && weather.useDevice && !this.#positionAsked) this.#askLive(true);
     return true;
   }
 
@@ -1341,7 +1394,9 @@ export class MapStore {
 
   /** The Design Lab's weather controls: automatic or chosen weather, condition, season, city and live weather. */
   setWeatherMode(mode: string): void {
+    const live = wantsLive(this.#weather());
     this.#updateWeather((st, now) => setMode(st, mode, now));
+    if (!live) this.#askLive(false);
   }
   setCondition(condition: string): void {
     this.#updateWeather((st, now) => setCondition(st, condition, now));
@@ -1350,10 +1405,15 @@ export class MapStore {
     this.#updateWeather((st, now) => setSeason(st, season, now));
   }
   setCity(id: string): void {
+    const before = placeKey(this.#weather());
     this.#updateWeather((st, now) => setCity(st, id, now));
+    if (placeKey(this.#weather()) !== before) this.#askLive(false);
   }
+  /** Live weather on (the learner's own press: the browser may ask for the position again) or off. */
   toggleLiveWeather(): void {
     this.#updateWeather((st, now) => setLiveOptIn(st, !st.liveOptIn, now));
+    this.#positionAsked = false;
+    this.#askLive(true);
   }
 
   setFestive(festive: string): void {
@@ -1395,16 +1455,21 @@ export class MapStore {
     this.#poke.update((n) => n + 1);
   }
 
-  /** The weather service's refresh (every 30 minutes while the page is visible): the simulation for now. */
-  refreshWeather(): void {
-    const now = new Date();
-    this.#now.set(now);
-    this.#weather.update((st) => refresh(st, now));
+  /**
+   * The device's clock is read again (twice a minute while the page is visible, and when it is shown again): the
+   * time of day follows it, the estimate moves to its next block, and the real weather is read again when the last
+   * reading is due for it.
+   */
+  tick(): void {
+    this.#updateWeather(refresh);
+    const wait = this.#weather().lastError ? LIVE_RETRY_MS : LIVE_REFRESH_MS;
+    if (Date.now() - this.#liveAskedAt >= wait) this.#askLive(false);
   }
 
-  /** The page became visible again: an opt-in to live weather retries it, which falls back to the simulation. */
-  wakeWeather(): void {
-    if (this.#weather().liveOptIn) this.refreshWeather();
+  /** The network is back: the real weather is read now. */
+  refreshWeather(): void {
+    this.#updateWeather(refresh);
+    this.#askLive(false);
   }
 
   /** The concept-only buttons: "coming in the real product". */
@@ -1578,12 +1643,15 @@ export class MapStore {
     this.#pathRec.set(rec);
   }
 
-  /** The weather the visit starts with: simulated, or the condition and season in the address (?wx=, ?season=). */
+  /**
+   * The weather the visit starts with: live (the estimate until the first reading arrives), or the condition and
+   * season in the address (?wx=, ?season=). ?live=off starts with live weather off.
+   */
   #startWeather(): WeatherState {
     const now = this.#now(),
       wx = this.#query.get('wx'),
       season = this.#query.get('season');
-    let st = initialWeather(now);
+    let st = initialWeather(now, this.#query.get('live') !== 'off');
     if (isCondition(wx)) st = setCondition(st, wx, now);
     if (isSeason(season)) st = setSeason(st, season, now);
     return st;
@@ -1593,6 +1661,65 @@ export class MapStore {
     const now = new Date();
     this.#now.set(now);
     this.#weather.update((st) => change(st, now));
+  }
+
+  /** Asks for the real weather now, if it is wanted. */
+  #askLive(prompt: boolean): void {
+    this.#liveAskedAt = Date.now();
+    this.#liveAsks.next(prompt);
+  }
+
+  /**
+   * Reads the real weather. When the browser already gives the device's position, that comes first and the weather
+   * is read for it (so the map follows a device that travels). When the browser would ask the learner (`prompt`,
+   * once a visit), the weather of the place known so far is read meanwhile, and the device's as soon as the learner
+   * agrees. When the browser refuses, a position it gave before is let go of.
+   */
+  #readLive(prompt: boolean): Observable<unknown> {
+    const st = this.#weather();
+    if (!wantsLive(st)) return EMPTY;
+    if (!st.useDevice) return this.#fetchLive();
+    return from(this.#location.permission()).pipe(
+      switchMap((state) => {
+        const first = prompt && !this.#positionAsked;
+        if (prompt) this.#positionAsked = true;
+        if (state === 'granted')
+          return from(this.#location.locate()).pipe(
+            tap((place) => this.#takeDevice(place)),
+            switchMap(() => this.#fetchLive()),
+          );
+        if (state === 'denied') this.#updateWeather(forgetDevice);
+        else if (first)
+          // Not part of this reading: the learner may answer the browser long after it, or after the next one.
+          void this.#location.locate().then((place) => {
+            if (this.#takeDevice(place)) this.#askLive(false);
+          });
+        return this.#fetchLive();
+      }),
+    );
+  }
+
+  /** The device's position is known (rounded): returns whether the weather's place changed with it. */
+  #takeDevice(place: Place | null): boolean {
+    if (!place) return false;
+    const before = placeKey(this.#weather());
+    this.#updateWeather((st, now) => setDevice(st, place, now));
+    return placeKey(this.#weather()) !== before;
+  }
+
+  /** The real weather of the place, taken unless the place changed meanwhile; a failure leaves the estimate. */
+  #fetchLive(): Observable<unknown> {
+    const st = this.#weather(),
+      key = placeKey(st);
+    return this.#weatherApi.read(placeOf(st)).pipe(
+      tap((reading) => {
+        this.#updateWeather((s, now) => (placeKey(s) === key ? withLive(s, reading, now) : s));
+      }),
+      catchError(() => {
+        this.#updateWeather(liveFailed);
+        return EMPTY;
+      }),
+    );
   }
 
   #startTime(): MapTime {

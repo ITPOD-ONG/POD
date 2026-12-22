@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, type Params } from '@angular/router'
 import { signal } from '@angular/core';
 import { of, Subject, throwError, type Observable } from 'rxjs';
 import { initialProgress, type MapLesson } from '../../../core/domain/map/map-progress';
+import type { LiveReading, Place } from '../../../core/domain/map/weather';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import type { ProgressDocument, SavedProgress } from '../../../core/domain/saved-progress';
 import { ApiError } from '../../../core/services/api.service';
@@ -11,7 +12,9 @@ import { AuthService } from '../../../core/services/auth.service';
 import { INTERFACE_LOCALE_KEY } from '../../../core/services/interface-locale.service';
 import { ProgressApiService } from '../../../core/services/progress-api.service';
 import { DEFAULT } from '../art/avatar';
+import { DeviceLocationService, type LocationPermission } from './device-location.service';
 import { MapLessonsApiService } from './map-lessons-api.service';
+import { MapWeatherApiService } from './map-weather-api.service';
 
 export type MapVisitOptions = Readonly<{
   /** The document the account saved for the map; DEMO_MAP_SAVE by default, null for a new account. */
@@ -61,6 +64,45 @@ export const DEMO_MAP_SAVE: ProgressDocument = {
 };
 
 /**
+ * The real weather of a map test (D-044). Every reading the map asks for is listed in `asked` and stays unanswered
+ * until the test answers it (`answer`, `fail`), so a test that does neither sees the estimate, as before live
+ * weather. The device gives no position unless the test sets `permission` and `place`.
+ */
+export type TestWeather = {
+  /** The places the weather was asked for, in order. */
+  asked: Place[];
+  /** Answers the newest reading asked for. */
+  answer: (reading: LiveReading) => void;
+  /** The newest reading asked for cannot be read. */
+  fail: () => void;
+  permission: LocationPermission;
+  /** The device's position (already rounded), given when the browser is asked for it. */
+  place: Place | null;
+  /** The learner has not answered the browser's question yet: the position comes when the test gives it (`share`). */
+  slow: boolean;
+  /** The learner's answer to the browser's question: a position, or none. */
+  share: (place: Place | null) => void;
+  /** How often the device was asked for its position. */
+  located: number;
+};
+
+/** A real reading: overcast, 8 °C, a light wind, the sun up from 08:07 to 16:40 (UTC+2) on 22 December 2026. */
+export const LIVE_READING: LiveReading = {
+  code: 3,
+  tempC: 8.4,
+  windKmh: 6.1,
+  gustKmh: 13.3,
+  sunrise: 1797919673,
+  sunset: 1797950402,
+  observedAt: 1797938100,
+};
+
+/** Lets the promises under way settle (the device's answer about its position). */
+export const settled = async (): Promise<void> => {
+  for (let i = 0; i < 12; i++) await Promise.resolve();
+};
+
+/**
  * Providers for a map visit at /map?<query>, with lessons the test sends through `lessons`. The account has saved
  * DEMO_MAP_SAVE unless `saved` says otherwise; every document the map saves is appended to `saves`. The account
  * counts its saves and refuses one based on an older revision, as the API does.
@@ -80,6 +122,23 @@ export function mapVisit(
     unreadable: false,
     loads: 0,
   };
+  let reading: Subject<LiveReading> | null = null;
+  const weather: TestWeather = {
+    asked: [],
+    answer: (value) => {
+      reading?.next(value);
+      reading?.complete();
+    },
+    fail: () => reading?.error(new ApiError(503, 'unavailable')),
+    permission: 'denied',
+    place: null,
+    slow: false,
+    share: (place) => {
+      for (const answer of waiting.splice(0)) answer(place);
+    },
+    located: 0,
+  };
+  const waiting: ((place: Place | null) => void)[] = [];
   /** Another device saves `state` to the account. */
   const otherDevice = (state: ProgressDocument): void => {
     account.state = state;
@@ -97,6 +156,28 @@ export function mapVisit(
           getLessons: () => {
             requests.count++;
             return lessons;
+          },
+        },
+      },
+      {
+        provide: MapWeatherApiService,
+        useValue: {
+          read: (place: Place): Observable<LiveReading> => {
+            weather.asked.push(place);
+            reading = new Subject<LiveReading>();
+            return reading;
+          },
+        },
+      },
+      {
+        provide: DeviceLocationService,
+        useValue: {
+          permission: () => Promise.resolve(weather.permission),
+          locate: () => {
+            weather.located++;
+            return weather.slow
+              ? new Promise<Place | null>((resolve) => waiting.push(resolve))
+              : Promise.resolve(weather.place);
           },
         },
       },
@@ -135,5 +216,5 @@ export function mapVisit(
       },
     ],
   });
-  return { lessons, requests, saves, account, otherDevice };
+  return { lessons, requests, saves, account, otherDevice, weather };
 }
