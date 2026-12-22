@@ -3,7 +3,7 @@ import { computed, DestroyRef, effect, inject, type Signal } from '@angular/core
 import { Title } from '@angular/platform-browser';
 import type { AccountLocale } from '../../core/domain/locale';
 import { authCopy, type AuthCopy } from './auth.i18n';
-import { AuthLocaleService } from './services/auth-locale.service';
+import { InterfaceLocaleService } from '../../core/services/interface-locale.service';
 
 export type AuthPage = Readonly<{
   locale: Signal<AccountLocale>;
@@ -17,7 +17,7 @@ export type AuthPage = Readonly<{
  * the page's constructor.
  */
 export function authPage(title: 'loginTitle' | 'registerTitle'): AuthPage {
-  const locales = inject(AuthLocaleService);
+  const locales = inject(InterfaceLocaleService);
   const titles = inject(Title);
   const html = inject(DOCUMENT).documentElement;
   const before = html.lang;

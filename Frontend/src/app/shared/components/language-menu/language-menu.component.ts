@@ -12,14 +12,13 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { ACCOUNT_LOCALES, type AccountLocale } from '../../../../core/domain/locale';
-import { LANGUAGE_NAMES } from '../../auth.i18n';
+import { ACCOUNT_LOCALES, LANGUAGE_NAMES, type AccountLocale } from '../../../core/domain/locale';
 
 type Option = Readonly<{ code: AccountLocale; name: string }>;
 
 /**
- * The language menu of the sign-in pages: a button that shows the current language with its flag and opens a list
- * of the three languages, each with its flag and its own name.
+ * The language menu, the same on the sign-in pages and in the map's settings: a button that shows the current
+ * language with its flag and opens a list of the three languages, each with its flag and its own name.
  *
  * A menu button with radio items (WAI-ARIA): Enter, Space or an arrow key opens it on the current language; the
  * arrow keys, Home and End move; Enter or Space chooses; Escape closes it and returns to the button, wherever the
@@ -33,7 +32,7 @@ type Option = Readonly<{ code: AccountLocale; name: string }>;
   styleUrl: './language-menu.component.css',
   encapsulation: ViewEncapsulation.None,
   host: {
-    class: 'auth-lang',
+    class: 'lang-menu',
     '(document:pointerdown)': 'pressedOutside($event)',
     '(document:keydown.escape)': 'escape()',
   },
@@ -117,10 +116,10 @@ export class LanguageMenuComponent {
 
   #close(refocus: boolean): void {
     this.open.set(false);
-    if (refocus) this.#host.nativeElement.querySelector<HTMLElement>('.auth-lang-button')?.focus();
+    if (refocus) this.#host.nativeElement.querySelector<HTMLElement>('.lang-menu-button')?.focus();
   }
 
   #items(): HTMLElement[] {
-    return [...this.#host.nativeElement.querySelectorAll<HTMLElement>('.auth-lang-option')];
+    return [...this.#host.nativeElement.querySelectorAll<HTMLElement>('.lang-menu-option')];
   }
 }

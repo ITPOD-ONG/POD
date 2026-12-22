@@ -34,6 +34,13 @@ PostgreSQL (versioned synthetic content; accounts, sessions and saved progress)
 - **Progress:** `user_progress` holds one JSON document per account and area. The map (`MapStore`) loads its document with its lessons and saves changes after a short delay. A new account's map starts from nothing (`startProgress`). The development lesson and the roleplay keep their browser keys and formats: `ProgressSyncService` fills them from the account after sign-in, sends each write, and clears them at sign-out; whatever the device held that is not this account's own (from before accounts, or another account's) is removed, never shown or saved.
 - **Trust:** the documents are the app's own versioned formats and are validated again when read, like values from browser storage. The server stores what the app reports and does not yet re-check answers; the last save wins. A real multi-user pilot makes the server authoritative for attempts and progress while reusing the domain contracts.
 
+### Interface language (D-043)
+
+- `InterfaceLocaleService` (core) holds the one language of the sign-in pages and the learning map: English, Romanian or Hungarian, stored on the device as `pod.locale.v1`. English applies until one is chosen. An address's `?lang=` decides that visit only and is not stored.
+- `LanguageMenuComponent` (shared) is the only control: on the sign-in pages and in the map's Profile tab, under Settings.
+- Lesson content exists in Hungarian and Romanian only. `contentLocale()` gives the language to read it in (Hungarian under the English interface), and the content is marked with its own `lang`.
+- The development lesson's `/hu` and `/ro` addresses keep deciding their own language.
+
 ## Repository shape
 
 ```text

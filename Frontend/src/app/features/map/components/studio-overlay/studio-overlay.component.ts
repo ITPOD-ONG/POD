@@ -6,7 +6,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import type { Phase } from '../../../../core/domain/map/weather';
 import {
   clean,
@@ -80,7 +80,7 @@ type ColourSlot = 'skin' | 'hairC' | 'topC' | 'bottomC';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudioOverlayComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly state = input.required<OverlayState | null>();
   readonly avatar = input.required<AvatarConfig>();
   /** The learner's name when the studio is drawn (read then, so typing never redraws the field). */

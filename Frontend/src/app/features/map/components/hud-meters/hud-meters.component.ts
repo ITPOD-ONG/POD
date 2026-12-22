@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PLANKS } from '../../../../core/domain/map/map-progress';
 import { rd } from '../../art/draw-kit';
 import { gameIcon } from '../../art/game-icons';
@@ -49,7 +49,7 @@ const pctStyle = (pct: number) => `width:${String(rd(Math.max(0, Math.min(100, p
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HudMetersComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly planks = input.required<number>();
   readonly xp = input.required<number>();
   readonly today = input.required<number>();

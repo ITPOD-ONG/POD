@@ -5,7 +5,9 @@ import { of, Subject, type Observable } from 'rxjs';
 import { initialProgress, type MapLesson } from '../../../core/domain/map/map-progress';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import type { ProgressDocument } from '../../../core/domain/saved-progress';
+import type { AccountLocale } from '../../../core/domain/locale';
 import { AuthService } from '../../../core/services/auth.service';
+import { INTERFACE_LOCALE_KEY } from '../../../core/services/interface-locale.service';
 import { ProgressApiService } from '../../../core/services/progress-api.service';
 import { DEFAULT } from '../art/avatar';
 import { MapLessonsApiService } from './map-lessons-api.service';
@@ -15,6 +17,11 @@ export type MapVisitOptions = Readonly<{
   saved?: ProgressDocument | null;
   /** The signed-in account's first name; none by default, so the learner is called Bence, as in the prototype. */
   firstName?: string;
+  /**
+   * The interface language chosen on the device before: Hungarian by default, which the map's tests were written in;
+   * null when none was chosen yet.
+   */
+  locale?: AccountLocale | null;
 }>;
 
 /**
@@ -41,8 +48,9 @@ export const DEMO_MAP_SAVE: ProgressDocument = {
  */
 export function mapVisit(
   query: Params = {},
-  { saved = DEMO_MAP_SAVE, firstName }: MapVisitOptions = {},
+  { saved = DEMO_MAP_SAVE, firstName, locale = 'hu' }: MapVisitOptions = {},
 ) {
+  if (locale) localStorage.setItem(INTERFACE_LOCALE_KEY, locale);
   const lessons = new Subject<readonly MapLesson[]>();
   const requests = { count: 0 };
   const saves: ProgressDocument[] = [];

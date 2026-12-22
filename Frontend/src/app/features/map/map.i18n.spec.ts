@@ -1,3 +1,4 @@
+import { pathCopy } from './lesson-path.i18n';
 import { mapCopy, translate, translateAny } from './map.i18n';
 import { roleplayText, type RoleplayCopyKey } from './roleplay/roleplay.i18n';
 import mapGolden from './testing/map-copy.golden.json';
@@ -30,5 +31,29 @@ describe('map interface text', () => {
     for (const lang of ['hu', 'ro'] as const)
       for (const [key, text] of Object.entries(roleplayGolden[lang]))
         expect(roleplayText(lang, key as RoleplayCopyKey, '{0}', '{1}')).toBe(text);
+  });
+
+  it('has every string in English, with the placeholders of the Hungarian one', () => {
+    const marks = (text: string) => (text.match(/\{\d\}/g) ?? []).sort();
+    const pairs = [
+      [mapCopy.en, mapCopy.hu],
+      [pathCopy.en, pathCopy.hu],
+    ] as const;
+    for (const [en, hu] of pairs) {
+      expect(Object.keys(en)).toEqual(Object.keys(hu));
+      for (const [key, text] of Object.entries<string>(en)) {
+        expect(text.trim(), key).not.toBe('');
+        expect(marks(text), key).toEqual(
+          marks((hu as Readonly<Record<string, string>>)[key] ?? ''),
+        );
+      }
+    }
+    for (const key of Object.keys(roleplayGolden.hu) as RoleplayCopyKey[]) {
+      expect(roleplayText('en', key, '{0}', '{1}').trim(), key).not.toBe('');
+      expect(marks(roleplayText('en', key, '{0}', '{1}')), key).toEqual(
+        marks(roleplayText('hu', key, '{0}', '{1}')),
+      );
+    }
+    expect(translate('en', 'lessonsOf', 3, 8)).toBe('3 of 8 lessons done');
   });
 });

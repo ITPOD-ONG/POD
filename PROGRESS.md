@@ -1,6 +1,15 @@
 # POD progress
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
+
+## One interface language, in Settings (D-043, branch `app-cleanup`)
+
+Implemented locally. Not pushed, not deployed.
+
+- **Done:** the sign-in page's language menu is now shared and also sits in the map's Profile tab, under Settings; both use `InterfaceLocaleService`. English is the default. The map's interface has English text (`map.i18n.en.ts`, `lesson-path.i18n.en.ts`, `roleplay.i18n.en.ts`). The other HU/RO switches are removed.
+- **Verified (Windows):** lint, typecheck, 1,645 unit tests in 69 files and the production build pass. Browser tests in Chromium 390 px and WebKit 375 px: accounts (including the link in both directions), shell, development lesson, map flows and the 221 map references. Ten references were captured again and reviewed; the switches were removed from the others by script and all match. WebKit skips five tests, as before. No horizontal overflow on the Profile tab at 320, 360, 390 and 1,280 px in the three languages.
+- **Known, not changed:** at 1,280 px the Profile tab's accessory list runs past its panel, in Hungarian and Romanian too; at 320 px the dock shortens "Lehetőségek" and "Oportunități".
+- **Not verified:** real devices, a screen reader, a review of the English text.
 
 ## Accounts and the learning path merged (2026-12-21, local `main`)
 

@@ -1,4 +1,4 @@
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 
 // The Profile tab's account section (D-039): signing out and deleting the account. Kept apart from map.i18n.ts,
 // whose text is the prototype's, string for string.
@@ -25,6 +25,26 @@ export type AccountCopy = Readonly<{
 }>;
 
 export const accountCopy = {
+  en: {
+    title: 'Account',
+    lead: 'Your progress is saved in your account, so you can continue on any device.',
+    logout: 'Sign out',
+    deleteAccount: 'Delete account',
+    cancel: 'Cancel',
+    logoutTitle: 'Sign out?',
+    logoutBody: 'Your progress stays in your account. To continue, you will need to sign in again.',
+    logoutConfirm: 'Sign out',
+    logoutBusy: 'Signing out…',
+    deleteTitle: 'Delete the account permanently',
+    deleteBody:
+      'Your account, your progress and your character will be deleted permanently. This cannot be undone.',
+    deleteInstruction: 'To confirm, type this sentence:',
+    deletePhrase: 'I want to permanently delete my account',
+    deleteMismatch: 'The sentence does not match yet.',
+    deleteConfirm: 'Delete account',
+    deleteBusy: 'Deleting…',
+    deleteFailed: 'The account could not be deleted. Try again.',
+  },
   hu: {
     title: 'Fiók',
     lead: 'A haladásod a fiókodba van mentve, így bármelyik eszközön folytathatod.',
@@ -65,7 +85,7 @@ export const accountCopy = {
     deleteBusy: 'Se șterge…',
     deleteFailed: 'Contul nu a putut fi șters. Încearcă din nou.',
   },
-} as const satisfies Record<Locale, AccountCopy>;
+} as const satisfies Record<AccountLocale, AccountCopy>;
 
 /** A sentence as it is compared: lowercase, without accents, single spaces, no full stop at the end. */
 const plain = (text: string): string =>

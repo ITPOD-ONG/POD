@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { AccountLocale } from '../../../../core/domain/locale';
-import { LanguageMenuComponent } from '../language-menu/language-menu.component';
+import { LanguageMenuComponent } from '../../../../shared/components/language-menu/language-menu.component';
 
 /**
  * The frame of the sign-in and registration pages: the POD logo, the language menu, the page's heading and lead,

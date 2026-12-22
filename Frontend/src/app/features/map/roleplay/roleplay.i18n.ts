@@ -1,4 +1,5 @@
-import type { Locale } from '../../../core/domain/locale';
+import type { AccountLocale } from '../../../core/domain/locale';
+import { en } from './roleplay.i18n.en';
 
 /*
  * The roleplay hub and scene interface text (the prototype's roleplay/rp-ui-text.js), unchanged. The conversation
@@ -108,11 +109,11 @@ const ro: Readonly<Record<RoleplayCopyKey, string>> = {
   noXp: 'Scenă de exersare: nu oferă XP și nu schimbă harta.',
 };
 
-const copy = { hu, ro } as const;
+const copy = { en, hu, ro } as const;
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function roleplayText(
-  locale: Locale,
+  locale: AccountLocale,
   key: RoleplayCopyKey,
   ...args: readonly (string | number)[]
 ): string {
@@ -122,7 +123,7 @@ export function roleplayText(
 
 /** A roleplay text by key, falling back to the Hungarian one and then to the key itself (rp-ui.js tx()). */
 export function roleplayTextAny(
-  locale: Locale,
+  locale: AccountLocale,
   key: string,
   ...args: readonly (string | number)[]
 ): string {

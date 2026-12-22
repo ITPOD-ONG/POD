@@ -7,7 +7,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import {
+  contentLangAttr,
+  contentLocale,
+  otherLocale,
+  type AccountLocale,
+  type Locale,
+} from '../../../../core/domain/locale';
 import {
   chapterView,
   type Bilingual,
@@ -143,7 +149,9 @@ const count = (n: number): readonly number[] => Array.from({ length: n }, (_, i)
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PathOverlayComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
+  /** The chapters' names and teaching content, marked with their language while the interface is in another. */
+  protected readonly contentLang = computed(() => contentLangAttr(this.lang()));
   readonly state = input.required<OverlayState | null>();
   readonly lessons = input.required<readonly MapLesson[]>();
   readonly progress = input.required<MapProgress>();
@@ -204,7 +212,7 @@ export class PathOverlayComponent {
   #stepName(id: string): string {
     const c = STEP_CONTENT[id],
       les = c?.kind === 'lesson' ? this.#lesson(c.lesson) : undefined;
-    return les ? les.title[this.lang()] : this.pt('stepPendingTitle');
+    return les ? les.title[contentLocale(this.lang())] : this.pt('stepPendingTitle');
   }
   /** The chapter's five lessons as rows. */
   #rows(l: MapLesson, list: readonly StepInfo[]): readonly Row[] {
@@ -224,7 +232,7 @@ export class PathOverlayComponent {
     }));
   }
   #other(): Locale {
-    return this.lang() === 'hu' ? 'ro' : 'hu';
+    return otherLocale(this.lang());
   }
   /** The chapter's kicker: "1. fejezet · 2/5 lecke". */
   #chapterKicker(l: MapLesson, done: number, total: number): string {
@@ -248,7 +256,7 @@ export class PathOverlayComponent {
       artInner: 'cp-art',
       art: this.#checkpoint(l),
       kicker: this.#chapterKicker(l, pr.done, pr.total),
-      title: l.title[this.lang()],
+      title: l.title[contentLocale(this.lang())],
       other: l.title[this.#other()],
       otherLang: this.#other(),
     };
@@ -344,7 +352,7 @@ export class PathOverlayComponent {
       artInner: 'cp-art',
       art: this.#checkpoint(l),
       kicker: this.#chapterKicker(l, pr.done, pr.total),
-      title: l.title[lang],
+      title: l.title[contentLocale(lang)],
       other: l.title[this.#other()],
       otherLang: this.#other(),
     };
@@ -388,9 +396,9 @@ export class PathOverlayComponent {
     };
   });
 
-  /** The text in the interface language (Hungarian, then Romanian, when one is missing). */
+  /** The text in the content's language (Hungarian, then Romanian, when one is missing). */
   #loc(o: Bilingual | undefined): string {
-    return o ? o[this.lang()] || o.hu || o.ro : '';
+    return o ? o[contentLocale(this.lang())] || o.hu || o.ro : '';
   }
   #say(key: string, it: ChapterItem | null): Say {
     return it?.audio
@@ -410,7 +418,7 @@ export class PathOverlayComponent {
   }
   /** One section of the teaching content, ready to draw; what is not approved carries only its placeholder's size. */
   #section(s: SectionView, at: number): Section {
-    const lang = this.lang(),
+    const lang = contentLocale(this.lang()),
       { ready } = s;
     switch (s.type) {
       case 'video': {

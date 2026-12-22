@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import type { RegionInfo } from '../../../../core/domain/map/map-progress';
 import { REGIONS, type RegionId } from '../../../../core/domain/map/world-map';
 import { regionMedal } from '../../art/progress-cards';
@@ -18,7 +18,7 @@ import { translate, translateAny } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JourneyCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly regions = input.required<Readonly<Record<RegionId, RegionInfo>>>();
 
   protected readonly view = computed(() => {

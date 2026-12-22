@@ -394,3 +394,17 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - **Existing accounts (migration 006):** an account created with one name gets it split: the last word becomes the last name, the rest the first name (a one-word name is used for both). Passwords set before the rules stay valid: the rules apply to new passwords.
 - **With the learning path (D-038):** the learning path's own record (which of a chapter's lessons 1–4 are done, which chapters were started on their teaching page) is not part of the saved document: it stays in memory, as D-038 decided, and storing it is D-038's open point 6. The chapters' lessons, XP and the rest are saved as above. So after a reload a finished chapter shows all five lessons done, and the chapter under way waits for its Start again with its lessons 1–4 not done.
 - **Approved change to the map's references:** the Profile tab's snapshots gained the account section (`e2e/map/golden*/`), and nothing else changed in them.
+
+### D-043: One interface language, chosen at sign-in or in Settings
+
+- **Status:** **Accepted** (2026-12-22): the owner asked for it. Implemented on the local branch `app-cleanup`. Not pushed.
+- **Number:** D-040 to D-042 are in use by work under way on the branch `auth`.
+- **Decision (owner):** the interface language (Hungarian, Romanian, English) is changed inside the settings, with the same menu as on the sign-in page. The two are linked: a language chosen at sign-in is the app's, and one chosen in the app is the next sign-in's. Someone who has never chosen one gets English.
+- **How it was carried out (implementation choices, for the owner to confirm):**
+  - "Settings" is the Settings panel of the map's Profile tab, which already had the language row.
+  - The HU/RO switches in the map's header, sidebar, world selection and Talk with Podi are removed.
+  - The choice is remembered on the device (`pod.locale.v1`) and survives signing out. The account's stored language stays the one from registration.
+  - Lesson content (lesson titles, treasures, conversations, roleplay scenes) exists only in Hungarian and Romanian. Under the English interface it is shown in Hungarian; no English content was invented.
+- **Changes to earlier decisions:** replaces D-039's rule that English is for the sign-in pages only.
+- **Open:** a review of the map's new English interface text; whether learning content gets English.
+- **Approved change to the map's references:** the language switches are gone from all of them, the Profile tab's show the menu, `talk-lang-inside` became `talk-chat-ro` (the conversation opened in Romanian), and `path-finish-wave-lang` changes the language in the settings. Nothing else changed in them.

@@ -2,7 +2,7 @@ import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { combineLatest, firstValueFrom } from 'rxjs';
-import type { Locale } from '../../../core/domain/locale';
+import { contentLocale, isAccountLocale } from '../../../core/domain/locale';
 import {
   applyDone,
   applyStagePreset,
@@ -78,6 +78,7 @@ import {
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
 import { AuthService } from '../../../core/services/auth.service';
+import { InterfaceLocaleService } from '../../../core/services/interface-locale.service';
 import { ProgressApiService } from '../../../core/services/progress-api.service';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
@@ -225,7 +226,9 @@ export class MapStore {
 
   readonly #load = signal<LoadState>('loading');
   readonly #lessons = signal<readonly MapLesson[]>([]);
-  readonly #lang = signal<Locale>(this.#query.get('lang') === 'ro' ? 'ro' : 'hu');
+  /** The interface's language, the same as the sign-in pages'. */
+  readonly #locales = inject(InterfaceLocaleService);
+  readonly #lang = this.#locales.locale;
   readonly #screen = signal<MapScreen>(this.#query.get('world') === 'ro0' ? 'world' : 'worlds');
   readonly #tab = signal<MapTab>('learn');
   readonly #progress = signal<MapProgress | null>(null);
@@ -345,7 +348,7 @@ export class MapStore {
 
   readonly load = this.#load.asReadonly();
   readonly lessons = this.#lessons.asReadonly();
-  readonly lang = this.#lang.asReadonly();
+  readonly lang = this.#lang;
   readonly screen = this.#screen.asReadonly();
   readonly tab = this.#tab.asReadonly();
   readonly labStage = this.#labStage.asReadonly();
@@ -454,6 +457,7 @@ export class MapStore {
   });
 
   constructor() {
+    this.#locales.useForVisit(this.#query.get('lang'));
     const pack = resolveContent(CHAPTER_CONTENT, inject(CHAPTER_PACK));
     this.chapterContent = pack.content;
     if (pack.rejected.length) console.warn('POD content pack rejected:', pack.rejected);
@@ -650,8 +654,8 @@ export class MapStore {
   }
 
   setLang(lang: string): boolean {
-    if (lang !== 'hu' && lang !== 'ro') return false;
-    this.#lang.set(lang);
+    if (!isAccountLocale(lang)) return false;
+    this.#locales.set(lang);
     // The prototype redrew the page and the overlay: the page shows a completed lesson's progress and the treasures
     // found from now on.
     this.#commitCompleted(false);
@@ -1214,7 +1218,9 @@ export class MapStore {
     const status = progress.status;
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+    return next
+      ? this.t('podiNext', next.title[contentLocale(this.#lang())])
+      : this.t('podiAllDone');
   }
 
   #commitFound(): void {

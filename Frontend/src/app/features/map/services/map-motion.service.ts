@@ -5,8 +5,8 @@ import { DOCK } from '../dock-order';
 import { MapStore } from './map-store.service';
 
 /*
- * The world's interface motion (book.js uiMotion()): the yellow "slime" selection of the dock, the side rail and the
- * language switches travels from where it was to its new slot, and a newly selected tab's icon pops in (is-arrive,
+ * The world's interface motion (book.js uiMotion()): the yellow "slime" selection of the dock and the side rail
+ * travels from where it was to its new slot, and a newly selected tab's icon pops in (is-arrive,
  * which lasts until the next change, as a re-render ended it in the prototype). Calm mode and reduced motion skip it.
  *
  * The prototype rebuilt the page on every change, so it measured each selection just before and animated the new
@@ -17,8 +17,6 @@ import { MapStore } from './map-store.service';
 const SLIME = [
   ['.a-bottom .nav-slime', 'X'],
   ['.a-sidenav .nav-slime', 'Y'],
-  ['.a-top .lang-knob', 'X'],
-  ['.a-side .lang-knob', 'X'],
 ] as const;
 type Extents = Partial<Record<(typeof SLIME)[number][0], readonly [number, number]>>;
 

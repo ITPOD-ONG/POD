@@ -50,7 +50,7 @@ registers `e2e-learner@pod.test` in the API's database the first time); the othe
 cookie. For them `e2e/fixtures.ts` answers the session check and the saved progress itself (the learner "has saved"
 the map's former starting state, `E2E_MAP_SAVE`, which the reference snapshots were captured from), so every test
 starts from the same state and a run asks the API for no more than before. `e2e/auth.spec.ts` uses none of that: it registers,
-signs in and out, saves and reads back progress and deletes its account against the API. It makes 12 registrations
+signs in and out, saves and reads back progress and deletes its account against the API. It makes 14 registrations
 and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
 `AUTH_RATE_LIMIT` higher in `Backend/.env`.
 
@@ -90,7 +90,8 @@ Comments in the map name the prototype file a part was ported from (for example 
 prototype was removed in commit `627611a`; it is in git history before that commit and archived outside the repository.
 
 Conventions: pages are containers and children are presentational; only services call the API; private signals are
-exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text. Learning
+exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text;
+the sign-in pages and the map also have English, the default. Their one language is `InterfaceLocaleService` (D-043). Learning
 progress stays in the browser under the existing keys; nothing personal is stored.
 
 ## Production

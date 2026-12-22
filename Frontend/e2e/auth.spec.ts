@@ -3,9 +3,9 @@ import { expect, test, type Page, type Response } from '@playwright/test';
 
 // Accounts against the real API (D-039): the sign-in pages in their three languages, registration, signing in and
 // out, the page a visitor asked for, a new account's empty map, progress that follows the account to another device,
-// and deleting the account. Nothing here is answered by the test: every request goes to the API. The tests of one
+// the one language of signing in and of the app, and deleting the account. Nothing here is answered by the test: every request goes to the API. The tests of one
 // browser run in order and share one synthetic account, which the last test deletes. Together they sign in or
-// register six times, inside the API's strict limit (20 in 15 minutes for both browsers and the setup; raise
+// register seven times, inside the API's strict limit (20 in 15 minutes for both browsers and the setup; raise
 // AUTH_RATE_LIMIT in Backend/.env to run them repeatedly).
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -46,7 +46,7 @@ async function signIn(page: Page, password = PASSWORD) {
 
 /** From the world selection into Română de la 0, then to the Profile tab. */
 async function openProfile(page: Page) {
-  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.locator('.w-world').waitFor();
   await page.locator('.a-bottom [data-v="profile"]').click();
   await expect(page.locator('#account-logout')).toBeVisible();
@@ -96,14 +96,14 @@ test('offers English, Romanian and Hungarian in a menu, each with its flag, and 
   await page.goto('/login');
   const button = page.locator('#language-button');
   await expect(button).toHaveText('English');
-  await expect(button.locator('svg.auth-flag')).toBeVisible();
+  await expect(button.locator('svg.lang-menu-flag')).toBeVisible();
   await expect(page.getByRole('menu')).toHaveCount(0);
 
   await button.click();
   const options = page.getByRole('menuitemradio');
   await expect(options).toHaveText(['English', 'Română', 'Magyar']);
   for (const option of await options.all()) {
-    await expect(option.locator('svg.auth-flag')).toBeVisible();
+    await expect(option.locator('svg.lang-menu-flag')).toBeVisible();
     expect((await option.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
   await expect(options.nth(0)).toHaveAttribute('aria-checked', 'true');
@@ -244,7 +244,7 @@ test('registers an account, which starts the map from nothing, saves its first l
   });
 
   await expect(page).toHaveURL(/\/map$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Choose a world' })).toBeVisible();
   // The session is a cookie JavaScript cannot read, and the browser's storage holds nothing about the account.
   expect(await page.evaluate(() => document.cookie)).not.toContain('pod_session');
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
@@ -253,7 +253,7 @@ test('registers an account, which starts the map from nothing, saves its first l
 
   // Still signed in after a reload; the sign-in page now leads back to the map.
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Choose a world' })).toBeVisible();
   await page.goto('/login');
   await expect(page).toHaveURL(/\/map$/);
 
@@ -267,21 +267,21 @@ test('registers an account, which starts the map from nothing, saves its first l
 
   // Its first lesson.
   await page.locator('#node-l1').click();
-  await page.getByRole('button', { name: 'Lecke indítása' }).click();
+  await page.getByRole('button', { name: 'Start the lesson' }).click();
   const main = page.locator('#pod-overlay .lesson-foot .btn');
   for (const word of ['la revedere', 'mulțumesc']) {
     await page.locator(`#pod-overlay .opt[data-v="${word}"]`).click();
     await main.click();
-    await expect(page.locator('.q-feedback')).toHaveText('Helyes.');
+    await expect(page.locator('.q-feedback')).toHaveText('Correct.');
     await main.click();
   }
   await page.locator('#type-in').fill('bună ziua');
   await main.click();
-  await expect(page.locator('.q-feedback')).toHaveText('Helyes.');
+  await expect(page.locator('.q-feedback')).toHaveText('Correct.');
   await main.click();
-  await expect(page.locator('#done-title')).toHaveText('Lecke kész');
+  await expect(page.locator('#done-title')).toHaveText('Lesson done');
   const saved = savedMap(page, ({ status, xp }) => status['l1'] === 'done' && xp === 30);
-  await page.getByRole('button', { name: 'Vissza a térképhez' }).click();
+  await page.getByRole('button', { name: 'Back to the map' }).click();
   await saved;
   // The egg cracks: Podi's evolution plays, then the map goes on.
   await expect(page.locator('#evo-title')).toBeVisible();
@@ -293,22 +293,22 @@ test('registers an account, which starts the map from nothing, saves its first l
   // The Profile tab calls the learner by the account's first name and ends with the account section.
   await page.locator('.a-bottom [data-v="profile"]').click();
   await expect(page.locator('.profile-head .panel-title')).toHaveText(account.firstName);
-  await expect(page.locator('main > *').last()).toContainText('Fiók törlése');
+  await expect(page.locator('main > *').last()).toContainText('Delete account');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   // The account section only: the rest of the tab is the map's own, earlier markup.
   await expectAccessible(page, '.account-panel');
 
   // Log out asks first; Cancel changes nothing.
   await page.locator('#account-logout').click();
-  const dialog = page.getByRole('dialog', { name: 'Kijelentkezel?' });
+  const dialog = page.getByRole('dialog', { name: 'Sign out?' });
   await expect(dialog).toBeVisible();
   await expectAccessible(page, '.account-dialog');
-  await dialog.getByRole('button', { name: 'Mégse' }).click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('#account-logout')).toBeFocused();
 
   await page.locator('#account-logout').click();
-  await dialog.getByRole('button', { name: 'Kijelentkezés' }).click();
+  await dialog.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
   // Signed out for good: the app's pages lead back to signing in, and the device keeps none of the progress.
@@ -344,7 +344,7 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
   await page.goto('/login');
   await signIn(page);
   await expect(page).toHaveURL(/\/map$/);
-  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('#node-l1')).not.toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.a-top .chip-xp b')).toHaveText('30');
@@ -356,6 +356,30 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
   await context.close();
 });
 
+test('has one language for signing in and for the app, chosen in either', async ({ page }) => {
+  await page.goto('/login');
+  await chooseLanguage(page, 'Magyar');
+  await page.getByLabel('E-mail-cím').fill(account.email);
+  await page.getByLabel('Jelszó', { exact: true }).fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+  // Hungarian was chosen on the sign-in page: the map is in Hungarian.
+  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeVisible();
+  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  await expect(page.locator('#language-button')).toHaveText('Magyar');
+
+  // Romanian is chosen in the settings: the app changes at once, and so does the next sign-in.
+  await chooseLanguage(page, 'Română');
+  await expect(page.getByRole('heading', { name: 'Setări' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+  await expectAccessible(page, '.lang-menu');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.locator('#account-logout').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Deconectează-te' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Autentificare' })).toBeVisible();
+  await expect(page.locator('#language-button')).toHaveText('Română');
+});
+
 test('deletes the account only after its sentence is typed, and then it is gone', async ({
   page,
 }) => {
@@ -365,18 +389,18 @@ test('deletes the account only after its sentence is typed, and then it is gone'
   await openProfile(page);
 
   await page.locator('#account-delete').click();
-  const dialog = page.getByRole('dialog', { name: 'Fiók végleges törlése' });
+  const dialog = page.getByRole('dialog', { name: 'Delete the account permanently' });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Ezt nem lehet visszavonni.');
-  const confirm = dialog.getByRole('button', { name: 'Fiók törlése' });
+  await expect(dialog).toContainText('This cannot be undone.');
+  const confirm = dialog.getByRole('button', { name: 'Delete account' });
   await expect(confirm).toBeDisabled();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await expectAccessible(page, '.account-dialog');
 
   const field = dialog.getByRole('textbox');
-  await field.fill('törölni szeretném');
+  await field.fill('I want to delete');
   await field.blur();
-  await expect(dialog.getByText('A beírt mondat még nem egyezik.')).toBeVisible();
+  await expect(dialog.getByText('The sentence does not match yet.')).toBeVisible();
   await expect(confirm).toBeDisabled();
   // Escape closes the dialog and changes nothing.
   await page.keyboard.press('Escape');
@@ -385,7 +409,7 @@ test('deletes the account only after its sentence is typed, and then it is gone'
 
   await page.locator('#account-delete').click();
   await expect(field).toHaveValue('');
-  await field.fill('véglegesen törölni szeretném a fiókomat');
+  await field.fill('I want to permanently delete my account');
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(page).toHaveURL(/\/login$/);
