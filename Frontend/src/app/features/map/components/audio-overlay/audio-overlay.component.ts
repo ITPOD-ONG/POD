@@ -7,6 +7,7 @@ import {
   untracked,
 } from '@angular/core';
 import type { AccountLocale } from '../../../../core/domain/locale';
+import { LanguageMenuComponent } from '../../../../shared/components/language-menu/language-menu.component';
 import { gameCoreIcon } from '../../art/core-icons';
 import { gameIcon, hasGameIcon } from '../../art/game-icons';
 import { icon } from '../../art/icons';
@@ -36,14 +37,15 @@ type VolumeRow = Readonly<{
 }>;
 
 /**
- * The sound and animation settings (features/audio-settings.js audioHTML() and motionSetting()): the animation
- * choice (Automatic, Rich, Calm) and what it does now, turning sound on and off, muting everything, the four channel
- * volumes with the ducking test, and what plays now. The prototype drew the sheet again after each change, so each
- * drawing builds it afresh from the sound settings of that moment; a volume slider only updates its own readout.
+ * The settings (features/audio-settings.js audioHTML() and motionSetting()): the interface's language, in the same
+ * menu as the sign-in pages (D-043; here since D-047, before that in the Profile tab), the animation choice
+ * (Automatic, Rich, Calm) and what it does now, turning sound on and off, muting everything, the four channel volumes
+ * with the ducking test, and what plays now. The prototype drew the sheet again after each change, so each drawing
+ * builds it afresh from the sound settings of that moment; a volume slider only updates its own readout.
  */
 @Component({
   selector: 'pod-audio-overlay',
-  imports: [ArtDirective],
+  imports: [ArtDirective, LanguageMenuComponent],
   templateUrl: './audio-overlay.component.html',
   host: { style: 'display: contents', '(click)': 'onClick($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +59,8 @@ export class AudioOverlayComponent {
   /** The device asks for less motion. */
   readonly deviceReduce = input.required<boolean>();
   readonly act = output<AudioAction>();
+  /** The interface's language, chosen in the sheet's menu. */
+  readonly chooseLang = output<AccountLocale>();
 
   protected readonly t = (key: Parameters<typeof translate>[1], ...args: (string | number)[]) =>
     translate(this.lang(), key, ...args);

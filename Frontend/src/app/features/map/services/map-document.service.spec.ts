@@ -104,6 +104,32 @@ describe('MapDocumentService', () => {
     }
   });
 
+  it('stops the learning time while the page is hidden, and saves it then (D-048)', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22, 9, 0), toFake: ['Date'] });
+    const { store, doc, visit } = open({ world: 'ro0' });
+    const hidden = vi.spyOn(doc, 'hidden', 'get');
+    try {
+      await store.saved();
+      store.startLesson('l4');
+      vi.setSystemTime(new Date(2026, 11, 22, 9, 2));
+      hidden.mockReturnValue(true);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      await store.saved();
+      expect(store.studyGoal().minutes).toBe(2);
+      expect(visit.saves.at(-1)).toMatchObject({ study: { day: '2026-12-22', seconds: 120 } });
+      // An hour in another tab is not an hour of learning.
+      vi.setSystemTime(new Date(2026, 11, 22, 10, 2));
+      hidden.mockReturnValue(false);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      vi.setSystemTime(new Date(2026, 11, 22, 10, 3));
+      store.closeOverlay();
+      expect(store.studyGoal().minutes).toBe(3);
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('looks at the account when the page is shown again, and only while the map is open', async () => {
     const { store, doc, visit } = open({ world: 'ro0' });
     await store.saved();

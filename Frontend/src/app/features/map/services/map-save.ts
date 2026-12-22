@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ACCOUNT_LOCALES } from '../../../core/domain/locale';
+import { mergeStudy } from '../../../core/domain/map/learning-goal';
 import type { PathRecord } from '../../../core/domain/map/lesson-progress';
 import {
   statusesFor,
@@ -17,8 +18,10 @@ import {
  * the animation choice, the map's detail). The Design Lab's weather, season and time of day are not settings: they
  * last for a visit, as before.
  *
- * The parts added by D-040 and D-041 are optional, so a document saved before them is still read, and one of them
- * that is not in its format is left out without the rest of the document being lost.
+ * Since D-048 it also holds the learning time of the last day the learner learned on (`study`), for the daily goal.
+ *
+ * The parts added by D-040, D-041 and D-048 are optional, so a document saved before them is still read, and one of
+ * them that is not in its format is left out without the rest of the document being lost.
  *
  * A document read back is checked like a value from browser storage: anything that is not this format is ignored,
  * and the map starts from its starting state.
@@ -66,6 +69,14 @@ const MapSaveSchema = z.object({
     .catch(undefined),
   /** The interface language the learner chose (at sign-in or in the settings); absent until they do. */
   lang: z.enum(ACCOUNT_LOCALES).optional().catch(undefined),
+  /** The learning time of one day, the last the learner learned on (core/domain/map/learning-goal.ts). */
+  study: z
+    .object({
+      day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      seconds: count.max(24 * 3600),
+    })
+    .optional()
+    .catch(undefined),
   /**
    * The learner's settings. Each one is optional by itself: a visit that cannot tell one (a page without sound)
    * leaves it out, and the one the account had is kept.
@@ -138,7 +149,7 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
  * Nothing earned is lost: the lessons are those of whichever is further (lessons open one after another, so one
  * always contains the other), with the higher XP, daily count, streak and medal, the days of both weeks, the later
  * form of Podi seen, and the treasures, items and learning-path lessons of both. XP is never added up: a lesson
- * done on both devices counts once.
+ * done on both devices counts once. The learning time is the later day's, and on the same day the longer one.
  *
  * What the learner chose (the character, the language, the settings) is this device's where it changed it since
  * `base`, the account's document both started from, and the account's otherwise. Without `base` it is this
@@ -163,6 +174,7 @@ export function mergeMapSaves(account: MapSave, device: MapSave, base: MapSave |
       : (device.path ?? account.path);
   const settings = { ...account.settings, ...chosenSettings(account, device, base) };
   const lang = chosen('lang');
+  const study = mergeStudy(account.study, device.study);
   return {
     v: MAP_SAVE_VERSION,
     progress: {
@@ -186,6 +198,7 @@ export function mergeMapSaves(account: MapSave, device: MapSave, base: MapSave |
     outfit: chosen('outfit'),
     ...(path ? { path } : {}),
     ...(lang ? { lang } : {}),
+    ...(study ? { study } : {}),
     ...(Object.keys(settings).length ? { settings } : {}),
   };
 }

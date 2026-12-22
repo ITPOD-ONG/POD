@@ -16,16 +16,17 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Real time and weather on the map** (D-044): the map follows the device's clock and shows the real weather, at the device's position when the learner lets the browser share it (rounded to about 10 km), otherwise at the chosen city. The API reads Open-Meteo (`GET /api/v1/weather`). The former simulation is the labelled estimate when the real weather cannot be read.
 - **World selector** (D-045): in the Profile tab only.
 - **Opportunities** (D-046): the 2027 winter camp, the POD team meetings (coming soon) and a teaser of what comes next.
+- **Profile tab** (D-047, D-048): a character card with the learner's details and the buttons "Edit your character" and "Edit Podi" (Podi's accessories open in a sheet); a progress panel with XP, bridge and lessons, the day's learning time against a goal of 10 minutes, and up to two suggestions, each with a button to its lesson. The interface language is in the settings sheet the gear opens; the Profile tab has no settings.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
 
 ## Known limits
 
 - One browser test (`map-flow.spec.ts`, "lets Podi grow after a lesson…") timed out once in each of two full runs while D-044 was verified, passed when repeated, and is not explained. It is not caused by D-045: 20 repeats with the map page of main failed 4 times, at the same step. The one failure examined had stayed on the typed question, after Enter was pressed twice.
-- The server stores the progress the app reports and does not re-check answers (SEC-001): required before a real pilot.
+- The server stores the progress the app reports and does not re-check answers or the learning time (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
 - CI does not run the offline test (`npm run e2e:offline` in `Frontend/`), and the host's rules for the service worker are untested.
-- At 1,280 px the Profile tab's accessory list runs past its panel; at 320 px the dock shortens two labels, and the Learn (Romanian) and Profile tabs run 6 to 22 px past the screen.
+- At 320 px the dock shortens two labels, and the Learn tab (Romanian) runs past the screen. With D-047 the Profile tab fits at 320 px, and the accessory list that ran past its panel at 1,280 px is gone.
 - Not built: password reset, email verification, roles.
 - Not verified: real devices, an installed app, a screen reader, Firefox and Edge.
 
@@ -38,6 +39,8 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - Art, logo and character rights (D-008, D-018); human recordings and their releases (D-012).
 - Visual review of the learning path (D-038), the game UI (D-033), the Opus art direction (D-031), and the roleplay's art and sound (D-032).
 - Rich or Lite as the map's default detail, after real-device testing.
+- For D-047: confirmation of how it was carried out (the calm switch replaced by the sheet's animation choice, the gear named "Settings"), and a native-speaker review of the new text.
+- For D-048, a first version: the goal's length (10 minutes), what counts as learning time, the suggestion rules, one daily goal or two (the XP goal is still shown), and the legal/DPO view of saving a day's learning time.
 - For D-044, before real learners use it: legal/DPO review of device location, Open-Meteo's licence and attribution, a native-speaker review of the new text, and whether learners keep the time button.
 
 ## Next

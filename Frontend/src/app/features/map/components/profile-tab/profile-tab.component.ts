@@ -1,33 +1,34 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { AccountLocale } from '../../../../core/domain/locale';
-import { LanguageMenuComponent } from '../../../../shared/components/language-menu/language-menu.component';
+import type {
+  GoalState,
+  Suggestion,
+  SuggestionTarget,
+} from '../../../../core/domain/map/learning-goal';
+import type { MapLesson } from '../../../../core/domain/map/map-progress';
 import { render as renderAvatar, type AvatarConfig } from '../../art/avatar';
 import { render as renderDragon } from '../../art/dragon';
 import { icon } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { mapCopy, translate } from '../../map.i18n';
-import {
-  OUTFITS,
-  type LearnerAge,
-  type LearnerJob,
-  type Outfit,
-} from '../../services/map-store.service';
+import { profileCopy } from '../../profile.i18n';
+import type { LearnerAge, LearnerJob } from '../../services/map-store.service';
 import {
   AccountPanelComponent,
   type AccountAction,
 } from '../account-panel/account-panel.component';
-
-type OutfitChoice = Readonly<{ key: Outfit; pressed: string; thumb: string; label: string }>;
+import { ProgressPanelComponent } from '../progress-panel/progress-panel.component';
 
 /**
- * The Profile tab: the learner's character (book.js), the learner, the stats, the settings and Podi's wardrobe
- * (shared/core.js tabBody() and wardrobeHTML()). The settings hold the interface's language, in the same menu as the
- * sign-in pages, and calm mode. The dragon wears no outfit, so the wardrobe changes only which
- * choice is pressed, as before. Below them, the account section (D-039): signing out and deleting the account.
+ * The Profile tab (D-047, D-048): the card "Your character", with the learner's character and Podi side by side, who
+ * the learner is (name, level, age group, job) and two buttons ("Edit your character" opens the avatar studio, "Edit
+ * Podi" opens Podi's accessories); the progress panel (the figures, the daily learning-time goal and what to learn
+ * now); and the account section (D-039): signing out and deleting the account. The settings are in the settings
+ * sheet (the gear), not here.
  */
 @Component({
   selector: 'pod-profile-tab',
-  imports: [AccountPanelComponent, ArtDirective, LanguageMenuComponent],
+  imports: [AccountPanelComponent, ArtDirective, ProgressPanelComponent],
   templateUrl: './profile-tab.component.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,13 +44,14 @@ export class ProfileTabComponent {
   readonly streak = input.required<number>();
   readonly done = input.required<number>();
   readonly lessonCount = input.required<number>();
-  /** The Calm switch shows whether the map is still (calm mode or the device's request). */
-  readonly still = input.required<boolean>();
-  readonly outfit = input.required<Outfit>();
+  /** Today's learning time against the daily goal, and what to learn now (D-048). */
+  readonly study = input.required<GoalState>();
+  readonly suggestions = input.required<readonly Suggestion[]>();
+  readonly lessons = input.required<readonly MapLesson[]>();
   readonly openStudio = output();
-  readonly chooseLang = output<AccountLocale>();
-  readonly toggleCalm = output();
-  readonly chooseOutfit = output<Outfit>();
+  readonly openPodi = output();
+  /** A suggestion's button: the page leads to that lesson. */
+  readonly openSuggestion = output<SuggestionTarget>();
   /** The account action the page is carrying out, and whether deleting the account failed. */
   readonly accountBusy = input<AccountAction | null>(null);
   readonly deleteFailed = input(false);
@@ -57,40 +59,21 @@ export class ProfileTabComponent {
   readonly deleteAccount = output();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
-  protected readonly who = computed(() => {
-    const lang = this.lang();
-    return `${this.name()} · ${translate(lang, `age_${this.age()}`)} · ${translate(lang, `job_${this.job()}`)}`;
-  });
-  protected readonly lessons = computed(
-    () => `${String(this.done())}/${String(this.lessonCount())}`,
-  );
-  protected readonly calmChecked = computed(() => String(this.still()));
+  protected readonly own = computed(() => profileCopy[this.lang()]);
+  protected readonly ageName = computed(() => translate(this.lang(), `age_${this.age()}`));
+  protected readonly jobName = computed(() => translate(this.lang(), `job_${this.job()}`));
+
   protected readonly shirt = icon('shirt');
+  protected readonly sparkle = icon('sparkle');
+  /** The learner's character, named, and Podi waving beside it. */
   protected readonly characterArt = computed(
     () =>
-      renderAvatar(this.avatar(), { size: 64 }) +
-      renderDragon({ stage: this.podiStage(), size: 70, anim: 'wave' }),
+      renderAvatar(this.avatar(), { size: 104, label: this.name() }) +
+      renderDragon({
+        stage: this.podiStage(),
+        size: 108,
+        anim: 'wave',
+        label: this.copy().podiName,
+      }),
   );
-  protected readonly profileAvatar = computed(() =>
-    renderAvatar(this.avatar(), { bust: true, size: 72, anim: 'still' }),
-  );
-  protected readonly wardrobePodi = computed(() =>
-    renderDragon({
-      stage: this.podiStage(),
-      anim: 'wave',
-      size: 148,
-      label: mapCopy[this.lang()].podiName,
-    }),
-  );
-  protected readonly outfits = computed((): readonly OutfitChoice[] => {
-    const copy = mapCopy[this.lang()],
-      stage = this.podiStage(),
-      chosen = this.outfit();
-    return OUTFITS.map((key) => ({
-      key,
-      pressed: String(chosen === key),
-      thumb: renderDragon({ stage, anim: 'still', size: 52 }),
-      label: copy[`acc_${key}`],
-    }));
-  });
 }

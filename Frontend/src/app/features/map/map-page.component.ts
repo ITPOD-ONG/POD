@@ -45,6 +45,10 @@ import {
   PathOverlayComponent,
   type PathAction,
 } from './components/path-overlay/path-overlay.component';
+import {
+  PodiOverlayComponent,
+  type PodiAction,
+} from './components/podi-overlay/podi-overlay.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
 import { SoundButtonComponent } from './components/sound-button/sound-button.component';
@@ -67,7 +71,8 @@ import { MapRoleplayService } from './services/map-roleplay.service';
 import { N, regionAt } from '../../core/domain/map/world-map';
 import { nth } from '../../core/domain/map/geometry';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
-import { MapStore, type MapTab, type Outfit } from './services/map-store.service';
+import type { SuggestionTarget } from '../../core/domain/map/learning-goal';
+import { MapStore, type MapTab } from './services/map-store.service';
 import { MAP_WORLD, worldFor } from './services/map-world';
 
 /**
@@ -134,6 +139,7 @@ const EVO_AFTER_LESSON_MS = 450,
     LessonOverlayComponent,
     OppsTabComponent,
     PathOverlayComponent,
+    PodiOverlayComponent,
     PracticeTabComponent,
     ProfileTabComponent,
     SoundButtonComponent,
@@ -289,10 +295,15 @@ export class MapPageComponent {
     });
   }
 
+  /**
+   * The interface's language, chosen in the settings (D-043, D-047). The page and the sheet are drawn again in it, so
+   * the sheet's new language button takes the focus the old one had.
+   */
   protected chooseLang(lang: AccountLocale): void {
     this.motion.change(() => {
       if (this.store.setLang(lang)) this.#document.announceLang(lang);
     });
+    this.#document.refocus('#pod-overlay #language-button');
   }
 
   protected selectTab(tab: MapTab): void {
@@ -341,18 +352,6 @@ export class MapPageComponent {
     }
     this.store.stopSaving();
     await this.#router.navigateByUrl(LOGIN_PATH);
-  }
-
-  protected chooseOutfit(outfit: Outfit): void {
-    this.motion.change(() => {
-      this.store.setOutfit(outfit);
-    });
-  }
-
-  protected toggleCalm(): void {
-    this.motion.change(() => {
-      this.store.toggleCalm();
-    });
   }
 
   protected cycleTime(): void {
@@ -554,6 +553,39 @@ export class MapPageComponent {
       apply();
     });
     this.#document.refocus(`#pod-overlay ${control}`);
+  }
+
+  /**
+   * A suggestion's button in the Profile tab (D-048) leads straight to its lesson: the Learn tab is shown and the
+   * lesson's sheet (or the chapter's teaching page) opens on it, as if its place on the map had been pressed. Its
+   * title takes focus; closing it returns to that place on the map.
+   */
+  protected openSuggestion(target: SuggestionTarget): void {
+    const store = this.store;
+    this.motion.change(() => {
+      store.setTab('learn');
+      if (target.kind === 'step') store.openStep(target.id);
+      else if (target.kind === 'chapter') store.openChapter(target.key, `node-${target.key}`);
+      else store.openSheet(target.key, `node-${target.key}`);
+    });
+    this.#document.scrollToTop();
+    this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /** The Profile tab's "Edit Podi" opens Podi's accessories (D-047); their title takes focus. */
+  protected openPodi(focusId: string): void {
+    if (this.store.openPodi(focusId)) this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /** Podi's accessories: a choice is kept and the page drawn again; the pressed button keeps the focus. */
+  protected podiAct(a: PodiAction): void {
+    if (a.action === 'close') {
+      this.#closeOverlay();
+      return;
+    }
+    this.motion.change(() => {
+      this.store.setOutfit(a.v);
+    });
   }
 
   /** The dock's Podi button opens the roleplay hub (PODRP.open()). */

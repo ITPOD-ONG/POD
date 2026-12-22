@@ -412,6 +412,8 @@ export class LessonOverlayComponent {
   protected onKey(e: KeyboardEvent): void {
     if (!this.state()) return;
     if (e.key === 'Escape') {
+      // An open menu inside the overlay (the settings' language list) takes the key: it closes itself, not the sheet.
+      if (this.#host.ownerDocument.querySelector('#pod-overlay [role="menu"]')) return;
       e.preventDefault();
       this.act.emit({ action: 'close' });
       return;

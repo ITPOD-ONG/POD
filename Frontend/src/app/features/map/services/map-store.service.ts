@@ -38,7 +38,15 @@ import {
   type ChapterContent,
 } from '../../../core/domain/map/chapter-content';
 import { nth, type Point } from '../../../core/domain/map/geometry';
-import { CATEGORIES, STEP_COUNT } from '../../../core/domain/map/lesson-path';
+import {
+  addStudy,
+  dayKey,
+  goalState,
+  studiedOn,
+  suggestions,
+  type StudyTime,
+} from '../../../core/domain/map/learning-goal';
+import { CATEGORIES, STEP_CONTENT, STEP_COUNT } from '../../../core/domain/map/lesson-path';
 import { PATH, type PathRecord, type Statuses } from '../../../core/domain/map/lesson-progress';
 import {
   allDone,
@@ -211,6 +219,7 @@ export type MapOverlay = Readonly<
   | { type: 'evo' }
   | { type: 'cine'; id: 'bridge' }
   | { type: 'studio' }
+  | { type: 'podi' }
   | { type: 'audio' }
   | { type: 'talk' }
   | { type: 'rp' }
@@ -220,6 +229,13 @@ export type MapOverlay = Readonly<
 >;
 /** A chapter's teaching page: its two tabs. */
 export type ChapterTab = 'teach' | 'lessons';
+/** What counts as learning time while it is open (D-048): a lesson, a teaching page, the talk and the roleplay. */
+const STUDY_OVERLAYS: ReadonlySet<MapOverlay['type']> = new Set([
+  'lesson',
+  'chapter',
+  'talk',
+  'rp',
+]);
 /** What the map draws of the learning path in one drawing (null on the classic map). */
 export type PathView = Readonly<{
   rec: PathRecord;
@@ -371,6 +387,10 @@ export class MapStore {
   readonly #toast = signal<Toast | null>(null);
   /** The device's clock as the weather and the time of day last read it (tick(), and every weather action). */
   readonly #now = signal(new Date());
+  /** The learning time of the day it was last added to (D-048); null before any. */
+  readonly #study = signal<StudyTime | null>(null);
+  /** Since when what is open counts as learning; null while nothing that counts is open, or the page is hidden. */
+  #studyFrom: number | null = null;
   /** Changes only when something in it does, so the clock's ticks do not draw the map again. */
   readonly #weather = signal<WeatherState>(this.#startWeather(), { equal: sameWeather });
   readonly #weatherApi = inject(MapWeatherApiService);
@@ -560,6 +580,51 @@ export class MapStore {
   readonly currentLesson = computed(
     () => this.#lessons()[currentIndex(this.#lessons(), this.progress())] ?? null,
   );
+  /** Today's learning time against the daily goal (D-048); a new day starts from zero. */
+  readonly studyGoal = computed(() => goalState(studiedOn(this.#study(), dayKey(this.#now()))), {
+    equal: (a, b) => a.minutes === b.minutes && a.goal === b.goal,
+  });
+  /**
+   * What to learn now, for the Profile tab (D-048): the next thing on the map (a chapter's teaching page, its next
+   * lesson, a checkpoint's lesson or the level test) and the lesson finished last, to repeat.
+   */
+  readonly suggestions = computed(() => {
+    const lessons = this.#lessons(),
+      progress = this.progress(),
+      status = progress.status;
+    /** A chapter's lesson; its length is known where it has content. */
+    const step = (key: string, n: number) => {
+      const id = `${key}.${String(n)}`,
+        content = STEP_CONTENT[id],
+        own =
+          content?.kind === 'lesson' ? lessons.find((l) => l.key === content.lesson) : undefined;
+      return { target: { kind: 'step', id, key, n } as const, minutes: own?.minutes ?? null };
+    };
+    const lesson = (l: MapLesson) => ({
+      target: { kind: 'lesson', key: l.key, test: l.kind === 'podium' } as const,
+      minutes: l.minutes,
+    });
+    const onPath = this.pathOn ? PATH.next(this.#pathRec(), status) : null,
+      current = lessons.find((l) => status[l.key] === 'current'),
+      done = lessons.filter((l) => l.kind !== 'podium' && status[l.key] === 'done').at(-1);
+    return suggestions({
+      next: onPath
+        ? onPath.id === null
+          ? { target: { kind: 'chapter', key: onPath.cat }, minutes: null }
+          : step(onPath.cat, onPath.n)
+        : current
+          ? lesson(current)
+          : null,
+      last: done
+        ? this.pathOn && onMap(this.#ws, done.key)
+          ? step(done.key, STEP_COUNT)
+          : lesson(done)
+        : null,
+      goal: this.studyGoal(),
+      plankToday: progress.week[progress.todayIdx] === 1,
+      streak: progress.streak,
+    });
+  });
   /** Checkpoints cleared, the level test included (Podi grows with them). */
   readonly cleared = computed(() => clearedCount(this.#lessons(), this.progress()));
   /** Podi's line on the greeting card (core.js podiLine): home, the next lesson, or all done. */
@@ -576,6 +641,7 @@ export class MapStore {
     const path = held ? held.path : this.#pathToSave(done);
     const lang = this.#langChoice();
     const sound = this.#sound();
+    const study = this.#study();
     return {
       v: MAP_SAVE_VERSION,
       progress: held ? held.progress : (done ?? this.progress()),
@@ -589,6 +655,7 @@ export class MapStore {
       outfit: this.#outfit(),
       ...(path ? { path } : {}),
       ...(lang ? { lang } : {}),
+      ...(study ? { study } : {}),
       settings: {
         motion: this.#savedMotion(),
         detail: this.#detail(),
@@ -1004,6 +1071,7 @@ export class MapStore {
       this.#dropUnsaved();
     }
     this.#overlay.set(null);
+    this.#trackStudy(null);
     this.#session.set(null);
     this.#dirty = false;
     this.#commitCompleted(true);
@@ -1201,6 +1269,17 @@ export class MapStore {
     return true;
   }
 
+  /**
+   * Podi's accessories open from the Profile tab's "Edit Podi" (D-047); `focusId` gets focus back when they close.
+   * Returns whether they opened.
+   */
+  openPodi(focusId: string): boolean {
+    if (this.#overlay()) return false;
+    this.#lastFocus = focusId;
+    this.#show({ type: 'podi' });
+    return true;
+  }
+
   /** The learner's name as the studio draws it (the field and the character's label). */
   learnerName(): string {
     return this.#name;
@@ -1315,19 +1394,6 @@ export class MapStore {
 
   setOutfit(outfit: string): void {
     if (isOutfit(outfit)) this.#outfit.set(outfit);
-  }
-
-  /**
-   * The Profile tab's Calm switch, which shows the effective state: turning it off while the device asks for less
-   * motion is the learner's explicit "animations on". The choice is saved.
-   */
-  toggleCalm(): void {
-    if (this.reduced()) {
-      this.#calm.set(false);
-      if (this.#deviceReduce()) this.#motionOn.set(true);
-    } else this.#calm.set(true);
-    this.#keepMotion(this.#calm() ? 'calm' : this.#motionOn() ? 'on' : 'auto');
-    this.showToast(`${this.t('calm')}: ${this.reduced() ? 'ON' : 'OFF'}`);
   }
 
   /** The map note's "animations on": the learner overrides the device's reduced-motion request. Saved. */
@@ -1510,6 +1576,30 @@ export class MapStore {
   #show(overlay: MapOverlay): void {
     this.#overlay.update((o) => ({ overlay, enter: true, cheer: false, draw: (o?.draw ?? 0) + 1 }));
     this.#overlayKind.set(overlay.type);
+    this.#trackStudy(overlay.type);
+  }
+
+  /**
+   * The page was hidden or is shown again (D-048): a hidden page learns nothing. What was learned until then waits
+   * to be saved from this moment, not from the next drawing, as a hidden page may never draw again.
+   */
+  studyVisible(visible: boolean): void {
+    this.#trackStudy(visible ? (this.#overlay()?.overlay.type ?? null) : null);
+    if (!visible && this.#saveReady() && !this.#closed) this.#queueSave(this.#document());
+  }
+
+  /**
+   * The learning time follows what is open (D-048): it counts while a lesson, a chapter's teaching page, the talk
+   * with Podi or the roleplay is, and is added to the day when that closes or gives way to something else.
+   */
+  #trackStudy(type: MapOverlay['type'] | null): void {
+    const learning = type !== null && STUDY_OVERLAYS.has(type),
+      now = Date.now();
+    if (this.#studyFrom !== null && !learning) {
+      const from = this.#studyFrom;
+      this.#studyFrom = null;
+      this.#study.update((time) => addStudy(time, dayKey(new Date(now)), now - from));
+    } else if (this.#studyFrom === null && learning) this.#studyFrom = now;
   }
 
   /** A studio choice: the page and the studio are drawn again (book.js rerenderStudio()). */
@@ -1807,6 +1897,7 @@ export class MapStore {
     this.#age.set(AGES.find((k) => k === saved.age) ?? this.#age());
     this.#job.set(JOBS.find((k) => k === saved.job) ?? this.#job());
     this.#outfit.set(OUTFITS.find((k) => k === saved.outfit) ?? this.#outfit());
+    this.#study.set(saved.study ?? null);
     // The learning path continues where it was left; its engine makes the record true for the lessons' states.
     this.#loadedPath = saved.path;
     if (this.pathOn) this.#pathRec.set(PATH.migrate(saved.path ?? null, progress.status));
