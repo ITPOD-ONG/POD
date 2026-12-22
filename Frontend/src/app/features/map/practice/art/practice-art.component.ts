@@ -16,7 +16,7 @@ export type PracticeArtName =
   | 'pencil';
 
 /**
- * Practice's own pictures (Phase 9, D-044): original flat drawings in the POD palette, made for this feature and
+ * Practice's own pictures (Phase 9, D-049): original flat drawings in the POD palette, made for this feature and
  * drawn by the template itself (docs/PRACTICE.md, "Artwork"). Always decorative: whatever shows one names it in text.
  */
 @Component({

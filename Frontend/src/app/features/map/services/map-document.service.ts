@@ -16,8 +16,9 @@ import { TODAY_NODE } from './today-node';
  * Everything the learning map does to the document outside its own view, as the prototype did it: the theme colour
  * and icon (the route sets the title), the <html> lang, the html.pod-map / html.pod-motion / body.is-calm / body.is-worlds classes,
  * the map's stylesheet, the reduced-motion media query, focus after a screen change, and the Design Lab's messages
- * from a parent frame, the weather's refresh while the page is visible, and the saving of what waits when the page
- * is hidden and the look at the account when it is shown again. All of it is undone when the map closes.
+ * from a parent frame, the device's clock (the time of day and the real weather follow it while the page is visible),
+ * and the saving of what waits when the page is hidden and the look at the account when it is shown again. All of it
+ * is undone when the map closes.
  */
 
 /** The map's stylesheet: the "map" bundle in angular.json (not injected), linked while the map is open. */
@@ -27,8 +28,11 @@ export const MAP_STYLESHEET_HREF = new InjectionToken<string | null>('MAP_STYLES
 });
 
 const THEME_COLOR = '#0B4F4A';
-/** The weather service's refresh interval (shared/weather.js ttlMs). */
-const WEATHER_REFRESH_MS = 30 * 60 * 1000;
+/**
+ * How often the device's clock is read while the page is visible: the map's time of day changes within half a minute
+ * of the sun's, and the store reads the real weather again when a reading is due (D-044).
+ */
+export const CLOCK_TICK_MS = 30 * 1000;
 const FAVICON = 'assets/brand/pod_logo_icon.svg';
 
 @Injectable()
@@ -108,22 +112,25 @@ export class MapDocumentService {
     // The Design Lab frame drives the language, the calm mode and a reset from outside.
     if (window) {
       const timer = window.setInterval(() => {
-        if (!doc.hidden) this.#store.refreshWeather();
-      }, WEATHER_REFRESH_MS);
+        if (!doc.hidden) this.#store.tick();
+      }, CLOCK_TICK_MS);
       // Hidden (another tab or app, the screen off, the page closing): what waits to be saved is sent now, since a
       // hidden page may never run again. Shown again: another device may have saved meanwhile (D-040).
       const onVisible = () => {
+        // A hidden page learns nothing: the learning time stops with it and goes on when it is shown (D-048).
+        this.#store.studyVisible(!doc.hidden);
         if (doc.hidden) {
           void this.#store.saved();
           return;
         }
-        this.#store.wakeWeather();
+        this.#store.tick();
         this.#store.reconnect();
         this.#store.refresh();
       };
       // The network is back: what waited on the device is sent now (D-041).
       const onOnline = () => {
         this.#store.reconnect();
+        this.#store.refreshWeather();
       };
       const onHide = () => {
         void this.#store.saved();

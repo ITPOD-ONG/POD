@@ -1,6 +1,6 @@
 /*
  * The former page styles (src/app/globals.css after the element rules, which live in styles.css), unchanged
- * but for the header, which wraps: three language links and a long title do not fit one line on a phone (D-046).
+ * but for the header, which wraps: three language links and a long title do not fit one line on a phone (D-051).
  * Unencapsulated: these were global rules, and the child components rely on them.
  */
 pod-development {

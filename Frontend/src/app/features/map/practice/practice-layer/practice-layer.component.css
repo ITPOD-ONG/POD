@@ -1,6 +1,6 @@
 /*
  * The game layer and what the nine games share (pg-). The base is the map's lesson look (styles/core.css,
- * game-ui.css); on top of it each game has its own accent (D-046): --pg-a the accent, --pg-a-deep its readable dark,
+ * game-ui.css); on top of it each game has its own accent (D-051): --pg-a the accent, --pg-a-deep its readable dark,
  * --pg-wash its light ground. Accents colour shapes and edges; text stays navy or the deep tone, so contrast holds.
  *
  * Four stylesheets, loaded in this order (practice-layer.component.ts): this one (the layer, the stepping stones,

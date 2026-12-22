@@ -1,4 +1,4 @@
-# Practice: the mini games (Phase 9, D-044 and D-046)
+# Practice: the mini games (Phase 9, D-049 and D-051)
 
 The map's second tab, Practice (Gyakorlás / Exersare), is a hub of nine mini games. Each can be played at once, as
 often as the learner likes. Practice gives no XP and changes nothing on the map.
@@ -6,7 +6,7 @@ often as the learner likes. Practice gives no XP and changes nothing on the map.
 This document is for whoever maintains or extends Practice: where the code is, what the content looks like, how a
 round is added, how the level moves, what the backend will take over, and what is still a draft.
 
-D-046 redrew the hub, the game layer and the nine games as picture-book scenes with Podi in each, and added English
+D-051 redrew the hub, the game layer and the nine games as picture-book scenes with Podi in each, and added English
 as a third interface language. It changed no rule and no content: see "The look" and "Languages" below.
 
 ## The nine games
@@ -160,7 +160,7 @@ top. Here only results move it. The thresholds are the prototype's.
 - **What is practised** comes from the world, not from the interface: "Română de la 0" teaches Romanian to Hungarian
   speakers (`practiceLangs()` in `practice-content.ts`). Switching the interface to Romanian or English changes
   the instructions and feedback, never the exercise.
-- **English is an interface language only (D-046).** There is no English round, word or answer. Under an English
+- **English is an interface language only (D-051).** There is no English round, word or answer. Under an English
   interface the target stays Romanian and the familiar language Hungarian; a text that exists only in the content
   (a mixed colour's name, for instance) is shown in the language being learnt.
 - **Pictures** are named for a screen reader in the language the learner already knows (Hungarian in this world).
@@ -201,7 +201,7 @@ question for the owner.
 
 ## No XP, no progress
 
-Practice awards nothing, by decision D-044. This is enforced in three ways:
+Practice awards nothing, by decision D-049. This is enforced in three ways:
 
 1. **No path:** the practice code has no access to the map's state. An ESLint rule (`eslint.config.mjs`) forbids
    the practice folders to import `MapStore`, the progress and save services, the lesson session, `MapAudioService`,
@@ -227,7 +227,7 @@ validates whatever it receives and plays only what passes. Server-side storage o
 and not needed by anything built here; if it is wanted later, `PracticeSessionService` is the one place that sees
 every action and result.
 
-## The look (D-046)
+## The look (D-051)
 
 - **One system, nine places.** The layer sets three tokens per game (`--pg-a`, `--pg-a-deep`, `--pg-wash`) and
   shares the parts every game uses: the progress stones (`.pg-steps`, still a `progressbar`), Podi's instruction

@@ -1,7 +1,19 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { catchError, combineLatest, firstValueFrom, of, throwError } from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  EMPTY,
+  firstValueFrom,
+  from,
+  of,
+  Subject,
+  switchMap,
+  tap,
+  throwError,
+  type Observable,
+} from 'rxjs';
 import { labelText } from '../../../core/domain/content-label';
 import { isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
@@ -27,7 +39,15 @@ import {
   type ChapterContent,
 } from '../../../core/domain/map/chapter-content';
 import { nth, type Point } from '../../../core/domain/map/geometry';
-import { CATEGORIES, STEP_COUNT } from '../../../core/domain/map/lesson-path';
+import {
+  addStudy,
+  dayKey,
+  goalState,
+  studiedOn,
+  suggestions,
+  type StudyTime,
+} from '../../../core/domain/map/learning-goal';
+import { CATEGORIES, STEP_CONTENT, STEP_COUNT } from '../../../core/domain/map/lesson-path';
 import { PATH, type PathRecord, type Statuses } from '../../../core/domain/map/lesson-progress';
 import {
   allDone,
@@ -65,16 +85,27 @@ import {
 } from '../../../core/domain/map/podi-growth';
 import {
   current,
+  forgetDevice,
   initialWeather,
   isCondition,
   isSeason,
+  LIVE_REFRESH_MS,
+  LIVE_RETRY_MS,
+  liveFailed,
+  placeKey,
+  placeOf,
   refresh,
+  sameWeather,
   setCity,
   setCondition,
+  setDevice,
   setLiveOptIn,
   setMode,
   setSeason,
+  wantsLive,
+  withLive,
   type Phase,
+  type Place,
   type WeatherState,
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
@@ -91,7 +122,9 @@ import {
 import { accountCopy } from '../components/account-panel/account.i18n';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
+import { DeviceLocationService } from './device-location.service';
 import { MapLessonsApiService } from './map-lessons-api.service';
+import { MapWeatherApiService } from './map-weather-api.service';
 import { CHAPTER_PACK } from './chapter-pack';
 import {
   MAP_SAVE_VERSION,
@@ -191,6 +224,7 @@ export type MapOverlay = Readonly<
   | { type: 'evo' }
   | { type: 'cine'; id: 'bridge' }
   | { type: 'studio' }
+  | { type: 'podi' }
   | { type: 'audio' }
   | { type: 'talk' }
   | { type: 'rp' }
@@ -200,6 +234,13 @@ export type MapOverlay = Readonly<
 >;
 /** A chapter's teaching page: its two tabs. */
 export type ChapterTab = 'teach' | 'lessons';
+/** What counts as learning time while it is open (D-048): a lesson, a teaching page, the talk and the roleplay. */
+const STUDY_OVERLAYS: ReadonlySet<MapOverlay['type']> = new Set([
+  'lesson',
+  'chapter',
+  'talk',
+  'rp',
+]);
 /** What the map draws of the learning path in one drawing (null on the classic map). */
 export type PathView = Readonly<{
   rec: PathRecord;
@@ -354,9 +395,25 @@ export class MapStore {
   #dirty = false;
   readonly #detail = signal<MapDetail>(readDetail());
   readonly #toast = signal<Toast | null>(null);
-  /** The clock the weather and the time of day were last read at (book.js read it at every render). */
+  /** The device's clock as the weather and the time of day last read it (tick(), and every weather action). */
   readonly #now = signal(new Date());
-  readonly #weather = signal<WeatherState>(this.#startWeather());
+  /** The learning time of the day it was last added to (D-048); null before any. */
+  readonly #study = signal<StudyTime | null>(null);
+  /** Since when what is open counts as learning; null while nothing that counts is open, or the page is hidden. */
+  #studyFrom: number | null = null;
+  /** Changes only when something in it does, so the clock's ticks do not draw the map again. */
+  readonly #weather = signal<WeatherState>(this.#startWeather(), { equal: sameWeather });
+  readonly #weatherApi = inject(MapWeatherApiService);
+  readonly #location = inject(DeviceLocationService);
+  /**
+   * Asks for the real weather (D-044); an ask replaces the one under way. With `true` the browser may ask the
+   * learner for the device's position.
+   */
+  readonly #liveAsks = new Subject<boolean>();
+  /** When the real weather was last asked for (the device's clock, ms). */
+  #liveAskedAt = Number.NEGATIVE_INFINITY;
+  /** The browser has asked the learner for the position in this visit: it is not asked again by itself. */
+  #positionAsked = false;
   readonly #time = signal<MapTime>(this.#startTime());
   readonly #festive = signal<Festive>(this.#startFestive());
   /** Counts the times the world was entered: each visit draws the map afresh, without the growth of the last one. */
@@ -505,9 +562,14 @@ export class MapStore {
   /** The time of day chosen in the Design Lab or with the time button ('auto' follows the sun). */
   readonly time = this.#time.asReadonly();
 
-  /** The weather now: simulated, or the condition and season chosen in the Design Lab, with the time of day. */
-  readonly weatherNow = computed(() => current(this.#weather(), this.#now()));
-  /** The map's time of day: the learner's choice, else the simulated sunrise and sunset of the city. */
+  /**
+   * The weather now, with the time of day: the real weather at the device's place (or the chosen city), the estimate
+   * while that is not known, or the condition and season chosen in the Design Lab.
+   */
+  readonly weatherNow = computed(() => current(this.#weather(), this.#now()), {
+    equal: sameWeather,
+  });
+  /** The map's time of day: the learner's choice, else where the device's clock is between sunrise and sunset. */
   readonly timeNow = computed((): Phase => {
     const time = this.#time();
     return time !== 'auto' ? time : this.weatherNow().phase;
@@ -528,6 +590,51 @@ export class MapStore {
   readonly currentLesson = computed(
     () => this.#lessons()[currentIndex(this.#lessons(), this.progress())] ?? null,
   );
+  /** Today's learning time against the daily goal (D-048); a new day starts from zero. */
+  readonly studyGoal = computed(() => goalState(studiedOn(this.#study(), dayKey(this.#now()))), {
+    equal: (a, b) => a.minutes === b.minutes && a.goal === b.goal,
+  });
+  /**
+   * What to learn now, for the Profile tab (D-048): the next thing on the map (a chapter's teaching page, its next
+   * lesson, a checkpoint's lesson or the level test) and the lesson finished last, to repeat.
+   */
+  readonly suggestions = computed(() => {
+    const lessons = this.#lessons(),
+      progress = this.progress(),
+      status = progress.status;
+    /** A chapter's lesson; its length is known where it has content. */
+    const step = (key: string, n: number) => {
+      const id = `${key}.${String(n)}`,
+        content = STEP_CONTENT[id],
+        own =
+          content?.kind === 'lesson' ? lessons.find((l) => l.key === content.lesson) : undefined;
+      return { target: { kind: 'step', id, key, n } as const, minutes: own?.minutes ?? null };
+    };
+    const lesson = (l: MapLesson) => ({
+      target: { kind: 'lesson', key: l.key, test: l.kind === 'podium' } as const,
+      minutes: l.minutes,
+    });
+    const onPath = this.pathOn ? PATH.next(this.#pathRec(), status) : null,
+      current = lessons.find((l) => status[l.key] === 'current'),
+      done = lessons.filter((l) => l.kind !== 'podium' && status[l.key] === 'done').at(-1);
+    return suggestions({
+      next: onPath
+        ? onPath.id === null
+          ? { target: { kind: 'chapter', key: onPath.cat }, minutes: null }
+          : step(onPath.cat, onPath.n)
+        : current
+          ? lesson(current)
+          : null,
+      last: done
+        ? this.pathOn && onMap(this.#ws, done.key)
+          ? step(done.key, STEP_COUNT)
+          : lesson(done)
+        : null,
+      goal: this.studyGoal(),
+      plankToday: progress.week[progress.todayIdx] === 1,
+      streak: progress.streak,
+    });
+  });
   /** Checkpoints cleared, the level test included (Podi grows with them). */
   readonly cleared = computed(() => clearedCount(this.#lessons(), this.progress()));
   /** Podi's line on the greeting card (core.js podiLine): home, the next lesson, or all done. */
@@ -544,6 +651,7 @@ export class MapStore {
     const path = held ? held.path : this.#pathToSave(done);
     const lang = this.#langChoice();
     const sound = this.#sound();
+    const study = this.#study();
     return {
       v: MAP_SAVE_VERSION,
       progress: held ? held.progress : (done ?? this.progress()),
@@ -557,6 +665,7 @@ export class MapStore {
       outfit: this.#outfit(),
       ...(path ? { path } : {}),
       ...(lang ? { lang } : {}),
+      ...(study ? { study } : {}),
       settings: {
         motion: this.#savedMotion(),
         detail: this.#detail(),
@@ -576,6 +685,14 @@ export class MapStore {
       void this.saved();
       this.#closed = true;
     });
+    this.#liveAsks
+      .pipe(
+        switchMap((prompt) => this.#readLive(prompt)),
+        takeUntilDestroyed(this.#destroyRef),
+      )
+      .subscribe();
+    // The real weather is asked for at once; the device's position only once the map itself is shown.
+    this.#askLive(this.#screen() === 'world');
     effect(() => {
       const document = this.#document();
       if (!this.#saveReady()) return;
@@ -964,6 +1081,7 @@ export class MapStore {
       this.#dropUnsaved();
     }
     this.#overlay.set(null);
+    this.#trackStudy(null);
     this.#session.set(null);
     this.#dirty = false;
     this.#commitCompleted(true);
@@ -1161,6 +1279,17 @@ export class MapStore {
     return true;
   }
 
+  /**
+   * Podi's accessories open from the Profile tab's "Edit Podi" (D-047); `focusId` gets focus back when they close.
+   * Returns whether they opened.
+   */
+  openPodi(focusId: string): boolean {
+    if (this.#overlay()) return false;
+    this.#lastFocus = focusId;
+    this.#show({ type: 'podi' });
+    return true;
+  }
+
   /** The learner's name as the studio draws it (the field and the character's label). */
   learnerName(): string {
     return this.#name;
@@ -1267,24 +1396,14 @@ export class MapStore {
     this.#visit.update((n) => n + 1);
     this.#showWorld();
     this.#askScroll();
+    // The map and its weather are shown now: the browser may ask the learner for the device's position.
+    const weather = this.#weather();
+    if (wantsLive(weather) && weather.useDevice && !this.#positionAsked) this.#askLive(true);
     return true;
   }
 
   setOutfit(outfit: string): void {
     if (isOutfit(outfit)) this.#outfit.set(outfit);
-  }
-
-  /**
-   * The Profile tab's Calm switch, which shows the effective state: turning it off while the device asks for less
-   * motion is the learner's explicit "animations on". The choice is saved.
-   */
-  toggleCalm(): void {
-    if (this.reduced()) {
-      this.#calm.set(false);
-      if (this.#deviceReduce()) this.#motionOn.set(true);
-    } else this.#calm.set(true);
-    this.#keepMotion(this.#calm() ? 'calm' : this.#motionOn() ? 'on' : 'auto');
-    this.showToast(`${this.t('calm')}: ${this.reduced() ? 'ON' : 'OFF'}`);
   }
 
   /** The map note's "animations on": the learner overrides the device's reduced-motion request. Saved. */
@@ -1351,7 +1470,9 @@ export class MapStore {
 
   /** The Design Lab's weather controls: automatic or chosen weather, condition, season, city and live weather. */
   setWeatherMode(mode: string): void {
+    const live = wantsLive(this.#weather());
     this.#updateWeather((st, now) => setMode(st, mode, now));
+    if (!live) this.#askLive(false);
   }
   setCondition(condition: string): void {
     this.#updateWeather((st, now) => setCondition(st, condition, now));
@@ -1360,10 +1481,15 @@ export class MapStore {
     this.#updateWeather((st, now) => setSeason(st, season, now));
   }
   setCity(id: string): void {
+    const before = placeKey(this.#weather());
     this.#updateWeather((st, now) => setCity(st, id, now));
+    if (placeKey(this.#weather()) !== before) this.#askLive(false);
   }
+  /** Live weather on (the learner's own press: the browser may ask for the position again) or off. */
   toggleLiveWeather(): void {
     this.#updateWeather((st, now) => setLiveOptIn(st, !st.liveOptIn, now));
+    this.#positionAsked = false;
+    this.#askLive(true);
   }
 
   setFestive(festive: string): void {
@@ -1405,16 +1531,21 @@ export class MapStore {
     this.#poke.update((n) => n + 1);
   }
 
-  /** The weather service's refresh (every 30 minutes while the page is visible): the simulation for now. */
-  refreshWeather(): void {
-    const now = new Date();
-    this.#now.set(now);
-    this.#weather.update((st) => refresh(st, now));
+  /**
+   * The device's clock is read again (twice a minute while the page is visible, and when it is shown again): the
+   * time of day follows it, the estimate moves to its next block, and the real weather is read again when the last
+   * reading is due for it.
+   */
+  tick(): void {
+    this.#updateWeather(refresh);
+    const wait = this.#weather().lastError ? LIVE_RETRY_MS : LIVE_REFRESH_MS;
+    if (Date.now() - this.#liveAskedAt >= wait) this.#askLive(false);
   }
 
-  /** The page became visible again: an opt-in to live weather retries it, which falls back to the simulation. */
-  wakeWeather(): void {
-    if (this.#weather().liveOptIn) this.refreshWeather();
+  /** The network is back: the real weather is read now. */
+  refreshWeather(): void {
+    this.#updateWeather(refresh);
+    this.#askLive(false);
   }
 
   /** The concept-only buttons: "coming in the real product". */
@@ -1453,6 +1584,30 @@ export class MapStore {
   #show(overlay: MapOverlay): void {
     this.#overlay.update((o) => ({ overlay, enter: true, cheer: false, draw: (o?.draw ?? 0) + 1 }));
     this.#overlayKind.set(overlay.type);
+    this.#trackStudy(overlay.type);
+  }
+
+  /**
+   * The page was hidden or is shown again (D-048): a hidden page learns nothing. What was learned until then waits
+   * to be saved from this moment, not from the next drawing, as a hidden page may never draw again.
+   */
+  studyVisible(visible: boolean): void {
+    this.#trackStudy(visible ? (this.#overlay()?.overlay.type ?? null) : null);
+    if (!visible && this.#saveReady() && !this.#closed) this.#queueSave(this.#document());
+  }
+
+  /**
+   * The learning time follows what is open (D-048): it counts while a lesson, a chapter's teaching page, the talk
+   * with Podi or the roleplay is, and is added to the day when that closes or gives way to something else.
+   */
+  #trackStudy(type: MapOverlay['type'] | null): void {
+    const learning = type !== null && STUDY_OVERLAYS.has(type),
+      now = Date.now();
+    if (this.#studyFrom !== null && !learning) {
+      const from = this.#studyFrom;
+      this.#studyFrom = null;
+      this.#study.update((time) => addStudy(time, dayKey(new Date(now)), now - from));
+    } else if (this.#studyFrom === null && learning) this.#studyFrom = now;
   }
 
   /** A studio choice: the page and the studio are drawn again (book.js rerenderStudio()). */
@@ -1586,12 +1741,15 @@ export class MapStore {
     this.#pathRec.set(rec);
   }
 
-  /** The weather the visit starts with: simulated, or the condition and season in the address (?wx=, ?season=). */
+  /**
+   * The weather the visit starts with: live (the estimate until the first reading arrives), or the condition and
+   * season in the address (?wx=, ?season=). ?live=off starts with live weather off.
+   */
   #startWeather(): WeatherState {
     const now = this.#now(),
       wx = this.#query.get('wx'),
       season = this.#query.get('season');
-    let st = initialWeather(now);
+    let st = initialWeather(now, this.#query.get('live') !== 'off');
     if (isCondition(wx)) st = setCondition(st, wx, now);
     if (isSeason(season)) st = setSeason(st, season, now);
     return st;
@@ -1601,6 +1759,65 @@ export class MapStore {
     const now = new Date();
     this.#now.set(now);
     this.#weather.update((st) => change(st, now));
+  }
+
+  /** Asks for the real weather now, if it is wanted. */
+  #askLive(prompt: boolean): void {
+    this.#liveAskedAt = Date.now();
+    this.#liveAsks.next(prompt);
+  }
+
+  /**
+   * Reads the real weather. When the browser already gives the device's position, that comes first and the weather
+   * is read for it (so the map follows a device that travels). When the browser would ask the learner (`prompt`,
+   * once a visit), the weather of the place known so far is read meanwhile, and the device's as soon as the learner
+   * agrees. When the browser refuses, a position it gave before is let go of.
+   */
+  #readLive(prompt: boolean): Observable<unknown> {
+    const st = this.#weather();
+    if (!wantsLive(st)) return EMPTY;
+    if (!st.useDevice) return this.#fetchLive();
+    return from(this.#location.permission()).pipe(
+      switchMap((state) => {
+        const first = prompt && !this.#positionAsked;
+        if (prompt) this.#positionAsked = true;
+        if (state === 'granted')
+          return from(this.#location.locate()).pipe(
+            tap((place) => this.#takeDevice(place)),
+            switchMap(() => this.#fetchLive()),
+          );
+        if (state === 'denied') this.#updateWeather(forgetDevice);
+        else if (first)
+          // Not part of this reading: the learner may answer the browser long after it, or after the next one.
+          void this.#location.locate().then((place) => {
+            if (this.#takeDevice(place)) this.#askLive(false);
+          });
+        return this.#fetchLive();
+      }),
+    );
+  }
+
+  /** The device's position is known (rounded): returns whether the weather's place changed with it. */
+  #takeDevice(place: Place | null): boolean {
+    if (!place) return false;
+    const before = placeKey(this.#weather());
+    this.#updateWeather((st, now) => setDevice(st, place, now));
+    return placeKey(this.#weather()) !== before;
+  }
+
+  /** The real weather of the place, taken unless the place changed meanwhile; a failure leaves the estimate. */
+  #fetchLive(): Observable<unknown> {
+    const st = this.#weather(),
+      key = placeKey(st);
+    return this.#weatherApi.read(placeOf(st)).pipe(
+      tap((reading) => {
+        this.#updateWeather((s, now) => (placeKey(s) === key ? withLive(s, reading, now) : s));
+      }),
+      catchError(() => {
+        this.#updateWeather(liveFailed);
+        return EMPTY;
+      }),
+    );
   }
 
   #startTime(): MapTime {
@@ -1688,6 +1905,7 @@ export class MapStore {
     this.#age.set(AGES.find((k) => k === saved.age) ?? this.#age());
     this.#job.set(JOBS.find((k) => k === saved.job) ?? this.#job());
     this.#outfit.set(OUTFITS.find((k) => k === saved.outfit) ?? this.#outfit());
+    this.#study.set(saved.study ?? null);
     // The learning path continues where it was left; its engine makes the record true for the lessons' states.
     this.#loadedPath = saved.path;
     if (this.pathOn) this.#pathRec.set(PATH.migrate(saved.path ?? null, progress.status));

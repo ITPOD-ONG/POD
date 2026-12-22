@@ -61,7 +61,7 @@ theme=#0B4F4A
         <div class="rp-stage">
           <div aria-label="Jelenet: Mama Manu – Shaormerie (gyorsétterem)" class="rp-art" role="img">
             <svg aria-hidden="true" class="rp-svg" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 440 300">
-              svg 002c16a4 69986
+              svg 2858c056 70016
           <div class="rp-lbubble" hidden="" style="--hx:28.2%;--hy:29%;--k:0.26">
             <p class="rp-line" lang="ro">
               "Bună ziua, o shaorma, vă rog."
@@ -138,19 +138,6 @@ theme=#0B4F4A
   <div class="a-brand">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
-    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
-      <span class="g-meter-ic">
-        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
-          svg a477c6d0 2463
-      <span aria-hidden="true" class="g-meter-bar">
-        <i class="g-meter-fill" style="width:58.3%">
-        <span class="g-meter-txt">
-          <b>
-            "7"
-          <i class="chip-of">
-            "/12"
-      <span class="sr-only">
-        "7/12 palló"
     <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
       <span class="g-meter-ic">
         <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">

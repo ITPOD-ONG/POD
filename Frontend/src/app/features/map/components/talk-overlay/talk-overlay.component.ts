@@ -172,10 +172,10 @@ export class TalkOverlayComponent {
       n: d.n,
       screen: T.screen,
       lang: cl,
-      /** The situations' names, descriptions and roles follow the interface (D-047). */
+      /** The situations' names, descriptions and roles follow the interface (D-052). */
       contentLang: null,
       u,
-      /** The language of the help under Podi's lines (D-047). */
+      /** The language of the help under Podi's lines (D-052). */
       helpLang: talkHelpLang(lang),
       head,
       sw,

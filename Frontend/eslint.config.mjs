@@ -163,7 +163,7 @@ export default defineConfig([
     },
   },
   {
-    // Practice (Phase 9, D-044) awards nothing and changes nothing of the map's. Its code cannot reach the map's state,
+    // Practice (Phase 9, D-049) awards nothing and changes nothing of the map's. Its code cannot reach the map's state,
     // progress, saves, rewards, sounds or the API: the page hands a game what it needs (language, Podi's form) and
     // plays its sounds. practice-isolation.spec.ts is the proof on the running page; this rule keeps the door shut.
     files: ['src/app/features/map/practice/**/*.ts', 'src/app/core/domain/practice/**/*.ts'],
@@ -197,7 +197,7 @@ export default defineConfig([
                 '**/api.service',
               ],
               message:
-                "Practice gives no XP and changes no progress (D-044): it must not reach the map's state, saves or the API.",
+                "Practice gives no XP and changes no progress (D-049): it must not reach the map's state, saves or the API.",
             },
           ],
         },

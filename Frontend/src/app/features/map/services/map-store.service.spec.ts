@@ -7,14 +7,20 @@ import {
 } from '../../../core/services/interface-locale.service';
 import { MapStore } from './map-store.service';
 import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
-import { mapVisit, type MapVisitOptions } from './testing';
+import { LIVE_READING, mapVisit, settled, type MapVisitOptions, type TestWeather } from './testing';
 
-function visit(query: Params = {}, loaded = true, options: MapVisitOptions = {}) {
-  const { lessons, requests } = mapVisit(query, options);
+function visit(
+  query: Params = {},
+  loaded = true,
+  options: MapVisitOptions = {},
+  device: Partial<Pick<TestWeather, 'permission' | 'place' | 'slow'>> = {},
+) {
+  const { lessons, requests, weather } = mapVisit(query, options);
+  Object.assign(weather, device);
   TestBed.configureTestingModule({ providers: [MapStore] });
   const store = TestBed.inject(MapStore);
   if (loaded) lessons.next(MAP_LESSONS);
-  return { store, lessons, requests };
+  return { store, lessons, requests, weather };
 }
 
 describe('MapStore', () => {
@@ -52,7 +58,7 @@ describe('MapStore', () => {
     expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe('hu');
   });
 
-  it('names the next lesson in English while the interface is in English (D-047)', () => {
+  it('names the next lesson in English while the interface is in English (D-052)', () => {
     const { store } = visit({ world: 'ro0', done: '4' }, true, { locale: 'en' });
     expect(store.podiLine()).toBe('Well done. Up next: Objects.');
   });
@@ -140,36 +146,13 @@ describe('MapStore', () => {
       expect(store.reduced()).toBe(true);
     });
 
-    it('turns calm on and off and saves the choice', () => {
-      vi.useFakeTimers();
-      const { store } = visit();
-      store.toggleCalm();
-      expect(store.calm()).toBe(true);
-      expect(localStorage.getItem(MOTION_KEY)).toBe('calm');
-      expect(store.toast()).toMatchObject({ text: 'Nyugodt mód: ON', on: true });
-      store.toggleCalm();
-      expect(store.calm()).toBe(false);
-      expect(localStorage.getItem(MOTION_KEY)).toBe('auto');
-      expect(store.toast()?.text).toBe('Nyugodt mód: OFF');
-      vi.useRealTimers();
-    });
-
-    it('treats switching calm off under a device reduced-motion request as "animations on"', () => {
-      const { store } = visit();
-      store.setDeviceReduce(true);
-      expect(store.reduced()).toBe(true);
-      expect(store.motionNote()).toBe(true);
-      store.toggleCalm();
-      expect(store.motionOn()).toBe(true);
-      expect(store.reduced()).toBe(false);
-      expect(store.motionNote()).toBe(false);
-      expect(localStorage.getItem(MOTION_KEY)).toBe('on');
-    });
-
     it('lets the map note turn animations on', () => {
       const { store } = visit({ calm: '' });
       store.setDeviceReduce(true);
+      expect(store.reduced()).toBe(true);
       store.allowMotion();
+      expect(store.reduced()).toBe(false);
+      expect(store.motionNote()).toBe(false);
       expect(store.calm()).toBe(false);
       expect(store.motionOn()).toBe(true);
       expect(localStorage.getItem(MOTION_KEY)).toBe('on');
@@ -204,7 +187,7 @@ describe('MapStore', () => {
       vi.useRealTimers();
     });
 
-    it('simulates the weather of the clock, the season from the date', () => {
+    it('shows the estimate of the clock, the season from the date, until the real weather is read', () => {
       vi.useFakeTimers({ now: new Date(2026, 6, 10, 14, 0), toFake: ['Date'] });
       const { store } = visit({ world: 'ro0' });
       expect(store.weather()).toMatchObject({ mode: 'auto', status: 'simulated' });
@@ -241,15 +224,22 @@ describe('MapStore', () => {
       expect(store.timeNow()).toBe('dawn');
     });
 
-    it('refreshes the simulation for the new time', () => {
+    it('follows the device’s clock at each tick, and changes nothing while nothing changed', () => {
       vi.useFakeTimers({ now: new Date(2026, 3, 15, 10, 30), toFake: ['Date'] });
       const { store } = visit();
-      expect(store.weatherNow().season).toBe('spring');
+      const before = store.weatherNow();
+      expect(before).toMatchObject({ season: 'spring', phase: 'day' });
+      // a minute later the weather is the same: the map is not drawn again
+      vi.setSystemTime(new Date(2026, 3, 15, 10, 31));
+      store.tick();
+      expect(store.weatherNow()).toBe(before);
+      // the evening comes with the clock
+      vi.setSystemTime(new Date(2026, 3, 15, 23, 30));
+      store.tick();
+      expect(store.timeNow()).toBe('night');
       vi.setSystemTime(new Date(2026, 6, 15, 10, 30));
-      store.wakeWeather();
-      expect(store.weatherNow().season).toBe('spring');
-      store.refreshWeather();
-      expect(store.weatherNow().season).toBe('summer');
+      store.tick();
+      expect(store.weatherNow()).toMatchObject({ season: 'summer', phase: 'day' });
     });
 
     it('counts the visits to the world', () => {
@@ -259,6 +249,290 @@ describe('MapStore', () => {
       store.showWorlds();
       store.enterWorld('ro0');
       expect(store.visit()).toBe(2);
+    });
+  });
+
+  describe('live weather (D-044)', () => {
+    /** The middle of the day of LIVE_READING, as an instant: day wherever the test runs. */
+    const NOON = (LIVE_READING.sunrise + LIVE_READING.sunset) * 500;
+    const MINUTE = 60_000;
+    const CLUJ = { lat: 46.77, lon: 23.6 };
+    const ORADEA = { lat: 47.07, lon: 21.92 };
+    const DEVICE = { lat: 47.5, lon: 19 };
+    const at = (ms: number) => {
+      vi.setSystemTime(new Date(ms));
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date(NOON), toFake: ['Date'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('reads the real weather of the chosen city at once, and shows it when it arrives', async () => {
+      const { store, weather } = visit({ world: 'ro0' });
+      await settled();
+      expect(weather.asked).toMatchObject([CLUJ]);
+      // the device was not asked where it is: the browser would refuse
+      expect(weather.located).toBe(0);
+      // until the reading arrives, the estimate
+      expect(store.weather()).toMatchObject({ liveOptIn: true, status: 'simulated' });
+      expect(store.weatherNow().source).toBe('simulated');
+      weather.answer(LIVE_READING);
+      expect(store.weather()).toMatchObject({ status: 'live', lastError: null });
+      expect(store.weatherNow()).toMatchObject({
+        condition: 'cloudy',
+        tempC: 8,
+        windKmh: 6,
+        season: 'winter',
+        source: 'live',
+        city: 'cluj',
+      });
+      // the sun times are the reading's own, on the device's clock
+      const rise = new Date(LIVE_READING.sunrise * 1000),
+        set = new Date(LIVE_READING.sunset * 1000);
+      expect(store.weatherNow().sunrise).toBe(rise.getHours() * 60 + rise.getMinutes());
+      expect(store.weatherNow().sunset).toBe(set.getHours() * 60 + set.getMinutes());
+      expect(store.timeNow()).toBe('day');
+      // and the time of day follows them: night two hours after that sunset
+      at(LIVE_READING.sunset * 1000 + 120 * MINUTE);
+      store.tick();
+      expect(store.timeNow()).toBe('night');
+    });
+
+    it('names the estimate as the fallback when the weather cannot be read, and tries again soon', async () => {
+      const { store, weather } = visit({ world: 'ro0' });
+      await settled();
+      weather.fail();
+      expect(store.weather()).toMatchObject({
+        status: 'fallback',
+        lastError: 'unavailable',
+        live: null,
+      });
+      expect(store.weatherNow().source).toBe('simulated');
+      at(NOON + MINUTE);
+      store.tick();
+      await settled();
+      expect(weather.asked).toHaveLength(1);
+      at(NOON + 2 * MINUTE);
+      store.tick();
+      await settled();
+      expect(weather.asked).toHaveLength(2);
+      weather.answer(LIVE_READING);
+      expect(store.weather()).toMatchObject({ status: 'live', lastError: null });
+    });
+
+    it('reads the weather again every quarter of an hour, and keeps a reading for an hour', async () => {
+      const { store, weather } = visit({ world: 'ro0' });
+      await settled();
+      weather.answer(LIVE_READING);
+      at(NOON + 15 * MINUTE - 1);
+      store.tick();
+      await settled();
+      expect(weather.asked).toHaveLength(1);
+      at(NOON + 15 * MINUTE);
+      store.tick();
+      await settled();
+      expect(weather.asked).toHaveLength(2);
+      // the network is gone: the reading of a quarter of an hour ago is still shown
+      weather.fail();
+      expect(store.weather()).toMatchObject({ status: 'live', lastError: 'unavailable' });
+      expect(store.weatherNow().condition).toBe('cloudy');
+      // an hour after it was read, it is too old: the estimate, named as the fallback
+      at(NOON + 60 * MINUTE);
+      store.tick();
+      expect(store.weather()).toMatchObject({ status: 'fallback', live: null });
+      expect(store.weatherNow().source).toBe('simulated');
+      // the network is back: read at once
+      await settled();
+      weather.fail();
+      store.refreshWeather();
+      await settled();
+      expect(weather.asked).toHaveLength(4);
+      weather.answer({ ...LIVE_READING, code: 61 });
+      expect(store.weatherNow()).toMatchObject({ condition: 'rain', source: 'live' });
+    });
+
+    it('reads the weather where the device is, when the browser already gives its position', async () => {
+      const { store, weather } = visit({}, true, {}, { permission: 'granted', place: DEVICE });
+      await settled();
+      expect(weather.located).toBe(1);
+      // only for the device's place, never the city first
+      expect(weather.asked).toMatchObject([DEVICE]);
+      weather.answer(LIVE_READING);
+      expect(store.weather()).toMatchObject({ status: 'live', device: DEVICE, useDevice: true });
+      expect(store.weatherNow().city).toBe('device');
+    });
+
+    it('lets the browser ask for the position only once the map is shown, once a visit', async () => {
+      const { store, weather } = visit({}, true, {}, { permission: 'prompt', slow: true });
+      await settled();
+      // on the world selection: the city's weather, and no question
+      expect(weather.located).toBe(0);
+      expect(weather.asked).toMatchObject([CLUJ]);
+      weather.answer(LIVE_READING);
+      // the map is shown: the browser asks, and the city's weather is read meanwhile
+      store.enterWorld('ro0');
+      await settled();
+      expect(weather.located).toBe(1);
+      expect(weather.asked).toMatchObject([CLUJ, CLUJ]);
+      weather.answer(LIVE_READING);
+      expect(store.weatherNow()).toMatchObject({ source: 'live', city: 'cluj' });
+      // the learner takes a while, and the weather is read again meanwhile: the answer still counts
+      at(NOON + 15 * MINUTE);
+      store.tick();
+      await settled();
+      expect(weather.asked).toMatchObject([CLUJ, CLUJ, CLUJ]);
+      weather.share(DEVICE);
+      await settled();
+      // the learner agreed: the weather of the device's place
+      expect(weather.asked).toMatchObject([CLUJ, CLUJ, CLUJ, DEVICE]);
+      weather.answer({ ...LIVE_READING, code: 71 });
+      expect(store.weatherNow()).toMatchObject({ condition: 'snow', city: 'device' });
+      store.showWorlds();
+      store.enterWorld('ro0');
+      await settled();
+      expect(weather.located).toBe(1);
+      expect(weather.asked).toHaveLength(4);
+    });
+
+    it('lets go of the device’s position when the browser no longer gives it', async () => {
+      const { store, weather } = visit(
+        { world: 'ro0' },
+        true,
+        {},
+        { permission: 'granted', place: DEVICE },
+      );
+      await settled();
+      weather.answer(LIVE_READING);
+      expect(store.weather().device).toEqual(DEVICE);
+      // the learner takes the permission back in the browser
+      weather.permission = 'denied';
+      at(NOON + 15 * MINUTE);
+      store.tick();
+      await settled();
+      expect(store.weather().device).toBeNull();
+      expect(weather.asked).toMatchObject([DEVICE, CLUJ]);
+      weather.answer(LIVE_READING);
+      expect(store.weatherNow()).toMatchObject({ source: 'live', city: 'cluj' });
+    });
+
+    it('follows a device that travels', async () => {
+      const { store, weather } = visit(
+        { world: 'ro0' },
+        true,
+        {},
+        { permission: 'granted', place: DEVICE },
+      );
+      await settled();
+      weather.answer(LIVE_READING);
+      weather.place = { lat: 46.8, lon: 23.6 };
+      at(NOON + 15 * MINUTE);
+      store.tick();
+      await settled();
+      expect(store.weather().device).toEqual({ lat: 46.8, lon: 23.6 });
+      expect(weather.asked).toMatchObject([DEVICE, { lat: 46.8, lon: 23.6 }]);
+    });
+
+    it('does not ask again in a visit when the learner gave no position', async () => {
+      const { store, weather } = visit({ world: 'ro0' }, true, {}, { permission: 'prompt' });
+      await settled();
+      // the address opened the map itself: asked at once
+      expect(weather.located).toBe(1);
+      weather.answer(LIVE_READING);
+      await settled();
+      expect(store.weatherNow().city).toBe('cluj');
+      store.showWorlds();
+      store.enterWorld('ro0');
+      at(NOON + 15 * MINUTE);
+      store.tick();
+      await settled();
+      expect(weather.located).toBe(1);
+      expect(store.weather().device).toBeNull();
+    });
+
+    it('asks the network and the device for nothing with live weather off, until it is turned on', async () => {
+      const { store, weather } = visit(
+        { world: 'ro0', live: 'off' },
+        true,
+        {},
+        { permission: 'granted', place: DEVICE },
+      );
+      await settled();
+      at(NOON + 20 * MINUTE);
+      store.tick();
+      store.refreshWeather();
+      await settled();
+      expect(weather.asked).toEqual([]);
+      expect(weather.located).toBe(0);
+      expect(store.weather()).toMatchObject({ liveOptIn: false, status: 'simulated' });
+      store.toggleLiveWeather();
+      await settled();
+      expect(weather.asked).toMatchObject([DEVICE]);
+      weather.answer(LIVE_READING);
+      expect(store.weather().status).toBe('live');
+      // off again: the reading is let go of
+      store.toggleLiveWeather();
+      expect(store.weather()).toMatchObject({ liveOptIn: false, status: 'simulated', live: null });
+      expect(store.weatherNow().source).toBe('simulated');
+    });
+
+    it('ignores a reading that arrives after live weather was turned off', async () => {
+      const { store, weather } = visit({ world: 'ro0' });
+      await settled();
+      store.toggleLiveWeather();
+      weather.answer(LIVE_READING);
+      expect(store.weather()).toMatchObject({ status: 'simulated', live: null });
+    });
+
+    it('reads nothing while the weather is chosen by hand, and reads it when it is automatic again', async () => {
+      const { store, weather } = visit({ world: 'ro0', wx: 'rain' });
+      await settled();
+      expect(weather.asked).toEqual([]);
+      expect(store.weatherNow()).toMatchObject({ condition: 'rain', source: 'manual' });
+      store.setWeatherMode('auto');
+      await settled();
+      expect(weather.asked).toMatchObject([CLUJ]);
+      weather.answer(LIVE_READING);
+      expect(store.weatherNow()).toMatchObject({ condition: 'cloudy', source: 'live' });
+      // a season chosen in the Design Lab still dresses the real weather
+      store.setSeason('summer');
+      expect(store.weatherNow()).toMatchObject({ season: 'summer', source: 'live' });
+    });
+
+    it('reads the weather of another city when one is chosen, in place of the device’s too', async () => {
+      const { store, weather } = visit({}, true, {}, { permission: 'granted', place: DEVICE });
+      await settled();
+      weather.answer(LIVE_READING);
+      store.setCity('oradea');
+      await settled();
+      expect(store.weather()).toMatchObject({ cityId: 'oradea', useDevice: false });
+      expect(weather.asked).toMatchObject([DEVICE, ORADEA]);
+      // until Oradea's arrives the last reading stays, and the device is not asked where it is
+      expect(store.weather().status).toBe('live');
+      expect(weather.located).toBe(1);
+      weather.answer({ ...LIVE_READING, code: 45 });
+      expect(store.weatherNow()).toMatchObject({ condition: 'fog', city: 'oradea' });
+      // the same city again asks nothing
+      store.setCity('oradea');
+      await settled();
+      expect(weather.asked).toHaveLength(2);
+      // back to the device's own place
+      store.setCity('device');
+      await settled();
+      expect(store.weather().useDevice).toBe(true);
+      expect(weather.asked).toMatchObject([DEVICE, ORADEA, DEVICE]);
+    });
+
+    it('drops the reading of another place when the new place’s cannot be read', async () => {
+      const { store, weather } = visit({ world: 'ro0' });
+      await settled();
+      weather.answer(LIVE_READING);
+      store.setCity('brasov');
+      await settled();
+      weather.fail();
+      expect(store.weather()).toMatchObject({ status: 'fallback', live: null });
     });
   });
 
@@ -289,10 +563,12 @@ describe('MapStore', () => {
       // As in the prototype, an unknown city is the first one.
       store.setCity('atlantis');
       expect(store.weather().cityId).toBe('cluj');
+      // live weather is on from the start; off, the map shows its estimate
+      expect(store.weather().liveOptIn).toBe(true);
       store.toggleLiveWeather();
-      expect(store.weather()).toMatchObject({ liveOptIn: true, status: 'fallback' });
+      expect(store.weather()).toMatchObject({ liveOptIn: false, status: 'simulated' });
       store.toggleLiveWeather();
-      expect(store.weather().liveOptIn).toBe(false);
+      expect(store.weather().liveOptIn).toBe(true);
     });
 
     it('sets the festive decorations and the detail level, saving the detail', () => {
@@ -636,6 +912,23 @@ describe('MapStore', () => {
       expect(store.closeOverlay().focus).toBe('studio-open');
       store.openStudio('studio-open-2');
       expect(store.studioTab()).toBe('extras');
+    });
+
+    it("opens Podi's accessories once, keeps a choice, and closes back to its button without a redraw", () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.openPodi('podi-open')).toBe(true);
+      expect(store.overlay()?.overlay).toEqual({ type: 'podi' });
+      expect(store.overlayKind()).toBe('podi');
+      expect(store.openPodi('podi-open')).toBe(false);
+      expect(store.openStudio('studio-open-2')).toBe(false);
+      const draw = store.overlay()?.draw;
+      store.setOutfit('camp');
+      expect(store.outfit()).toBe('camp');
+      // the sheet is not drawn again: the pressed button keeps the focus
+      expect(store.overlay()?.draw).toBe(draw);
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.closeOverlay().focus).toBe('podi-open');
+      expect(store.overlay()).toBeNull();
     });
 
     it('draws the page again on close only after a choice', () => {

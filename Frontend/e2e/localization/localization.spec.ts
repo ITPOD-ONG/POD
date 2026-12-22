@@ -14,7 +14,7 @@ import { feedback, next, openGame, openHub, solveRound } from '../practice/play'
 import { findForeignText } from './foreign-text';
 
 /*
- * Every screen in every interface language (D-047): no text of the interface is left in another language.
+ * Every screen in every interface language (D-052): no text of the interface is left in another language.
  *
  * Each screen is opened in English, Hungarian and Romanian and read by findForeignText(): what is not marked as
  * learning material (a `lang` of its own) must be written in the page's language. The screens of the map are the

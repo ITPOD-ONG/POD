@@ -5,6 +5,8 @@ import { STAGE_PRESETS, type StagePreset } from '../../../../core/domain/map/map
 import {
   CITIES,
   CONDITIONS,
+  DEVICE_PLACE,
+  placeOf,
   SEASONS,
   sourceKey,
   type Phase,
@@ -77,6 +79,7 @@ export class LabCardComponent {
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly cities = CITIES;
+  protected readonly devicePlace = DEVICE_PLACE;
 
   protected readonly segs = computed(() => {
     const lang = this.lang(),
@@ -124,8 +127,11 @@ export class LabCardComponent {
         w.condition === 'sunny' && this.timeNow() === 'night' ? 'moon' : WX_IC[w.condition],
       ),
       head: `${translate(lang, `wx_${w.condition}`)} · ${String(w.tempC)} °C · ${translate(lang, `se_${w.season}`)}`,
-      sub: `${translate(lang, 'wxStatus', translate(lang, `src_${src}`))} · ${translate(lang, 'sunLine', hhmm(w.sunrise), hhmm(w.sunset))}`,
-      cityId: st.cityId,
+      // The real sun times are today's own; the estimate's are named as estimated.
+      sub: `${translate(lang, 'wxStatus', translate(lang, `src_${src}`))} · ${translate(lang, w.source === 'live' ? 'sunLineLive' : 'sunLine', hhmm(w.sunrise), hhmm(w.sunset))}`,
+      // The place the weather is for: the device's own once the learner shared it, else the chosen city.
+      placeId: placeOf(st).id,
+      device: st.device !== null,
       live: st.liveOptIn,
     };
   });

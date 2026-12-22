@@ -2,7 +2,7 @@ import type { AccountLocale } from '../../core/domain/locale';
 import type { WorldId } from './art/world-art';
 
 /**
- * The learning worlds' names, in the interface's language (D-047). Kept apart from map.i18n.ts, whose tables are the
+ * The learning worlds' names, in the interface's language (D-052). Kept apart from map.i18n.ts, whose tables are the
  * prototype's text, string for string. The API's world structure (content/world-structure.json) names the worlds in
  * Romanian and Hungarian only.
  */

@@ -27,7 +27,7 @@ function helpTexts(): string[] {
   return [...new Set(out)];
 }
 
-describe('Talk with Podi in English (D-047)', () => {
+describe('Talk with Podi in English (D-052)', () => {
   it('has English for every help text of the four dialogs', () => {
     const texts = helpTexts();
     expect(texts.length).toBeGreaterThan(100);

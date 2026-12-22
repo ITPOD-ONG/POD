@@ -76,7 +76,7 @@ test('shows the former 404 page for unknown paths and restores the page title on
 }) => {
   const errors = collectErrors(page);
   await page.goto('/en');
-  // In the language chosen on the device (the fixtures choose Hungarian; English without a choice), D-047.
+  // In the language chosen on the device (the fixtures choose Hungarian; English without a choice), D-052.
   await expect(page).toHaveTitle('404: Ez az oldal nem található.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'hu');
   await expect(page.getByRole('heading', { level: 1, name: '404' })).toBeVisible();

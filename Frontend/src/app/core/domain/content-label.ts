@@ -2,7 +2,7 @@ import type { AccountLocale, Locale } from './locale';
 
 /*
  * The names that lead to learning content (a lesson's, a chapter's, a treasure's title) are interface text: they are
- * shown in the interface's language (D-047). The content they name stays in the languages it teaches.
+ * shown in the interface's language (D-052). The content they name stays in the languages it teaches.
  *
  * The lessons' titles come from the API in Hungarian and Romanian only (Backend mapLessons.validator.ts: a strict
  * { ro, hu } object). Until that contract carries English, the English titles live here, found by the Hungarian title.

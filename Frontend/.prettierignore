@@ -1,6 +1,8 @@
 # Byte-for-byte copies of the prototype stylesheets (see src/app/features/map/styles/map.css).
 src/app/features/map/styles/*.css
 !src/app/features/map/styles/map.css
+# The map's own additions (D-047), not the prototype's.
+!src/app/features/map/styles/profile.css
 
 # The map's templates reproduce the prototype's markup exactly, text nodes included (checked against it node by node);
 # reflowing them would add whitespace inside elements.

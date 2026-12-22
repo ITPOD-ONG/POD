@@ -88,7 +88,7 @@ describe('app routes, signed in', () => {
   it.each(['/en', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
     await harness.navigateByUrl(url, NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
-    // The message and the document title are in the interface's language (D-043, D-047).
+    // The message and the document title are in the interface's language (D-043, D-052).
     expect(harness.routeNativeElement?.textContent).toContain(
       NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
     );

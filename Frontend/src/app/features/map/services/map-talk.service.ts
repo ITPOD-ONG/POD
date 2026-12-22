@@ -268,7 +268,7 @@ export class MapTalkService {
   #pick(x: RegText): string {
     return pickReg(x, this.#reg());
   }
-  /** Help texts in the help's language (English with the English interface, D-047), joined by a space. */
+  /** Help texts in the help's language (English with the English interface, D-052), joined by a space. */
   #help(...hu: readonly string[]): string {
     return hu
       .map((text) => talkHelp(text, this.#T.lang))

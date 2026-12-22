@@ -8,19 +8,6 @@ theme=#0B4F4A
   <div class="a-brand">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
-    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
-      <span class="g-meter-ic">
-        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
-          svg a477c6d0 2463
-      <span aria-hidden="true" class="g-meter-bar">
-        <i class="g-meter-fill" style="width:58.3%">
-        <span class="g-meter-txt">
-          <b>
-            "7"
-          <i class="chip-of">
-            "/12"
-      <span class="sr-only">
-        "7/12 palló"
     <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
       <span class="g-meter-ic">
         <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -41,7 +28,7 @@ theme=#0B4F4A
 ### .a-side (1)
 <aside class="a-side">
   <div class="a-brand">
-    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="60" src="assets/brand/pod_logo.png" style="height:60px">
+    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="60" lang="ro" src="assets/brand/pod_logo.png" style="height:60px">
   <nav aria-label="Fő navigáció" class="a-sidenav">
     <span aria-hidden="true" class="nav-sockets">
       <i>
@@ -79,19 +66,6 @@ theme=#0B4F4A
         "Profil"
   <div class="a-side-foot">
     <div class="a-chips">
-      <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
-        <span class="g-meter-ic">
-          <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
-            svg a477c6d0 2463
-        <span aria-hidden="true" class="g-meter-bar">
-          <i class="g-meter-fill" style="width:58.3%">
-          <span class="g-meter-txt">
-            <b>
-              "7"
-            <i class="chip-of">
-              "/12"
-        <span class="sr-only">
-          "7/12 palló"
       <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
         <span class="g-meter-ic">
           <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -110,20 +84,8 @@ theme=#0B4F4A
         <span aria-hidden="true" class="g-gear-st">
           <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
             svg 37a04826 832
-    <p class="a-sub">
-      "Design-kísérlet · szintetikus adatok"
 ### .a-main (1)
 <main class="a-main" id="main">
-  <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
-    <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
-      svg 722dc1d5 758
-    <span>
-      <small>
-        "Világ"
-      <b>
-        "Română de la 0"
-    <svg aria-hidden="true" class="ic w-chev" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
-      svg 309554c7 31
   <section class="panel panel-hero">
     <div class="people-row">
       <svg aria-hidden="true" class="person" focusable="false" viewBox="0 0 80 170">
@@ -138,27 +100,31 @@ theme=#0B4F4A
     <p class="panel-kicker">
       "2027"
     <h1 class="panel-title">
-      "Kétnyelvű nyári tábor"
+      "Kétnyelvű téli tábor"
     <p class="panel-text">
-      "Az aktív tanulók 2027 nyarán kétnyelvű táborban vehetnek részt. A részvétel feltételei még egyeztetés alatt állnak."
+      "Az aktív tanulók 2027 telén kétnyelvű táborban vehetnek részt. A részvétel feltételei még egyeztetés alatt állnak."
     <span class="badge">
       "Feltételek egyeztetés alatt"
   <section class="panel">
     <h2 class="panel-h2">
       "Találkozók a POD csapatával"
+    <span class="badge">
+      "Hamarosan"
+  <section class="panel panel-more">
+    <span class="more-art">
+      <svg aria-hidden="true" class="gi gi-sparkle" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      <svg aria-hidden="true" class="gi gi-chest" focusable="false" viewBox="0 0 32 32">
+        svg 7bc95833 2468
+      <svg aria-hidden="true" class="gi gi-sparkle" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+    <h2 class="panel-h2">
+      "Még több program és lehetőség"
     <p class="panel-text">
-      "Kéthavonta élő beszélgetés oktatókkal és korábbi táborozókkal."
-### .a-rail .a-goal (1)
-<section class="a-card a-goal">
-  <svg aria-label="Napi cél: 0 / 30 XP" class="ring" height="72" role="img" viewBox="0 0 64 64" width="72">
-    svg fc707d7b 290
-  <div>
-    <p class="a-kicker">
-      "Napi cél"
-    <b>
-      "0 / 30 XP"
-    <small>
-      "Mai lecke: Színek"
+      "További meglepetésekkel készülünk neked. Nézz vissza hamarosan, és fedezd fel őket!"
+    <span class="badge">
+      "Hamarosan"
+### .a-rail .a-goal (0)
 ### .a-bottom (1)
 <nav aria-label="Fő navigáció" class="a-bottom">
   <span aria-hidden="true" class="nav-sockets">
@@ -208,11 +174,22 @@ theme=#0B4F4A
         <p class="sheet-kicker">
           "Hang: ki"
         <h2 id="audio-title" tabindex="-1">
-          "Hang és animációk"
+          "Beállítások"
       <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
         <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
           svg 1c7500df 1006
     <div class="sheet-body">
+      <div class="setting-row w-langrow">
+        <span>
+          <b>
+            "A felület nyelve"
+        <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="A felület nyelve: Magyar" class="lang-menu-button" id="language-button" type="button">
+          <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
+            svg 96018257 175
+          <span class="lang-menu-name">
+            "Magyar"
+          <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
+            svg eaa85326 30
       <section aria-labelledby="motion-lbl" class="w-motionset">
         <p class="w-motionhead">
           <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">

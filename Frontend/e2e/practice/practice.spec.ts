@@ -15,7 +15,7 @@ import {
   stage,
 } from './play';
 
-// Practice (Phase 9, D-044): the hub of the nine mini games on the map's second tab, each game played as a learner
+// Practice (Phase 9, D-049): the hub of the nine mini games on the map's second tab, each game played as a learner
 // plays it, and the proof that playing changes nothing of the map's: no XP, no bridge plank, no saved progress.
 
 const XP = '.a-top .chip-xp b';
@@ -25,12 +25,17 @@ const hu = practiceCopy.hu;
 const ro = practiceCopy.ro;
 const en = practiceCopy.en;
 
-/** Collects what must never happen on a page: an uncaught error or an error on the console. */
+/**
+ * Collects what must never happen on a page: an uncaught error or an error on the console. The one expected error is
+ * the browser's note of the weather's 503: the fixtures answer every weather request so (D-044), and the map then
+ * shows its estimate.
+ */
 function watch(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' && !message.location().url.includes('/api/v1/weather?'))
+      errors.push(message.text());
   });
   return errors;
 }
@@ -226,7 +231,7 @@ test('the interface language changes the instructions, never what is practised',
   await expect(layer(page).getByRole('heading', { level: 1 })).toHaveText(ro.games.pisica.ask);
   await expect(prompt).toHaveAttribute('lang', 'ro');
   await expect(prompt).toContainText('Pisica este');
-  // The drawings are named in the interface's language (D-047); the sentence to learn stays Romanian.
+  // The drawings are named in the interface's language (D-052); the sentence to learn stays Romanian.
   await expect(stage(page).locator('[data-practice-value="under"]')).toHaveAttribute(
     'aria-label',
     ro.pictures.cat.under,
@@ -304,6 +309,8 @@ test('ten rounds end in a neutral summary; practice gives no XP and saves nothin
   expect(saved()).toBe(before);
   // …while the same page does save when the map's own state changes (the counter is not blind).
   await page.locator('.a-bottom [data-action="tab"][data-v="profile"]').click();
+  // Podi's accessories are in the sheet the Profile tab's card opens (D-047).
+  await page.locator('#podi-open').click();
   await page.locator('[data-action="outfit"][data-v="explorer"]').click();
   await expect.poll(saved).toBe(before + 1);
   expect(errors).toEqual([]);

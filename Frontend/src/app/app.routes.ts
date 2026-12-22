@@ -37,7 +37,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    // In the interface's language, like the page (D-047); the message is loaded with the page.
+    // In the interface's language, like the page (D-052); the message is loaded with the page.
     title: () => {
       const locale = inject(InterfaceLocaleService).locale();
       return import('./features/not-found/not-found.component').then(

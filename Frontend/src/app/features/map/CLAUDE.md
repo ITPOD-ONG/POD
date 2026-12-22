@@ -4,20 +4,23 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 
 `map-page.component.ts` is the container: it provides the services below, one set per visit, and passes data to presentational components. Rules live in `core/domain/map/` (see `core/CLAUDE.md`), never here.
 
-| Task                                                    | Start at                                                                                 |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| State of a visit: progress, overlays, studio, saving    | `services/map-store.service.ts`                                                          |
-| The saved document, merging two devices                 | `services/map-save.ts`                                                                   |
-| A sheet or dialog                                       | `components/<name>-overlay/`                                                             |
-| Checkpoints, stones and the marker                      | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
-| Walking, scrolling, redrawing                           | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |
-| Lesson name labels                                      | `services/map-plates.service.ts`, `art/nameplates.ts`                                    |
-| The map picture                                         | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts` |
-| Podi, avatar, icons                                     | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                    |
-| Sound                                                   | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                 |
-| Talk and roleplay                                       | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/` |
-| Text (HU/RO; English in the `*.i18n.en.ts` beside each) | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`                        |
-| Styles                                                  | `styles/map.css` lists the stylesheets, what each covers, and their order                |
+| Task                                                         | Start at                                                                                 |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| State of a visit: progress, overlays, studio, saving         | `services/map-store.service.ts`                                                          |
+| The saved document, merging two devices                      | `services/map-save.ts`                                                                   |
+| A sheet or dialog                                            | `components/<name>-overlay/`                                                             |
+| The Profile tab's card, Podi's sheet, settings (D-047)       | `components/profile-tab/`, `podi-overlay/`, `audio-overlay/`; `styles/profile.css`       |
+| Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
+| Checkpoints, stones and the marker                           | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
+| Walking, scrolling, redrawing                                | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |
+| Lesson name labels                                           | `services/map-plates.service.ts`, `art/nameplates.ts`                                    |
+| The map picture                                              | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts` |
+| Podi, avatar, icons                                          | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                    |
+| Sound                                                        | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                 |
+| The real weather and the device's clock (D-044)              | `services/map-weather-api.service.ts`, `device-location.service.ts`; rules in core       |
+| Talk and roleplay                                            | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/` |
+| Text (HU/RO; English in the `*.i18n.en.ts` beside each)      | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`; `profile.i18n.ts`     |
+| Styles                                                       | `styles/map.css` lists the stylesheets, what each covers, and their order                |
 
 ## Traps
 

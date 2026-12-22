@@ -605,6 +605,21 @@ describe('mergeMapSaves', () => {
     expect(mergeMapSaves(doc(2), doc(2), null).settings).toBeUndefined();
   });
 
+  it('keeps the learning time of the later day, and the longer one of the same day (D-048)', () => {
+    const today = { day: '2026-12-22', seconds: 240 },
+      longer = { day: '2026-12-22', seconds: 600 },
+      yesterday = { day: '2026-12-21', seconds: 900 };
+    expect(mergeMapSaves(doc(3, { study: today }), doc(3, { study: longer }), null).study).toEqual(
+      longer,
+    );
+    expect(
+      mergeMapSaves(doc(3, { study: today }), doc(3, { study: yesterday }), null).study,
+    ).toEqual(today);
+    expect(mergeMapSaves(doc(3), doc(3, { study: yesterday }), null).study).toEqual(yesterday);
+    expect(mergeMapSaves(doc(3, { study: today }), doc(3), null).study).toEqual(today);
+    expect('study' in mergeMapSaves(doc(3), doc(3), null)).toBe(false);
+  });
+
   it('gives a document the map reads back as it is', () => {
     const merged = mergeMapSaves(doc(5, { found: ['bakery'] }), doc(3, { outfit: 'camp' }), doc(2));
     expect(parseMapSave(JSON.parse(JSON.stringify(merged)))).toEqual(merged);

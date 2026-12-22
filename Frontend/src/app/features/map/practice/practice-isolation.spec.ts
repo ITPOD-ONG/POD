@@ -13,7 +13,7 @@ import { mapVisit } from '../services/testing';
 import { DRAFT_LEXICON, DRAFT_PACK } from './content/draft-pack';
 import { PRACTICE_CONTENT, PRACTICE_RANDOM } from './practice-content';
 
-// Practice awards nothing (D-044). This is the proof on the real page: a whole set of ten rounds is played over the
+// Practice awards nothing (D-049). This is the proof on the real page: a whole set of ten rounds is played over the
 // map, and the map's progress, its header and what it saves are exactly what they were. A control at the end shows
 // that the same harness does see a save when the map's own state changes.
 
@@ -145,6 +145,8 @@ describe('practice and the map', () => {
     // Control: the same page, watched the same way, does save when something of the map's changes. (The game is left
     // open: the test's stand-in for the browser's history cannot step back twice over the same address.)
     await click('.a-bottom [data-action="tab"][data-v="profile"]');
+    // Podi's accessories are in the sheet the Profile tab's card opens (D-047).
+    await click('#podi-open');
     await click('[data-action="outfit"][data-v="doctor"]');
     await settle();
     expect(saves).toHaveLength(before.saves + 1);

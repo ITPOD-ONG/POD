@@ -1,5 +1,5 @@
 /*
- * Talk with Podi's help in English (D-047): what Podi's Romanian lines mean, why an answer is right or wrong, the
+ * Talk with Podi's help in English (D-052): what Podi's Romanian lines mean, why an answer is right or wrong, the
  * hints, the grammar notes and the meanings of the words, found by the Hungarian help text they stand beside. With the
  * English interface the help is shown in English; Podi's lines, the answers and the words being learned stay Romanian.
  * The grammar cards' rows compare a Hungarian phrase with a Romanian one: they are the lesson and stay as they are.

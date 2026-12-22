@@ -1,0 +1,323 @@
+lang=hu
+html=pod-locked
+body=is-calm
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-xp g-honey g-meter" title="640 XP összesen · Napi cél: 30 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:100%">
+        <span class="g-meter-txt">
+          <b>
+            "640"
+      <span class="sr-only">
+        "640 XP összesen · Napi cél: 30 / 30 XP"
+    <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .a-side (1)
+<aside class="a-side">
+  <div class="a-brand">
+    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="60" lang="ro" src="assets/brand/pod_logo.png" style="height:60px">
+  <nav aria-label="Fő navigáció" class="a-sidenav">
+    <span aria-hidden="true" class="nav-sockets">
+      <i>
+      <i>
+      <i>
+      <i>
+      <i>
+    <span aria-hidden="true" class="nav-slime" style="--i:4">
+    <button class="nav-item" data-action="tab" data-v="learn" type="button">
+      <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
+        svg 628daf7c 1662
+      <span>
+        "Tanulás"
+    <button class="nav-item" data-action="tab" data-v="practice" type="button">
+      <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
+        svg c0936d44 2413
+      <span>
+        "Gyakorlás"
+    <button aria-haspopup="dialog" aria-label="Beszélgetés Podival" class="nav-item nav-talk" data-action="rphub" type="button">
+      <span aria-hidden="true" class="ds-5 nav-podi">
+        <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="34" viewBox="0 0 120 120" width="34">
+          svg 5a1f5490 6249
+      <span>
+        "Podi"
+    <button class="nav-item" data-action="tab" data-v="opps" type="button">
+      <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
+        svg 9092ea82 3096
+      <span>
+        "Lehetőségek"
+    <button aria-current="page" class="is-on nav-item" data-action="tab" data-v="profile" type="button">
+      <span aria-hidden="true" class="nav-face">
+        <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
+          svg 57712a23 2892
+      <span>
+        "Profil"
+  <div class="a-side-foot">
+    <div class="a-chips">
+      <span class="chip chip-xp g-honey g-meter" title="640 XP összesen · Napi cél: 30 / 30 XP">
+        <span class="g-meter-ic">
+          <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+            svg 4130bf10 777
+        <span aria-hidden="true" class="g-meter-bar">
+          <i class="g-meter-fill" style="width:100%">
+          <span class="g-meter-txt">
+            <b>
+              "640"
+        <span class="sr-only">
+          "640 XP összesen · Napi cél: 30 / 30 XP"
+    <div class="g-side-row">
+      <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn-d" type="button">
+        <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+          svg 49cac84e 1628
+        <span aria-hidden="true" class="g-gear-st">
+          <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+            svg 37a04826 832
+### .a-main (1)
+<main class="a-main" id="main" tabindex="-1">
+  <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
+    <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
+      svg 722dc1d5 758
+    <span>
+      <small>
+        "Világ"
+      <b>
+        "Román nulláról"
+    <svg aria-hidden="true" class="ic w-chev" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+      svg 309554c7 31
+  <section aria-labelledby="profile-name" class="a-card w-profile-char">
+    <div class="w-profile-art">
+      <svg aria-label="Bence" class="avatar avatar-anim-idle" focusable="false" height="156" role="img" viewBox="0 0 64 96" width="104">
+        svg 99603b4b 2988
+      <svg aria-label="Podi, a POD kabalája" class="d-anim-wave dragon ds-5 podi podi-anim-wave" data-stage="5" focusable="false" height="108" role="img" viewBox="0 0 120 120" width="108">
+        svg ef8a5376 6259
+    <div class="w-profile-id">
+      <p class="a-kicker">
+        "Karaktered"
+      <h1 class="w-profile-name" id="profile-name">
+        "Bence"
+      <p class="w-profile-level">
+        "1. szint · Kezdő"
+    <dl class="w-profile-facts">
+      <div>
+        <dt>
+          "Korosztály"
+        <dd>
+          "Tinédzser"
+      <div>
+        <dt>
+          "Szakma vagy cél"
+        <dd>
+          "Nincs megadva"
+    <div class="w-profile-actions">
+      <button class="btn btn-primary" data-action="studio" id="studio-open-2" type="button">
+        <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
+          svg be862dba 650
+        "Karakter szerkesztése"
+      <button class="btn" data-action="podi" id="podi-open" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Podi szerkesztése"
+  <section aria-labelledby="progress-title" class="a-card w-progress">
+    <h2 class="w-progress-title" id="progress-title">
+      "Haladás"
+    <dl class="stat-grid">
+      <div>
+        <dt>
+          "XP"
+        <dd>
+          "640"
+      <div>
+        <dt>
+          "Hídépítés"
+        <dd>
+          "14"
+      <div>
+        <dt>
+          "Leckék"
+        <dd>
+          "8/8"
+    <div class="w-goal">
+      <span class="w-goal-ring">
+        <svg aria-label="Mai tanulási idő: 0 / 10 perc" class="ring" height="72" role="img" viewBox="0 0 64 64" width="72">
+          svg fc707d7b 290
+      <div class="w-goal-text">
+        <p class="w-goal-label">
+          "Mai tanulási idő"
+        <p class="w-goal-value">
+          "0 / 10 perc"
+        <p class="w-goal-lead">
+          "Ma még nem tanultál. 10 perc elég."
+    <h3 class="w-suggest-title" id="suggest-title">
+      "Mit tanulj most"
+    <ul aria-labelledby="suggest-title" class="w-suggest">
+      <li class="w-suggest-item">
+        <div class="w-suggest-text">
+          <p class="w-suggest-why">
+            "Ismételj át egy kész leckét, hogy megmaradjanak a szavak."
+          <p class="w-suggest-name">
+            "A ház"
+          <p class="w-suggest-meta">
+            "kb. 3 perc"
+        <button aria-label="Lecke ismétlése: A ház" class="btn btn-primary" data-action="suggest" data-id="l8" data-kind="lesson" type="button">
+          "Lecke ismétlése"
+          <svg aria-hidden="true" class="gi gi-next ic" focusable="false" viewBox="0 0 32 32">
+            svg e59ed09b 674
+    <p class="w-goal-note">
+      "Akkor számoljuk, amikor lecke, tananyag vagy beszélgetés van nyitva."
+  <section class="account-panel panel">
+    <h2 class="panel-h2">
+      "Fiók"
+    <p class="panel-text">
+      "A haladásod a fiókodba van mentve, így bármelyik eszközön folytathatod."
+    <div class="account-actions">
+      <button class="account-btn btn" id="account-logout" type="button">
+        <svg aria-hidden="true" class="account-ic" focusable="false" viewBox="0 0 24 24">
+          svg 9818d6ac 157
+        " Kijelentkezés "
+      <button class="account-btn account-danger btn" id="account-delete" type="button">
+        <svg aria-hidden="true" class="account-ic" focusable="false" viewBox="0 0 24 24">
+          svg d3106abc 124
+        " Fiók törlése "
+### .a-rail .a-goal (0)
+### .a-bottom (1)
+<nav aria-label="Fő navigáció" class="a-bottom">
+  <span aria-hidden="true" class="nav-sockets">
+    <i>
+    <i>
+    <i>
+    <i>
+    <i>
+  <span aria-hidden="true" class="nav-slime" style="--i:4">
+  <button class="nav-item" data-action="tab" data-v="learn" type="button">
+    <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
+      svg 628daf7c 1662
+    <span>
+      "Tanulás"
+  <button class="nav-item" data-action="tab" data-v="practice" type="button">
+    <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
+      svg c0936d44 2413
+    <span>
+      "Gyakorlás"
+  <button aria-haspopup="dialog" aria-label="Beszélgetés Podival" class="nav-item nav-talk" data-action="rphub" type="button">
+    <span aria-hidden="true" class="ds-5 nav-podi">
+      <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="34" viewBox="0 0 120 120" width="34">
+        svg b5932b48 6263
+    <span>
+      "Podi"
+  <button class="nav-item" data-action="tab" data-v="opps" type="button">
+    <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
+      svg 9092ea82 3096
+    <span>
+      "Lehetőségek"
+  <button aria-current="page" class="is-on nav-item" data-action="tab" data-v="profile" type="button">
+    <span aria-hidden="true" class="nav-face">
+      <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
+        svg 6de27a5f 2892
+    <span>
+      "Profil"
+### #pod-overlay (1)
+<div data-kind="podi" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="podi-title" aria-modal="true" class="is-enter pod-sheet w-podisheet" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="w-spot-badge">
+        <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
+          svg be862dba 650
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "Szárnyas sárkány"
+        <h2 id="podi-title" tabindex="-1">
+          "Podi kiegészítői"
+      <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div class="sheet-body">
+      <div class="wardrobe-stage">
+        <svg aria-label="Podi, a POD kabalája" class="d-anim-wave dragon ds-5 podi podi-anim-wave" data-stage="5" focusable="false" height="132" role="img" viewBox="0 0 120 120" width="132">
+          svg d06d8648 6263
+      <p class="sheet-text">
+        "Egy karakter, cserélhető rétegek – pályához, szakmához vagy eredményhez igazítva."
+      <ul class="acc-grid">
+        <li>
+          <button aria-pressed="true" class="acc-btn" data-action="outfit" data-v="none" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg c3fdf2d8 6263
+            <span>
+              "Automatikus"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="explorer" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 778d51bc 6263
+            <span>
+              "Felfedező hátizsák"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="student" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 8b3694a0 6263
+            <span>
+              "Szemüveg és könyvek"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="police" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 18f8b2b8 6263
+            <span>
+              "Rendőrsapka"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="doctor" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg e5544178 6263
+            <span>
+              "Orvosi köpeny"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="waiter" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 31ad75b4 6263
+            <span>
+              "Pincérkötény"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="builder" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 966aa40c 6263
+            <span>
+              "Védősisak"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="electrician" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 9ea7e54c 6263
+            <span>
+              "Szerszámöv"
+        <li>
+          <button aria-pressed="false" class="acc-btn" data-action="outfit" data-v="camp" type="button">
+            <span class="acc-thumb">
+              <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="52" viewBox="0 0 120 120" width="52">
+                svg 9af40714 6263
+            <span>
+              "Tábori szett"
+      <p class="art-note">
+        "Végleges grafika: márkajóváhagyásra vár"
+    <footer class="sheet-foot">
+      <button class="btn btn-block btn-primary" data-action="close" id="podi-done" type="button">
+        "Kész"
+### .pod-toast (1)
+<div class="pod-toast" role="status">

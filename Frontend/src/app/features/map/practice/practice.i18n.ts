@@ -6,7 +6,7 @@ import type {
   ProductId,
 } from '../../../core/domain/practice/types';
 
-// Practice (Phase 9, D-044): everything the interface says, in the three interface languages (D-046). Kept apart from
+// Practice (Phase 9, D-049): everything the interface says, in the three interface languages (D-051). Kept apart from
 // map.i18n.ts, whose text is the prototype's, string for string. DRAFTS: the wording follows the team's prototype
 // where it had a line and is new elsewhere; none of it has been reviewed by a native speaker yet.
 // `{0}`, `{1}` are filled by fill() (core/domain/practice/types.ts).
@@ -206,7 +206,7 @@ export const practiceCopy = {
     summaryNote: 'A gyakorlás nem ad XP-t, és nem változtat a térképen.',
     more: 'Még tíz kör',
     back: 'Vissza a játékokhoz',
-    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-047). */
+    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-052). */
     pictures: {
       cat: {
         under: 'A macska az asztal alatt van.',
@@ -351,7 +351,7 @@ export const practiceCopy = {
     summaryNote: 'Exersarea nu oferă XP și nu schimbă harta.',
     more: 'Încă zece runde',
     back: 'Înapoi la jocuri',
-    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-047). */
+    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-052). */
     pictures: {
       cat: {
         under: 'Pisica stă sub masă.',
@@ -496,7 +496,7 @@ export const practiceCopy = {
     summaryNote: 'Practice gives no XP and does not change the map.',
     more: 'Ten more rounds',
     back: 'Back to the games',
-    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-047). */
+    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-052). */
     pictures: {
       cat: {
         under: 'The cat is under the table.',

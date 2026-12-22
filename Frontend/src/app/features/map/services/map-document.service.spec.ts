@@ -2,9 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { ApiError } from '../../../core/services/api.service';
-import { MAP_STYLESHEET_HREF, MapDocumentService } from './map-document.service';
+import { CLOCK_TICK_MS, MAP_STYLESHEET_HREF, MapDocumentService } from './map-document.service';
 import { MapStore } from './map-store.service';
-import { DEMO_MAP_SAVE, mapVisit } from './testing';
+import { DEMO_MAP_SAVE, mapVisit, settled } from './testing';
 
 function open(query = {}, href: string | null = null) {
   const visit = mapVisit(query);
@@ -104,6 +104,32 @@ describe('MapDocumentService', () => {
     }
   });
 
+  it('stops the learning time while the page is hidden, and saves it then (D-048)', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22, 9, 0), toFake: ['Date'] });
+    const { store, doc, visit } = open({ world: 'ro0' });
+    const hidden = vi.spyOn(doc, 'hidden', 'get');
+    try {
+      await store.saved();
+      store.startLesson('l4');
+      vi.setSystemTime(new Date(2026, 11, 22, 9, 2));
+      hidden.mockReturnValue(true);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      await store.saved();
+      expect(store.studyGoal().minutes).toBe(2);
+      expect(visit.saves.at(-1)).toMatchObject({ study: { day: '2026-12-22', seconds: 120 } });
+      // An hour in another tab is not an hour of learning.
+      vi.setSystemTime(new Date(2026, 11, 22, 10, 2));
+      hidden.mockReturnValue(false);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      vi.setSystemTime(new Date(2026, 11, 22, 10, 3));
+      store.closeOverlay();
+      expect(store.studyGoal().minutes).toBe(3);
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('looks at the account when the page is shown again, and only while the map is open', async () => {
     const { store, doc, visit } = open({ world: 'ro0' });
     await store.saved();
@@ -139,6 +165,45 @@ describe('MapDocumentService', () => {
     await store.saved();
     expect(visit.saves.length).toBe(before + 1);
     expect(visit.saves.at(-1)).toMatchObject({ outfit: 'camp' });
+  });
+
+  it('reads the device’s clock twice a minute while the page is visible, and when it is shown again', () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    try {
+      const { store, doc } = open({ world: 'ro0' });
+      const tick = vi.spyOn(store, 'tick');
+      vi.advanceTimersByTime(CLOCK_TICK_MS - 1);
+      expect(tick).toHaveBeenCalledTimes(0);
+      vi.advanceTimersByTime(1);
+      expect(tick).toHaveBeenCalledTimes(1);
+      // a hidden page is left alone
+      hidden.mockReturnValue(true);
+      vi.advanceTimersByTime(CLOCK_TICK_MS * 4);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      expect(tick).toHaveBeenCalledTimes(1);
+      // shown again: the clock is read at once, not half a minute later
+      hidden.mockReturnValue(false);
+      doc.dispatchEvent(new Event('visibilitychange'));
+      expect(tick).toHaveBeenCalledTimes(2);
+      // the map closes: the clock is not read any more
+      TestBed.resetTestingModule();
+      vi.advanceTimersByTime(CLOCK_TICK_MS * 4);
+      expect(tick).toHaveBeenCalledTimes(2);
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads the real weather as soon as the network is back', async () => {
+    const { visit } = open({ world: 'ro0' });
+    await settled();
+    expect(visit.weather.asked).toHaveLength(1);
+    visit.weather.fail();
+    window.dispatchEvent(new Event('online'));
+    await settled();
+    expect(visit.weather.asked).toHaveLength(2);
   });
 
   it('follows the Design Lab frame: language, calm mode', () => {

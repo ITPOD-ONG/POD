@@ -1,5 +1,5 @@
 /*
- * Finds interface text that is not in the interface's language (D-047). Run in the page.
+ * Finds interface text that is not in the interface's language (D-052). Run in the page.
  *
  * Every visible text, label, title, placeholder and alternative text is read with the language it is marked as: the
  * nearest `lang` attribute above it, the page's own otherwise. Learning material carries its own `lang` (a Romanian

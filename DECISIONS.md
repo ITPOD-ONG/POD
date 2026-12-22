@@ -33,12 +33,15 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | --- | --- | --- |
 | D-001 | Accepted | Mobile-first is a release gate |
 | D-023 | Accepted in part | Concept A Evolution, three worlds, and character roles |
-| D-024 | Accepted in part | World evolution, rewards, weather, and cinematics |
+| D-024 | Accepted in part; its weather rule replaced by D-044 | World evolution, rewards, weather, and cinematics |
 | D-043 | Accepted | One interface language, chosen at sign-in or in Settings |
-| D-044 | Accepted | Practice hub with nine mini games; practice gives no XP |
-| D-045 | Accepted | The map without its Design Lab controls; the bridge is the one progress panel |
-| D-046 | Accepted; its language part is replaced by D-043 and D-047 | Picture-book Practice games with Podi |
-| D-047 | Accepted | Titles and labels follow the interface; only learning material keeps its language |
+| D-044 | Accepted; privacy and licensing reviews open | The map shows the real time and the real weather |
+| D-045 | Accepted | The world selector is in the Profile tab only |
+| D-046 | Accepted | The Opportunities tab: a winter camp in 2027, meetings coming soon, and a teaser |
+| D-049 | Accepted | Practice hub with nine mini games; practice gives no XP |
+| D-050 | Accepted | The map without its Design Lab controls; the bridge is the one progress panel on the Learn tab |
+| D-051 | Accepted; its language part is replaced by D-043 and D-052 | Picture-book Practice games with Podi |
+| D-052 | Accepted | Titles and labels follow the interface; only learning material keeps its language |
 | D-012 | Accepted in part | Human-recorded learning audio only |
 | D-006 | Open | Sponsor demo scope |
 | D-008 | Open | Content and visual approval (palette confirmed) |
@@ -52,6 +55,8 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | --- | --- | --- |
 | D-030 | Accepted in part | Living Picture-Book Plus direction and evolving Podi |
 | D-038 | Proposed | The learning path: eight chapters of five lessons, now the map's default |
+| D-047 | Accepted; visual and text reviews open | A character card in the Profile tab; Podi's accessories in a sheet, the settings in Settings |
+| D-048 | Accepted in part; its numbers and rules are a first version | A progress panel in the Profile tab: a daily learning-time goal and suggestions that lead to a lesson |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

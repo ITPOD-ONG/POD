@@ -28,7 +28,7 @@ This document separates binding foundation requirements from proposed demo/produ
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| LRN-001 | Provide HU/RO/EN interface-language selection and preserve the selection across visits on the device (D-046). | Demo Must |
+| LRN-001 | Provide HU/RO/EN interface-language selection and preserve the selection across visits on the device (D-051). | Demo Must |
 | LRN-002 | Present a 5–7-stop map region plus podium with locked, current, and complete/replayable states; only approved stops are playable. | Demo Must |
 | LRN-003 | Provide at least one approved, end-to-end lesson with presentation, representative interaction, feedback, and completion. | Demo Must |
 | LRN-004 | Completion is calculated deterministically by pure domain rules and stored through the demo `ProgressStore`; no unapproved XP/ranking claim is made. | Demo Must |
@@ -45,17 +45,17 @@ This document separates binding foundation requirements from proposed demo/produ
 | LRN-015 | The learner avatar is the persistent main character across worlds; Podi is the contextual companion. Avatar appearance and owned/equipped cosmetics are validated against a versioned catalogue. | Must architecture |
 | LRN-016 | Bridge stages and region states are deterministic projections of learning progress; animation completion, weather, local time, and presentation state never grant or gate learning value. | Must |
 | LRN-017 | Discoverable surprises and cosmetic rewards are versioned, accessible without precision interaction, and collected once through stable item/source keys. | Should |
-| LRN-018 | Practice (D-044): nine mini games behind the Practice tab, playable at once, with automatic difficulty, sessions kept in memory, and no effect on XP, streaks, rewards, map progress or saved data. Content is typed, validated and marked draft until reviewed; a listening game says when it has no recordings. See `docs/PRACTICE.md`. | Must |
+| LRN-018 | Practice (D-049): nine mini games behind the Practice tab, playable at once, with automatic difficulty, sessions kept in memory, and no effect on XP, streaks, rewards, map progress or saved data. Content is typed, validated and marked draft until reviewed; a listening game says when it has no recordings. See `docs/PRACTICE.md`. | Must |
 
 ## Localization and content
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| I18N-001 | No user-facing UI string is hardcoded in a component; HU, RO and EN resources have stable keys and parameter/plural support, and no text is left in another language (D-046). | Must |
+| I18N-001 | No user-facing UI string is hardcoded in a component; HU, RO and EN resources have stable keys and parameter/plural support, and no text is left in another language (D-051). | Must |
 | I18N-002 | Use correct Romanian and Hungarian Unicode; format dates/numbers/durations by locale. | Must |
 | I18N-003 | Published lesson content has pedagogical Romanian review and native-Hungarian review; sensitive domains also have specialist review. | Production Must |
 | I18N-004 | Components tolerate realistic Hungarian expansion, zoom, and OS font scaling without clipping. | Must |
-| I18N-005 | The interface language never selects or translates learning content: English is an interface language only, and each world keeps its target and familiar languages (D-046). | Must |
+| I18N-005 | The interface language never selects or translates learning content: English is an interface language only, and each world keeps its target and familiar languages (D-051). | Must |
 | CNT-001 | Content is versioned and separated from UI translations; media carries language, dimensions/duration, license, and accessibility metadata. | Should/Demo |
 | CNT-002 | Synthetic or unreviewed content/data is visibly labelled and never presented as measured impact or approved curriculum. | Must |
 | CNT-003 | Every shipped brand, character, map, icon, font, photo, media, testimonial, and likeness has documented owner/source, license/assignment, permitted uses, attribution/release needs, version, and approval. | Must |
@@ -104,7 +104,7 @@ This document separates binding foundation requirements from proposed demo/produ
 | PRIV-002 | Guardian consent, legal basis, retention, rights handling, vendor processing, and DPIA require qualified legal/DPO approval before public minor-data processing. | Must |
 | PRIV-003 | Voice capture is explicit and bounded, provides fallback, and is deleted after processing unless separate approved consent permits retention. | Production Must |
 | PRIV-004 | No advertising trackers or sponsor access to identifiable learner data. | Must |
-| PRIV-005 | Future real-world weather is explicit opt-in, coarse-location/city based by default, vendor/licensing reviewed, cached, revocable, and never affects learning outcomes. | Future |
+| PRIV-005 | Real-world weather (D-044) uses a coarse location only: the device's position with the browser's permission, rounded to a tenth of a degree, or a chosen city. The position is never stored or logged, the weather source is asked by the API and not by the learner's browser, readings are cached, live weather can be turned off, and it never affects learning outcomes. Vendor/licensing and legal/DPO review are still required before real learners use it. | Built; reviews open |
 
 ## Testing and quality
 

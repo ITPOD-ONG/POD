@@ -45,7 +45,7 @@ import { practiceCopy, type PracticeCopy } from '../practice.i18n';
 export type PracticeSound = 'correct' | 'retry';
 
 /**
- * A mini game, full screen over the map (Phase 9, D-044): the round in play, its feedback, the way on and, after ten
+ * A mini game, full screen over the map (Phase 9, D-049): the round in play, its feedback, the way on and, after ten
  * rounds, a neutral summary. It owns one session (PracticeSessionService) that begins when the layer opens and is
  * forgotten when it closes. It shows no XP, streak or reward and has none to give.
  *

@@ -498,7 +498,7 @@ test('keeps the roleplay and the sound settings working along the path', async (
   await expect(page.locator('#step-l4-3')).toHaveAttribute('aria-current', 'step');
   const gear = page.locator('#sound-btn');
   await gear.click();
-  await expect(page.getByRole('dialog', { name: 'Hang és animációk' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Beállítások' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(gear).toBeFocused();
 });

@@ -1,4 +1,4 @@
-// Practice (Phase 9, D-044): the typed content model of the nine mini games. Framework-free.
+// Practice (Phase 9, D-049): the typed content model of the nine mini games. Framework-free.
 // Practice awards nothing: no type here carries XP, streaks, rewards or map progress.
 
 export const PRACTICE_GAME_IDS = [

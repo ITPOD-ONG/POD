@@ -58,7 +58,8 @@ src/middleware/      rate limit (300 requests per 15 minutes per client; 20 for 
                      the session check, the origin check, validation, the error handler
 src/controllers/     HTTP in and out only; every response is { success, payload } or { success: false, message }
 src/services/        rules, no Express
-src/repositories/    SQL through pg (the only place besides src/db.ts that imports pg)
+src/repositories/    SQL through pg (the only place besides src/db.ts that imports pg); WeatherRepository is the
+                     only code that calls the weather source
 src/validators/      zod schemas for requests and content
 sql/                 numbered, forward-only migrations; an applied one that changes stops the run
 scripts/             migrate.ts and import-content.ts (the import refuses to run against production)
@@ -67,3 +68,14 @@ tests/               Vitest unit and integration tests
 
 Endpoints (all `GET`): `/api/v1/health`, `/api/v1/development-lesson` (the lesson page) and `/api/v1/map/lessons`
 (the map's lessons). Unknown paths answer 404 in the same envelope.
+
+## Weather (D-044)
+
+`GET /api/v1/weather?lat=&lon=` (signed in) answers the real weather at a place for the map:
+`{ code, tempC, windKmh, gustKmh, sunrise, sunset, observedAt, lat, lon }`, with a WMO weather code, °C, km/h and
+epoch seconds, and the rounded position it was read for. The API rounds the position to a tenth of a degree, asks the
+source named by `WEATHER_API_URL` (Open-Meteo's forecast endpoint by default, no key) and keeps the reading in memory
+for that position: 10 minutes, or up to an hour while the source fails. After that it answers 503 and the map shows
+its estimate. Coordinates are not logged, and nothing is stored about who asked. The tests never leave the machine:
+they pass their own `fetch` to `createApp`. Open-Meteo's terms (non-commercial free use, attribution) are an open
+point of D-044.

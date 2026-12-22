@@ -1,17 +1,27 @@
 import AxeBuilder from '@axe-core/playwright';
-import { chooseMapLanguage } from './fixtures';
+import { chooseMapLanguage, closeMapSheet, openMapSettings } from './fixtures';
 import { expect, test, type Page, type Response } from '@playwright/test';
 
 // Accounts against the real API (D-039): the sign-in pages in their three languages, registration, signing in and
 // out, the page a visitor asked for, a new account's empty map, progress that follows the account to another device,
 // the one language of signing in and of the app, and deleting the account. Nothing here is answered by the test: every
-// request goes to the API. The tests of one
+// request goes to the API, except the one for the real weather (D-044), which the API would read from the weather
+// source, another company's server: the map shows its estimate. The tests of one
 // browser run in order and share one synthetic account, which the last test deletes. Together they sign in or
 // register nine times, inside the API's strict limit (20 in 15 minutes for both browsers and the setup; raise
 // AUTH_RATE_LIMIT in Backend/.env to run them repeatedly).
 
 test.use({ storageState: { cookies: [], origins: [] } });
 test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(async ({ context }) => {
+  await context.route('**/api/v1/weather?*', (route) =>
+    route.fulfill({
+      status: 503,
+      json: { success: false, message: 'The weather is not available' },
+    }),
+  );
+});
 
 // 8 characters or more, an uppercase letter and a special character.
 const PASSWORD = 'Synthetic-e2e-password1';
@@ -318,7 +328,7 @@ test('registers an account, which starts the map from nothing, saves its first l
 
   // The Profile tab calls the learner by the account's first name and ends with the account section.
   await page.locator('.a-bottom [data-v="profile"]').click();
-  await expect(page.locator('.profile-head .panel-title')).toHaveText(account.firstName);
+  await expect(page.locator('.w-profile-name')).toHaveText(account.firstName);
   await expect(page.locator('main > *').last()).toContainText('Delete account');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   // The account section only: the rest of the tab is the map's own, earlier markup.
@@ -378,7 +388,7 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
   await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-1/);
   await expect(page.locator('#evo-title')).toBeHidden();
   await page.locator('.a-bottom [data-v="profile"]').click();
-  await expect(page.locator('.profile-head .panel-title')).toHaveText(account.firstName);
+  await expect(page.locator('.w-profile-name')).toHaveText(account.firstName);
   await context.close();
 });
 
@@ -499,10 +509,10 @@ test('plays on with no network, keeps the progress on the device, and saves it o
   await resent;
   await expect.poll(() => pending(back)).toBeNull();
 
-  // A setting follows the account too: calm mode, turned on here, is on for the next device.
-  await back.locator('.a-bottom [data-v="profile"]').click();
+  // A setting follows the account too: calm mode, chosen in the settings here, is on for the next device.
+  await openMapSettings(back);
   const calm = saves(back, 200, ({ settings }) => settings?.motion === 'calm');
-  await back.locator('[data-action="calm"]').first().click();
+  await back.locator('#mo-calm').click();
   await calm;
 
   // The other device has the session and nothing else: what it shows comes from the account.
@@ -513,9 +523,9 @@ test('plays on with no network, keeps the progress on the device, and saves it o
   await expect(otherPage.locator('#step-l2-5')).toHaveAttribute('aria-current', 'step');
   await expect(otherPage.locator('body')).toHaveClass(/is-calm/);
   // Calm off again, for the test that follows.
-  await otherPage.locator('.a-bottom [data-v="profile"]').click();
+  await openMapSettings(otherPage);
   const auto = saves(otherPage, 200, ({ settings }) => settings?.motion !== 'calm');
-  await otherPage.locator('[data-action="calm"]').first().click();
+  await otherPage.locator('#mo-auto').click();
   await auto;
   await context.close();
   await other.close();
@@ -532,15 +542,21 @@ test('has one language for signing in and for the app, chosen in either', async 
   await expect(page.getByRole('heading', { level: 1, name: 'Alege o lume' })).toBeVisible();
   await saved;
   await page.getByRole('button', { name: 'Continuă' }).click();
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  // The settings sheet, which the gear opens, has the language; the Profile tab has not (D-047).
+  await openMapSettings(page);
+  await expect(page.getByRole('heading', { name: 'Setări' })).toBeVisible();
   await expect(page.locator('#language-button')).toHaveText('Română');
 
   // Hungarian is chosen in the settings: the app changes at once, and so does the next sign-in.
   await chooseLanguage(page, 'Magyar');
   await expect(page.getByRole('heading', { name: 'Beállítások' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hu');
+  await expect(page.locator('#language-button')).toBeFocused();
   await expectAccessible(page, '.lang-menu');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await closeMapSheet(page);
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  await expect(page.locator('.a-main .lang-menu')).toHaveCount(0);
   await page.locator('#account-logout').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Kijelentkezés' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Belépés' })).toBeVisible();

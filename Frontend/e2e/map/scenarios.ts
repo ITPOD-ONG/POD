@@ -4,6 +4,10 @@
 // Europe/Bucharest time zone. The map's weather, season and time of day follow the clock: a scenario with a clock
 // fixes it (local time), and may preset the browser's storage (the map's detail setting). After the clicks, a scenario
 // may choose an option in a select (selector, value).
+//
+// The references show the map's estimate of the weather, as the prototype drew it. Since the map shows the real
+// weather (D-044), every scenario runs with live=off (MAP_SCENARIOS), which shows that estimate unchanged and asks
+// the network and the device for nothing; the real weather has its own tests (map-weather.spec.ts).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
 /** Playwright's page.clock.setFixedTime(string) parses a naive date-time string (no offset, as every clock below
  * is written) in the test runner process's own time zone, not the browser's emulated one set below. Pinning the
@@ -22,7 +26,12 @@ export const SCENARIO_CSS =
   '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; }';
 /** Differences from the prototype that the owner approved, as [prototype text, port text] per language. The goldens stay
  * the prototype's own capture; the spec applies these to them before comparing (snapshot text nodes are JSON strings).
- * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself. */
+ * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself.
+ * - 2026-12-22: the Design Lab's description of live weather, which the prototype announced for later and the map now
+ *   has (D-044): it says what is read, how the position is used, and names the weather source; and the label of the
+ *   place, which promised "no GPS" (APPROVED_TEXT_CHANGES).
+ * - 2026-12-22: the settings gear's name (D-047). The gear opens every setting now, the interface's language with
+ *   the sound and the animations, so it is named Settings (APPROVED_TEXT_CHANGES). */
 export const APPROVED_CHANGES: Readonly<
   Record<'hu' | 'ro', readonly (readonly [string, string])[]>
 > = {
@@ -35,10 +44,30 @@ export const APPROVED_CHANGES: Readonly<
     ['podi_leaf', 'Podi se joacă printre frunze, dar e mereu gata de o lecție.'],
   ],
 };
+/** Approved differences that are whole sentences of one language: replaced wherever a reference shows them, also
+ * where a scenario changes the language inside the page (D-044 and D-047, 2026-12-22). */
+export const APPROVED_TEXT_CHANGES: readonly (readonly [string, string])[] = [
+  [
+    'Később: városszintű adat, kb. 30 percenként frissítve, hiba esetén szimulált tartalékkal. Ebben a prototípusban nincs hálózati kérés.',
+    'A valódi időjárás a készülék helyén (ha megosztod a böngészővel), különben a választott városban, kb. 15 percenként frissítve. A helyedet csak kerekítve, kb. 10 km pontossággal használjuk. Hiba esetén szimulált tartalék. Adatok: Open-Meteo.',
+  ],
+  [
+    'Mai târziu: date la nivel de oraș, actualizate cam la 30 de minute, cu rezervă simulată la erori. În acest prototip nu există cereri în rețea.',
+    'Vremea reală din locul în care se află dispozitivul (dacă îl partajezi cu browserul), altfel din orașul ales, actualizată cam la 15 minute. Locația ta este folosită doar rotunjită, cu o precizie de circa 10 km. La erori, rezervă simulată. Date: Open-Meteo.',
+  ],
+  ['Város – kézi választás, GPS nélkül', 'Hely – a készülék helye vagy egy választott város'],
+  ['Oraș – ales manual, fără GPS', 'Loc – locul dispozitivului sau un oraș ales'],
+  ['Hang és animációk · hang bekapcsolva', 'Beállítások · hang bekapcsolva'],
+  ['Hang és animációk · hang kikapcsolva', 'Beállítások · hang kikapcsolva'],
+  ['Hang és animációk · némítva', 'Beállítások · némítva'],
+  ['Sunet și animații · sunet pornit', 'Setări · sunet pornit'],
+  ['Sunet și animații · sunet oprit', 'Setări · sunet oprit'],
+  ['Sunet și animații · fără sunet', 'Setări · fără sunet'],
+];
 /** The golden as the port should draw it: the prototype's capture with the approved changes. */
 export function withApprovedChanges(golden: string, query: string): string {
   const lang = /(^|&)lang=ro(&|$)/.test(query) ? 'ro' : 'hu';
-  return APPROVED_CHANGES[lang].reduce(
+  return [...APPROVED_CHANGES[lang], ...APPROVED_TEXT_CHANGES].reduce(
     (text, [from, to]) => text.split(JSON.stringify(from)).join(JSON.stringify(to)),
     golden,
   );
@@ -379,7 +408,6 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
       '.a-side',
       '.a-rail .a-goal',
       '.a-bottom',
-      '.a-main .w-worldbtn',
       '.a-main .a-level',
       '.a-main .a-today',
       '.a-main .a-note',
@@ -421,10 +449,37 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['[data-action="enter"]', tab('profile')],
     regions: SHELL,
   },
+  // D-047: the Profile tab is one character card, and "Edit Podi" opens Podi's accessories in a sheet: opened, a
+  // choice made in Romanian, at 1280 px from the side rail, and closed with Done after a choice.
+  { name: 'podi-open', query: WORLD, clicks: [tab('profile'), '#podi-open'], regions: SHELL },
+  {
+    name: 'podi-outfit-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [tab('profile'), '#podi-open', '#pod-overlay [data-action="outfit"][data-v="camp"]'],
+    regions: SHELL,
+  },
+  {
+    name: 'podi-1280',
+    query: 'world=ro0&done=9&calm&noscroll',
+    width: 1280,
+    clicks: ['.a-sidenav [data-action="tab"][data-v="profile"]', '#podi-open'],
+    regions: SHELL,
+  },
+  {
+    name: 'podi-done',
+    query: WORLD,
+    clicks: [
+      tab('profile'),
+      '#podi-open',
+      '#pod-overlay [data-action="outfit"][data-v="doctor"]',
+      '#podi-done',
+    ],
+    regions: SHELL,
+  },
   {
     name: 'act-worlds',
     query: WORLD,
-    clicks: [tab('opps'), '[data-action="worlds"]'],
+    clicks: [tab('profile'), '[data-action="worlds"]'],
     regions: ['.w-worlds'],
   },
   map('day', 'done=3&time=day&wx=sunny'),
@@ -1001,6 +1056,13 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     wait: 300,
   }),
   audio('calm-360', 'time=day&wx=sunny&calm', { width: 360, clicks: AUDIO_ON, wait: 300 }),
+  // D-047: the interface's language is the settings' first row: its list open, and Romanian chosen in it (the sheet
+  // and the page behind it are drawn again in Romanian).
+  audio('lang-list', 'time=day&wx=sunny', { clicks: ['#sound-btn', '#language-button'] }),
+  audio('lang-ro', 'time=day&wx=sunny', {
+    clicks: ['#sound-btn', '#language-button', '[data-locale="ro"]'],
+    regions: [...AUDIO, '.a-bottom'],
+  }),
   // Slice 10a: Talk with Podi. The setup (audiences, situations, the Hungarian help), each kind of step (choices with
   // a miss, typed answers right, without diacritics, missed twice, the hint), the end, the conversation in Romanian,
   // Escape and reopening (the conversation is kept), with motion, in Romanian and at 1280 px.
@@ -1340,10 +1402,10 @@ const PATH_SCENARIOS: readonly MapScenario[] = [
       ...own('#step-l4-5', L4_RIGHT),
       MAIN_BTN,
       { wait: 5200 },
-      tab('profile'),
+      '#sound-btn',
       '#language-button',
       '[data-locale="ro"]',
-      tab('learn'),
+      '#pod-overlay .icon-btn[data-action="close"]',
     ],
     regions: [...MAP_CARD, '#pod-overlay', '.a-top'],
     wait: 1200,
@@ -1382,23 +1444,29 @@ const classic = (s: MapScenario): MapScenario => ({
   ...s,
   query: s.query ? `${s.query}&path=classic` : 'path=classic',
 });
+/** A scenario with the map's estimate of the weather: the same address with live=off (the map before D-044). */
+const estimated = (s: MapScenario): MapScenario => ({
+  ...s,
+  query: s.query ? `${s.query}&live=off` : 'live=off',
+});
 /**
- * Every state with a reference. The classic map's scenarios keep the references captured from the prototype the map
- * was ported from (2026-12, D-037): since the learning path became the map's default (D-038) they run with
- * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
- */
-/**
- * The Design Lab and the map's time button (D-045) are an internal tool, shown only with ?lab outside production
- * builds: a scenario that presses one of their controls opens the map with it. Every other scenario sees the map as
- * learners do.
+ * The Design Lab, the map's time button (D-050) and the roleplay's Venue panel (D-052) are an internal tool, shown
+ * only with ?lab outside production builds: a scenario that presses one of their controls opens the map with it.
+ * Every other scenario sees the map as learners do.
  */
 const LAB_CONTROL =
-  /\.w-below \[data-action|\.a-rail \[data-action|#time-btn|#wx-live|#w-city|#audio-lab|#cine-play|#dmove|#evo-play/;
+  /\.w-below \[data-action|\.a-rail \[data-action|#time-btn|#wx-live|#w-city|#audio-lab|#cine-play|#dmove|#evo-play|data-rp=\\"brand/;
 const withLab = (s: MapScenario): MapScenario =>
   LAB_CONTROL.test(JSON.stringify([s.clicks ?? [], s.select ?? []]))
     ? { ...s, query: `${s.query}&lab` }
     : s;
+/**
+ * Every state with a reference. The classic map's scenarios keep the references captured from the prototype the map
+ * was ported from (2026-12, D-037): since the learning path became the map's default (D-038) they run with
+ * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
+ * All of them run with live=off, which shows the weather the references were captured with (D-044).
+ */
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   ...CLASSIC_SCENARIOS.map(classic),
   ...PATH_SCENARIOS,
-].map(withLab);
+].map((s) => estimated(withLab(s)));

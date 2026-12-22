@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@
 import type { AccountLocale } from '../../core/domain/locale';
 import { InterfaceLocaleService } from '../../core/services/interface-locale.service';
 
-/** The message, in the interface languages (D-046). The English one is the former app's, word for word. */
+/** The message, in the interface languages (D-051). The English one is the former app's, word for word. */
 export const NOT_FOUND_MESSAGE: Readonly<Record<AccountLocale, string>> = {
   hu: 'Ez az oldal nem található.',
   ro: 'Această pagină nu a fost găsită.',
@@ -27,7 +27,7 @@ export class NotFoundComponent {
   protected readonly message = NOT_FOUND_MESSAGE[this.locale];
 
   constructor() {
-    // The whole page is in that language: screen readers read <html lang> (D-047).
+    // The whole page is in that language: screen readers read <html lang> (D-052).
     inject(DOCUMENT).documentElement.lang = this.locale;
   }
 }
