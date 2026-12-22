@@ -75,12 +75,18 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
     concept: {
       name: 'Mama Manu',
       status: 'concept-unapproved',
-      scene: { hu: 'Mama Manu – Shaormerie (gyorsétterem)', ro: 'Mama Manu – Shaormerie' },
+      scene: {
+        en: 'Mama Manu – shawarma shop',
+        hu: 'Mama Manu – Shaormerie (gyorsétterem)',
+        ro: 'Mama Manu – Shaormerie',
+      },
       intro: {
         ro: 'Astăzi suntem la shaormeria «Mama Manu».',
+        en: 'Today we order a shawarma at the Mama Manu fast-food restaurant.',
         hu: 'Ma a Mama Manu gyorsétteremben rendelünk egy gyrost.',
       },
       disclaimer: {
+        en: '“Mama Manu” is a concept venue name. It does not mean a partnership, a sponsorship or an official logo; the final use of the brand awaits approval.',
         hu: 'A „Mama Manu” koncepciós helyszínnév. Nem jelent együttműködést, támogatást vagy hivatalos logót; a végleges márkahasználat jóváhagyásra vár.',
         ro: '„Mama Manu” este un nume de locație conceptual. Nu implică un parteneriat, o sponsorizare sau un logo oficial; folosirea mărcii așteaptă aprobare.',
       },
@@ -100,9 +106,10 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
     neutral: {
       name: null,
       status: 'neutral',
-      scene: { hu: 'Shaormerie (gyorsétterem)', ro: 'Shaormerie' },
+      scene: { en: 'Shawarma shop', hu: 'Shaormerie (gyorsétterem)', ro: 'Shaormerie' },
       intro: {
         ro: 'Astăzi suntem la o shaormerie.',
+        en: 'Today we order a shawarma at a fast-food restaurant.',
         hu: 'Ma egy gyorsétteremben rendelünk egy gyrost.',
       },
       disclaimer: null,
@@ -125,95 +132,118 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
   const LINE = {
     s1q: {
       ro: 'Bună ziua! Cu ce vă pot servi?',
+      en: 'Good afternoon! What can I get you?',
       hu: 'Jó napot! Mivel szolgálhatok?',
       voice: 'mm.s1.q',
     },
     s1a: {
       ro: 'Sigur! Dar hai să comandăm puțin mai clar și mai politicos.',
+      en: 'Sure! But let’s order a little more clearly and politely.',
       hu: 'Persze! De rendeljünk egy kicsit egyértelműbben és udvariasabban.',
       voice: 'mm.s1.a.reply',
     },
     s1c: {
       ro: 'Nu vă este foame? Atunci ați venit doar să mă salutați?',
+      en: 'Not hungry? So you only came to say hello?',
       hu: 'Nem éhes? Akkor csak köszönni jött?',
       voice: 'mm.s1.c.reply',
     },
     s2q: {
       ro: 'Sigur! Cu ce legume doriți să fie?',
+      en: 'Sure! Which vegetables would you like?',
       hu: 'Persze! Milyen zöldséggel legyen?',
       voice: 'mm.s2.q',
     },
     s2a1: {
       ro: 'Două mere? Facem o salată de fructe sau o shaorma?',
+      en: 'Two apples? Are we making a fruit salad or a shawarma?',
       hu: 'Két alma? Gyümölcssalátát csinálunk, vagy gyrost?',
       voice: 'mm.s2.a.reply1',
     },
     s2a2: {
       ro: 'Merele sunt fructe. Eu v-am întrebat ce legume doriți.',
+      en: 'Apples are fruit. I asked which vegetables you would like.',
       hu: 'Az alma gyümölcs. Én azt kérdeztem, milyen zöldséget kér.',
       voice: 'mm.s2.a.reply2',
     },
     s2c: {
       ro: 'Carnea de vită este carne, nu o legumă. Ce legume doriți?',
+      en: 'Beef is meat, not a vegetable. Which vegetables would you like?',
       hu: 'A marhahús hús, nem zöldség. Milyen zöldséget kér?',
       voice: 'mm.s2.c.reply',
     },
     s3q: {
       ro: 'Sigur! Ce sosuri doriți să punem peste?',
+      en: 'Sure! Which sauces shall we put on it?',
       hu: 'Persze! Milyen szószt tegyünk rá?',
       voice: 'mm.s3.q',
     },
     s3b: {
       ro: 'Castraveții sunt gustoși, dar nu sunt sosuri!',
+      en: 'Cucumbers are tasty, but they are not a sauce!',
       hu: 'Az uborka finom, de nem szósz!',
       voice: 'mm.s3.b.reply',
     },
     s3c: {
       ro: 'Puiul este carne. Acum alegem sosurile!',
+      en: 'Chicken is meat. We are choosing the sauces now!',
       hu: 'A csirke hús. Most a szószokat választjuk!',
       voice: 'mm.s3.c.reply',
     },
     s4q: {
       ro: 'Desigur! Doriți să serviți aici sau la pachet?',
+      en: 'Of course! Will you eat here or take it away?',
       hu: 'Természetesen! Helyben fogyasztja, vagy elviszi?',
       voice: 'mm.s4.q',
     },
     s4a: {
       ro: 'Sigur, vă pot da și tacâmuri! Dar serviți aici sau la pachet?',
+      en: 'Sure, I can give you cutlery too! But will you eat here or take it away?',
       hu: 'Persze, evőeszközt is adhatok! De helyben eszik, vagy elviszi?',
       voice: 'mm.s4.a.reply',
     },
     s4c: {
       ro: 'Da... aici sau la pachet?',
+      en: 'Yes... here or to take away?',
       hu: 'Igen... itt, vagy elvitelre?',
       voice: 'mm.s4.c.reply',
     },
     s5q: {
       ro: 'Super! Vă costă 20 de lei. Achitați cu cardul sau cash?',
+      en: 'Great! That will be 20 lei. Will you pay by card or in cash?',
       hu: 'Szuper! 20 lej lesz. Kártyával vagy készpénzzel fizet?',
       voice: 'mm.s5.q',
     },
     s5a: {
       ro: 'Stați puțin! Mai avem de achitat comanda.',
+      en: 'One moment! The order still has to be paid for.',
       hu: 'Egy pillanat! Még ki kell fizetni a rendelést.',
       voice: 'mm.s5.a.reply',
     },
     s5b: {
       ro: 'Fără usturoi, am înțeles! Dar cum doriți să achitați?',
+      en: 'Without garlic, I see! But how would you like to pay?',
       hu: 'Fokhagyma nélkül, értem! De hogyan szeretne fizetni?',
       voice: 'mm.s5.b.reply',
     },
     s6q: {
       ro: 'Puteți apropia cardul. Vă mulțumim, poftă bună!',
+      en: 'You can tap your card. Thank you, enjoy your meal!',
       hu: 'Odaérintheti a kártyát. Köszönjük, jó étvágyat!',
       voice: 'mm.s6.q',
     },
     s6c: {
       ro: 'Ce frumos! Dar aici exersăm o formulă de salut potrivită pentru încheierea conversației.',
+      en: 'How nice! But here we practise the goodbye that fits the end of the conversation.',
       hu: 'De szép! De itt a beszélgetés végére illő elköszönést gyakoroljuk.',
       voice: 'mm.s6.c.reply',
     },
-    final: { ro: 'Cu drag! Poftă bună!', hu: 'Szívesen! Jó étvágyat!', voice: 'mm.final' },
+    final: {
+      ro: 'Cu drag! Poftă bună!',
+      en: 'You are welcome! Enjoy your meal!',
+      hu: 'Szívesen! Jó étvágyat!',
+      voice: 'mm.final',
+    },
   };
 
   /* ================================================================== geometry helpers (fresh FK, so they also work in calm mode) */
@@ -779,6 +809,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
     rt.caption({
       ro: b.intro.ro,
       ui: {
+        en: b.intro.en + ' You order in Romanian: at every step choose what you say to Podi.',
         hu: b.intro.hu + ' Románul rendelsz: minden lépésnél válaszd ki, mit mondasz Podinak.',
         ro: 'Comanzi în limba română: la fiecare pas alege ce îi spui lui Podi.',
       },
@@ -895,7 +926,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
     {
       id: 's1-order',
       icon: 'order',
-      label: { hu: 'Rendelés', ro: 'Comanda' },
+      label: { en: 'Ordering', hu: 'Rendelés', ro: 'Comanda' },
       ask: async (D: Director) => {
         await D.cam('counter', 500);
         await podiAsk(D, LINE.s1q, PG.bread);
@@ -904,10 +935,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'a',
           ro: 'Bună ziua, ar merge o shaorma.',
+          en: 'Good afternoon, a shawarma would be nice.',
           hu: 'Jó napot, jólesne egy gyros.',
           voice: 'mm.s1.a',
           gesture: 'casual',
           explain: {
+            en: 'This can be understood, but when you order it is more natural to say clearly what you want and to use «vă rog».',
             hu: 'Ez érthető, de rendeléskor természetesebb egyértelműen megmondani, mit kérsz, és használni a «vă rog» kifejezést.',
             ro: 'Propoziția se înțelege, dar la comandă e mai firesc să spui clar ce dorești și să folosești «vă rog».',
           },
@@ -932,6 +965,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'b',
           ro: 'Bună ziua, o shaorma, vă rog.',
+          en: 'Good afternoon, a shawarma, please.',
           hu: 'Jó napot, egy gyrost kérek.',
           voice: 'mm.s1.b',
           gesture: 'order',
@@ -969,10 +1003,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'c',
           ro: 'Bună ziua, nu îmi este foame.',
+          en: 'Good afternoon, I am not hungry.',
           hu: 'Jó napot, nem vagyok éhes.',
           voice: 'mm.s1.c',
           gesture: 'belly',
           explain: {
+            en: 'Podi asks what you would like. You want to order here: say politely what you want.',
             hu: 'Podi azt kérdezi, mivel szolgálhat. Itt rendelni szeretnél: mondd meg udvariasan, mit kérsz.',
             ro: 'Podi te întreabă cu ce te poate servi. Aici vrei să comanzi: spune politicos ce dorești.',
           },
@@ -1016,22 +1052,23 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         o.ordered = true;
         o.meat = true;
       },
-      key: { ro: '… o shaorma, vă rog', hu: 'egy gyros, kérem' },
+      key: { ro: '… o shaorma, vă rog', en: 'a shawarma, please', hu: 'egy gyros, kérem' },
       hint: {
+        en: 'Greet, say what you want, and add politely: «vă rog» (please).',
         hu: 'Köszönj, mondd meg, mit kérsz, és tedd hozzá udvariasan: «vă rog» (kérem).',
         ro: 'Salută, spune ce dorești și adaugă politicos «vă rog».',
       },
       words: [
-        ['o shaorma', 'egy gyros'],
-        ['vă rog', 'kérem'],
-        ['Cu ce vă pot servi?', 'Mivel szolgálhatok?'],
-        ['foame', 'éhség'],
+        ['o shaorma', 'egy gyros', 'a shawarma'],
+        ['vă rog', 'kérem', 'please'],
+        ['Cu ce vă pot servi?', 'Mivel szolgálhatok?', 'What can I get you?'],
+        ['foame', 'éhség', 'hunger'],
       ],
     },
     {
       id: 's2-veg',
       icon: 'veg',
-      label: { hu: 'Zöldségek', ro: 'Legume' },
+      label: { en: 'Vegetables', hu: 'Zöldségek', ro: 'Legume' },
       ask: async (D: Director) => {
         await podiAsk(D, LINE.s2q, PG.bins);
       },
@@ -1039,10 +1076,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'a',
           ro: 'Cu două mere.',
+          en: 'With two apples.',
           hu: 'Két almával.',
           voice: 'mm.s2.a',
           gesture: 'two',
           explain: {
+            en: 'Podi asks about vegetables, but apples are fruit.',
             hu: 'Podi zöldségeket kérdez, az alma viszont gyümölcs.',
             ro: 'Podi întreabă de legume, iar merele sunt fructe.',
           },
@@ -1075,6 +1114,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
               await D.say(PD, {
                 ro: LINE.s2a1.ro + ' ' + LINE.s2a2.ro,
                 hu: LINE.s2a1.hu + ' ' + LINE.s2a2.hu,
+                en: LINE.s2a1.en + ' ' + LINE.s2a2.en,
                 voice: LINE.s2a1.voice,
               });
             else {
@@ -1097,6 +1137,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'b',
           ro: 'Cu varză, roșii și castraveți.',
+          en: 'With cabbage, tomatoes and cucumbers.',
           hu: 'Káposztával, paradicsommal és uborkával.',
           voice: 'mm.s2.b',
           gesture: 'pointBins',
@@ -1116,10 +1157,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'c',
           ro: 'Cu carne de vită.',
+          en: 'With beef.',
           hu: 'Marhahússal.',
           voice: 'mm.s2.c',
           gesture: 'pointMeat',
           explain: {
+            en: 'Beef is meat, not a vegetable. Podi asks about vegetables.',
             hu: 'A marhahús hús, nem zöldség. Podi zöldségeket kérdez.',
             ro: 'Carnea de vită este carne, nu legumă. Podi întreabă de legume.',
           },
@@ -1157,24 +1200,25 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
       commit: (o: Order) => {
         o.veg = ['cabbage', 'tomato', 'cucumber'];
       },
-      key: { ro: 'legume: varză, roșii, castraveți', hu: 'zöldségek' },
+      key: { ro: 'legume: varză, roșii, castraveți', en: 'vegetables', hu: 'zöldségek' },
       hint: {
+        en: 'Podi asks about vegetables («legume»). Choose vegetables!',
         hu: 'Podi zöldségeket kérdez («legume»). Válassz zöldségeket!',
         ro: 'Podi întreabă de legume. Alege legume!',
       },
       words: [
-        ['legume', 'zöldségek'],
-        ['varză', 'káposzta'],
-        ['roșii', 'paradicsom'],
-        ['castraveți', 'uborka'],
-        ['mere', 'almák'],
-        ['carne de vită', 'marhahús'],
+        ['legume', 'zöldségek', 'vegetables'],
+        ['varză', 'káposzta', 'cabbage'],
+        ['roșii', 'paradicsom', 'tomatoes'],
+        ['castraveți', 'uborka', 'cucumbers'],
+        ['mere', 'almák', 'apples'],
+        ['carne de vită', 'marhahús', 'beef'],
       ],
     },
     {
       id: 's3-sauce',
       icon: 'sauce',
-      label: { hu: 'Szószok', ro: 'Sosuri' },
+      label: { en: 'Sauces', hu: 'Szószok', ro: 'Sosuri' },
       ask: async (D: Director) => {
         await podiAsk(D, LINE.s3q, PG.sauces);
       },
@@ -1182,6 +1226,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'a',
           ro: 'Sos de roșii și sos de brânză.',
+          en: 'Tomato sauce and cheese sauce.',
           hu: 'Paradicsomszószt és sajtszószt.',
           voice: 'mm.s3.a',
           gesture: 'pointSauce',
@@ -1206,10 +1251,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'b',
           ro: 'Mai mulți castraveți.',
+          en: 'More cucumbers.',
           hu: 'Több uborkát.',
           voice: 'mm.s3.b',
           gesture: 'pointCuc',
           explain: {
+            en: 'Cucumbers are tasty, but they are not a sauce. We are choosing the sauces now.',
             hu: 'Az uborka finom, de nem szósz. Most a szószokat választjuk.',
             ro: 'Castraveții sunt legume, nu sosuri. Acum alegem sosurile.',
           },
@@ -1238,10 +1285,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'c',
           ro: 'Cu carne de pui.',
+          en: 'With chicken.',
           hu: 'Csirkehússal.',
           voice: 'mm.s3.c',
           gesture: 'casual',
           explain: {
+            en: 'Chicken is meat. Podi is now asking which sauce should go on it.',
             hu: 'A csirke hús. Podi most azt kérdezi, milyen szósz kerüljön rá.',
             ro: 'Puiul este carne. Acum Podi întreabă ce sosuri să pună.',
           },
@@ -1275,23 +1324,24 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
       commit: (o: Order) => {
         o.sauces = ['tomato', 'cheese'];
       },
-      key: { ro: 'sosuri: sos de …', hu: 'szószok' },
+      key: { ro: 'sosuri: sos de …', en: 'sauces', hu: 'szószok' },
       hint: {
+        en: 'Podi asks about sauces («sosuri»), and two sauces can go on it.',
         hu: 'Podi szószokat kérdez («sosuri»), és két szósz is kerülhet rá.',
         ro: 'Podi întreabă de sosuri; poți alege două.',
       },
       words: [
-        ['sos', 'szósz'],
-        ['sosuri', 'szószok'],
-        ['brânză', 'sajt'],
-        ['peste', 'rá (a tetejére)'],
-        ['carne de pui', 'csirkehús'],
+        ['sos', 'szósz', 'sauce'],
+        ['sosuri', 'szószok', 'sauces'],
+        ['brânză', 'sajt', 'cheese'],
+        ['peste', 'rá (a tetejére)', 'on top'],
+        ['carne de pui', 'csirkehús', 'chicken'],
       ],
     },
     {
       id: 's4-dine',
       icon: 'dine',
-      label: { hu: 'Helyben vagy elvitelre', ro: 'Aici sau la pachet' },
+      label: { en: 'Eat in or take away', hu: 'Helyben vagy elvitelre', ro: 'Aici sau la pachet' },
       ask: async (D: Director) => {
         await podiAsk(D, LINE.s4q, PG.here);
       },
@@ -1299,10 +1349,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'a',
           ro: 'Vreau furculiță și cuțit.',
+          en: 'A fork and a knife, please.',
           hu: 'Villát és kést kérek.',
           voice: 'mm.s4.a',
           gesture: 'mime',
           explain: {
+            en: 'Asking for cutlery does not answer whether you eat here or take it away.',
             hu: 'Az evőeszköz kérése nem válasz arra, hogy helyben eszel-e, vagy elviszed.',
             ro: 'Cererea de tacâmuri nu spune dacă mănânci aici sau iei mâncarea la pachet.',
           },
@@ -1346,6 +1398,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'b',
           ro: 'Am să servesc aici, mulțumesc!',
+          en: 'I will eat here, thank you!',
           hu: 'Itt fogyasztom, köszönöm!',
           voice: 'mm.s4.b',
           gesture: 'dining',
@@ -1431,10 +1484,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'c',
           ro: 'Da!',
+          en: 'Yes!',
           hu: 'Igen!',
           voice: 'mm.s4.c',
           gesture: 'yes',
           explain: {
+            en: '«Da!» does not choose between the two options. Say clearly: do you eat here or take it away?',
             hu: 'A «Da!» nem választ a két lehetőség közül. Mondd meg egyértelműen: itt eszel, vagy elviszed?',
             ro: '«Da!» nu alege între cele două variante. Spune clar: servești aici sau la pachet?',
           },
@@ -1483,23 +1538,24 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
       commit: (o: Order) => {
         o.dining = 'here';
       },
-      key: { ro: 'aici / la pachet', hu: 'itt / elvitelre' },
+      key: { ro: 'aici / la pachet', en: 'here / to take away', hu: 'itt / elvitelre' },
       hint: {
+        en: 'There are two options: «aici» (here) or «la pachet» (to take away). Choose one!',
         hu: 'Két lehetőség van: «aici» (itt, helyben) vagy «la pachet» (elvitelre). Válassz egyet!',
         ro: 'Ai două variante: «aici» sau «la pachet». Alege una!',
       },
       words: [
-        ['aici', 'itt'],
-        ['la pachet', 'elvitelre'],
-        ['a servi', 'fogyasztani'],
-        ['tacâmuri', 'evőeszközök'],
-        ['furculiță și cuțit', 'villa és kés'],
+        ['aici', 'itt', 'here'],
+        ['la pachet', 'elvitelre', 'to take away'],
+        ['a servi', 'fogyasztani', 'to eat (to be served)'],
+        ['tacâmuri', 'evőeszközök', 'cutlery'],
+        ['furculiță și cuțit', 'villa és kés', 'fork and knife'],
       ],
     },
     {
       id: 's5-pay',
       icon: 'pay',
-      label: { hu: 'Fizetés', ro: 'Plata' },
+      label: { en: 'Paying', hu: 'Fizetés', ro: 'Plata' },
       ask: async (D: Director) => {
         // Podi rings the order up: the customer display shows 20 lei
         await D.turn(PD, 1, 240);
@@ -1521,10 +1577,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'a',
           ro: 'Mulțumesc, la revedere!',
+          en: 'Thank you, goodbye!',
           hu: 'Köszönöm, viszontlátásra!',
           voice: 'mm.s5.a',
           gesture: 'wave',
           explain: {
+            en: 'You have not paid yet! First answer how you pay: by card or in cash.',
             hu: 'Még nem fizettél! Előbb válaszolj, hogyan fizetsz: kártyával vagy készpénzzel.',
             ro: 'Încă nu ai plătit! Mai întâi spune cum achiți: cu cardul sau cash.',
           },
@@ -1575,10 +1633,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'b',
           ro: 'Fără usturoi.',
+          en: 'Without garlic.',
           hu: 'Fokhagyma nélkül.',
           voice: 'mm.s5.b',
           gesture: 'stop',
           explain: {
+            en: 'This is about paying now, not about the ingredients.',
             hu: 'Most a fizetésről van szó, nem a hozzávalókról.',
             ro: 'Acum e vorba despre plată, nu despre ingrediente.',
           },
@@ -1614,6 +1674,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'c',
           ro: 'Voi achita cu cardul!',
+          en: 'I will pay by card!',
           hu: 'Kártyával fizetek!',
           voice: 'mm.s5.c',
           gesture: 'pocket',
@@ -1660,23 +1721,24 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         o.pay = 'card';
         o.price = 20;
       },
-      key: { ro: 'cu cardul / cash', hu: 'kártyával / készpénzzel' },
+      key: { ro: 'cu cardul / cash', en: 'by card / in cash', hu: 'kártyával / készpénzzel' },
       hint: {
+        en: 'Podi asks how you pay: by card («cu cardul») or in cash («cash»).',
         hu: 'Podi azt kérdezi, hogyan fizetsz: kártyával («cu cardul») vagy készpénzzel («cash»).',
         ro: 'Podi te întreabă cum plătești: cu cardul sau cash.',
       },
       words: [
-        ['a achita', 'fizetni'],
-        ['cu cardul', 'kártyával'],
-        ['cash', 'készpénzzel'],
-        ['20 de lei', '20 lej'],
-        ['usturoi', 'fokhagyma'],
+        ['a achita', 'fizetni', 'to pay'],
+        ['cu cardul', 'kártyával', 'by card'],
+        ['cash', 'készpénzzel', 'in cash'],
+        ['20 de lei', '20 lej', '20 lei'],
+        ['usturoi', 'fokhagyma', 'garlic'],
       ],
     },
     {
       id: 's6-bye',
       icon: 'bye',
-      label: { hu: 'Elköszönés', ro: 'Salutul de final' },
+      label: { en: 'Saying goodbye', hu: 'Elköszönés', ro: 'Salutul de final' },
       ask: async (D: Director) => {
         const SCN = S(),
           Lr = SCN.rigs['learner'];
@@ -1749,6 +1811,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'a',
           ro: 'Mulțumesc, la revedere!',
+          en: 'Thank you, goodbye!',
           hu: 'Köszönöm, viszontlátásra!',
           voice: 'mm.s6.a',
           gesture: 'wave',
@@ -1761,6 +1824,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'b',
           ro: 'Mulțumesc, bună ziua!',
+          en: 'Thank you, have a good day!',
           hu: 'Köszönöm, jó napot!',
           voice: 'mm.s6.b',
           gesture: 'bow',
@@ -1779,10 +1843,12 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         {
           id: 'c',
           ro: 'Mulțumesc, ce zi frumoasă!',
+          en: 'Thank you, what a lovely day!',
           hu: 'Köszönöm, milyen szép nap van!',
           voice: 'mm.s6.c',
           gesture: 'window',
           explain: {
+            en: 'A kind and correct sentence! But here we practise the usual goodbye that closes the conversation.',
             hu: 'Kedves és helyes mondat! Itt viszont a beszélgetést lezáró, szokásos elköszönést gyakoroljuk.',
             ro: 'Propoziția este corectă și frumoasă, dar aici exersăm o formulă potrivită pentru încheierea conversației.',
           },
@@ -1808,16 +1874,17 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
         o.handed = true;
         o.bye = id;
       },
-      key: { ro: 'la revedere / bună ziua', hu: 'elköszönés' },
+      key: { ro: 'la revedere / bună ziua', en: 'saying goodbye', hu: 'elköszönés' },
       hint: {
+        en: 'A polite goodbye after being served.',
         hu: 'Udvarias elköszönés a kiszolgálás után.',
         ro: 'Un salut politicos la final, după ce ai fost servit.',
       },
       words: [
-        ['la revedere', 'viszontlátásra'],
-        ['bună ziua', 'jó napot'],
-        ['poftă bună', 'jó étvágyat'],
-        ['a apropia cardul', 'odaérinteni a kártyát'],
+        ['la revedere', 'viszontlátásra', 'goodbye'],
+        ['bună ziua', 'jó napot', 'good afternoon'],
+        ['poftă bună', 'jó étvágyat', 'enjoy your meal'],
+        ['a apropia cardul', 'odaérinteni a kártyát', 'to tap the card'],
       ],
     },
   ];
@@ -1939,7 +2006,7 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
     const g = bg(((opt.gesture ? LG[opt.gesture as keyof typeof LG] : undefined) ?? LG.casual)(D));
     await D.say(
       LH,
-      { ro: opt.ro, hu: opt.hu, ...(opt.voice ? { voice: opt.voice } : {}) },
+      { ro: opt.ro, hu: opt.hu, en: opt.en, ...(opt.voice ? { voice: opt.voice } : {}) },
       { beat: 850 },
     );
     await g;
@@ -1952,9 +2019,14 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
   const def: ScenarioDef = {
     id: 'mama-manu',
     minutes: 4,
-    kicker: { hu: 'Helyzetgyakorlat', ro: 'Situație practică' },
-    title: { hu: '1. beszélgetés — Gyorsétterem', ro: 'Discuția 1 — Restaurant tip fast-food' },
+    kicker: { en: 'Situation practice', hu: 'Helyzetgyakorlat', ro: 'Situație practică' },
+    title: {
+      en: 'Conversation 1 — Fast-food restaurant',
+      hu: '1. beszélgetés — Gyorsétterem',
+      ro: 'Discuția 1 — Restaurant tip fast-food',
+    },
     desc: (b) => ({
+      en: `Order a shawarma in Romanian ${b.name ? `at the ${b.name} fast-food restaurant` : 'at a fast-food restaurant'}: vegetables, sauces, paying. Podi serves you.`,
       hu: `Rendelj egy gyrost románul ${b.name ? `a ${b.name} gyorsétteremben` : 'egy gyorsétteremben'}: zöldségek, szószok, fizetés. Podi szolgál ki.`,
       ro: `Comandă o shaorma în limba română ${b.name ? `la ${b.name}` : 'într-o shaormerie'}: legume, sosuri, plată. Te servește Podi.`,
     }),
@@ -1982,16 +2054,37 @@ export function mamaManu(rt: ScenarioRuntime): ScenarioDef {
     steps,
     completion: {
       title: {
+        en: 'You did it! You can now order food in Romanian at a fast-food restaurant.',
         hu: 'Sikerült! Már tudsz románul ételt rendelni egy gyorsétteremben.',
         ro: 'Felicitări! Ai exersat cum să comanzi mâncare într-un restaurant fast-food.',
       },
       phrases: [
-        { ro: 'Bună ziua, o shaorma, vă rog.', hu: 'Jó napot, egy gyrost kérek.' },
-        { ro: 'Cu varză, roșii și castraveți.', hu: 'Káposztával, paradicsommal és uborkával.' },
-        { ro: 'Sos de roșii și sos de brânză.', hu: 'Paradicsomszószt és sajtszószt.' },
-        { ro: 'Am să servesc aici, mulțumesc!', hu: 'Itt fogyasztom, köszönöm!' },
-        { ro: 'Voi achita cu cardul!', hu: 'Kártyával fizetek!' },
-        { ro: 'Mulțumesc, la revedere!', hu: 'Köszönöm, viszontlátásra!' },
+        {
+          ro: 'Bună ziua, o shaorma, vă rog.',
+          en: 'Good afternoon, a shawarma, please.',
+          hu: 'Jó napot, egy gyrost kérek.',
+        },
+        {
+          ro: 'Cu varză, roșii și castraveți.',
+          en: 'With cabbage, tomatoes and cucumbers.',
+          hu: 'Káposztával, paradicsommal és uborkával.',
+        },
+        {
+          ro: 'Sos de roșii și sos de brânză.',
+          en: 'Tomato sauce and cheese sauce.',
+          hu: 'Paradicsomszószt és sajtszószt.',
+        },
+        {
+          ro: 'Am să servesc aici, mulțumesc!',
+          en: 'I will eat here, thank you!',
+          hu: 'Itt fogyasztom, köszönöm!',
+        },
+        { ro: 'Voi achita cu cardul!', en: 'I will pay by card!', hu: 'Kártyával fizetek!' },
+        {
+          ro: 'Mulțumesc, la revedere!',
+          en: 'Thank you, goodbye!',
+          hu: 'Köszönöm, viszontlátásra!',
+        },
       ],
     },
     // Inside the restaurant the map's music, ambience and sounds stop; this interior soundscape plays instead (audio.js).

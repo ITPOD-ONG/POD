@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { contentLabel, labelText } from '../../../../core/domain/content-label';
 import {
   contentLangAttr,
   contentLocale,
@@ -64,6 +65,7 @@ type Head = Readonly<{
   art: string;
   kicker: string;
   title: string;
+  titleLang: Locale | null;
   other: string;
   otherLang: Locale;
 }>;
@@ -212,7 +214,7 @@ export class PathOverlayComponent {
   #stepName(id: string): string {
     const c = STEP_CONTENT[id],
       les = c?.kind === 'lesson' ? this.#lesson(c.lesson) : undefined;
-    return les ? les.title[contentLocale(this.lang())] : this.pt('stepPendingTitle');
+    return les ? labelText(les.title, this.lang()) : this.pt('stepPendingTitle');
   }
   /** The chapter's five lessons as rows. */
   #rows(l: MapLesson, list: readonly StepInfo[]): readonly Row[] {
@@ -256,7 +258,8 @@ export class PathOverlayComponent {
       artInner: 'cp-art',
       art: this.#checkpoint(l),
       kicker: this.#chapterKicker(l, pr.done, pr.total),
-      title: l.title[contentLocale(this.lang())],
+      title: contentLabel(l.title, this.lang()).text,
+      titleLang: contentLabel(l.title, this.lang()).lang,
       other: l.title[this.#other()],
       otherLang: this.#other(),
     };
@@ -300,6 +303,7 @@ export class PathOverlayComponent {
       // shown as 1–5 within the chapter; the ids stay l1.1 … l1.5
       kicker: `${this.pt('stepLbl', p.n)} · ${this.t(s)}`,
       title: this.#stepName(id),
+      titleLang: les ? contentLabel(les.title, this.lang()).lang : null,
       other: les ? les.title[this.#other()] : '',
       otherLang: this.#other(),
     };
@@ -352,7 +356,8 @@ export class PathOverlayComponent {
       artInner: 'cp-art',
       art: this.#checkpoint(l),
       kicker: this.#chapterKicker(l, pr.done, pr.total),
-      title: l.title[contentLocale(lang)],
+      title: contentLabel(l.title, lang).text,
+      titleLang: contentLabel(l.title, lang).lang,
       other: l.title[this.#other()],
       otherLang: this.#other(),
     };

@@ -1,3 +1,4 @@
+import type { PracticeCopy } from '../practice.i18n';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { PisicaAction, PisicaState } from '../../../../core/domain/practice/games/pisica';
 import {
@@ -180,6 +181,8 @@ export class PisicaGameComponent {
   readonly state = input.required<PisicaState>();
   readonly langs = input.required<PracticeLangs>();
   readonly lexicon = input.required<PracticeLexicon>();
+  /** The drawings' names, in the interface's language. */
+  readonly pictures = input.required<PracticeCopy['pictures']>();
   readonly act = output<PisicaAction>();
 
   /** The step in play; after the last one, the last sentence stays. */
@@ -194,7 +197,7 @@ export class PisicaGameComponent {
     return (state.orders[this.#at()] ?? []).map((place) => ({
       place,
       at: CAT_AT[place],
-      label: this.#describe(place, this.langs().familiar),
+      label: this.pictures().cat[place],
       wrong: place === state.wrong,
       // Shown only once the round is over: until then no room is marked as the right one.
       right: state.done && place === asked,

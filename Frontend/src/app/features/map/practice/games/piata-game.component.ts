@@ -311,7 +311,8 @@ export class PiataGameComponent {
     }));
   });
 
+  /** A product's drawing, named in the interface's language. */
   #name(id: ProductId): string {
-    return this.lexicon().products[id][this.langs().familiar];
+    return this.copy().pictures.products[id];
   }
 }

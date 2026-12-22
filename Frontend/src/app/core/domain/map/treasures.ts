@@ -1,3 +1,4 @@
+import type { AccountLocale } from '../locale';
 import type { Point } from './geometry';
 import type { RegionInfo } from './map-progress';
 import {
@@ -21,7 +22,8 @@ import type { WorldSpace } from './world-space';
  */
 
 export type TreasureKind = 'words' | 'culture' | 'dialog' | 'cosmetic';
-type Text = Readonly<{ hu: string; ro: string }>;
+/** A title or a note about the treasure: interface text, in every interface language. */
+type Text = Readonly<Record<AccountLocale, string>>;
 /** An avatar item a cosmetic treasure gives: the avatar slot and the item. */
 export type TreasureItem = readonly ['hat' | 'extra', 'strawhat' | 'bandana' | 'starpin'];
 
@@ -53,7 +55,7 @@ export const TREASURES: readonly Treasure[] = [
     at: BAKERY,
     btn: [362, 1226],
     kind: 'words',
-    title: { hu: 'A pékségben', ro: 'La brutărie' },
+    title: { en: 'At the bakery', hu: 'A pékségben', ro: 'La brutărie' },
     words: [
       ['brutărie', 'pékség'],
       ['covrig', 'perec'],
@@ -65,8 +67,13 @@ export const TREASURES: readonly Treasure[] = [
     at: WELL,
     btn: [256, 1312],
     kind: 'culture',
-    title: { hu: 'Köszönés napszak szerint', ro: 'Salutul după momentul zilei' },
+    title: {
+      en: 'Greetings by time of day',
+      hu: 'Köszönés napszak szerint',
+      ro: 'Salutul după momentul zilei',
+    },
     body: {
+      en: 'In the morning: bună dimineața. During the day: bună ziua. In the evening: bună seara. “Noapte bună” is said when parting, before going to bed.',
       hu: 'Reggel: bună dimineața. Napközben: bună ziua. Este: bună seara. A „noapte bună” elköszönéskor, lefekvés előtt hangzik el.',
       ro: 'Dimineața: bună dimineața. Ziua: bună ziua. Seara: bună seara. „Noapte bună” se spune la despărțire, înainte de culcare.',
     },
@@ -76,7 +83,7 @@ export const TREASURES: readonly Treasure[] = [
     at: HIVES,
     btn: [64, 950],
     kind: 'words',
-    title: { hu: 'A méhesnél', ro: 'La stupină' },
+    title: { en: 'At the apiary', hu: 'A méhesnél', ro: 'La stupină' },
     words: [
       ['albină', 'méh'],
       ['miere', 'méz'],
@@ -89,8 +96,9 @@ export const TREASURES: readonly Treasure[] = [
     btn: [360, 884],
     kind: 'cosmetic',
     item: ['hat', 'strawhat'],
-    title: { hu: 'Szalmakalap', ro: 'Pălărie de paie' },
+    title: { en: 'Straw hat', hu: 'Szalmakalap', ro: 'Pălărie de paie' },
     body: {
+      en: 'The scarecrow lent you its hat. From now on your character can wear it too.',
       hu: 'A madárijesztő kölcsönadta a kalapját. Mostantól a karaktered is viselheti.',
       ro: 'Sperietoarea ți-a împrumutat pălăria. De acum o poate purta și personajul tău.',
     },
@@ -101,7 +109,7 @@ export const TREASURES: readonly Treasure[] = [
     btn: [296, 546],
     wet: true,
     kind: 'dialog',
-    title: { hu: 'A horgásznál', ro: 'La pescar' },
+    title: { en: 'With the angler', hu: 'A horgásznál', ro: 'La pescar' },
     lines: [
       ['Bună ziua! Ce faceți aici?', 'Jó napot! Mit csinál itt?'],
       ['Pescuiesc. E liniște la râu.', 'Horgászom. Csend van a folyónál.'],
@@ -114,8 +122,9 @@ export const TREASURES: readonly Treasure[] = [
     btn: [30, 606],
     kind: 'cosmetic',
     item: ['hat', 'bandana'],
-    title: { hu: 'A „pod” szó', ro: 'Cuvântul „pod”' },
+    title: { en: 'The word “pod”', hu: 'A „pod” szó', ro: 'Cuvântul „pod”' },
     body: {
+      en: 'In Romanian, “pod” means bridge. So the name POD says two things: a programme and a bridge between two languages. The builders gave you their bandana.',
       hu: 'Románul a „pod” hidat jelent. A POD név így két dolgot mond: egy programot és egy hidat két nyelv között. Az építők neked adták a kendőjüket.',
       ro: 'În maghiară, podul se numește „híd”. Numele POD spune deci două lucruri: un program și un pod între două limbi. Constructorii ți-au dat bandana lor.',
     },
@@ -126,8 +135,9 @@ export const TREASURES: readonly Treasure[] = [
     btn: [372, 200],
     kind: 'cosmetic',
     item: ['extra', 'starpin'],
-    title: { hu: 'Csillagkitűző', ro: 'Insigna-stea' },
+    title: { en: 'Star pin', hu: 'Csillagkitűző', ro: 'Insigna-stea' },
     body: {
+      en: 'Someone left a star on the rim of the fountain. From now on it is yours.',
       hu: 'Valaki egy csillagot hagyott a szökőkút peremén. Mostantól a tiéd.',
       ro: 'Cineva a lăsat o stea pe marginea fântânii. De acum e a ta.',
     },
@@ -138,8 +148,9 @@ export const TREASURES: readonly Treasure[] = [
     btn: [316, 266],
     pbtn: [316, 284],
     kind: 'culture',
-    title: { hu: 'Mărțișor', ro: 'Mărțișorul' },
+    title: { en: 'Mărțișor', hu: 'Mărțișor', ro: 'Mărțișorul' },
     body: {
+      en: 'On 1 March, people in Romania give a mărțișor: a small charm tied with a red and white cord that welcomes the arrival of spring.',
       hu: 'Március 1-jén Romániában mărțișort ajándékoznak: piros-fehér zsinórra kötött kis díszt, amely a tavasz érkezését köszönti.',
       ro: 'Pe 1 martie, în România se oferă mărțișoare: mici obiecte legate cu șnur roșu-alb, care vestesc venirea primăverii.',
     },

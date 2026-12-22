@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@angular/core';
 import type { AccountLocale } from '../../core/domain/locale';
 import { InterfaceLocaleService } from '../../core/services/interface-locale.service';
@@ -24,4 +25,9 @@ export const NOT_FOUND_MESSAGE: Readonly<Record<AccountLocale, string>> = {
 export class NotFoundComponent {
   protected readonly locale: AccountLocale = inject(InterfaceLocaleService).locale();
   protected readonly message = NOT_FOUND_MESSAGE[this.locale];
+
+  constructor() {
+    // The whole page is in that language: screen readers read <html lang> (D-047).
+    inject(DOCUMENT).documentElement.lang = this.locale;
+  }
 }

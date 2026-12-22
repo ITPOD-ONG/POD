@@ -25,6 +25,12 @@ import { practiceCopy } from '../../practice/practice.i18n';
 export class PracticeTabComponent {
   readonly lang = input.required<AccountLocale>();
   readonly podiStage = input.required<number>();
+  /**
+   * The scripted "Talk with Podi" card. Learners do not get it: the Practice tab holds the nine games only (owner,
+   * 2026-12-22). The conversation itself is kept for later, and the card with it as an internal tool (?lab), which
+   * is how its tests and reference scenarios still reach it.
+   */
+  readonly talkCard = input(false);
   readonly openGame = output<PracticeGameId>();
   readonly talk = output();
 

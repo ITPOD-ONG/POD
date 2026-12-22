@@ -49,7 +49,7 @@ Frontend/src/app/features/map/practice/     the interface
   art/practice-art.component.ts     the small drawings (products, pictured words, tree, flag)
   art/practice-scene.component.ts   the nine scenes of the hub cards and the summary
   practice.i18n.ts    every text, in Hungarian, Romanian and English
-Frontend/src/app/features/map/components/practice-tab/   the hub (nine cards) and, below it, the talk card
+Frontend/src/app/features/map/components/practice-tab/   the hub (nine cards); the talk card shows only in the internal view (?lab)
 Frontend/e2e/practice/                      browser tests
 ```
 
@@ -99,7 +99,9 @@ A `PracticePack` has an id, a title, a version, a status (`draft` or `approved`)
 
 The rest depends on the game (see `types.ts`): places for `pisica`, word pairs for `fire` and `scris`, a start, steps
 and trees for `traseu`, product ids for `piata` and `radio`, a picture and syllables per language for `silabe`, a
-goal colour, a sentence with `___` and choices for `culori`, two messages and choices for `mesaj`.
+goal colour, the object to paint (`thing`), a sentence with `___` and choices for `culori`, two messages and choices
+for `mesaj`. In `culori` the picture is the object the sentence names: the validator rejects a round whose sentence does
+not start with that object's noun, and `games/culori-things.ts` holds one drawing per object.
 
 Rounds refer to pictures, products, colours and directions by name (`apple`, `under`, `green`), never by index.
 

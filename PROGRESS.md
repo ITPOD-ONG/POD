@@ -16,6 +16,13 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
 
+## On the branch `feature/phase-9-practice-minigames` (local, not on `main`)
+
+- **Practice** (D-044, D-046): the map's second tab holds nine mini games, open at once, with automatic difficulty and ten-round sessions. Practice gives no XP or map progress. Its 80 rounds are draft content.
+- **Map clean-up** (D-045): no Design Lab controls for learners; the bridge card is the one progress panel.
+- **Complete localization** (D-047): titles, labels, hints and notes follow the interface in English, Hungarian and Romanian; only learning material keeps its language. `e2e/localization` checks every screen in the three languages.
+- Lesson titles come from the API in Hungarian and Romanian only; their English is a frontend table until the contract carries it.
+
 ## Known limits
 
 - The server stores the progress the app reports and does not re-check answers (SEC-001): required before a real pilot.

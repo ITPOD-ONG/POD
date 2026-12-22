@@ -1,6 +1,6 @@
 import { PRACTICE_GAME_IDS } from '../../src/app/core/domain/practice/types';
 import { practiceCopy } from '../../src/app/features/map/practice/practice.i18n';
-import { type Page, expect, test } from '../fixtures';
+import { type Page, chooseMapLanguage, expect, test } from '../fixtures';
 import {
   act,
   card,
@@ -44,9 +44,7 @@ function saves(page: Page): () => number {
   return () => count;
 }
 
-test('the hub shows nine games at once, in the interface language, above the talk card', async ({
-  page,
-}) => {
+test('the hub shows nine games and nothing else, in the interface language', async ({ page }) => {
   const errors = watch(page);
   await openHub(page);
   await expect(page.getByRole('heading', { level: 1, name: hu.title })).toBeVisible();
@@ -55,12 +53,17 @@ test('the hub shows nine games at once, in the interface language, above the tal
     await expect(card(page, game)).toContainText(hu.games[game].name);
   }
   await expect(page.locator('.pg-note')).toHaveText(hu.draft);
-  await expect(page.locator('[data-action="talk"]')).toBeVisible();
-  await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
+  // Practice holds the nine games only: the conversation's card is not offered here.
+  await expect(page.locator('[data-action="talk"]')).toHaveCount(0);
+  await expect(page.locator('.a-main .talk-card')).toHaveCount(0);
+  // The interface language is chosen in Settings (D-043), and the hub follows it.
+  await chooseMapLanguage(page, 'ro');
+  await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   await expect(page.getByRole('heading', { level: 1, name: ro.title })).toBeVisible();
   await expect(card(page, 'pisica')).toContainText(ro.games.pisica.name);
-  // English is the third interface language (D-046): every card, the note, and the page's language.
-  await page.locator('.a-top [data-action="lang"][data-v="en"]').click();
+  // English: every card, the note, and the page's language.
+  await chooseMapLanguage(page, 'en');
+  await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   await expect(page.getByRole('heading', { level: 1, name: en.title })).toBeVisible();
   for (const game of PRACTICE_GAME_IDS)
     await expect(card(page, game)).toContainText(en.games[game].name);
@@ -69,10 +72,6 @@ test('the hub shows nine games at once, in the interface language, above the tal
   // The choice is kept for the next visit (which opens on the Learn tab).
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.a-top [data-action="lang"][data-v="en"]')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
   expect(errors).toEqual([]);
 });
 
@@ -221,26 +220,28 @@ test('the interface language changes the instructions, never what is practised',
     'A macska az asztal alatt van.',
   );
   await page.keyboard.press('Escape');
-  await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
+  await chooseMapLanguage(page, 'ro');
+  await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   await card(page, 'pisica').click();
   await expect(layer(page).getByRole('heading', { level: 1 })).toHaveText(ro.games.pisica.ask);
   await expect(prompt).toHaveAttribute('lang', 'ro');
   await expect(prompt).toContainText('Pisica este');
-  // The pictures stay described in the language the learner knows (Hungarian in this world).
+  // The drawings are named in the interface's language (D-047); the sentence to learn stays Romanian.
   await expect(stage(page).locator('[data-practice-value="under"]')).toHaveAttribute(
     'aria-label',
-    'A macska az asztal alatt van.',
+    ro.pictures.cat.under,
   );
-  // English is an interface language, not a course: the exercise and its Hungarian descriptions stay.
+  // English is an interface language, not a course: the exercise stays Romanian, the drawings are named in English.
   await page.keyboard.press('Escape');
-  await page.locator('.a-top [data-action="lang"][data-v="en"]').click();
+  await chooseMapLanguage(page, 'en');
+  await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   await card(page, 'pisica').click();
   await expect(layer(page).getByRole('heading', { level: 1 })).toHaveText(en.games.pisica.ask);
   await expect(prompt).toHaveAttribute('lang', 'ro');
   await expect(prompt).toContainText('Pisica este');
   await expect(stage(page).locator('[data-practice-value="under"]')).toHaveAttribute(
     'aria-label',
-    'A macska az asztal alatt van.',
+    en.pictures.cat.under,
   );
 });
 

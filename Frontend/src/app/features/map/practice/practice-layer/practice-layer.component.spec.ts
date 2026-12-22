@@ -147,11 +147,11 @@ describe('PracticeLayerComponent', () => {
     );
     expect(text('h1')).toBe(practiceCopy.ro.games.pisica.ask);
     expect(text('[data-practice-level]')).toBe('Nivelul 1');
-    // Still Romanian to learn, still Hungarian to lean on.
+    // Still Romanian to learn; the drawings are named in the interface's language (D-047).
     expect(element.querySelector('[data-practice-prompt]')?.getAttribute('lang')).toBe('ro');
     expect(text('[data-practice-prompt]')).toBe('Pisica este sub masă.');
     expect(element.querySelector('[data-practice-value="under"]')?.getAttribute('aria-label')).toBe(
-      'A macska az asztal alatt van.',
+      'Pisica stă sub masă.',
     );
   });
 

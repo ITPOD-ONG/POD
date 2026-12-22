@@ -37,7 +37,8 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-043 | Accepted | One interface language, chosen at sign-in or in Settings |
 | D-044 | Accepted | Practice hub with nine mini games; practice gives no XP |
 | D-045 | Accepted | The map without its Design Lab controls; the bridge is the one progress panel |
-| D-046 | Accepted; its language part is replaced by D-043 | Picture-book Practice games with Podi |
+| D-046 | Accepted; its language part is replaced by D-043 and D-047 | Picture-book Practice games with Podi |
+| D-047 | Accepted | Titles and labels follow the interface; only learning material keeps its language |
 | D-012 | Accepted in part | Human-recorded learning audio only |
 | D-006 | Open | Sponsor demo scope |
 | D-008 | Open | Content and visual approval (palette confirmed) |

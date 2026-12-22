@@ -60,8 +60,18 @@ describe('PracticeTabComponent', () => {
     );
   });
 
-  it('keeps the talk card below the games, as it was', async () => {
-    const { element, talks } = await render();
+  it('holds the nine games only: learners get no talk card', async () => {
+    const { element } = await render();
+    expect(element.querySelectorAll('section')).toHaveLength(1);
+    expect(element.querySelectorAll('[data-practice-card]')).toHaveLength(9);
+    expect(element.querySelector('.talk-card')).toBeNull();
+    expect(element.querySelector('[data-action="talk"]')).toBeNull();
+  });
+
+  it('keeps the talk card as an internal tool, below the games, as it was', async () => {
+    const { fixture, element, talks } = await render();
+    fixture.componentRef.setInput('talkCard', true);
+    await fixture.whenStable();
     const sections = [...element.querySelectorAll('section')];
     expect(sections).toHaveLength(2);
     expect(sections[1]?.className).toBe('panel talk-card');

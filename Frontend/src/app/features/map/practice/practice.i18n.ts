@@ -1,5 +1,10 @@
 import type { AccountLocale } from '../../../core/domain/locale';
-import type { PracticeGameId, PracticeLang } from '../../../core/domain/practice/types';
+import type {
+  CatPlace,
+  PracticeGameId,
+  PracticeLang,
+  ProductId,
+} from '../../../core/domain/practice/types';
 
 // Practice (Phase 9, D-044): everything the interface says, in the three interface languages (D-046). Kept apart from
 // map.i18n.ts, whose text is the prototype's, string for string. DRAFTS: the wording follows the team's prototype
@@ -68,6 +73,10 @@ export type PracticeCopy = Readonly<{
   summaryNote: string;
   more: string;
   back: string;
+  pictures: Readonly<{
+    cat: Readonly<Record<CatPlace, string>>;
+    products: Readonly<Record<ProductId, string>>;
+  }>;
 }>;
 
 export const practiceCopy = {
@@ -197,6 +206,25 @@ export const practiceCopy = {
     summaryNote: 'A gyakorlás nem ad XP-t, és nem változtat a térképen.',
     more: 'Még tíz kör',
     back: 'Vissza a játékokhoz',
+    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-047). */
+    pictures: {
+      cat: {
+        under: 'A macska az asztal alatt van.',
+        on: 'A macska az asztalon van.',
+        left: 'A macska az asztaltól balra van.',
+        right: 'A macska az asztaltól jobbra van.',
+      },
+      products: {
+        apple: 'alma',
+        pear: 'körte',
+        plum: 'szilva',
+        lemon: 'citrom',
+        carrot: 'sárgarépa',
+        tomato: 'paradicsom',
+        bread: 'kenyér',
+        milk: 'tej',
+      },
+    },
   },
   ro: {
     title: 'Exersare',
@@ -323,6 +351,25 @@ export const practiceCopy = {
     summaryNote: 'Exersarea nu oferă XP și nu schimbă harta.',
     more: 'Încă zece runde',
     back: 'Înapoi la jocuri',
+    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-047). */
+    pictures: {
+      cat: {
+        under: 'Pisica stă sub masă.',
+        on: 'Pisica stă pe masă.',
+        left: 'Pisica stă în stânga mesei.',
+        right: 'Pisica stă în dreapta mesei.',
+      },
+      products: {
+        apple: 'măr',
+        pear: 'pară',
+        plum: 'prună',
+        lemon: 'lămâie',
+        carrot: 'morcov',
+        tomato: 'roșie',
+        bread: 'pâine',
+        milk: 'lapte',
+      },
+    },
   },
   en: {
     title: 'Practice',
@@ -449,5 +496,24 @@ export const practiceCopy = {
     summaryNote: 'Practice gives no XP and does not change the map.',
     more: 'Ten more rounds',
     back: 'Back to the games',
+    /** The drawings' names, read out by screen readers: they describe the art, in the interface's language (D-047). */
+    pictures: {
+      cat: {
+        under: 'The cat is under the table.',
+        on: 'The cat is on the table.',
+        left: 'The cat is to the left of the table.',
+        right: 'The cat is to the right of the table.',
+      },
+      products: {
+        apple: 'apple',
+        pear: 'pear',
+        plum: 'plum',
+        lemon: 'lemon',
+        carrot: 'carrot',
+        tomato: 'tomato',
+        bread: 'bread',
+        milk: 'milk',
+      },
+    },
   },
 } as const satisfies Record<AccountLocale, PracticeCopy>;

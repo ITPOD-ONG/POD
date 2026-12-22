@@ -141,6 +141,7 @@ export const ROUNDS = {
     id: 't_culori',
     game: 'culori',
     goal: 'orange',
+    thing: 'rochia',
     text: {
       ro: {
         sentence: 'Rochia este ___.',

@@ -217,6 +217,7 @@ export function generateRound(
         ...base,
         game,
         goal,
+        thing: thing.id,
         text: {
           ro: colourText('ro', lexicon, goal, thing),
           hu: colourText('hu', lexicon, goal, thing),

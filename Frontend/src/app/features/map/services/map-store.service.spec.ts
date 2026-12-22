@@ -52,9 +52,9 @@ describe('MapStore', () => {
     expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe('hu');
   });
 
-  it('keeps the lessons’ own names in Hungarian while the interface is in English', () => {
+  it('names the next lesson in English while the interface is in English (D-047)', () => {
     const { store } = visit({ world: 'ro0', done: '4' }, true, { locale: 'en' });
-    expect(store.podiLine()).toBe(`Well done. Up next: ${MAP_LESSONS[4]?.title.hu ?? ''}.`);
+    expect(store.podiLine()).toBe('Well done. Up next: Objects.');
   });
 
   it('reads the language and the world from the address', () => {

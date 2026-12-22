@@ -43,7 +43,7 @@ describe('MapPageComponent', () => {
     visit.lessons.next(MAP_LESSONS);
     await stable();
     expect(text(element, 'h1.w-worlds-h')).toBe('Válassz világot');
-    expect(all(element, '.w-wcard h2')).toEqual(['Română de la 0', 'Școală', 'Job']);
+    expect(all(element, '.w-wcard h2')).toEqual(['Román nulláról', 'Iskola', 'Munka']);
     expect(text(element, '.w-pill-on')).toBe('3 / 8 lecke kész');
     expect(element.querySelectorAll('.w-wcard [data-action="enter"]')).toHaveLength(1);
     expect(element.querySelectorAll('.w-wcard button[disabled]')).toHaveLength(2);
@@ -251,8 +251,10 @@ describe('MapPageComponent', () => {
     expect(element.ownerDocument.documentElement.lang).toBe('en');
     await click('.a-bottom [data-v="learn"]');
     expect(text(element, '.a-main h1')).toBe('Your way to the camp');
-    // The lessons' names are content: Hungarian, and marked so.
-    expect(element.querySelector('#node-l4 .cp-name')?.getAttribute('lang')).toBe('hu');
+    // The lessons' names lead to the content: they follow the interface (D-047).
+    expect(text(element, '#node-l4 .cp-name')).toBe('Colors');
+    expect(element.querySelector('#node-l4 .cp-name')?.hasAttribute('lang')).toBe(false);
+    expect(text(element, '#worlds-open b')).toBe('Romanian from zero');
   });
 
   it('runs the Profile settings: calm switch and wardrobe', async () => {
@@ -278,13 +280,15 @@ describe('MapPageComponent', () => {
     ).toBe('false');
   });
 
-  it('shows the nine mini games on the Practice tab, above the talk card', async () => {
+  it('shows the nine mini games on the Practice tab, and nothing else', async () => {
     const { element, click } = await render({ world: 'ro0' });
     await click('.a-bottom [data-v="practice"]');
     expect(element.querySelectorAll('[data-practice-card]')).toHaveLength(9);
-    // The former placeholder (a review set that only showed a concept note) is gone; the talk card stays.
+    // The former placeholder (a review set that only showed a concept note) is gone, and so is the talk card.
     expect(element.querySelector('[data-action="concept"]')).toBeNull();
-    expect(element.querySelector('.talk-card [data-action="talk"]')).not.toBeNull();
+    expect(element.querySelector('.talk-card')).toBeNull();
+    expect(element.querySelector('.a-main [data-action="talk"]')).toBeNull();
+    expect(element.querySelector('.a-main .pg-hub ~ section')).toBeNull();
     // No game is open, so nothing of Practice lies over the map.
     expect(element.querySelector('.pg-layer')).toBeNull();
     expect(element.querySelector('.a-app')?.hasAttribute('inert')).toBe(false);
@@ -374,8 +378,9 @@ describe('MapPageComponent', () => {
     });
   });
 
-  it('opens Talk with Podi from the Practice tab, and Escape closes it back to its card', async () => {
-    const { element, click, stable } = await render({ world: 'ro0', calm: '' });
+  // Talk with Podi is kept for later: its card is an internal tool (?lab), not something learners see.
+  it('opens Talk with Podi from its internal card, and Escape closes it back to the card', async () => {
+    const { element, click, stable } = await render({ world: 'ro0', calm: '', lab: '' });
     await click('.a-bottom [data-v="practice"]');
     await click('[data-action="talk"]');
     await new Promise((resolve) => setTimeout(resolve, 50));

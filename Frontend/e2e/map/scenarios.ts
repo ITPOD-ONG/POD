@@ -327,14 +327,17 @@ const AUDIO_KEY = 'pod.audio-settings.v1',
   OPTIN_KEY = 'pod.design-lab.audio-optin.v1',
   MOTION_KEY = 'pod.book-dragon.motion';
 
-/** "Talk with Podi": opened from the Practice tab's card. */
+/**
+ * "Talk with Podi": opened from the Practice tab's card, which only the internal tool shows (?lab): learners have
+ * no entry to it, and the conversation is kept for later.
+ */
 const TALK = [tab('practice'), '[data-action="talk"]'];
 const tk = (t: string, v?: string) =>
   `#talk-root [data-t="${t}"]${v === undefined ? '' : `[data-v="${v}"]`}`;
 /** A Talk scenario: the overlay, the header behind it and the toast. Calm unless said: Podi's lines come at once. */
 const talk = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
   name: `talk-${name}`,
-  query: `world=ro0&done=3&noscroll&time=day&wx=sunny&${query}`,
+  query: `world=ro0&done=3&noscroll&time=day&wx=sunny&lab&${query}`,
   regions: OVERLAY,
   clock: SPRING,
   ...extra,

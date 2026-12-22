@@ -9,6 +9,7 @@ import {
   type PracticeLexicon,
 } from '../../../../core/domain/practice/types';
 import type { PracticeCopy } from '../practice.i18n';
+import { COLOUR_THING_ART } from './culori-things';
 
 /** The team's simplified paint model. Every colour is always named in text beside its paint. */
 const HEX: Readonly<Record<PaintId | MixId, string>> = {
@@ -26,8 +27,9 @@ const BARE = '#FFF8EA';
  * Atelierul de culori: first two paints are mixed into the colour asked for, then the sentence about the mixed
  * colour is completed with the word in its right form. Colours are never told apart by colour alone.
  *
- * The two tasks are two steps with their own names: painting the balloon on the easel, then the sentence. The balloon
- * takes the paints as they are poured: one side, the other, then the mix. A wrong mix is shown as what it made.
+ * The two tasks are two steps with their own names: painting on the easel, then the sentence. The easel shows what
+ * the sentence is about (the round's `thing`: a dress for "Rochia este ___."), from the first step on, and it takes
+ * the paints as they are poured: one side, the other, then the mix. A wrong mix is shown as what it made.
  */
 @Component({
   selector: 'pod-culori-game',
@@ -52,15 +54,32 @@ const BARE = '#FFF8EA';
         <rect x="14" y="10" width="92" height="88" rx="3" fill="#EAF6FB" />
         <path fill="#FFF" d="M20 80c4-7 13-7 16 0ZM82 30c4-8 14-8 18 0Z" opacity=".9" />
         <path fill="#BFE3A1" d="M14 88c20-8 40-6 58 0s24 2 34-2v12H14Z" />
-        <g class="balloon" [class.is-full]="!!paint().whole">
-          <path [attr.fill]="paint().left" d="M60 16c-17 0-28 12-28 27 0 13 11 23 20 31h8Z" />
-          <path [attr.fill]="paint().right" d="M60 16c17 0 28 12 28 27 0 13-11 23-20 31h-8Z" />
+        <clipPath id="culori-thing"><path [attr.d]="art().body" /></clipPath>
+        <g
+          class="thing"
+          [class.is-full]="!!paint().whole"
+          [attr.data-practice-thing]="round().thing"
+        >
+          <g clip-path="url(#culori-thing)">
+            <rect x="14" y="10" width="46" height="88" [attr.fill]="paint().left" />
+            <rect x="60" y="10" width="46" height="88" [attr.fill]="paint().right" />
+          </g>
+          @for (part of art().parts; track $index) {
+            <path
+              [attr.d]="part.d"
+              [attr.fill]="part.fill ?? 'none'"
+              [attr.stroke]="part.stroke ?? null"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          }
           <path
             fill="none"
             stroke="#1E2A3B"
             stroke-width="1.500"
+            stroke-linecap="round"
             opacity=".28"
-            d="M60 16c-9 8-12 42-2 58M60 16c9 8 12 42 2 58M60 16v58"
+            [attr.d]="art().lines"
           />
           <path
             fill="none"
@@ -68,10 +87,8 @@ const BARE = '#FFF8EA';
             stroke-width="2"
             stroke-linejoin="round"
             opacity=".5"
-            d="M60 16c-17 0-28 12-28 27 0 13 11 23 20 31h16c9-8 20-18 20-31 0-15-11-27-28-27Z"
+            [attr.d]="art().body"
           />
-          <path fill="none" stroke="#8A5A2B" stroke-width="1.500" d="M53 74l2 8M67 74l-2 8" />
-          <rect x="53" y="82" width="14" height="10" rx="2" fill="#C98B4A" />
         </g>
       </svg>
       @if (state().stage === 'mix') {
@@ -211,10 +228,10 @@ const BARE = '#FFF8EA';
       width: 100%;
       height: auto;
     }
-    .balloon path {
+    .thing rect {
       transition: fill 0.35s var(--ease);
     }
-    .balloon.is-full {
+    .thing.is-full {
       transform-box: fill-box;
       transform-origin: 50% 100%;
       animation: lift 0.6s var(--g-press);
@@ -306,7 +323,9 @@ export class CuloriGameComponent {
     const goal = this.round().goal;
     return { hex: HEX[goal], name: this.lexicon().paints[goal][this.langs().target] };
   });
-  /** What is on the balloon: the mixed colour once there is one, else each side as its paint was poured. */
+  /** The drawing of what the sentence is about: the round's own, so the picture and the noun cannot differ. */
+  protected readonly art = computed(() => COLOUR_THING_ART[this.round().thing]);
+  /** What is on the easel: the mixed colour once there is one, else each side as its paint was poured. */
   protected readonly paint = computed(() => {
     const state = this.state();
     const whole =

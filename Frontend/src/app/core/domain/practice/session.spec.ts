@@ -364,6 +364,9 @@ describe('content validation', () => {
     expect(
       codes([{ ...ROUNDS.culori, text: { ...culori, hu: { ...culori.hu, sentence: 'A ruha.' } } }]),
     ).toEqual(['gap_missing']);
+    // The easel would show a notebook over a sentence about a dress.
+    expect(codes([{ ...ROUNDS.culori, thing: 'caietul' }])).toEqual(['picture_not_in_sentence']);
+    expect(codes([{ ...ROUNDS.culori, thing: 'mingea' }])).toEqual(['picture_not_in_sentence']);
     expect(check([{ ...ROUNDS.traseu, trees: [6] }])?.pack.rounds).toEqual([]);
   });
 

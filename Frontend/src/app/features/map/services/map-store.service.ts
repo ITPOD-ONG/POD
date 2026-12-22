@@ -2,7 +2,8 @@ import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, combineLatest, firstValueFrom, of, throwError } from 'rxjs';
-import { contentLocale, isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
+import { labelText } from '../../../core/domain/content-label';
+import { isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
   applyDone,
   applyStagePreset,
@@ -1439,9 +1440,7 @@ export class MapStore {
     const status = progress.status;
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next
-      ? this.t('podiNext', next.title[contentLocale(this.#lang())])
-      : this.t('podiAllDone');
+    return next ? this.t('podiNext', labelText(next.title, this.#lang())) : this.t('podiAllDone');
   }
 
   #commitFound(): void {

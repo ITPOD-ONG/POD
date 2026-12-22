@@ -7,6 +7,7 @@ import {
   MIX_IDS,
   PRACTICE_GAME_IDS,
   PRODUCT_IDS,
+  COLOUR_THINGS,
   SYLLABLE_PICTURES,
 } from './types';
 import type { PracticeGameId, PracticeLexicon, PracticePack, PracticeRound } from './types';
@@ -88,6 +89,7 @@ const roundSchema: z.ZodType<PracticeRound> = z.discriminatedUnion('game', [
     ...base,
     game: z.literal('culori'),
     goal: z.enum(MIX_IDS),
+    thing: z.enum(COLOUR_THINGS),
     text: both(z.object({ sentence: text, choices, answerId: id })),
   }),
   z.object({
@@ -144,6 +146,16 @@ function impossible(round: PracticeRound, lexicon: PracticeLexicon): string[] {
       break;
     case 'culori':
     case 'mesaj':
+      if (round.game === 'culori') {
+        // The easel shows `thing`: a sentence about something else would sit under the wrong picture.
+        const thing = lexicon.colourObjects.find((object) => object.id === round.thing);
+        fail(
+          'picture_not_in_sentence',
+          !thing ||
+            !round.text.ro.sentence.startsWith(thing.ro) ||
+            !round.text.hu.sentence.startsWith(thing.hu),
+        );
+      }
       for (const lang of ['ro', 'hu'] as const) {
         const part = round.text[lang];
         fail('choices_repeat', !distinct(part.choices.map((choice) => choice.id)));

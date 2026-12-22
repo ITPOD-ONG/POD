@@ -7,14 +7,15 @@ import { icon } from '../../art/icons';
 import { worldArt, type WorldId } from '../../art/world-art';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate } from '../../map.i18n';
+import { WORLD_NAMES } from '../../world-names';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 
 /** The learning worlds (config/world-map.js WORLDS); only Română de la 0 is open. */
 const WORLDS = [
-  { id: 'ro0', name: 'Română de la 0', live: true, icon: 'words' },
-  { id: 'school', name: 'Școală', live: false, icon: 'book' },
-  { id: 'job', name: 'Job', live: false, icon: 'case' },
-] as const satisfies readonly { id: WorldId; name: string; live: boolean; icon: string }[];
+  { id: 'ro0', live: true, icon: 'words' },
+  { id: 'school', live: false, icon: 'book' },
+  { id: 'job', live: false, icon: 'case' },
+] as const satisfies readonly { id: WorldId; live: boolean; icon: string }[];
 
 type WorldCard = Readonly<{
   id: WorldId;
@@ -63,7 +64,7 @@ export class WorldsScreenComponent {
       done = this.done();
     return WORLDS.map((w) => ({
       id: w.id,
-      name: w.name,
+      name: WORLD_NAMES[lang][w.id],
       live: w.live,
       classes: `w-wcard w-wcard-${w.id}${w.live ? '' : ' is-soon'}`,
       art: worldArt(w.id),

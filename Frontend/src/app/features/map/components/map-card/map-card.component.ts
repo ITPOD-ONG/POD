@@ -13,7 +13,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { contentLocale, type AccountLocale } from '../../../../core/domain/locale';
+import { labelText } from '../../../../core/domain/content-label';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import type { Phase } from '../../../../core/domain/map/weather';
 import { STONE_LIFT } from '../../../../core/domain/map/path-map';
@@ -410,7 +411,7 @@ export class MapCardComponent {
         track: `${t.id} ${cls}`,
         style: `--d:${chestDelay(t.id)};left:${percent(bx, MW)};top:${percent(by, this.ws.WH)}`,
         label: f
-          ? translate(lang, 'foundLbl', t.title[contentLocale(lang)])
+          ? translate(lang, 'foundLbl', labelText(t.title, lang))
           : translate(lang, 'hidden'),
         art: chestArt(f ? t.kind : null, open, !!t.wet),
       };

@@ -541,6 +541,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 8, lines: '2233-2249' },
     goal: 'orange',
+    thing: 'rochia',
     text: {
       ro: {
         sentence: 'Rochia este ___.',
@@ -569,6 +570,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 14, lines: '2316-2332' },
     goal: 'green',
+    thing: 'creionul',
     text: {
       ro: {
         sentence: 'Creionul este ___.',
@@ -597,6 +599,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 23, lines: '2466-2482' },
     goal: 'green',
+    thing: 'caietul',
     text: {
       ro: {
         sentence: 'Caietul este ___.',
@@ -625,6 +628,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 37, lines: '2674-2690' },
     goal: 'green',
+    thing: 'pantoful',
     text: {
       ro: {
         sentence: 'Pantoful este ___.',
@@ -653,6 +657,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 45, lines: '2800-2816' },
     goal: 'green',
+    thing: 'caietul',
     text: {
       ro: {
         sentence: 'Caietul este ___.',
@@ -681,6 +686,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 57, lines: '3013-3029' },
     goal: 'orange',
+    thing: 'pantoful',
     text: {
       ro: {
         sentence: 'Pantoful este ___.',
@@ -709,6 +715,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 63, lines: '3138-3154' },
     goal: 'green',
+    thing: 'geanta',
     text: {
       ro: {
         sentence: 'Geanta este ___.',
@@ -737,6 +744,7 @@ export const DRAFT_ROUNDS: readonly unknown[] = [
     status: 'draft',
     source: { kind: 'studio', position: 73, lines: '3324-3340' },
     goal: 'green',
+    thing: 'mingea',
     text: {
       ro: {
         sentence: 'Mingea este ___.',

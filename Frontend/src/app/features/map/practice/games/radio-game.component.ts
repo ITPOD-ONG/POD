@@ -332,7 +332,7 @@ export class RadioGameComponent {
   protected readonly pictures = computed(() =>
     this.state().pictures.map((id) => ({
       id,
-      name: this.lexicon().products[id][this.langs().familiar],
+      name: this.copy().pictures.products[id],
     })),
   );
 

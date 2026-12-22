@@ -343,8 +343,9 @@ test('sets sound and animations from the keyboard, kept for the next visit, and 
   await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
 });
 
+// Talk with Podi is kept for later use: learners have no entry to it, and its card is an internal tool (?lab).
 test('talks with Podi from the keyboard and returns to its card', async ({ page, browserName }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic');
+  await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic&lab');
   await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   const card = page.locator('[data-action="talk"]');
   await card.focus();

@@ -51,6 +51,18 @@ export const PAINT_IDS = ['yellow', 'blue', 'red'] as const;
 export type PaintId = (typeof PAINT_IDS)[number];
 export const MIX_IDS = ['green', 'orange', 'purple'] as const;
 export type MixId = (typeof MIX_IDS)[number];
+/** What a Colour Workshop sentence is about, and so what is painted on the easel: one drawing each. */
+export const COLOUR_THINGS = [
+  'masina',
+  'mingea',
+  'rochia',
+  'geanta',
+  'caietul',
+  'tricoul',
+  'creionul',
+  'pantoful',
+] as const;
+export type ColourThing = (typeof COLOUR_THINGS)[number];
 export const DIRECTIONS = ['up', 'down', 'left', 'right'] as const;
 export type Direction = (typeof DIRECTIONS)[number];
 export const SYLLABLE_PICTURES = [
@@ -99,9 +111,13 @@ export type CuloriText = Readonly<{
   choices: readonly Choice[];
   answerId: string;
 }>;
-/** `text` is keyed by the target language. */
+/** `text` is keyed by the target language; `thing` is the object its sentences name, which the easel shows. */
 export type CuloriRound = RoundBase<'culori'> &
-  Readonly<{ goal: MixId; text: Readonly<Record<PracticeLang, CuloriText>> }>;
+  Readonly<{
+    goal: MixId;
+    thing: ColourThing;
+    text: Readonly<Record<PracticeLang, CuloriText>>;
+  }>;
 export type RadioRound = RoundBase<'radio'> & Readonly<{ items: readonly ProductId[] }>;
 /** The two messages are in the target language; the choices and the hint in the familiar one. */
 export type MesajText = Readonly<{
@@ -166,7 +182,12 @@ export type PracticeLexicon = Readonly<{
     relay: Bi;
     hint: Bi;
   }>;
-  colourObjects: readonly Readonly<{ id: string; ro: string; hu: string; feminine: boolean }>[];
+  colourObjects: readonly Readonly<{
+    id: ColourThing;
+    ro: string;
+    hu: string;
+    feminine: boolean;
+  }>[];
   colourForms: Readonly<
     Record<MixId | 'red' | 'blue', Readonly<{ m: string; f: string; hu: string }>>
   >;
