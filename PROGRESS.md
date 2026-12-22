@@ -14,16 +14,17 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Offline** (D-042): the production build opens with no network, through a service worker, for the account the device last held.
 - **Interface language** (D-043): Hungarian, Romanian or English (the default), chosen at sign-in or in the map's Settings. Lesson content is Hungarian and Romanian only.
 - **Real time and weather on the map** (D-044): the map follows the device's clock and shows the real weather, at the device's position when the learner lets the browser share it (rounded to about 10 km), otherwise at the chosen city. The API reads Open-Meteo (`GET /api/v1/weather`). The former simulation is the labelled estimate when the real weather cannot be read.
+- **World selector** (D-045): in the Profile tab only.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
 
 ## Known limits
 
-- One browser test (`map-flow.spec.ts`, "lets Podi grow after a lesson…") timed out once in each of two full runs while D-044 was verified, passed when repeated, and is not explained.
+- One browser test (`map-flow.spec.ts`, "lets Podi grow after a lesson…") timed out once in each of two full runs while D-044 was verified, passed when repeated, and is not explained. It is not caused by D-045: 20 repeats with the map page of main failed 4 times, at the same step. The one failure examined had stayed on the typed question, after Enter was pressed twice.
 - The server stores the progress the app reports and does not re-check answers (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
 - CI does not run the offline test (`npm run e2e:offline` in `Frontend/`), and the host's rules for the service worker are untested.
-- At 1,280 px the Profile tab's accessory list runs past its panel; at 320 px the dock shortens two labels.
+- At 1,280 px the Profile tab's accessory list runs past its panel; at 320 px the dock shortens two labels, and the Learn (Romanian) and Profile tabs run 6 to 22 px past the screen.
 - Not built: password reset, email verification, roles.
 - Not verified: real devices, an installed app, a screen reader, Firefox and Edge.
 

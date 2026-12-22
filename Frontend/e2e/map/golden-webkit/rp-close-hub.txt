@@ -114,16 +114,6 @@ theme=#0B4F4A
       "Design-kísérlet · szintetikus adatok"
 ### .a-main (1)
 <main class="a-main" id="main">
-  <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
-    <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
-      svg 722dc1d5 758
-    <span>
-      <small>
-        "Világ"
-      <b>
-        "Română de la 0"
-    <svg aria-hidden="true" class="ic w-chev" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
-      svg 309554c7 31
   <section class="a-card w-hello">
     <div class="w-hello-stage">
       <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">

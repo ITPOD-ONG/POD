@@ -397,7 +397,6 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
       '.a-side',
       '.a-rail .a-goal',
       '.a-bottom',
-      '.a-main .w-worldbtn',
       '.a-main .a-level',
       '.a-main .a-today',
       '.a-main .a-note',
@@ -442,7 +441,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'act-worlds',
     query: WORLD,
-    clicks: [tab('opps'), '[data-action="worlds"]'],
+    clicks: [tab('profile'), '[data-action="worlds"]'],
     regions: ['.w-worlds'],
   },
   {

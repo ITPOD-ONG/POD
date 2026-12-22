@@ -82,12 +82,11 @@ describe('MapPageComponent', () => {
       wx: 'cloudy',
       season: 'winter',
     });
-    // Between the world bar and the level card, as in the prototype.
-    const [bar, hello, level] = ['.w-worldbtn', '.w-hello', '.a-level'].map((s) =>
+    // Above the level card, as in the prototype.
+    const [hello, level] = ['.w-hello', '.a-level'].map((s) =>
       element.querySelector(`.a-main ${s}`),
     );
-    if (!bar || !hello || !level) throw new Error('not rendered');
-    expect(bar.compareDocumentPosition(hello) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    if (!hello || !level) throw new Error('not rendered');
     expect(hello.compareDocumentPosition(level) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(text(element, '.w-hello .a-kicker')).toBe('Szia, Bence!');
     expect(text(element, '.w-podictx')).toBe('Podi ásít, de éjjel is szívesen tanul veled.');
@@ -155,8 +154,24 @@ describe('MapPageComponent', () => {
     await click('.a-sidenav [data-action="tab"][data-v="opps"]');
     expect(text(element, '.a-main .panel-kicker')).toBe('2027');
 
+    await click('.a-sidenav [data-action="tab"][data-v="profile"]');
     await click('[data-action="worlds"]');
     expect(element.querySelector('.w-worlds')).not.toBeNull();
+  });
+
+  it('offers the world selection in the Profile tab only', async () => {
+    const { element, click } = await render({ world: 'ro0' });
+    const selectors = () => element.querySelectorAll('[data-action="worlds"]').length;
+    expect(selectors()).toBe(0);
+    for (const [tab, count] of [
+      ['practice', 0],
+      ['opps', 0],
+      ['profile', 1],
+      ['learn', 0],
+    ] as const) {
+      await click(`.a-bottom [data-action="tab"][data-v="${tab}"]`);
+      expect(selectors(), tab).toBe(count);
+    }
   });
 
   it('shows the header meters, the goal and the talk item', async () => {
