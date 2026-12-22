@@ -4,6 +4,21 @@ import { roleplayText, type RoleplayCopyKey } from './roleplay/roleplay.i18n';
 import mapGolden from './testing/map-copy.golden.json';
 import roleplayGolden from './testing/roleplay-copy.golden.json';
 
+const OPPS_KEYS = [
+  'campTitle',
+  'campDesc',
+  'rc_camp',
+  'meetDesc',
+  'moreTitle',
+  'moreDesc',
+] as const;
+type OppsKey = (typeof OPPS_KEYS)[number];
+/** The copy without the strings that D-046 changed, removed or added. */
+const withoutOpps = <T extends object>(copy: T) =>
+  Object.fromEntries(
+    Object.entries(copy).filter(([key]) => !(OPPS_KEYS as readonly string[]).includes(key)),
+  ) as Omit<T, OppsKey>;
+
 // The goldens are every string as the running prototype returned it (testing/*.golden.json).
 describe('map interface text', () => {
   it('has every prototype string, unchanged, in both languages', () => {
@@ -13,10 +28,11 @@ describe('map interface text', () => {
       const { liveDesc, cityLbl, cityDevice, sunLineLive, ...rest } = copy;
       return { rest, own: [liveDesc, cityDevice, sunLineLive], cityLbl };
     };
-    const { podi_leaf: leafHu, podi_bloom: bloomHu, ...hu } = live(mapCopy.hu).rest;
-    const { podi_leaf: leafRo, podi_bloom: bloomRo, ...ro } = live(mapCopy.ro).rest;
-    const { liveDesc: _hu, cityLbl: placeHu, ...goldenHu } = mapGolden.hu;
-    const { liveDesc: _ro, cityLbl: placeRo, ...goldenRo } = mapGolden.ro;
+    // The Opportunities tab (D-046): a winter camp, no details of the meetings, and a card of what comes next.
+    const { podi_leaf: leafHu, podi_bloom: bloomHu, ...hu } = withoutOpps(live(mapCopy.hu).rest);
+    const { podi_leaf: leafRo, podi_bloom: bloomRo, ...ro } = withoutOpps(live(mapCopy.ro).rest);
+    const { liveDesc: _hu, cityLbl: placeHu, ...goldenHu } = withoutOpps(mapGolden.hu);
+    const { liveDesc: _ro, cityLbl: placeRo, ...goldenRo } = withoutOpps(mapGolden.ro);
     expect(placeHu).toContain('GPS');
     expect(placeRo).toContain('GPS');
     expect(hu).toEqual(goldenHu);
@@ -34,6 +50,18 @@ describe('map interface text', () => {
     }
     // Podi's autumn and spring lines are the owner's additions (the prototype showed the key itself).
     expect([leafHu, bloomHu, leafRo, bloomRo].every((t) => t.startsWith('Podi '))).toBe(true);
+  });
+
+  it('names the 2027 camp a winter camp wherever it is named (D-046)', () => {
+    for (const [lang, winter, summer] of [
+      ['hu', /téli|telén/, /nyári|nyarán/],
+      ['ro', /iarn/, /var[aă]/],
+      ['en', /winter/, /summer/],
+    ] as const)
+      for (const key of ['campTitle', 'campDesc', 'rc_camp'] as const) {
+        expect(mapCopy[lang][key], key).toMatch(winter);
+        expect(mapCopy[lang][key], key).not.toMatch(summer);
+      }
   });
 
   it('fills the placeholders in order', () => {

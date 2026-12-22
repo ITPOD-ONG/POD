@@ -128,16 +128,30 @@ theme=#0B4F4A
     <p class="panel-kicker">
       "2027"
     <h1 class="panel-title">
-      "Kétnyelvű nyári tábor"
+      "Kétnyelvű téli tábor"
     <p class="panel-text">
-      "Az aktív tanulók 2027 nyarán kétnyelvű táborban vehetnek részt. A részvétel feltételei még egyeztetés alatt állnak."
+      "Az aktív tanulók 2027 telén kétnyelvű táborban vehetnek részt. A részvétel feltételei még egyeztetés alatt állnak."
     <span class="badge">
       "Feltételek egyeztetés alatt"
   <section class="panel">
     <h2 class="panel-h2">
       "Találkozók a POD csapatával"
+    <span class="badge">
+      "Hamarosan"
+  <section class="panel panel-more">
+    <span class="more-art">
+      <svg aria-hidden="true" class="gi gi-sparkle" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      <svg aria-hidden="true" class="gi gi-chest" focusable="false" viewBox="0 0 32 32">
+        svg 7bc95833 2468
+      <svg aria-hidden="true" class="gi gi-sparkle" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+    <h2 class="panel-h2">
+      "Még több program és lehetőség"
     <p class="panel-text">
-      "Kéthavonta élő beszélgetés oktatókkal és korábbi táborozókkal."
+      "További meglepetésekkel készülünk neked. Nézz vissza hamarosan, és fedezd fel őket!"
+    <span class="badge">
+      "Hamarosan"
 ### .a-rail .a-goal (1)
 <section class="a-card a-goal">
   <svg aria-label="Napi cél: 0 / 30 XP" class="ring" height="72" role="img" viewBox="0 0 64 64" width="72">
