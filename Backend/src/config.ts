@@ -4,6 +4,8 @@ import { z } from 'zod';
 
 const PLACEHOLDER_SECRETS = new Set(['change_me', 'changeme', 'password', 'postgres', 'secret']);
 const MIN_PRODUCTION_PASSWORD_LENGTH = 16;
+/** The weather source of the map's live weather (D-044): Open-Meteo's forecast API, which needs no key. */
+export const DEFAULT_WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast';
 
 const EnvSchema = z
   .object({
@@ -24,6 +26,7 @@ const EnvSchema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(100_000).default(20),
+    WEATHER_API_URL: z.url({ protocol: /^https?$/ }).default(DEFAULT_WEATHER_API_URL),
   })
   .superRefine((env, context) => {
     const issue = (path: string, message: string) => {
@@ -57,6 +60,9 @@ const EnvSchema = z
       else if (env.NODE_ENV === 'production' && url.protocol !== 'https:')
         issue('CORS_ORIGINS', `"${origin}" must use https in production`);
     }
+
+    if (env.NODE_ENV === 'production' && new URL(env.WEATHER_API_URL).protocol !== 'https:')
+      issue('WEATHER_API_URL', 'must use https in production');
   });
 
 export type AppConfig = Readonly<{
@@ -70,6 +76,8 @@ export type AppConfig = Readonly<{
   sessionTtlDays: number;
   /** Registrations and sign-ins allowed per client IP in 15 minutes. */
   authRateLimit: number;
+  /** Where the real weather is read from (the forecast endpoint of the weather source). */
+  weatherApiUrl: string;
 }>;
 
 export class ConfigError extends Error {
@@ -103,6 +111,7 @@ export function parseConfig(env: Readonly<Record<string, string | undefined>>): 
     trustProxy: value.TRUST_PROXY,
     sessionTtlDays: value.SESSION_TTL_DAYS,
     authRateLimit: value.AUTH_RATE_LIMIT,
+    weatherApiUrl: value.WEATHER_API_URL,
   });
 }
 
