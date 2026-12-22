@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import type { Locale } from '../../../core/domain/locale';
+import { isLocale, type Locale } from '../../../core/domain/locale';
 import { matchAnswer, pickReg, type RegText, type Register } from '../../../core/domain/map/talk';
 import {
   NOT_YET,
@@ -181,7 +181,8 @@ export class MapTalkService {
     const T = this.#T;
     switch (action) {
       case 'lang':
-        T.lang = v === 'ro' ? 'ro' : 'hu';
+        if (!isLocale(v)) return;
+        T.lang = v;
         this.#render(`[data-t="lang"][data-v="${T.lang}"]`);
         this.#onLang?.(T.lang);
         return;

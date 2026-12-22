@@ -14,12 +14,12 @@ npm ci                                 # once, from package-lock.json
 npm start                              # http://localhost:4200 (proxies /api to http://127.0.0.1:4000)
 ```
 
-| Address          | What it shows                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`              | Redirects to `/hu`                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `/hu`, `/ro`     | The development lesson page                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `/map?world=ro0` | The learning map (the Design Lab prototype, ported): treasures, Podi's growth, the bridge cinematic, the avatar studio, sound and its settings, Talk with Podi, the roleplay. Its address parameters are the prototype's (`lang`, `time`, `wx`, `season`, `done`, `stage`, `calm`, `noscroll`, `festive`, `rp`). With the learning path (D-038, `../docs/LEARNING_PATH.md`): `steps`, `chapter=start`, and `path=classic` for the map before it. |
-| anything else    | The 404 page                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Address          | What it shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Redirects to `/hu`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `/hu`, `/ro`     | The development lesson page                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `/map?world=ro0` | The learning map (the Design Lab prototype, ported): treasures, Podi's growth, the bridge cinematic, the avatar studio, sound and its settings, Talk with Podi, the roleplay. Its address parameters are the prototype's (`lang`, `time`, `wx`, `season`, `done`, `stage`, `calm`, `noscroll`, `festive`, `rp`), and `lab`, which shows the Design Lab card and the time and weather controls in a development build only (D-041: learners never see them). With the learning path (D-038, `../docs/LEARNING_PATH.md`): `steps`, `chapter=start`, and `path=classic` for the map before it. |
+| anything else    | The 404 page                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ## Check it
 
@@ -69,6 +69,10 @@ To check that no scenario depends on the machine's speed, add a delay after ever
 every scenario must still pass:
 `$env:MAP_SLOW_MS = '3000'; npx playwright test e2e/map/map-snapshots.spec.ts --timeout=300000`.
 
+`e2e/practice/` covers the Practice tab's nine mini games (D-040): each game is opened, solved and left, and one
+test proves that practising sends no save and changes no XP. It needs no reference snapshots. See
+`../docs/PRACTICE.md`.
+
 ## Layout
 
 ```text
@@ -80,6 +84,8 @@ src/app/features/    lazy features: development (the lesson page), map, not-foun
   map/audio               the synthesised sound engine
   map/roleplay            the roleplay engine and its scenario (an imperative island, as in the prototype)
   map/talk                Talk with Podi's content
+  map/practice            the nine mini games of the Practice tab (rules in core/domain/practice;
+                          see ../docs/PRACTICE.md)
   map/components, services, styles   the page, its presentational parts, its state and its (unchanged) stylesheets
                      (the learning path: core/domain/map/lesson-path.ts, lesson-progress.ts, world-space.ts,
                      chapter-content.ts; map/components/path-overlay; see ../docs/LEARNING_PATH.md)
@@ -90,7 +96,8 @@ Comments in the map name the prototype file a part was ported from (for example 
 prototype was removed in commit `627611a`; it is in git history before that commit and archived outside the repository.
 
 Conventions: pages are containers and children are presentational; only services call the API; private signals are
-exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text. Learning
+exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO/EN interface text
+(`core/domain/locale.ts`; English is an interface language only, authored content stays Hungarian and Romanian, D-042). Learning
 progress stays in the browser under the existing keys; nothing personal is stored.
 
 ## Production

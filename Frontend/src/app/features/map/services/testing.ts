@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { of, Subject, type Observable } from 'rxjs';
 import { initialProgress, type MapLesson } from '../../../core/domain/map/map-progress';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import type { AccountLocale } from '../../../core/domain/locale';
 import type { ProgressDocument } from '../../../core/domain/saved-progress';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProgressApiService } from '../../../core/services/progress-api.service';
@@ -15,6 +16,8 @@ export type MapVisitOptions = Readonly<{
   saved?: ProgressDocument | null;
   /** The signed-in account's first name; none by default, so the learner is called Bence, as in the prototype. */
   firstName?: string;
+  /** The language the signed-in account was registered in; none by default. */
+  locale?: AccountLocale;
 }>;
 
 /**
@@ -41,7 +44,7 @@ export const DEMO_MAP_SAVE: ProgressDocument = {
  */
 export function mapVisit(
   query: Params = {},
-  { saved = DEMO_MAP_SAVE, firstName }: MapVisitOptions = {},
+  { saved = DEMO_MAP_SAVE, firstName, locale }: MapVisitOptions = {},
 ) {
   const lessons = new Subject<readonly MapLesson[]>();
   const requests = { count: 0 };
@@ -74,7 +77,11 @@ export function mapVisit(
       {
         provide: AuthService,
         useValue: {
-          user: signal(firstName === undefined ? null : { firstName }),
+          user: signal(
+            firstName === undefined && locale === undefined
+              ? null
+              : { firstName: firstName ?? '', locale },
+          ),
           logout: () => Promise.resolve(),
           deleteAccount: () => Promise.resolve(),
         },

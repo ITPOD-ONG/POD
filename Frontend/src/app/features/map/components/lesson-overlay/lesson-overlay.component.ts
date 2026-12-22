@@ -11,7 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLocale, otherContentLocale, type Locale } from '../../../../core/domain/locale';
 import { question, type LessonSession } from '../../../../core/domain/map/lesson-session';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import { treasureById, treasureRegion } from '../../../../core/domain/map/treasures';
@@ -150,9 +150,9 @@ export class LessonOverlayComponent {
       artCls: `sheet-art cp cp-${s}${pod ? ' cp-podium' : ''}${pod && tier ? ` tier-${tier}` : ''}`,
       art: checkpoint(l, s, tier),
       kicker: `${pod ? this.t('podiumName') : this.t('lessonN', l.number)} · ${this.t(s)}`,
-      name: l.title[lang],
-      otherLang: lang === 'hu' ? 'ro' : 'hu',
-      other: l.title[lang === 'hu' ? 'ro' : 'hu'],
+      name: l.title[contentLocale(lang)],
+      otherLang: otherContentLocale(lang),
+      other: l.title[otherContentLocale(lang)],
       pod,
       tiers: TIERS.map((k) => ({
         cls: `tier tier-${k.toLowerCase()}${tier === k.toLowerCase() ? ' is-earned' : ''}`,
@@ -173,7 +173,7 @@ export class LessonOverlayComponent {
     if (st?.overlay.type !== 'spot') return null;
     const t = treasureById(st.overlay.id);
     if (!t) return null;
-    const other = lang === 'hu' ? 'ro' : 'hu',
+    const other = otherContentLocale(lang),
       avatar = this.avatar(),
       item = t.item;
     return {
@@ -182,7 +182,7 @@ export class LessonOverlayComponent {
       cls: `pod-sheet w-spotsheet w-k-${t.kind}`,
       badge: icon(IC_KIND[t.kind]),
       kicker: `${this.t(`k_${t.kind}`)} · ${this.t(`r_${treasureRegion(t)}`)}`,
-      title: t.title[lang],
+      title: t.title[contentLocale(lang)],
       otherLang: other,
       other: t.title[other],
       kind: t.kind,
@@ -192,7 +192,7 @@ export class LessonOverlayComponent {
         hu: l[1],
         cls: i % 2 ? 'is-them' : 'is-you',
       })),
-      text: t.body?.[lang] ?? '',
+      text: t.body?.[contentLocale(lang)] ?? '',
       reward: item
         ? {
             art: renderAvatar(clean({ ...avatar, [item[0]]: item[1] }), {
@@ -261,7 +261,7 @@ export class LessonOverlayComponent {
     const fb = s.fb;
     return {
       enter: st.enter,
-      name: les?.title[lang] ?? '',
+      name: les?.title[contentLocale(lang)] ?? '',
       max: n,
       now: progressNow,
       barStyle: `width:${String((progressNow / n) * 100)}%`,
@@ -343,7 +343,7 @@ export class LessonOverlayComponent {
         anim: 'celebrate',
         size: 132,
       }),
-      name: les?.title[lang] ?? '',
+      name: les?.title[contentLocale(lang)] ?? '',
       title: R.tier ? this.t('tierTitle', tierName.toLowerCase()) : this.t('doneTitle'),
       gain: R.gain,
       first: `${String(s.first)}/${String(s.qs.length)}`,

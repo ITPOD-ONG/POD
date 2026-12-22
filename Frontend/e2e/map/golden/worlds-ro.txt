@@ -12,6 +12,8 @@ theme=#0B4F4A
         "HU"
       <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
         "RO"
+      <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
+        "EN"
   <main class="w-worlds-main" id="main">
     <h1 class="w-worlds-h" tabindex="-1">
       "Alege o lume"

@@ -1,6 +1,47 @@
 # POD progress
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
+
+## Picture-book Practice games and the HU/RO/EN interface (D-042, same branch)
+
+Implemented and verified locally; **not committed**, not pushed, not deployed (waiting for the owner's approval). Frontend only: no backend change, no new dependency.
+
+- **Practice, redrawn:** the hub (a scene per card, Podi in the heading), the shared game layer (progress stones, Podi's instruction bubble, a feedback line with an icon, an illustrated summary) and the nine games, each in its own place: four rooms with the cat, a loom of two-language threads, a meadow map Podi walks, a market stall and basket, a train yard, a paint studio with an easel, a radio studio, a family chat, a notebook with a sealed note. Rules, content, difficulty, sessions and answer checking are unchanged; the tests' hooks are unchanged.
+- **Podi in every game:** one shared component over the map's dragon; calm while waiting, thinking, a cheer, a gentle nod after a miss, a celebration at the end. Never a hint.
+- **Still no XP:** Practice changes no progress and saves nothing; the unit and browser proofs still pass.
+- **Radio Podi stays honest:** no recordings, so it says so and offers the words as text. No synthetic speech, no fake playback.
+- **English as a third interface language:** every interface table has Hungarian, Romanian and English (the map, the learning path, role-play, Talk, the account panel, Practice, the engineering page, the 404 page; the sign-in pages already had it). The switch offers HU / RO / EN; Profile names them Magyar / Română / English. The choice applies at once, sets the page's language, and is kept on the device.
+- **Interface language is not learning language:** the compiler now separates them (`Locale` and `ContentLocale`). Under English the Romanian world still teaches Romanian with Hungarian as the familiar language; lesson, chapter, treasure and scenario text stays as it was authored. Nothing authored was translated.
+- **Map language order:** the address (`?lang=`), else the choice saved on the device, else the language the account was registered in, else Hungarian. An account registered in English now opens the map in English.
+- **Backend limitation, reported:** the API keeps an account's language from registration and cannot change it later, so a later choice is per device.
+- **Fixed on the way:** the Profile's character card ran past its edge at 320 px in every language; it now stacks below 360 px. The engineering page's header wraps: with three language links it was 7 px too wide at 375 px in WebKit.
+- **Reference snapshots:** re-recorded in both engines against the real API and reviewed file by file. Of 438: 160 unchanged, 254 differ only by the English button, 24 intended (per engine: 8 Profile references with the language names, 4 with the new hub).
+- **Verified (Windows, 2026-12-22):** `Frontend`: lint, typecheck (app and tests), formatting, 1,760 unit tests in 78 files and the production build (no budget warning) pass. Browser tests against the real Express API and PostgreSQL (the test database `pod_test`) and `ng serve`, one engine at a time: Chromium 221 references and WebKit 219 (2 engine-specific skips) match; accounts, shell, engineering page, map, learning path and Practice pass in both. Screenshots at 320, 360, 390, 412, 768 and 1366 px in Chromium and WebKit, in all three languages: no sideways overflow on the hub, the nine games or the app's pages. Reduced motion stops every animation in all nine games; landscape and the on-screen keyboard were checked.
+- **Seen while testing:** the Talk overlay's unit test waits fixed 150 ms and failed once in two full runs under load (passes alone and on the re-run); the map's sheet references race when recorded under load on this machine. Neither was changed.
+- **Not verified:** CI on GitHub (nothing is pushed), real devices, a screen reader.
+- **Not approved, not done:** the English wording is a draft, as the Practice text in Hungarian and Romanian is; the new drawings await the art review.
+
+## The map without its Design Lab controls (D-041, same branch)
+
+Implemented and verified locally; **not committed**. Frontend only.
+
+- **Removed from the learners' map:** the Design Lab card, the time-of-day button and the weather pill, the level card, today's goal, the daily goal, journey and Surprises cards, the header's plank meter and the "design experiment" notes.
+- **Kept:** the bridge card (the one progress panel), the XP meter, Podi's greeting and growth, the learning path, treasures, the jump button, navigation, Practice. Season, weather and time of day are automatic. No progress or saved data changes.
+- **320 px:** the header now fits (the plank meter was the overflow).
+- **Internal tool:** the Design Lab and the time button remain for the reference scenarios with `?lab`, in development builds only.
+
+## Practice hub and nine mini games (D-040, branch `feature/phase-9-practice-minigames`)
+
+Implemented and verified locally; **not committed**, not pushed, not deployed (waiting for the owner's approval). Frontend only: no backend change.
+
+- **Change:** the map's Practice tab is a hub of nine mini games (`pisica`, `fire`, `traseu`, `piata`, `silabe`, `culori`, `radio`, `mesaj`, `scris`), each playable at once, full screen over the map. The Talk with Podi card stays below the hub.
+- **Rules:** `core/domain/practice` (plain TypeScript): the nine games' rules, automatic difficulty 1–5, sessions of ten rounds with reviews and a neutral summary, bounded generation of further rounds from the team's word tables, validation of content packs.
+- **Content:** the team's 80 Studio rounds as a typed draft pack, loaded on demand and validated; all 80 are playable; six content remarks are reported for the teaching team (`docs/PRACTICE.md`). Everything is marked draft.
+- **No XP:** practice changes no progress and saves nothing; a lint rule keeps the practice code away from the map's state, and unit and browser tests prove it on the running page.
+- **Hand-over:** content, voice recordings and randomness are injection tokens; the API can take over the content without a change to the games (`docs/PRACTICE.md`).
+- **Reference snapshots:** four re-recorded in both engines because the tab changed (`tab-practice`, `tab-practice-ro`, `talk-escape`, `talk-lang-inside`); `act-concept` removed with the placeholder button it pressed. The other 216 are unchanged.
+- **Not approved, not done:** the rounds, the interface text (HU/RO) and the artwork are drafts; there are no recordings, so Radio Podi offers its words as text and says so.
+- **Found, not changed:** at 320 px the map's header chips are about 30 px wider than the window, on every tab and also on `main`. The page then pans sideways and the map's bottom navigation sits partly below the visible window. The Practice layer sizes itself to the visible window, so the games are not affected; the map's header is.
 
 ## Accounts and the learning path merged (2026-12-21, local `main`)
 

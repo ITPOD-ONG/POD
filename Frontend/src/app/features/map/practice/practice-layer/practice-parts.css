@@ -1,0 +1,133 @@
+/* The game layer, second of four stylesheets (see practice-layer.component.css). */
+/* ---------- what the games share ---------- */
+.pg-say {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 -4px 0 #f1e3c6;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--g-navy);
+  overflow-wrap: anywhere;
+}
+.pg-sub {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #6f5230;
+}
+/* The picture a game is played in: a rounded piece of its world. */
+.pg-board {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 14px;
+  border-radius: 24px;
+  background: var(--pg-wash);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--pg-a) 22%, transparent);
+}
+.pg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-pic {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 104px;
+  padding: 10px 8px 14px;
+  text-align: center;
+}
+.pg-pic pod-practice-art {
+  width: 60px;
+  height: 60px;
+}
+.pg-chip {
+  justify-content: center;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 8px 14px 12px;
+  text-align: center;
+}
+.pg-layer .opt:focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 2px;
+}
+.pg-layer .opt[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.62;
+}
+.pg-layer .opt.is-correct[aria-disabled='true'] {
+  opacity: 1;
+}
+/* A right choice settles with a small bounce; a wrong one keeps the lessons' own shake. */
+.pg-layer .opt.is-correct {
+  animation: pg-pop 0.36s var(--g-press);
+}
+@keyframes pg-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+}
+/* A tick or a cross in the corner of a judged choice: its state is not told by colour alone. */
+.pg-mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+/* ---------- the feedback line ---------- */
+.pg-layer .q-feedback {
+  min-height: 52px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  line-height: 1.3;
+}
+.pg-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: pg-line 0.24s var(--ease);
+}
+.pg-line-ic {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+@keyframes pg-line {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.pg-layer .q-feedback.pg-ok {
+  background: #e8f7da;
+  color: #2f6b24;
+}
+.pg-layer .q-feedback.pg-retry {
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  color: var(--error);
+}
+.pg-layer .q-feedback.pg-note {
+  background: #f4e8cf;
+  color: #5a4326;
+}

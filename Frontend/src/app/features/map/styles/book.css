@@ -266,6 +266,9 @@
 .w-profile-art { display: flex; align-items: flex-end; flex: none; padding: 4px 8px 0; border-radius: 20px; background: linear-gradient(#DDEFEA, #F1F4E3); }
 .w-profile-art .podi { margin-left: -12px; }
 .w-profile-char .a-msg { margin-bottom: 10px; }
+/* On the narrowest phones the text and its button go under the picture: beside it they ran past the card's edge. */
+.w-profile-char > :last-child { min-width: 0; }
+@media (max-width: 359px) { .w-profile-char { flex-wrap: wrap; } }
 .w-profile-char .btn { min-height: 46px; padding: 0 16px; font-size: 15px; }
 
 /* ---------- world selection ---------- */

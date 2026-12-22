@@ -11,7 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLocale, LOCALES, type Locale } from '../../../../core/domain/locale';
 import { talkXp } from '../../../../core/domain/map/talk';
 import { render as renderDragon } from '../../art/dragon';
 import { ArtDirective } from '../../directives/art.directive';
@@ -148,6 +148,7 @@ export class TalkOverlayComponent {
     const T = d.state,
       u = TALK_UI[T.lang],
       lang = T.lang,
+      told = contentLocale(lang),
       s = SCEN[T.scen],
       reg = this.#talk.register(s, T.age),
       stage = untracked(this.podiStage);
@@ -168,8 +169,8 @@ export class TalkOverlayComponent {
           : { kind: 'back' as const, label: u.back, icon: ic('back') },
       close: T.screen !== 'setup' && T.closeAction ? { label: u.close, icon: ic('x') } : null,
       title: u.title,
-      sub: T.screen === 'setup' ? '' : s.name[lang],
-      langs: (['hu', 'ro'] as const).map((l) => ({
+      sub: T.screen === 'setup' ? '' : s.name[told],
+      langs: LOCALES.map((l) => ({
         l,
         pressed: String(T.lang === l),
         text: l.toUpperCase(),
@@ -200,15 +201,15 @@ export class TalkOverlayComponent {
                 pressed: String(on),
                 disabled: !ok,
                 art: podi({ anim: 'still', size: 56 }),
-                name: sc.name[lang],
-                desc: sc.desc[lang],
+                name: sc.name[told],
+                desc: sc.desc[told],
                 ok,
                 icon: ic(sc.icon),
-                roles: `${sc.role[lang][0]} ↔ ${sc.role[lang][1]}`,
+                roles: `${sc.role[told][0]} ↔ ${sc.role[told][1]}`,
                 reg: u.register[sc.reg[T.age] ?? 'dv'],
               };
             }),
-            start: `${u.start} · ${s.name[lang]}`,
+            start: `${u.start} · ${s.name[told]}`,
           }
         : null;
     const done =
@@ -231,8 +232,8 @@ export class TalkOverlayComponent {
       chat: {
         pct: String(pct),
         bar: `width:${String(pct)}%`,
-        podi: podi({ mood: T.mood, anim: T.anim, size: 168, label: `Podi · ${s.role[lang][0]}` }),
-        roles: s.role[lang],
+        podi: podi({ mood: T.mood, anim: T.anim, size: 168, label: `Podi · ${s.role[told][0]}` }),
+        roles: s.role[told],
         reg: u.register[reg],
         learned: T.learned,
         log: T.log.map((m) => this.#message(m, d.seen, T.hu, lang)),
@@ -294,7 +295,7 @@ export class TalkOverlayComponent {
       kind: c.kind,
       label: u.grammar,
       icon: ic('hint'),
-      title: c.title[lang],
+      title: c.title[contentLocale(lang)],
       rows: c.rows.map((r) => ({
         hu: r.hu.map((w, i) => ({ w, cls: `t-chip${i === r.hi ? ' is-hl-hu' : ''}` })),
         ro: r.ro.map((w, i) => ({ w, cls: `t-chip${i === r.hi ? ' is-hl' : ''}` })),

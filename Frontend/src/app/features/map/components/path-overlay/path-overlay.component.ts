@@ -7,7 +7,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import {
+  contentLocale,
+  LOCALE_NAMES,
+  otherContentLocale,
+  type ContentLocale,
+  type Locale,
+} from '../../../../core/domain/locale';
 import {
   chapterView,
   type Bilingual,
@@ -204,7 +210,7 @@ export class PathOverlayComponent {
   #stepName(id: string): string {
     const c = STEP_CONTENT[id],
       les = c?.kind === 'lesson' ? this.#lesson(c.lesson) : undefined;
-    return les ? les.title[this.lang()] : this.pt('stepPendingTitle');
+    return les ? les.title[contentLocale(this.lang())] : this.pt('stepPendingTitle');
   }
   /** The chapter's five lessons as rows. */
   #rows(l: MapLesson, list: readonly StepInfo[]): readonly Row[] {
@@ -223,8 +229,8 @@ export class PathOverlayComponent {
       state: this.t(s.st),
     }));
   }
-  #other(): Locale {
-    return this.lang() === 'hu' ? 'ro' : 'hu';
+  #other(): ContentLocale {
+    return otherContentLocale(this.lang());
   }
   /** The chapter's kicker: "1. fejezet · 2/5 lecke". */
   #chapterKicker(l: MapLesson, done: number, total: number): string {
@@ -248,7 +254,7 @@ export class PathOverlayComponent {
       artInner: 'cp-art',
       art: this.#checkpoint(l),
       kicker: this.#chapterKicker(l, pr.done, pr.total),
-      title: l.title[this.lang()],
+      title: l.title[contentLocale(this.lang())],
       other: l.title[this.#other()],
       otherLang: this.#other(),
     };
@@ -344,7 +350,7 @@ export class PathOverlayComponent {
       artInner: 'cp-art',
       art: this.#checkpoint(l),
       kicker: this.#chapterKicker(l, pr.done, pr.total),
-      title: l.title[lang],
+      title: l.title[contentLocale(lang)],
       other: l.title[this.#other()],
       otherLang: this.#other(),
     };
@@ -388,9 +394,9 @@ export class PathOverlayComponent {
     };
   });
 
-  /** The text in the interface language (Hungarian, then Romanian, when one is missing). */
+  /** Authored text, in the learner's familiar language (Hungarian, then Romanian, when one is missing). */
   #loc(o: Bilingual | undefined): string {
-    return o ? o[this.lang()] || o.hu || o.ro : '';
+    return o ? o[contentLocale(this.lang())] || o.hu || o.ro : '';
   }
   #say(key: string, it: ChapterItem | null): Say {
     return it?.audio
@@ -424,9 +430,9 @@ export class PathOverlayComponent {
           webm: s.src?.webm ?? null,
           tracks: (['hu', 'ro'] as const).map((k) => ({
             lang: k,
-            label: k === 'hu' ? 'Magyar' : 'Română',
+            label: LOCALE_NAMES[k],
             src: s.captions?.[k] ?? '',
-            def: k === lang ? '' : null,
+            def: k === contentLocale(lang) ? '' : null,
           })),
           meta:
             this.pt('chCaptions') +
@@ -443,7 +449,7 @@ export class PathOverlayComponent {
           ready,
           id: s.id,
           title: ready && s.title ? this.#loc(s.title) : null,
-          paras: ready ? (s.body?.[lang] ?? s.body?.hu ?? []) : [],
+          paras: ready ? (s.body?.[contentLocale(lang)] ?? s.body?.hu ?? []) : [],
           bars: count(s.slots * 2).map(
             (i) => `width:${String(BAR_WIDTHS[i % BAR_WIDTHS.length] ?? 96)}%`,
           ),

@@ -37,7 +37,7 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await page.keyboard.press('Enter');
   await expect(practice).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main')).toBeFocused();
-  await expect(page.getByRole('heading', { level: 1, name: 'Ismétlésre vár' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gyakorlás' })).toBeVisible();
   await page.locator('#worlds-open').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.w-worlds-h')).toBeFocused();
@@ -204,7 +204,6 @@ test('finds a treasure from the keyboard, wears its item and returns to its ches
   await page.getByRole('button', { name: 'Szuper' }).click();
   await expect(page.locator('#spot-hives')).toBeFocused();
   await expect(page.locator('#spot-hives')).toHaveClass(/is-found/);
-  await expect(page.locator('.a-main .w-surprises .w-h2')).toHaveText('1/8 megtalálva');
   // The fields' next chest appears: the scarecrow's hat.
   await page.locator('#spot-crow').click();
   await page.getByRole('button', { name: 'Felveszem' }).click();
@@ -243,7 +242,8 @@ test('lets Podi grow after a lesson, then walks on in the new form', async ({ pa
 test('plays the bridge cinematic from the Design Lab and returns to today’s lesson', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&calm&noscroll&path=classic');
+  // The Design Lab is an internal tool, shown with ?lab outside production builds.
+  await page.goto('/map?world=ro0&done=3&calm&noscroll&path=classic&lab');
   await page.locator('#cine-play-m').click();
   const cine = page.getByRole('dialog', { name: 'Város' });
   await expect(cine).toBeVisible();

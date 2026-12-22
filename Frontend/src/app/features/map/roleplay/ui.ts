@@ -1,4 +1,4 @@
-import type { Locale } from '../../../core/domain/locale';
+import { contentLocale, type Locale } from '../../../core/domain/locale';
 import type { AvatarConfig } from '../art/avatar';
 import type { RoleplayLine } from './director';
 import { clamp, clock, esc, M, rd, stopClock } from './kernel';
@@ -109,7 +109,7 @@ export function createUi(deps: {
   const tx = (k: string, ...a: readonly (string | number)[]): string =>
     roleplayTextAny(lang(), k, ...a);
   const L = (o: LText | string | null | undefined): string =>
-    o == null ? '' : typeof o === 'string' ? o : o[lang()];
+    o == null ? '' : typeof o === 'string' ? o : o[contentLocale(lang())];
   const brandKey = (): 'concept' | 'neutral' => {
     const q = query().get('rpbrand');
     if (q === 'off' || q === 'neutral') return 'neutral';
@@ -366,7 +366,7 @@ export function createUi(deps: {
       )
       .join('');
     const brand = def.branding[brandKey()];
-    r.classList.toggle('rp-tr', load().tr && lang() === 'hu');
+    r.classList.toggle('rp-tr', load().tr && contentLocale(lang()) === 'hu');
     r.innerHTML =
       `<section class="rp-scene is-enter" role="dialog" aria-modal="true" aria-labelledby="rp-title" data-motion="${calm() ? 'calm' : 'full'}" data-detail="${lite() ? 'lite' : 'rich'}">` +
       `<header class="rp-head"><button type="button" class="rp-icbtn rp-back" data-rp="back" aria-label="${esc(tx('back'))}">${ic('back')}</button>` +
@@ -667,7 +667,7 @@ export function createUi(deps: {
       ex = L(opt.explain);
     let extra = '';
     if (n >= 2 && step.key)
-      extra = `<p class="rp-tip-key"><b>${esc(tx('hintLvl2'))}</b> <span lang="ro">${esc(step.key.ro)}</span>${lang() === 'hu' && step.key.hu ? ` <span class="rp-tip-gloss">(${esc(step.key.hu)})</span>` : ''}</p>`;
+      extra = `<p class="rp-tip-key"><b>${esc(tx('hintLvl2'))}</b> <span lang="ro">${esc(step.key.ro)}</span>${contentLocale(lang()) === 'hu' && step.key.hu ? ` <span class="rp-tip-gloss">(${esc(step.key.hu)})</span>` : ''}</p>`;
     if (n >= 3) extra += `<p class="rp-tip-key">${esc(tx('hintLvl3'))}</p>`;
     UI.tip(
       `${ic('bulb', 'rp-tip-ic')}<div><p class="rp-tip-title">${esc(tx('tipTitle'))}</p><p>${esc(ex)}</p>${extra}</div>`,
@@ -688,7 +688,7 @@ export function createUi(deps: {
     const words = (step.words ?? [])
       .map(
         (w) =>
-          `<li><span lang="ro">${esc(w[0])}</span>${lang() === 'hu' ? ` – ${esc(w[1])}` : ''}</li>`,
+          `<li><span lang="ro">${esc(w[0])}</span>${contentLocale(lang()) === 'hu' ? ` – ${esc(w[1])}` : ''}</li>`,
       )
       .join('');
     h.hidden = false;
@@ -715,7 +715,7 @@ export function createUi(deps: {
       `<div class="rp-done-card"><p class="rp-kicker">${ic('check')}${esc(tx('completeKicker'))}${s && s.n > 1 ? ` · ${esc(tx('timesN', s.n))}` : ''}</p>` +
       `<h2 id="rp-done-title" tabindex="-1">${esc(L(C.title))}</h2>` +
       `<p class="rp-done-sub">${esc(tx('noXp'))}</p>` +
-      `<h3>${esc(tx('phrases'))}</h3><ul class="rp-phrases">${C.phrases.map((p) => `<li><span lang="ro">${esc(p.ro)}</span>${lang() === 'hu' ? `<small lang="hu">${esc(p.hu)}</small>` : ''}</li>`).join('')}</ul>` +
+      `<h3>${esc(tx('phrases'))}</h3><ul class="rp-phrases">${C.phrases.map((p) => `<li><span lang="ro">${esc(p.ro)}</span>${contentLocale(lang()) === 'hu' ? `<small lang="hu">${esc(p.hu)}</small>` : ''}</li>`).join('')}</ul>` +
       `<div class="rp-done-row"><button type="button" class="rp-cta" data-rp="again">${ic('retry')}<span>${esc(tx('again'))}</span></button>` +
       `<button type="button" class="rp-btn2" data-rp="tohub">${ic('chat')}<span>${esc(tx('toHub'))}</span></button>` +
       `<button type="button" class="rp-btn2" data-rp="tomap">${ic('map')}<span>${esc(tx('toMap'))}</span></button></div></div>`;
@@ -759,7 +759,7 @@ export function createUi(deps: {
     const scen = CTL.scen;
     if (!scen) return;
     const s = load();
-    r.classList.toggle('rp-tr', s.tr && lang() === 'hu');
+    r.classList.toggle('rp-tr', s.tr && contentLocale(lang()) === 'hu');
     const set = (sel: string, v: string): void => {
       const n = r.querySelector(sel);
       if (n) n.textContent = v;

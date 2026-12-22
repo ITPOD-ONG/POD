@@ -75,7 +75,8 @@ test('shows the former 404 page for unknown paths and restores the page title on
   page,
 }) => {
   const errors = collectErrors(page);
-  await page.goto('/en');
+  // /en is the development page in English since D-042; /de is still no page.
+  await page.goto('/de');
   await expect(page).toHaveTitle('404: This page could not be found.');
   await expect(page.getByRole('heading', { level: 1, name: '404' })).toBeVisible();
   await expect(

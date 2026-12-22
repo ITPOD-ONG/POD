@@ -65,6 +65,26 @@ export const accountCopy = {
     deleteBusy: 'Se șterge…',
     deleteFailed: 'Contul nu a putut fi șters. Încearcă din nou.',
   },
+  en: {
+    title: 'Account',
+    lead: 'Your progress is saved to your account, so you can carry on from any device.',
+    logout: 'Sign out',
+    deleteAccount: 'Delete account',
+    cancel: 'Cancel',
+    logoutTitle: 'Sign out?',
+    logoutBody: 'Your progress stays in your account. To carry on you will need to sign in again.',
+    logoutConfirm: 'Sign out',
+    logoutBusy: 'Signing out…',
+    deleteTitle: 'Delete the account for good',
+    deleteBody:
+      'Your account, your progress and your character will be deleted for good. This cannot be undone.',
+    deleteInstruction: 'To confirm, type this sentence:',
+    deletePhrase: 'I want to delete my account for good',
+    deleteMismatch: 'The sentence you typed does not match yet.',
+    deleteConfirm: 'Delete account',
+    deleteBusy: 'Deleting…',
+    deleteFailed: 'The account could not be deleted. Try again.',
+  },
 } as const satisfies Record<Locale, AccountCopy>;
 
 /** A sentence as it is compared: lowercase, without accents, single spaces, no full stop at the end. */

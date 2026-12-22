@@ -4,9 +4,10 @@
       <p class="eyebrow">{{ copy().eyebrow }}</p>
       <h1>{{ copy().title }}</h1>
     </div>
-    <nav aria-label="Language / Limbă" class="locale-switcher">
-      <a [attr.aria-current]="huCurrent()" routerLink="/hu">HU</a>
-      <a [attr.aria-current]="roCurrent()" routerLink="/ro">RO</a>
+    <nav aria-label="Nyelv / Limbă / Language" class="locale-switcher">
+      @for (link of links(); track link.code) {
+        <a [attr.aria-current]="link.current" [routerLink]="link.path">{{ link.label }}</a>
+      }
     </nav>
   </header>
 
@@ -22,8 +23,8 @@
   <section class="lesson-card" [attr.aria-busy]="loading()">
     @if (session.lesson(); as lesson) {
       <p class="world-label">Română de la 0 · {{ lesson.version }}</p>
-      <h2>{{ lesson.title[locale()] }}</h2>
-      <p>{{ lesson.summary[locale()] }}</p>
+      <h2>{{ lesson.title[content()] }}</h2>
+      <p>{{ lesson.summary[content()] }}</p>
     }
 
     @switch (session.phase()) {
@@ -41,7 +42,7 @@
         @if (session.playableExercise(); as exercise) {
           <pod-exercise-step
             [exercise]="exercise"
-            [locale]="locale()"
+            [locale]="content()"
             [position]="session.exerciseIndex() + 1"
             [total]="total()"
             [busy]="session.busy()"

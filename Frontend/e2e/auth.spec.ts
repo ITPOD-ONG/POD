@@ -44,9 +44,12 @@ async function signIn(page: Page, password = PASSWORD) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
-/** From the world selection into Română de la 0, then to the Profile tab. */
+/**
+ * From the world selection into Română de la 0, then to the Profile tab. The map of this account opens in English,
+ * the language it was registered in, on a device that has chosen no other (D-042).
+ */
 async function openProfile(page: Page) {
-  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.locator('.w-world').waitFor();
   await page.locator('.a-bottom [data-v="profile"]').click();
   await expect(page.locator('#account-logout')).toBeVisible();
@@ -244,7 +247,9 @@ test('registers an account, which starts the map from nothing, saves its first l
   });
 
   await expect(page).toHaveURL(/\/map$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeVisible();
+  // The map opens in the language the account was registered in (D-042): English here.
+  await expect(page.getByRole('heading', { level: 1, name: 'Choose a world' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   // The session is a cookie JavaScript cannot read, and the browser's storage holds nothing about the account.
   expect(await page.evaluate(() => document.cookie)).not.toContain('pod_session');
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
@@ -253,14 +258,15 @@ test('registers an account, which starts the map from nothing, saves its first l
 
   // Still signed in after a reload; the sign-in page now leads back to the map.
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Choose a world' })).toBeVisible();
   await page.goto('/login');
   await expect(page).toHaveURL(/\/map$/);
 
   // A new account starts from nothing: no XP, no lesson done, the first lesson waiting, Podi still an egg. On the
   // classic map (path=classic), where a checkpoint is its lesson: on the learning path, the map's default since D-038,
   // it opens the chapter, whose own lesson comes fifth (map-path-flow.spec.ts). What is saved is the same on both.
-  await page.goto('/map?world=ro0&noscroll&path=classic');
+  // Played in Hungarian, which the address asks for: the interface language never changes what is taught or saved.
+  await page.goto('/map?world=ro0&noscroll&path=classic&lang=hu');
   await expect(page.locator('.a-top .chip-xp b')).toHaveText('0');
   await expect(page.locator('#node-l1')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-0/);
@@ -310,7 +316,9 @@ test('registers an account, which starts the map from nothing, saves its first l
   await page.locator('#account-logout').click();
   await dialog.getByRole('button', { name: 'Kijelentkezés' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+  // The sign-in page is in the language this visit asked for: the choice is one for the whole application (D-042).
+  await expect(page.getByRole('heading', { level: 1, name: 'Belépés' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hu');
   // Signed out for good: the app's pages lead back to signing in, and the device keeps none of the progress.
   await page.goto('/map');
   await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmap$/);
@@ -344,7 +352,9 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
   await page.goto('/login');
   await signIn(page);
   await expect(page).toHaveURL(/\/map$/);
-  await page.getByRole('button', { name: 'Folytatás' }).click();
+  // The account's language comes along too: this device has chosen none, so the map is in English (D-042).
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('#node-l1')).not.toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.a-top .chip-xp b')).toHaveText('30');
@@ -365,18 +375,18 @@ test('deletes the account only after its sentence is typed, and then it is gone'
   await openProfile(page);
 
   await page.locator('#account-delete').click();
-  const dialog = page.getByRole('dialog', { name: 'Fiók végleges törlése' });
+  const dialog = page.getByRole('dialog', { name: 'Delete the account for good' });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Ezt nem lehet visszavonni.');
-  const confirm = dialog.getByRole('button', { name: 'Fiók törlése' });
+  await expect(dialog).toContainText('This cannot be undone.');
+  const confirm = dialog.getByRole('button', { name: 'Delete account' });
   await expect(confirm).toBeDisabled();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await expectAccessible(page, '.account-dialog');
 
   const field = dialog.getByRole('textbox');
-  await field.fill('törölni szeretném');
+  await field.fill('I want to delete');
   await field.blur();
-  await expect(dialog.getByText('A beírt mondat még nem egyezik.')).toBeVisible();
+  await expect(dialog.getByText('The sentence you typed does not match yet.')).toBeVisible();
   await expect(confirm).toBeDisabled();
   // Escape closes the dialog and changes nothing.
   await page.keyboard.press('Escape');
@@ -385,7 +395,7 @@ test('deletes the account only after its sentence is typed, and then it is gone'
 
   await page.locator('#account-delete').click();
   await expect(field).toHaveValue('');
-  await field.fill('véglegesen törölni szeretném a fiókomat');
+  await field.fill('I want to delete my account for good');
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(page).toHaveURL(/\/login$/);

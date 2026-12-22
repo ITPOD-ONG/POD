@@ -9,7 +9,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLocale, type Locale } from '../../../../core/domain/locale';
 import { ORDER } from '../../../../core/domain/map/lesson-path';
 import { PATH } from '../../../../core/domain/map/lesson-progress';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
@@ -187,7 +187,7 @@ export class MapNodesComponent {
           : String(l.number)
               .padStart(2, '0')
               .replace(/^0(\d)$/, '$1'),
-        name: l.title[lang],
+        name: l.title[contentLocale(lang)],
         icon: st === 'locked' ? gameCoreIcon('lock') : st === 'done' ? gameCoreIcon('check') : '',
         state: translate(lang, st),
         count: pr ? pathText(lang, 'stepsOf', pr.done, pr.total) : null,

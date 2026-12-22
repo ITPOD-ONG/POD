@@ -14,7 +14,7 @@ Mobile / tablet / desktop browser
         | HTTPS, accessible responsive UI
         v
 Angular application (Frontend/)
-  - mobile-first shell, HU/RO routes, the learning map
+  - mobile-first shell, HU/RO/EN interface, the learning map
   - pure deterministic evaluation/progression (core/domain)
   - ProgressStoreService (browser storage, synthetic only)
         |
@@ -91,6 +91,12 @@ Routes and domain use cases remain the same. Layout variants are composed from s
 - A lesson-session state machine manages the active exercise, feedback, and retry flow and calls deterministic domain evaluation.
 - A conversation-session state machine interprets versioned scenario steps and emits render-neutral turns, available actions, assistance, explanations, and expression/gesture cues.
 - The selected locale and progress are persisted through the demo storage adapter; no identity/session token exists.
+
+### Interface languages (D-042)
+
+- **Two types, on purpose.** `Locale` (`hu`, `ro`, `en`) is the interface language; `ContentLocale` (`hu`, `ro`) is a language authored content exists in (`core/domain/locale.ts`). Interface tables are `Record<Locale, …>`; content records are `Record<ContentLocale, …>` and are read with `contentLocale(locale)`, which maps English to Hungarian, the familiar language of the Romanian world. The compiler rejects an interface language used to index content.
+- **One choice for the whole app.** `InterfaceLocaleService` (core) holds the language asked for in the address (`?lang=`) or chosen earlier on the device (`pod.locale.v1`). The sign-in pages default to English without a choice; the map falls back to the account's registered language, then Hungarian. `MapStore.setLang()` and the sign-in pages' menu both save through it; `MapDocumentService` and `authPage()` keep `<html lang>` in step.
+- **Account language.** The API stores `en`, `hu` or `ro` at registration and has no endpoint to change it; the frontend never writes it after registration.
 
 ### Learning map
 
@@ -289,6 +295,17 @@ Accounts exist since D-039 (see "Accounts and saved progress" above), with synth
 - Voice/audio passes through a bounded server adapter and is deleted after processing by default.
 
 See `docs/SECURITY_PRIVACY.md` for the fuller control plan.
+
+## Practice (Phase 9, D-040)
+
+The nine mini games are an island beside the map, in the Angular application (`Frontend/`):
+
+- **Rules** in `src/app/core/domain/practice`: plain TypeScript. Each game is a pair of pure functions (start, act) over a typed round and state; `run.ts` is the only place that tells the games apart; `session.ts` and `difficulty.ts` decide what comes next. Randomness is injected.
+- **Interface** in `src/app/features/map/practice`: a full-screen layer with its own session service (created when a game opens, destroyed when it closes), one presentational component per game, typed HU/RO/EN text (D-042: English is an interface language only; rounds stay Romanian and Hungarian). The open game is a query parameter of `/map`.
+- **Boundary:** Practice cannot import the map's state, progress, saves, sounds or the API (lint rule). The map page passes the language and Podi's form in, and plays the answer sounds. Practice writes nothing anywhere.
+- **Seams for the backend:** `PRACTICE_CONTENT` (where packs come from; today a bundled draft pack, validated like outside data), `PRACTICE_VOICE` (approved recordings; none today), `PRACTICE_RANDOM`.
+
+Details, the content contract and the hand-over notes are in `docs/PRACTICE.md`.
 
 ## Testing architecture
 

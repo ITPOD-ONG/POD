@@ -1,4 +1,5 @@
 import type { Locale } from '../../core/domain/locale';
+import { en } from './map.i18n.en';
 
 /*
  * The map's interface text in Hungarian and Romanian, unchanged from the prototype: the shared core copy
@@ -1048,7 +1049,12 @@ const ro: Readonly<Record<MapCopyKey, string>> = {
   settingsTitle: 'Sunet și animații',
 };
 
-export const mapCopy: Readonly<Record<Locale, Readonly<Record<MapCopyKey, string>>>> = { hu, ro };
+// English (D-042) lives in its own file: this one stays the prototype's two tables, string for string.
+export const mapCopy: Readonly<Record<Locale, Readonly<Record<MapCopyKey, string>>>> = {
+  hu,
+  ro,
+  en,
+};
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function translate(

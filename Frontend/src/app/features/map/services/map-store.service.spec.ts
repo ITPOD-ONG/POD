@@ -3,10 +3,10 @@ import type { Params } from '@angular/router';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { MapStore } from './map-store.service';
 import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
-import { mapVisit } from './testing';
+import { mapVisit, type MapVisitOptions } from './testing';
 
-function visit(query: Params = {}, loaded = true) {
-  const { lessons, requests } = mapVisit(query);
+function visit(query: Params = {}, loaded = true, options: MapVisitOptions = {}) {
+  const { lessons, requests } = mapVisit(query, options);
   TestBed.configureTestingModule({ providers: [MapStore] });
   const store = TestBed.inject(MapStore);
   if (loaded) lessons.next(MAP_LESSONS);
@@ -39,6 +39,42 @@ describe('MapStore', () => {
     expect(store.screen()).toBe('world');
     expect(store.podiStage()).toBe(3);
     expect(store.t('practice')).toBe('Exersare');
+  });
+
+  describe('the interface language (D-042)', () => {
+    it('is English when the address asks for it, and what is taught stays as it was written', () => {
+      const { store } = visit({ lang: 'en', done: '5' });
+      store.enterWorld('ro0');
+      expect(store.lang()).toBe('en');
+      expect(store.t('practice')).toBe('Practice');
+      // Podi names the next lesson by its authored (Hungarian) title, in an English sentence.
+      const hungarian = store.currentLesson()?.title.hu ?? '';
+      expect(hungarian).not.toBe('');
+      expect(store.podiLine()).toBe(`Nice work. Next: ${hungarian}.`);
+    });
+
+    it('follows the address, then the choice saved on the device, then the account, then Hungarian', () => {
+      expect(visit({}, true, { locale: 'en' }).store.lang()).toBe('en');
+      TestBed.resetTestingModule();
+      expect(visit({}, true, { locale: 'ro' }).store.lang()).toBe('ro');
+      TestBed.resetTestingModule();
+      localStorage.setItem('pod.locale.v1', 'ro');
+      expect(visit({}, true, { locale: 'en' }).store.lang()).toBe('ro');
+      TestBed.resetTestingModule();
+      expect(visit({ lang: 'hu' }, true, { locale: 'en' }).store.lang()).toBe('hu');
+      TestBed.resetTestingModule();
+      localStorage.setItem('pod.locale.v1', 'de');
+      expect(visit().store.lang()).toBe('hu');
+    });
+
+    it('keeps a chosen language for the next visit', () => {
+      const { store } = visit({ world: 'ro0' });
+      expect(store.setLang('en')).toBe(true);
+      expect(store.lang()).toBe('en');
+      expect(localStorage.getItem('pod.locale.v1')).toBe('en');
+      TestBed.resetTestingModule();
+      expect(visit({ world: 'ro0' }).store.lang()).toBe('en');
+    });
   });
 
   it('ignores an unknown language or world in the address', () => {
@@ -94,7 +130,7 @@ describe('MapStore', () => {
     const { store } = visit({ world: 'ro0' });
     store.setTab('talk');
     expect(store.tab()).toBe('learn');
-    expect(store.setLang('en')).toBe(false);
+    expect(store.setLang('de')).toBe(false);
     expect(store.lang()).toBe('hu');
     store.setOutfit('pirate');
     expect(store.outfit()).toBe('none');

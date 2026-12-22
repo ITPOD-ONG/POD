@@ -13,7 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLocale, type Locale } from '../../../../core/domain/locale';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import type { Phase } from '../../../../core/domain/map/weather';
 import { STONE_LIFT } from '../../../../core/domain/map/path-map';
@@ -122,6 +122,8 @@ export class MapCardComponent {
   readonly redraws = input(0);
   /** Counts the drawings that opened a region; each new one plays the map's arrival animation. */
   readonly arrivals = input(0);
+  /** The Design Lab is on (an internal tool): the time button and the weather pill are shown. */
+  readonly lab = input(false);
   /** The time button: show the next time of day. */
   readonly cycleTime = output();
   /** A checkpoint was pressed. */
@@ -407,7 +409,9 @@ export class MapCardComponent {
         // A chest whose state changes is drawn afresh, as the prototype drew it.
         track: `${t.id} ${cls}`,
         style: `--d:${chestDelay(t.id)};left:${percent(bx, MW)};top:${percent(by, this.ws.WH)}`,
-        label: f ? translate(lang, 'foundLbl', t.title[lang]) : translate(lang, 'hidden'),
+        label: f
+          ? translate(lang, 'foundLbl', t.title[contentLocale(lang)])
+          : translate(lang, 'hidden'),
         art: chestArt(f ? t.kind : null, open, !!t.wet),
       };
     });

@@ -69,7 +69,7 @@ describe('app routes, signed in', () => {
     expect(path()).toBe('/hu');
   });
 
-  it.each(['hu', 'ro'] as const)(
+  it.each(['hu', 'ro', 'en'] as const)(
     'shows the development page at /%s with its locale',
     async (locale) => {
       const page = await harness.navigateByUrl(`/${locale}`, DevelopmentComponent);
@@ -83,7 +83,8 @@ describe('app routes, signed in', () => {
     expect(hydrated).toEqual(['user-1']);
   });
 
-  it.each(['/en', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
+  // /en was no page until English became an interface language (D-042).
+  it.each(['/de', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
     await harness.navigateByUrl(url, NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
     expect(harness.routeNativeElement?.textContent).toContain('This page could not be found.');
@@ -130,7 +131,7 @@ describe('app routes, signed out', () => {
   });
 
   it('still shows the 404 page for an address that is no page', async () => {
-    await harness.navigateByUrl('/en', NotFoundComponent);
+    await harness.navigateByUrl('/de', NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
   });
 });

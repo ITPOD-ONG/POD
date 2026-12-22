@@ -2,7 +2,7 @@ import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { combineLatest, firstValueFrom } from 'rxjs';
-import type { Locale } from '../../../core/domain/locale';
+import { contentLocale, isLocale, type Locale } from '../../../core/domain/locale';
 import {
   applyDone,
   applyStagePreset,
@@ -78,6 +78,7 @@ import {
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
 import { AuthService } from '../../../core/services/auth.service';
+import { InterfaceLocaleService } from '../../../core/services/interface-locale.service';
 import { ProgressApiService } from '../../../core/services/progress-api.service';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
@@ -86,6 +87,10 @@ import { CHAPTER_PACK } from './chapter-pack';
 import { MAP_SAVE_VERSION, parseMapSave, restoreProgress, type MapSave } from './map-save';
 import { MAP_WORLD } from './map-world';
 import { readDetail, readMotion, saveDetail, saveMotion, type MapDetail } from './map-preferences';
+import { environment } from '../../../../environments/environment';
+
+/** A build that may show the Design Lab (development and the browser tests); a production build never does. */
+const labBuild = (): boolean => !environment.production;
 
 /*
  * One visit to the learning map: the state of the prototype's shared core (S) and world (W), and its rules. Provided
@@ -216,8 +221,8 @@ export class MapStore {
   readonly #api = inject(MapLessonsApiService);
   readonly #saves = inject(ProgressApiService);
   /** The learner's name until they give one in the studio: the account's first name, at a name's longest form. */
-  readonly #defaultName =
-    cleanName((inject(AuthService).user()?.firstName ?? '').trim()) || DEFAULT_NAME;
+  readonly #account = inject(AuthService);
+  readonly #defaultName = cleanName((this.#account.user()?.firstName ?? '').trim()) || DEFAULT_NAME;
   readonly #destroyRef = inject(DestroyRef);
   readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** The visit's world space: the learning path's map, or the classic map (plain). */
@@ -225,13 +230,23 @@ export class MapStore {
 
   readonly #load = signal<LoadState>('loading');
   readonly #lessons = signal<readonly MapLesson[]>([]);
-  readonly #lang = signal<Locale>(this.#query.get('lang') === 'ro' ? 'ro' : 'hu');
+  readonly #locales = inject(InterfaceLocaleService);
+  /**
+   * The interface language (D-042): ?lang= in the address, else the choice saved on this device, else the language
+   * the account was registered in, else Hungarian. It never changes what is taught: see contentLocale().
+   */
+  readonly #lang = signal<Locale>(this.#initialLang());
   readonly #screen = signal<MapScreen>(this.#query.get('world') === 'ro0' ? 'world' : 'worlds');
   readonly #tab = signal<MapTab>('learn');
   readonly #progress = signal<MapProgress | null>(null);
   /** The Design Lab progress preview selected (W.stage); null after a ?done= preview. */
   readonly #labStage = signal<StagePreset | null>('start');
   readonly #growth = signal<PodiGrowth>(initialGrowth);
+  /**
+   * The Design Lab and the map's time and weather controls: an internal tool for the reference scenarios (?lab), never
+   * shown to learners and never in a production build. Without it the season, weather and time of day are automatic.
+   */
+  readonly lab = labBuild() && this.#query.has('lab');
   readonly #calm = signal(this.#query.has('calm') || readMotion() === 'calm');
   readonly #motionOn = signal(readMotion() === 'on');
   readonly #deviceReduce = signal(false);
@@ -644,14 +659,21 @@ export class MapStore {
     this.#fetch();
   }
 
+  #initialLang(): Locale {
+    const asked = this.#query.get('lang');
+    if (isLocale(asked)) return asked;
+    return this.#locales.choice() ?? this.#account.user()?.locale ?? 'hu';
+  }
+
   /** The device's reduced-motion request (the document service follows the media query). */
   setDeviceReduce(reduce: boolean): void {
     this.#deviceReduce.set(reduce);
   }
 
   setLang(lang: string): boolean {
-    if (lang !== 'hu' && lang !== 'ro') return false;
+    if (!isLocale(lang)) return false;
     this.#lang.set(lang);
+    this.#locales.set(lang);
     // The prototype redrew the page and the overlay: the page shows a completed lesson's progress and the treasures
     // found from now on.
     this.#commitCompleted(false);
@@ -1214,7 +1236,9 @@ export class MapStore {
     const status = progress.status;
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+    return next
+      ? this.t('podiNext', next.title[contentLocale(this.#lang())])
+      : this.t('podiAllDone');
   }
 
   #commitFound(): void {

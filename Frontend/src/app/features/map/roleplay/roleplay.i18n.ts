@@ -108,7 +108,61 @@ const ro: Readonly<Record<RoleplayCopyKey, string>> = {
   noXp: 'Scenă de exersare: nu oferă XP și nu schimbă harta.',
 };
 
-const copy = { hu, ro } as const;
+/** English (D-042): interface copy only, a draft not yet reviewed by a native-speaking editor. */
+const en: Readonly<Record<RoleplayCopyKey, string>> = {
+  hubKicker: 'Podi',
+  hubTitle: 'Conversation with Podi',
+  hubLede: 'Real situations, in Romanian. Step into the scene and talk with Podi!',
+  start: 'Start',
+  replay: 'Play again',
+  done: 'Completed',
+  doneN: 'Completed · {0}×',
+  steps: '{0} steps',
+  mins: 'about {0} min',
+  close: 'Close',
+  back: 'Back',
+  help: 'Help',
+  tr: 'Hungarian translation',
+  skip: 'Skip',
+  answerAsk: 'Answer Podi in Romanian:',
+  you: 'You',
+  podi: 'Podi',
+  narrator: 'Narrator',
+  stepOf: 'Step {0} of {1}',
+  progress: 'Progress',
+  retryTag: 'Try again',
+  okTag: 'Good answer',
+  tipTitle: 'Tip',
+  wordsTitle: 'Words',
+  hintLvl2: 'Look at this:',
+  hintLvl3: 'Podi helps: the highlighted answer fits here.',
+  exitQ: 'Leave the scene?',
+  exitBody: 'The conversation is not saved – next time you start from the beginning.',
+  stay: 'Stay',
+  exit: 'Leave',
+  completeKicker: 'Conversation completed',
+  timesN: '{0}×',
+  phrases: 'Useful phrases',
+  again: 'Again',
+  toHub: 'Conversations',
+  toMap: 'Back to the map',
+  legacyTitle: 'Written dialogues',
+  legacyDesc: 'Shop, doctor, police – choose an answer or write in Romanian.',
+  labBrand: 'Venue (Design Lab)',
+  brandConcept: 'Mama Manu – concept',
+  brandNeutral: 'Unbranded',
+  labReset: 'Reset the conversations',
+  resetDone: 'The state of the conversations was cleared.',
+  hurry: 'Tap the scene to speed it up',
+  sceneLabel: 'Scene: {0}',
+  youSaid: 'You said',
+  podiSaid: 'Podi said',
+  noXp: 'A practice scene: it gives no XP and does not change the map.',
+};
+
+/** Every role-play interface text, by language. */
+export const roleplayCopy = { hu, ro, en } as const;
+const copy = roleplayCopy;
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function roleplayText(
