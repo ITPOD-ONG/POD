@@ -1,7 +1,7 @@
 # The learning path (chapters and lessons)
 
 The learning map's Phase 8 feature set, ported from the Design Lab prototype (legacy project, commit `b59cf7c`) into
-the Angular application. Decision record: **D-038** in `DECISIONS.md`, which says what the owner accepted and what is
+the Angular application. Decision record: **D-038** in `docs/decisions/D-038.md`, which says what the owner accepted and what is
 still proposed. This document says where things are, how they work, how to extend them and what the backend will
 need. It replaces the prototype's `docs/prototype/LESSON_PATH.md`.
 
