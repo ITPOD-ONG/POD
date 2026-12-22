@@ -28,7 +28,9 @@ Every route except `GET /api/v1/health` and signing in needs a session. `POST /a
 set the session cookie (`pod_session`: HTTP-only, `SameSite=Strict`, path `/api`, `Secure` in production);
 `POST /auth/logout` ends it, `GET /auth/me` returns the account, `DELETE /auth/account` deletes it with everything it
 saved. `GET` and `PUT /progress/:scope` (`map`, `lesson`, `roleplay`) read and replace the signed-in account's saved
-document. A registration gives a first name, a last name, an email, a password (8 characters or more, with an
+document. Each document counts its saves: `GET` answers `{ state, revision }` (revision 0 while nothing is saved),
+and `PUT { state, baseRevision }` answers `{ revision }`, or 409 when the document is no longer at `baseRevision`
+because another device saved since (D-040; without `baseRevision` the document is replaced whatever it is). A registration gives a first name, a last name, an email, a password (8 characters or more, with an
 uppercase letter and a special character), an optional phone number and a language (`en`, `ro` or `hu`).
 Passwords are stored as salted scrypt hashes; the database holds only the SHA-256 of a session token.
 `SESSION_TTL_DAYS` (30) is a session's life after its last use. `AUTH_RATE_LIMIT` (20) is the number of registrations

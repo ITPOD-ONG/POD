@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
+import { LanguageMenuComponent } from '../../../../shared/components/language-menu/language-menu.component';
 import { render as renderAvatar, type AvatarConfig } from '../../art/avatar';
 import { render as renderDragon } from '../../art/dragon';
 import { icon } from '../../art/icons';
@@ -15,24 +16,24 @@ import {
   AccountPanelComponent,
   type AccountAction,
 } from '../account-panel/account-panel.component';
-import { LangToggleComponent } from '../lang-toggle/lang-toggle.component';
 
 type OutfitChoice = Readonly<{ key: Outfit; pressed: string; thumb: string; label: string }>;
 
 /**
  * The Profile tab: the learner's character (book.js), the learner, the stats, the settings and Podi's wardrobe
- * (shared/core.js tabBody() and wardrobeHTML()). The dragon wears no outfit, so the wardrobe changes only which
+ * (shared/core.js tabBody() and wardrobeHTML()). The settings hold the interface's language, in the same menu as the
+ * sign-in pages, and calm mode. The dragon wears no outfit, so the wardrobe changes only which
  * choice is pressed, as before. Below them, the account section (D-039): signing out and deleting the account.
  */
 @Component({
   selector: 'pod-profile-tab',
-  imports: [AccountPanelComponent, ArtDirective, LangToggleComponent],
+  imports: [AccountPanelComponent, ArtDirective, LanguageMenuComponent],
   templateUrl: './profile-tab.component.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileTabComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly podiStage = input.required<number>();
   readonly avatar = input.required<AvatarConfig>();
   readonly name = input.required<string>();
@@ -46,7 +47,7 @@ export class ProfileTabComponent {
   readonly still = input.required<boolean>();
   readonly outfit = input.required<Outfit>();
   readonly openStudio = output();
-  readonly chooseLang = output<Locale>();
+  readonly chooseLang = output<AccountLocale>();
   readonly toggleCalm = output();
   readonly chooseOutfit = output<Outfit>();
   /** The account action the page is carrying out, and whether deleting the account failed. */

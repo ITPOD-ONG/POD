@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import type { AvatarConfig } from '../../art/avatar';
 import { icon } from '../../art/icons';
@@ -25,7 +25,7 @@ import { mapCopy } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LearnTabComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   /** The bridge card's streak badge. */
   readonly streak = input.required<number>();
   /** The Design Lab is on (an internal tool): the map card shows its time and weather controls. */

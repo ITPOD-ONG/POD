@@ -6,7 +6,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { gameCoreIcon } from '../../art/core-icons';
 import { gameIcon, hasGameIcon } from '../../art/game-icons';
 import { icon } from '../../art/icons';
@@ -49,7 +49,7 @@ type VolumeRow = Readonly<{
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AudioOverlayComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly state = input.required<OverlayState | null>();
   /** The sound settings, read when the sheet is drawn. */
   readonly sheet = input.required<() => AudioSheet>();

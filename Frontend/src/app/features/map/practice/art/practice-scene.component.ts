@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { PracticeGameId } from '../../../../core/domain/practice/types';
 
 /**
- * The nine places of Practice (Phase 9, D-042): one small picture-book scene per game, shown on its card in the hub
+ * The nine places of Practice (Phase 9, D-046): one small picture-book scene per game, shown on its card in the hub
  * and above its summary. Original flat drawings in the POD palette, two tones and no outlines, drawn by the template
  * itself like the rest of Practice's art (docs/PRACTICE.md, "Artwork"). Decorative: the card names the game in text.
  */

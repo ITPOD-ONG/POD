@@ -1,7 +1,7 @@
-import type { Locale } from '../../../core/domain/locale';
+import type { AccountLocale } from '../../../core/domain/locale';
 import type { PracticeGameId, PracticeLang } from '../../../core/domain/practice/types';
 
-// Practice (Phase 9, D-040): everything the interface says, in the three interface languages (D-042). Kept apart from
+// Practice (Phase 9, D-044): everything the interface says, in the three interface languages (D-046). Kept apart from
 // map.i18n.ts, whose text is the prototype's, string for string. DRAFTS: the wording follows the team's prototype
 // where it had a line and is new elsewhere; none of it has been reviewed by a native speaker yet.
 // `{0}`, `{1}` are filled by fill() (core/domain/practice/types.ts).
@@ -450,4 +450,4 @@ export const practiceCopy = {
     more: 'Ten more rounds',
     back: 'Back to the games',
   },
-} as const satisfies Record<Locale, PracticeCopy>;
+} as const satisfies Record<AccountLocale, PracticeCopy>;

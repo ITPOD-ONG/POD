@@ -10,7 +10,7 @@ These are coordination defaults. Both agents follow `AGENTS.md`, preserve user c
 
 ## Task flow
 
-1. Read `AGENTS.md`, the relevant specification, `DECISIONS.md`, `PROGRESS.md`, and any nearer repository instructions.
+1. Read `AGENTS.md`, `PROGRESS.md` (the short status) and the guide of the folder you work in. Then open only the specification and the decision records (`DECISIONS.md` is their index) that the task touches.
 2. Confirm the task is inside approved scope. State assumptions; stop for a decision only when alternatives materially change product, cost, data, or external state.
 3. For UI work, follow canonical engineering gates in `AGENTS.md` and design rules in `DESIGN_SYSTEM.md`; design at 360/390 first and verify down to 320 before desktop composition.
 4. Work on a short isolated branch/worktree when parallel work is authorized. Do not edit the same files concurrently without an explicit handoff.
@@ -62,6 +62,6 @@ Codex/backend handoff includes:
 ## Documentation ownership
 
 - Behavior/acceptance changes update `docs/REQUIREMENTS.md` and relevant scope/design docs.
-- Architecture changes update `docs/ARCHITECTURE.md` plus `DECISIONS.md` (or a future ADR).
-- Completed/blocked work updates `PROGRESS.md`; risks update `docs/RISK_REGISTER.md`.
+- Architecture changes update `docs/ARCHITECTURE.md` plus a decision record in `docs/decisions/` and its line in `DECISIONS.md` (or a future ADR). A changed folder structure updates that folder's `CLAUDE.md`.
+- Work that changes what is built, blocked or next updates `PROGRESS.md` by overwriting it (under 60 lines); the details and test evidence go in the commit message or pull request. Risks update `docs/RISK_REGISTER.md`.
 - `AGENTS.md` is canonical for engineering/mobile/testing and `DESIGN_SYSTEM.md` for design/interaction. Other docs reference them and add only phase/scope-specific criteria.

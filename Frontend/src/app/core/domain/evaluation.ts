@@ -1,5 +1,5 @@
 import { resolvePlayableAudio } from './audio';
-import type { ContentLocale } from './locale';
+import type { Locale } from './locale';
 import type { AnswerPolicy, AudioMetadata, Exercise, LocalizedText } from './model';
 
 // Ported unchanged from the former src/domain/evaluation.ts.
@@ -35,7 +35,7 @@ const cedillas: Readonly<Record<string, string>> = { Ş: 'Ș', ş: 'ș', Ţ: 'Ț
 export function normalizeAnswer(
   value: string,
   policy = defaultPolicy,
-  locale: ContentLocale = 'ro',
+  locale: Locale = 'ro',
 ): string {
   let text = value.normalize('NFC').trim().replace(/\s+/gu, ' ');
   if (locale === 'ro') text = text.replace(/[ŞşŢţ]/gu, (letter) => cedillas[letter] ?? letter);
@@ -47,7 +47,7 @@ export function evaluateText(
   answer: string,
   alternatives: readonly string[],
   policy = defaultPolicy,
-  locale: ContentLocale = 'ro',
+  locale: Locale = 'ro',
 ): EvaluationResult {
   const normalized = normalizeAnswer(answer, policy, locale);
   const expected = alternatives.map((item) => normalizeAnswer(item, policy, locale));

@@ -11,7 +11,8 @@ import { ProgressSyncService } from './core/services/progress-sync.service';
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { DevelopmentComponent } from './features/development/development.component';
-import { NotFoundComponent } from './features/not-found/not-found.component';
+import { InterfaceLocaleService } from './core/services/interface-locale.service';
+import { NOT_FOUND_MESSAGE, NotFoundComponent } from './features/not-found/not-found.component';
 import { APP_TITLE, routes } from './app.routes';
 
 // The former Next.js routes: / redirects to /hu; /hu and /ro show the lesson; everything else is the 404 page.
@@ -47,6 +48,7 @@ async function open(user: User | null) {
             return Promise.resolve();
           },
           push: () => undefined,
+          onReplaced: () => () => undefined,
         },
       },
     ],
@@ -69,7 +71,7 @@ describe('app routes, signed in', () => {
     expect(path()).toBe('/hu');
   });
 
-  it.each(['hu', 'ro', 'en'] as const)(
+  it.each(['hu', 'ro'] as const)(
     'shows the development page at /%s with its locale',
     async (locale) => {
       const page = await harness.navigateByUrl(`/${locale}`, DevelopmentComponent);
@@ -83,11 +85,13 @@ describe('app routes, signed in', () => {
     expect(hydrated).toEqual(['user-1']);
   });
 
-  // /en was no page until English became an interface language (D-042).
-  it.each(['/de', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
+  it.each(['/en', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
     await harness.navigateByUrl(url, NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
-    expect(harness.routeNativeElement?.textContent).toContain('This page could not be found.');
+    // The message is in the interface's language (D-043); the document title is the former one.
+    expect(harness.routeNativeElement?.textContent).toContain(
+      NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
+    );
     expect(TestBed.inject(Title).getTitle()).toBe('404: This page could not be found.');
     expect(TestBed.inject(Router).url).toBe(url);
   });
@@ -131,7 +135,7 @@ describe('app routes, signed out', () => {
   });
 
   it('still shows the 404 page for an address that is no page', async () => {
-    await harness.navigateByUrl('/de', NotFoundComponent);
+    await harness.navigateByUrl('/en', NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
   });
 });

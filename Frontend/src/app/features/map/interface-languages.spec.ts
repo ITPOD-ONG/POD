@@ -1,5 +1,10 @@
 import { copyProblems, flatten } from '../../core/domain/testing/copy-check';
-import { LOCALE_NAMES, LOCALES, contentLocale, otherContentLocale } from '../../core/domain/locale';
+import {
+  ACCOUNT_LOCALES,
+  LANGUAGE_NAMES,
+  contentLocale,
+  otherLocale,
+} from '../../core/domain/locale';
 import { accountCopy } from './components/account-panel/account.i18n';
 import { pathCopy } from './lesson-path.i18n';
 import { mapCopy } from './map.i18n';
@@ -10,17 +15,17 @@ import { TALK_UI } from './talk/talk-content';
 const MAP_SHARED = ['labKicker'] as const;
 const ROLEPLAY_SHARED = ['brandConcept'] as const;
 
-// D-042: the interface is Hungarian, Romanian or English. Each table must be whole in all three, and none may
+// D-043: the interface is Hungarian, Romanian or English. Each table must be whole in all three, and none may
 // carry a text left in another language. Practice has its own, stricter spec (practice/practice.i18n.spec.ts).
 describe('the interface languages', () => {
   it('are Hungarian, Romanian and English, each named in itself', () => {
-    expect(LOCALES).toEqual(['hu', 'ro', 'en']);
-    expect(LOCALE_NAMES).toEqual({ hu: 'Magyar', ro: 'Română', en: 'English' });
+    expect(ACCOUNT_LOCALES).toEqual(['en', 'ro', 'hu']);
+    expect(LANGUAGE_NAMES).toEqual({ en: 'English', ro: 'Română', hu: 'Magyar' });
   });
 
   it('never choose what is taught: English reads the Hungarian of the authored content', () => {
-    expect(LOCALES.map(contentLocale)).toEqual(['hu', 'ro', 'hu']);
-    expect(LOCALES.map(otherContentLocale)).toEqual(['ro', 'hu', 'ro']);
+    expect(ACCOUNT_LOCALES.map(contentLocale)).toEqual(['hu', 'ro', 'hu']);
+    expect(ACCOUNT_LOCALES.map(otherLocale)).toEqual(['ro', 'hu', 'ro']);
   });
 
   it.each([

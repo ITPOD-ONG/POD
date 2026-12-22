@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from '../locale';
+import { ACCOUNT_LOCALES, type AccountLocale } from '../locale';
 
 /** Spec-only: every text of a translation table as [path, text], nested tables and lists flattened. */
 export function flatten(table: unknown, path = ''): readonly (readonly [string, string])[] {
@@ -19,16 +19,16 @@ const placeholders = (text: string): string =>
  * string left in another language is caught.
  */
 export function copyProblems(
-  table: Readonly<Record<Locale, unknown>>,
+  table: Readonly<Record<AccountLocale, unknown>>,
   shared: readonly string[] = [],
 ): readonly string[] {
-  const flat: Readonly<Record<Locale, ReadonlyMap<string, string>>> = {
+  const flat: Readonly<Record<AccountLocale, ReadonlyMap<string, string>>> = {
     hu: new Map(flatten(table.hu)),
     ro: new Map(flatten(table.ro)),
     en: new Map(flatten(table.en)),
   };
   const problems: string[] = [];
-  for (const locale of LOCALES) {
+  for (const locale of ACCOUNT_LOCALES) {
     for (const [key, text] of flat.hu) {
       const mine = flat[locale].get(key);
       if (mine === undefined) problems.push(`${locale}: ${key} is missing`);

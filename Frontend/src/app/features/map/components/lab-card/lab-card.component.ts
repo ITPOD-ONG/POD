@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PHASES } from '../../../../core/domain/map/life';
 import { STAGE_PRESETS, type StagePreset } from '../../../../core/domain/map/map-progress';
 import {
@@ -60,7 +60,7 @@ const STAGE_NAMES = ['ds_0', 'ds_1', 'ds_2', 'ds_3', 'ds_4', 'ds_5'] as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   /** '' in the rail, '-m' below the map. */
   readonly suffix = input.required<string>();
   readonly time = input.required<MapTime>();

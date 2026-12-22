@@ -9,7 +9,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { contentLocale, type Locale } from '../../../../core/domain/locale';
+import { contentLangAttr, contentLocale, type AccountLocale } from '../../../../core/domain/locale';
 import { ORDER } from '../../../../core/domain/map/lesson-path';
 import { PATH } from '../../../../core/domain/map/lesson-progress';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
@@ -95,7 +95,9 @@ type Stone = Readonly<{
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapNodesComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
+  /** The lessons' names are content: marked with their language while the interface is in another. */
+  protected readonly nameLang = computed(() => contentLangAttr(this.lang()));
   readonly lessons = input.required<readonly MapLesson[]>();
   readonly progress = input.required<MapProgress>();
   /** The lesson whose checkpoint bursts open because it was just finished (book.js W.fresh.burst). */

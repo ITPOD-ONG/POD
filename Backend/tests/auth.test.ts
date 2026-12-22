@@ -387,7 +387,7 @@ describe('authentication routes', () => {
     expect(again.status).toBe(401);
     expect((await other.agent.get('/api/v1/progress/map')).body).toEqual({
       success: true,
-      payload: { state: { v: 1 } },
+      payload: { state: { v: 1 }, revision: 1 },
     });
   });
 

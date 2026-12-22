@@ -999,7 +999,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   }),
   audio('calm-360', 'time=day&wx=sunny&calm', { width: 360, clicks: AUDIO_ON, wait: 300 }),
   // Slice 10a: Talk with Podi. The setup (audiences, situations, the Hungarian help), each kind of step (choices with
-  // a miss, typed answers right, without diacritics, missed twice, the hint), the end, the language switched inside,
+  // a miss, typed answers right, without diacritics, missed twice, the hint), the end, the conversation in Romanian,
   // Escape and reopening (the conversation is kept), with motion, in Romanian and at 1280 px.
   talk('setup', '', { clicks: TALK }),
   talk('setup-ro-1280', 'lang=ro', {
@@ -1067,8 +1067,8 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     ],
     wait: 300,
   }),
-  talk('lang-inside', 'calm', {
-    clicks: [...TALK, tk('lang', 'ro'), tk('start')],
+  talk('chat-ro', 'calm&lang=ro', {
+    clicks: [...TALK, tk('start')],
     regions: [...OVERLAY, '.a-main'],
     wait: 300,
   }),
@@ -1330,14 +1330,17 @@ const PATH_SCENARIOS: readonly MapScenario[] = [
     regions: [...PATH_MAP, '.a-top'],
     wait: 5200,
   }),
-  // the wave has played: another drawing (the language) shows the stones mint, and plays nothing again. Focus is left
-  // out: the port keeps it on the language button, where the prototype, rebuilding the page, dropped it.
+  // the wave has played: another drawing (the language, chosen in the settings) shows the stones mint, and plays
+  // nothing again
   path('finish-wave-lang', 'done=3&steps=4', {
     clicks: [
       ...own('#step-l4-5', L4_RIGHT),
       MAIN_BTN,
       { wait: 5200 },
-      '.a-top [data-action="lang"][data-v="ro"]',
+      tab('profile'),
+      '#language-button',
+      '[data-locale="ro"]',
+      tab('learn'),
     ],
     regions: [...MAP_CARD, '#pod-overlay', '.a-top'],
     wait: 1200,
@@ -1382,7 +1385,7 @@ const classic = (s: MapScenario): MapScenario => ({
  * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
  */
 /**
- * The Design Lab and the map's time button (D-041) are an internal tool, shown only with ?lab outside production
+ * The Design Lab and the map's time button (D-045) are an internal tool, shown only with ?lab outside production
  * builds: a scenario that presses one of their controls opens the map with it. Every other scenario sees the map as
  * learners do.
  */

@@ -11,7 +11,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { contentLocale, otherContentLocale, type Locale } from '../../../../core/domain/locale';
+import {
+  contentLangAttr,
+  contentLocale,
+  otherLocale,
+  type AccountLocale,
+} from '../../../../core/domain/locale';
 import { question, type LessonSession } from '../../../../core/domain/map/lesson-session';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import { treasureById, treasureRegion } from '../../../../core/domain/map/treasures';
@@ -60,7 +65,7 @@ export type OverlayAction =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonOverlayComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly state = input.required<OverlayState | null>();
   readonly session = input.required<LessonSession | null>();
   readonly lessons = input.required<readonly MapLesson[]>();
@@ -151,8 +156,9 @@ export class LessonOverlayComponent {
       art: checkpoint(l, s, tier),
       kicker: `${pod ? this.t('podiumName') : this.t('lessonN', l.number)} · ${this.t(s)}`,
       name: l.title[contentLocale(lang)],
-      otherLang: otherContentLocale(lang),
-      other: l.title[otherContentLocale(lang)],
+      nameLang: contentLangAttr(lang),
+      otherLang: otherLocale(lang),
+      other: l.title[otherLocale(lang)],
       pod,
       tiers: TIERS.map((k) => ({
         cls: `tier tier-${k.toLowerCase()}${tier === k.toLowerCase() ? ' is-earned' : ''}`,
@@ -173,7 +179,7 @@ export class LessonOverlayComponent {
     if (st?.overlay.type !== 'spot') return null;
     const t = treasureById(st.overlay.id);
     if (!t) return null;
-    const other = otherContentLocale(lang),
+    const other = otherLocale(lang),
       avatar = this.avatar(),
       item = t.item;
     return {
@@ -183,6 +189,7 @@ export class LessonOverlayComponent {
       badge: icon(IC_KIND[t.kind]),
       kicker: `${this.t(`k_${t.kind}`)} · ${this.t(`r_${treasureRegion(t)}`)}`,
       title: t.title[contentLocale(lang)],
+      titleLang: contentLangAttr(lang),
       otherLang: other,
       other: t.title[other],
       kind: t.kind,
@@ -344,6 +351,7 @@ export class LessonOverlayComponent {
         size: 132,
       }),
       name: les?.title[contentLocale(lang)] ?? '',
+      nameLang: contentLangAttr(lang),
       title: R.tier ? this.t('tierTitle', tierName.toLowerCase()) : this.t('doneTitle'),
       gain: R.gain,
       first: `${String(s.first)}/${String(s.qs.length)}`,

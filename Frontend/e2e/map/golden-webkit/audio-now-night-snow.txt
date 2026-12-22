@@ -113,6 +113,19 @@ theme=#0B4F4A
   <div class="a-brand">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 palló"
     <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
       <span class="g-meter-ic">
         <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -124,14 +137,6 @@ theme=#0B4F4A
             "340"
       <span class="sr-only">
         "340 XP összesen · Napi cél: 0 / 30 XP"
-    <div aria-label="A felület nyelve" class="seg w-lang" role="group">
-      <span aria-hidden="true" class="lang-knob" style="--i:0;--n:3">
-      <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
-        "HU"
-      <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
-        "RO"
-      <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
-        "EN"
     <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
       <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
         svg 49cac84e 1628
@@ -179,6 +184,19 @@ theme=#0B4F4A
         "Profil"
   <div class="a-side-foot">
     <div class="a-chips">
+      <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 palló">
+        <span class="g-meter-ic">
+          <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+            svg a477c6d0 2463
+        <span aria-hidden="true" class="g-meter-bar">
+          <i class="g-meter-fill" style="width:58.3%">
+          <span class="g-meter-txt">
+            <b>
+              "7"
+            <i class="chip-of">
+              "/12"
+        <span class="sr-only">
+          "7/12 palló"
       <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
         <span class="g-meter-ic">
           <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -191,21 +209,551 @@ theme=#0B4F4A
         <span class="sr-only">
           "340 XP összesen · Napi cél: 0 / 30 XP"
     <div class="g-side-row">
-      <div aria-label="A felület nyelve" class="seg w-lang" role="group">
-        <span aria-hidden="true" class="lang-knob" style="--i:0;--n:3">
-        <button aria-pressed="true" data-action="lang" data-v="hu" lang="hu" type="button">
-          "HU"
-        <button aria-pressed="false" data-action="lang" data-v="ro" lang="ro" type="button">
-          "RO"
-        <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
-          "EN"
       <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn-d" type="button">
         <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
           svg 49cac84e 1628
         <span aria-hidden="true" class="g-gear-st">
           <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
             svg 37a04826 832
+    <p class="a-sub">
+      "Design-kísérlet · szintetikus adatok"
 ### .pod-toast (1)
 <div class="pod-toast" role="status">
-### .a-main .w-below .w-lab (0)
-### .a-rail .w-lab (0)
+### .a-main .w-below .w-lab (1)
+<section class="a-card w-lab">
+  <p class="a-kicker">
+    "Design Lab"
+  <h2 class="w-h2">
+    "Világ-előnézet"
+  <p class="a-sub">
+    "Csak a prototípusban: nézd meg, hogyan változik a világ."
+  <div class="w-labrow">
+    <span>
+      "Napszak"
+    <div aria-label="Napszak" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="time" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="time" data-v="dawn" type="button">
+        "Hajnal"
+      <button aria-pressed="false" data-action="time" data-v="day" type="button">
+        "Nappal"
+      <button aria-pressed="false" data-action="time" data-v="dusk" type="button">
+        "Alkony"
+      <button aria-pressed="true" data-action="time" data-v="night" type="button">
+        "Éjjel"
+  <div class="w-labrow">
+    <span>
+      "Időjárás módja"
+    <div aria-label="Időjárás módja" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="wxmode" data-v="auto" type="button">
+        "Automatikus"
+      <button aria-pressed="true" data-action="wxmode" data-v="manual" type="button">
+        "Kézi"
+  <div class="w-labrow">
+    <span>
+      "Időjárás"
+    <div aria-label="Időjárás" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="wxcond" data-v="sunny" type="button">
+        "Napos"
+      <button aria-pressed="false" data-action="wxcond" data-v="cloudy" type="button">
+        "Felhős"
+      <button aria-pressed="false" data-action="wxcond" data-v="rain" type="button">
+        "Eső"
+      <button aria-pressed="true" data-action="wxcond" data-v="snow" type="button">
+        "Hó"
+      <button aria-pressed="false" data-action="wxcond" data-v="wind" type="button">
+        "Szél"
+      <button aria-pressed="false" data-action="wxcond" data-v="fog" type="button">
+        "Köd"
+      <button aria-pressed="false" data-action="wxcond" data-v="storm" type="button">
+        "Zivatar"
+  <div class="w-labrow">
+    <span>
+      "Évszak"
+    <div aria-label="Évszak" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="season" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="season" data-v="spring" type="button">
+        "Tavasz"
+      <button aria-pressed="false" data-action="season" data-v="summer" type="button">
+        "Nyár"
+      <button aria-pressed="false" data-action="season" data-v="autumn" type="button">
+        "Ősz"
+      <button aria-pressed="true" data-action="season" data-v="winter" type="button">
+        "Tél"
+  <div class="w-labrow">
+    <span>
+      "Ünnepi díszek (tél)"
+    <div aria-label="Ünnepi díszek (tél)" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="festive" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="festive" data-v="on" type="button">
+        "Be"
+      <button aria-pressed="false" data-action="festive" data-v="off" type="button">
+        "Ki"
+  <div class="w-labrow">
+    <label for="w-city-m">
+      "Város – kézi választás, GPS nélkül"
+    <select class="w-select" data-city="" id="w-city-m">
+      <option selected="" value="cluj">
+        "Cluj-Napoca"
+      <option value="targu-mures">
+        "Târgu Mureș"
+      <option value="miercurea-ciuc">
+        "Miercurea Ciuc"
+      <option value="sfantu-gheorghe">
+        "Sfântu Gheorghe"
+      <option value="oradea">
+        "Oradea"
+      <option value="satu-mare">
+        "Satu Mare"
+      <option value="brasov">
+        "Brașov"
+      <option value="bucuresti">
+        "București"
+  <div class="w-labrow w-liverow">
+    <span>
+      <b>
+        "Élő időjárás (opcionális)"
+      <small>
+        "Később: városszintű adat, kb. 30 percenként frissítve, hiba esetén szimulált tartalékkal. Ebben a prototípusban nincs hálózati kérés."
+    <button aria-checked="false" class="switch" data-action="wxlive" id="wx-live-m" role="switch" type="button">
+      <span class="sr-only">
+        "Élő időjárás (opcionális)"
+  <p class="is-manual w-wxstatus" role="status">
+    <svg aria-hidden="true" class="gi gi-snow ic" focusable="false" viewBox="0 0 32 32">
+      svg 5e7f976f 706
+    <span>
+      <b>
+        "Hó · 9 °C · Tél"
+      <small>
+        "Forrás: Kézi · Napkelte 06:40 · napnyugta 20:11 (becsült)"
+  <p class="a-sub">
+    "Az időjárás csak hangulat: sosem akadályozza a tanulást és nem befolyásolja az XP-t."
+  <div class="w-labrow w-life">
+    <span>
+      "A világ élete"
+    <p class="w-life-sum" role="status">
+      <b>
+        "Kint 0 · fedél alatt 0 · bent 12"
+      <small>
+        "Éjszaka van: a lakók otthon pihennek."
+    <details class="w-life-list">
+      <summary>
+        "Ki mit csinál?"
+      <ul>
+        <li class="is-in">
+          <b>
+            "Pék"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Kertész"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Gyerek"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Gyerek"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Gazda"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Nagymama"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Méhész"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Veteményes gazda"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Kutyasétáltató"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Tejes"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Réten játszó gyerek"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Szánkózó gyerekek"
+          <span>
+            "otthon"
+    <p class="a-sub">
+      "Csak díszlet: a világ élete sosem befolyásolja a tanulást, az XP-t, a jutalmakat vagy a haladást."
+  <div class="w-labrow">
+    <span>
+      "Részletesség"
+    <div aria-label="Részletesség" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="detail" data-v="rich" type="button">
+        "Gazdag"
+      <button aria-pressed="false" data-action="detail" data-v="lite" type="button">
+        "Könnyített"
+    <small class="a-sub">
+      "Könnyített: kevesebb díszlet és mozgás gyengébb készülékeken."
+  <div class="w-labrow">
+    <span>
+      "Haladás"
+    <div aria-label="Haladás" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="stage" data-v="start" type="button">
+        "Kezdés"
+      <button aria-pressed="false" data-action="stage" data-v="today" type="button">
+        "Ma"
+      <button aria-pressed="false" data-action="stage" data-v="bridge" type="button">
+        "Híd előtt"
+      <button aria-pressed="false" data-action="stage" data-v="town" type="button">
+        "Város"
+      <button aria-pressed="false" data-action="stage" data-v="end" type="button">
+        "Vége"
+  <div class="w-labrow">
+    <span>
+      "Podi fejlődése"
+    <div class="w-cmp">
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="0" type="button">
+        "Tojás"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="1" type="button">
+        "Kukucskáló"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="2" type="button">
+        "Totyogó tojás"
+      <button aria-pressed="true" class="w-chipbtn" data-action="dstage" data-v="3" type="button">
+        "Sárkányfióka"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="4" type="button">
+        "Ifjú sárkány"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="5" type="button">
+        "Szárnyas sárkány"
+  <div class="w-labrow">
+    <span>
+      "Átalakulás"
+    <div class="w-cmp">
+      <button class="w-chipbtn" data-action="evoplay" data-v="1" id="evo-play-1-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Kukucskáló"
+      <button class="w-chipbtn" data-action="evoplay" data-v="2" id="evo-play-2-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Totyogó tojás"
+      <button class="w-chipbtn" data-action="evoplay" data-v="3" id="evo-play-3-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Sárkányfióka"
+      <button class="w-chipbtn" data-action="evoplay" data-v="4" id="evo-play-4-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Ifjú sárkány"
+      <button class="w-chipbtn" data-action="evoplay" data-v="5" id="evo-play-5-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Szárnyas sárkány"
+      <button class="w-chipbtn" data-action="dmove" id="dmove-m" type="button">
+        <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+          svg 309554c7 31
+        "Mozgás újra"
+    <small class="a-sub">
+      "Előnézet: az átalakulás és a mozgás nem változtat a haladáson."
+  <div class="w-labrow">
+    <span>
+      "Hang és zene"
+    <button class="w-chipbtn" data-action="audio" id="audio-lab-m" type="button">
+      <svg aria-hidden="true" class="gi gi-soundOff ic" focusable="false" viewBox="0 0 32 32">
+        svg 37a04826 832
+      "Hang és animációk"
+  <div class="w-labrow">
+    <span>
+      "Jelenet"
+    <button class="w-chipbtn w-cinebtn" data-action="cineplay" id="cine-play-m" type="button">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Hídavató jelenet lejátszása"
+### .a-rail .w-lab (1)
+<section class="a-card w-lab">
+  <p class="a-kicker">
+    "Design Lab"
+  <h2 class="w-h2">
+    "Világ-előnézet"
+  <p class="a-sub">
+    "Csak a prototípusban: nézd meg, hogyan változik a világ."
+  <div class="w-labrow">
+    <span>
+      "Napszak"
+    <div aria-label="Napszak" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="time" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="time" data-v="dawn" type="button">
+        "Hajnal"
+      <button aria-pressed="false" data-action="time" data-v="day" type="button">
+        "Nappal"
+      <button aria-pressed="false" data-action="time" data-v="dusk" type="button">
+        "Alkony"
+      <button aria-pressed="true" data-action="time" data-v="night" type="button">
+        "Éjjel"
+  <div class="w-labrow">
+    <span>
+      "Időjárás módja"
+    <div aria-label="Időjárás módja" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="wxmode" data-v="auto" type="button">
+        "Automatikus"
+      <button aria-pressed="true" data-action="wxmode" data-v="manual" type="button">
+        "Kézi"
+  <div class="w-labrow">
+    <span>
+      "Időjárás"
+    <div aria-label="Időjárás" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="wxcond" data-v="sunny" type="button">
+        "Napos"
+      <button aria-pressed="false" data-action="wxcond" data-v="cloudy" type="button">
+        "Felhős"
+      <button aria-pressed="false" data-action="wxcond" data-v="rain" type="button">
+        "Eső"
+      <button aria-pressed="true" data-action="wxcond" data-v="snow" type="button">
+        "Hó"
+      <button aria-pressed="false" data-action="wxcond" data-v="wind" type="button">
+        "Szél"
+      <button aria-pressed="false" data-action="wxcond" data-v="fog" type="button">
+        "Köd"
+      <button aria-pressed="false" data-action="wxcond" data-v="storm" type="button">
+        "Zivatar"
+  <div class="w-labrow">
+    <span>
+      "Évszak"
+    <div aria-label="Évszak" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="season" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="season" data-v="spring" type="button">
+        "Tavasz"
+      <button aria-pressed="false" data-action="season" data-v="summer" type="button">
+        "Nyár"
+      <button aria-pressed="false" data-action="season" data-v="autumn" type="button">
+        "Ősz"
+      <button aria-pressed="true" data-action="season" data-v="winter" type="button">
+        "Tél"
+  <div class="w-labrow">
+    <span>
+      "Ünnepi díszek (tél)"
+    <div aria-label="Ünnepi díszek (tél)" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="festive" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="festive" data-v="on" type="button">
+        "Be"
+      <button aria-pressed="false" data-action="festive" data-v="off" type="button">
+        "Ki"
+  <div class="w-labrow">
+    <label for="w-city">
+      "Város – kézi választás, GPS nélkül"
+    <select class="w-select" data-city="" id="w-city">
+      <option selected="" value="cluj">
+        "Cluj-Napoca"
+      <option value="targu-mures">
+        "Târgu Mureș"
+      <option value="miercurea-ciuc">
+        "Miercurea Ciuc"
+      <option value="sfantu-gheorghe">
+        "Sfântu Gheorghe"
+      <option value="oradea">
+        "Oradea"
+      <option value="satu-mare">
+        "Satu Mare"
+      <option value="brasov">
+        "Brașov"
+      <option value="bucuresti">
+        "București"
+  <div class="w-labrow w-liverow">
+    <span>
+      <b>
+        "Élő időjárás (opcionális)"
+      <small>
+        "Később: városszintű adat, kb. 30 percenként frissítve, hiba esetén szimulált tartalékkal. Ebben a prototípusban nincs hálózati kérés."
+    <button aria-checked="false" class="switch" data-action="wxlive" id="wx-live" role="switch" type="button">
+      <span class="sr-only">
+        "Élő időjárás (opcionális)"
+  <p class="is-manual w-wxstatus" role="status">
+    <svg aria-hidden="true" class="gi gi-snow ic" focusable="false" viewBox="0 0 32 32">
+      svg 5e7f976f 706
+    <span>
+      <b>
+        "Hó · 9 °C · Tél"
+      <small>
+        "Forrás: Kézi · Napkelte 06:40 · napnyugta 20:11 (becsült)"
+  <p class="a-sub">
+    "Az időjárás csak hangulat: sosem akadályozza a tanulást és nem befolyásolja az XP-t."
+  <div class="w-labrow w-life">
+    <span>
+      "A világ élete"
+    <p class="w-life-sum" role="status">
+      <b>
+        "Kint 0 · fedél alatt 0 · bent 12"
+      <small>
+        "Éjszaka van: a lakók otthon pihennek."
+    <details class="w-life-list">
+      <summary>
+        "Ki mit csinál?"
+      <ul>
+        <li class="is-in">
+          <b>
+            "Pék"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Kertész"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Gyerek"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Gyerek"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Gazda"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Nagymama"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Méhész"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Veteményes gazda"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Kutyasétáltató"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Tejes"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Réten játszó gyerek"
+          <span>
+            "otthon"
+        <li class="is-in">
+          <b>
+            "Szánkózó gyerekek"
+          <span>
+            "otthon"
+    <p class="a-sub">
+      "Csak díszlet: a világ élete sosem befolyásolja a tanulást, az XP-t, a jutalmakat vagy a haladást."
+  <div class="w-labrow">
+    <span>
+      "Részletesség"
+    <div aria-label="Részletesség" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="detail" data-v="rich" type="button">
+        "Gazdag"
+      <button aria-pressed="false" data-action="detail" data-v="lite" type="button">
+        "Könnyített"
+    <small class="a-sub">
+      "Könnyített: kevesebb díszlet és mozgás gyengébb készülékeken."
+  <div class="w-labrow">
+    <span>
+      "Haladás"
+    <div aria-label="Haladás" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="stage" data-v="start" type="button">
+        "Kezdés"
+      <button aria-pressed="false" data-action="stage" data-v="today" type="button">
+        "Ma"
+      <button aria-pressed="false" data-action="stage" data-v="bridge" type="button">
+        "Híd előtt"
+      <button aria-pressed="false" data-action="stage" data-v="town" type="button">
+        "Város"
+      <button aria-pressed="false" data-action="stage" data-v="end" type="button">
+        "Vége"
+  <div class="w-labrow">
+    <span>
+      "Podi fejlődése"
+    <div class="w-cmp">
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="0" type="button">
+        "Tojás"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="1" type="button">
+        "Kukucskáló"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="2" type="button">
+        "Totyogó tojás"
+      <button aria-pressed="true" class="w-chipbtn" data-action="dstage" data-v="3" type="button">
+        "Sárkányfióka"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="4" type="button">
+        "Ifjú sárkány"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="5" type="button">
+        "Szárnyas sárkány"
+  <div class="w-labrow">
+    <span>
+      "Átalakulás"
+    <div class="w-cmp">
+      <button class="w-chipbtn" data-action="evoplay" data-v="1" id="evo-play-1" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Kukucskáló"
+      <button class="w-chipbtn" data-action="evoplay" data-v="2" id="evo-play-2" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Totyogó tojás"
+      <button class="w-chipbtn" data-action="evoplay" data-v="3" id="evo-play-3" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Sárkányfióka"
+      <button class="w-chipbtn" data-action="evoplay" data-v="4" id="evo-play-4" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Ifjú sárkány"
+      <button class="w-chipbtn" data-action="evoplay" data-v="5" id="evo-play-5" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Szárnyas sárkány"
+      <button class="w-chipbtn" data-action="dmove" id="dmove" type="button">
+        <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+          svg 309554c7 31
+        "Mozgás újra"
+    <small class="a-sub">
+      "Előnézet: az átalakulás és a mozgás nem változtat a haladáson."
+  <div class="w-labrow">
+    <span>
+      "Hang és zene"
+    <button class="w-chipbtn" data-action="audio" id="audio-lab" type="button">
+      <svg aria-hidden="true" class="gi gi-soundOff ic" focusable="false" viewBox="0 0 32 32">
+        svg 37a04826 832
+      "Hang és animációk"
+  <div class="w-labrow">
+    <span>
+      "Jelenet"
+    <button class="w-chipbtn w-cinebtn" data-action="cineplay" id="cine-play" type="button">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Hídavató jelenet lejátszása"

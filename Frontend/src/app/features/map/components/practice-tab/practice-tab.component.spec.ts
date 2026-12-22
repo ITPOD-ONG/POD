@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PRACTICE_GAME_IDS } from '../../../../core/domain/practice/types';
 import { practiceCopy } from '../../practice/practice.i18n';
 import { PracticeTabComponent } from './practice-tab.component';
 
-async function render(lang: Locale = 'hu') {
+async function render(lang: AccountLocale = 'hu') {
   const fixture = TestBed.createComponent(PracticeTabComponent);
   fixture.componentRef.setInput('lang', lang);
   fixture.componentRef.setInput('podiStage', 0);

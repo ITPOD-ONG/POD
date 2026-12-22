@@ -1,4 +1,5 @@
-import type { Locale } from '../../core/domain/locale';
+import type { AccountLocale } from '../../core/domain/locale';
+import { en } from './lesson-path.i18n.en';
 
 /*
  * The learning path's interface text (Phase 8): the chapters, their five lessons and the teaching page. Every string
@@ -132,78 +133,15 @@ const ro: Readonly<Record<PathCopyKey, string>> = {
   chStepLocked: 'Se deschide după ce începi materia capitolului.',
 };
 
-/** English (D-042): interface copy only, a draft not yet reviewed by a native-speaking editor. */
-const en: Readonly<Record<PathCopyKey, string>> = {
-  chapterN: 'Chapter {0}',
-  stepLbl: 'Lesson {0}',
-  stepsOf: '{0}/{1} lessons',
-  stepsList: "The chapter's lessons",
-  catIntro:
-    'Five short lessons lead to the next stop. Go in order: the next lesson is always the one that opens.',
-  stepGo: 'Continue: lesson {0}',
-  stepsAllDone: 'All five lessons are done.',
-  stepPendingTitle: 'Lesson in the making',
-  stepPending: 'The material of this lesson is still being written.',
-  stepPendingNote:
-    'The final tasks will be put here once the material is approved. This prototype shows only the way and the order.',
-  stepMark: 'Mark as done (prototype)',
-  stepMarkNote: 'For the demonstration only: it gives no XP, plank or other reward.',
-  stepDoneNote: 'You have already completed this lesson.',
-  stepCoreIntro: 'This is the closing lesson of the chapter. Complete it and the next stop opens.',
-  stepLockedHint: 'Opens after the previous lesson ({0}).',
-  stepLockedToast: 'This lesson is still locked. Go in order!',
-  chTabTeach: 'Material',
-  chTabLessons: 'Lessons',
-  chPending: 'In the making',
-  chPreview: 'Preview',
-  chPreviewNote: 'The material is written by the teaching team. Approved: {0}/{1} parts.',
-  chPodiFirst:
-    'Hi! A new chapter begins. Let us look at the material together first, then on to the first lesson.',
-  chPodiFirstPending:
-    'A new chapter! Its material is still being written, but you can already start with the first lesson.',
-  chPodiProgress:
-    'You are doing well: {0}/{1} lessons done. If you get stuck, you can go over the material here.',
-  chPodiProgressPending:
-    'You are doing well: {0}/{1} lessons done. The material is still being written; once it is ready, you can go over it here.',
-  chPodiDone:
-    'You have finished this chapter! The material stays here, you can go over it any time.',
-  chPodiDonePending:
-    'You have finished this chapter! Its material is still being written; once it is ready, you will find it here.',
-  chGoals: 'In this chapter you will learn',
-  chGoalsPending: 'The learning goals will be here soon.',
-  chVideo: 'Introductory video',
-  chVideoPending: 'The video is being made',
-  chCaptions: 'Hungarian and Romanian subtitles',
-  chFull: 'Full screen',
-  chTranscript: 'Transcript',
-  chExplain: 'Explanation',
-  chTextPending: 'The text of the explanation is being written.',
-  chFigurePending: 'The illustration is being made',
-  chVocab: 'Vocabulary',
-  chVocabPending: 'The word cards will come with a picture and a recording.',
-  chExamples: 'Example sentences',
-  chExamplesPending: 'The example sentences will come with a recording.',
-  chSay: 'Listen to the pronunciation: {0}',
-  chSayPending: 'The recording is being made',
-  chSoundOff: 'Turn the sound on in the settings to hear the pronunciation.',
-  chSayFailed: 'The recording could not be played just now.',
-  chLessonsIntro:
-    "Five practice lessons built on the chapter's material, each a little harder. Go in order!",
-  chStart: "Let's start: lesson 1",
-  chStartNote: 'The material stays available from here at any time.',
-  chRevise: "The chapter's material",
-  chStepLocked: "Starts once the chapter's material has been opened.",
-};
-
-export const pathCopy: Readonly<Record<Locale, Readonly<Record<PathCopyKey, string>>>> = {
+export const pathCopy: Readonly<Record<AccountLocale, Readonly<Record<PathCopyKey, string>>>> = {
+  en,
   hu,
   ro,
-  en,
 };
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function pathText(
-  locale: Locale,
+  locale: AccountLocale,
   key: PathCopyKey,
   ...args: readonly (string | number)[]
 ): string {

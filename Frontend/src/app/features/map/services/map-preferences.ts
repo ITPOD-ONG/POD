@@ -1,11 +1,15 @@
+import { MAP_DETAIL_KEY, MAP_MOTION_KEY } from '../../../core/domain/saved-progress';
+
 /*
  * The map's saved preferences, under the prototype's keys and value formats (config/storage.js). Never rename a key
  * or change a format without a migration. Storage can be unavailable (private mode): reads fall back to the default
- * and writes are dropped, as before. Nothing personal is stored.
+ * and writes are dropped, as before. Nothing personal is stored. Since D-041 the two keys are the device's working
+ * copy of settings that are saved with the account (the names of the keys are kept in core, which removes them at
+ * sign-out).
  */
-export const DETAIL_KEY = 'pod.design-lab.book-dragon.detail';
+export const DETAIL_KEY = MAP_DETAIL_KEY;
 /** 'auto' | 'on' (animations on despite the device's reduced-motion request) | 'calm'. */
-export const MOTION_KEY = 'pod.book-dragon.motion';
+export const MOTION_KEY = MAP_MOTION_KEY;
 
 export type MapDetail = 'rich' | 'lite';
 export type SavedMotion = 'auto' | 'on' | 'calm';

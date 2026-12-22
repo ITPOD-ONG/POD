@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '../fixtures';
+import { chooseMapLanguage, type Page, expect, test } from '../fixtures';
 
 // The learning path (Phase 8, D-038) around its markup: keyboard use, what a step awards, where the map takes the
 // learner, and what a chapter's media loads and when. The states' markup is compared in map-snapshots.spec.ts.
@@ -125,7 +125,7 @@ test('draws eight chapters of five lessons, and only today’s lesson can be ope
         .evaluateAll((all) => all.map((e) => e.getAttribute('aria-label')))
     ).join(' ');
   expect(await texts()).not.toMatch(/lépés|\b\d\.\d\b/i);
-  await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
+  await chooseMapLanguage(page, 'ro');
   await expect(page.locator('#step-l4-3')).toHaveAccessibleName('Lecția 3 · Urmează');
   expect(await texts()).not.toMatch(/\bpas(ul)?\b|\b\d\.\d\b/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -264,10 +264,10 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
   await expect(page.locator('#node-l5')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard .st-mintin[data-cat="l4"]')).toHaveCount(5);
   await expect(page.locator('.w-mapcard .st-mintin.is-go')).toHaveCount(5);
-  await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
+  await chooseMapLanguage(page, 'ro');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
   await expect(page.locator('.w-mapcard .st-mintin')).toHaveCount(0);
-  await page.locator('.a-top [data-action="lang"][data-v="hu"]').click();
+  await chooseMapLanguage(page, 'hu');
   // The replay, from the finished chapter's lessons.
   await page.locator('#node-l4').click();
   await page.locator('#pod-overlay .st-row:nth-child(5) .st-rowbtn').click();
@@ -336,7 +336,7 @@ test('loads no video until it is played, with captions in both languages and a t
   await expect(page.locator('#pod-overlay')).toBeHidden();
   expect(asked.filter((f) => /\.(mp4|webm|mp3)$/.test(f))).toEqual([]);
   // In Romanian the Romanian captions are the default ones.
-  await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
+  await chooseMapLanguage(page, 'ro');
   await page.locator('#node-l4').click();
   await expect(page.locator('#ch-vid-v track[srclang="ro"]')).toHaveAttribute('default', '');
   await expect(page.locator('#ch-vid-v track[srclang="hu"]')).not.toHaveAttribute('default');

@@ -5,14 +5,20 @@ import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from '../audio/testing';
 import { MapAudioService } from './map-audio.service';
 import { MapStore } from './map-store.service';
-import { mapVisit } from './testing';
+import type { ProgressDocument } from '../../../core/domain/saved-progress';
+import { DEMO_MAP_SAVE, mapVisit } from './testing';
 
 /** The service of a map visit, with a fake Web Audio on the window. */
-function make() {
+function make(saved?: ProgressDocument) {
   const counts = installFakeAudio(window);
-  const visit = mapVisit({ world: 'ro0' });
+  const visit = mapVisit({ world: 'ro0' }, saved ? { saved } : {});
   TestBed.configureTestingModule({ providers: [MapStore, MapAudioService] });
-  return { audio: TestBed.inject(MapAudioService), counts, lessons: visit.lessons };
+  return {
+    audio: TestBed.inject(MapAudioService),
+    store: TestBed.inject(MapStore),
+    counts,
+    lessons: visit.lessons,
+  };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -50,6 +56,56 @@ describe('MapAudioService', () => {
     expect(audio.state()).toBe('muted');
     expect(audio.turnOff()).toBe(true);
     expect(audio.state()).toBe('off');
+  });
+
+  it('reports the sound settings to the store, which saves them with the account', async () => {
+    const { audio, store } = make();
+    const reported: unknown[] = [];
+    const sound = () => reported.at(-1);
+    const report = store.reportSound.bind(store);
+    vi.spyOn(store, 'reportSound').mockImplementation((s) => {
+      reported.push(s);
+      report(s);
+    });
+    audio.turnOn(() => undefined);
+    await flush();
+    expect(sound()).toMatchObject({ on: true, muted: false });
+    audio.toggleMute();
+    audio.setVolume('music', 0.2);
+    expect(sound()).toMatchObject({ on: true, muted: true, volumes: { music: 0.2 } });
+    audio.turnOff();
+    expect(sound()).toMatchObject({ on: false, muted: true });
+  });
+
+  it('takes over the account’s sound settings, and starts sound only at the learner’s first click', async () => {
+    const account = {
+      on: true,
+      muted: true,
+      volumes: { music: 0.1, ambience: 0.2, effects: 0.3, voice: 0.4 },
+    };
+    const { audio, lessons } = make({ ...DEMO_MAP_SAVE, settings: { sound: account } });
+    lessons.next(MAP_LESSONS);
+    TestBed.tick();
+    // The account has sound on: it is marked as turned on, but nothing plays before a click.
+    expect(localStorage.getItem(AUDIO_OPTIN_KEY)).toBe('1');
+    expect(audio.state()).toBe('off');
+    expect(audio.sheet().settings).toEqual({ muted: true, volumes: account.volumes });
+    button.click();
+    await flush();
+    expect(audio.state()).toBe('muted');
+  });
+
+  it('turns sound off on a device where it was on, when the account has it off', () => {
+    localStorage.setItem(AUDIO_OPTIN_KEY, '1');
+    const account = {
+      on: false,
+      muted: false,
+      volumes: { music: 0.45, ambience: 0.55, effects: 0.65, voice: 1 },
+    };
+    const { lessons } = make({ ...DEMO_MAP_SAVE, settings: { sound: account } });
+    lessons.next(MAP_LESSONS);
+    TestBed.tick();
+    expect(localStorage.getItem(AUDIO_OPTIN_KEY)).toBeNull();
   });
 
   it('follows the cinematic into the town and back', () => {

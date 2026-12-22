@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
+import { initialProgress, statusesFor } from '../../core/domain/map/map-progress';
 import { MAP_LESSONS } from '../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from './audio/testing';
 import { MapPageComponent } from './map-page.component';
 import { MAP_STYLESHEET_HREF } from './services/map-document.service';
-import { mapVisit } from './services/testing';
+import { accountCopy } from './components/account-panel/account.i18n';
+import { SAVE_DELAY_MS } from './services/map-store.service';
+import { DEMO_MAP_SAVE, mapVisit } from './services/testing';
 
 async function render(query: Params = {}, loaded = true) {
   const visit = mapVisit(query);
@@ -195,39 +198,61 @@ describe('MapPageComponent', () => {
     expect(element.querySelector('.a-main .w-mapcard > .w-timebtn')).not.toBeNull();
     expect(element.querySelector('.a-main .w-mapcard > .w-wxpill')).not.toBeNull();
   });
+  it('continues from what another device saved once the page is shown again and no sheet is open', async () => {
+    const { element, visit, stable, click } = await render({ world: 'ro0', noscroll: '' });
+    // The XP meter's title (its number counts up to a gain); the header's one meter since the map's cleanup (D-045).
+    const xp = () => element.querySelector('.a-top .chip-xp')?.getAttribute('title')?.split(' ')[0];
+    expect(xp()).toBe('340');
+    // What entering the world changed (Podi was seen) has been saved: nothing of this visit's own is on the way.
+    await new Promise((resolve) => setTimeout(resolve, SAVE_DELAY_MS + 50));
+    // The learner went on, on another device, while this page stayed open with a lesson's sheet up.
+    await click('#node-l4');
+    expect(element.querySelector('#pod-overlay [role="dialog"]')).not.toBeNull();
+    visit.otherDevice({
+      ...DEMO_MAP_SAVE,
+      progress: { ...initialProgress(MAP_LESSONS), status: statusesFor(MAP_LESSONS, 5), xp: 400 },
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await stable();
+    // Nothing changes under an open sheet.
+    expect(xp()).toBe('340');
+    expect(element.querySelector('#node-l4')?.getAttribute('aria-current')).toBe('step');
 
-  it('switches the interface language from the header', async () => {
-    const { element, click } = await render({ world: 'ro0' });
-    await click('.a-top [data-action="lang"][data-v="ro"]');
-    expect(text(element, '.a-main h1')).toBe('Drumul tău spre tabără');
-    expect(element.querySelector('.a-top [data-v="ro"]')?.getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expect(element.querySelector('.a-top .lang-knob')?.getAttribute('style')).toBe('--i:1;--n:3');
+    await click('#pod-overlay .icon-btn[data-action="close"]');
+    expect(xp()).toBe('400');
+    expect(element.querySelector('#node-l4')?.getAttribute('aria-current')).toBeNull();
+    expect(element.querySelector('#node-l6')?.getAttribute('aria-current')).toBe('step');
+    expect(text(element, '.pod-toast')).toBe(accountCopy.hu.synced);
+    // Taking the account's progress sends nothing back.
+    expect(visit.saves.every((save) => (save['progress'] as { xp: number }).xp !== 400)).toBe(true);
   });
 
-  it('offers Hungarian, Romanian and English, changes at once and keeps the choice (D-042)', async () => {
+  it('switches the interface language in the settings, and only there', async () => {
     const { element, click } = await render({ world: 'ro0' });
-    expect(all(element, '.a-top [data-action="lang"]')).toEqual(['HU', 'RO', 'EN']);
-    const taught = all(element, '.a-main .cp-name');
-    await click('.a-top [data-action="lang"][data-v="en"]');
-    expect(text(element, '.a-main h1')).toBe('Your way to the camp');
-    expect(element.querySelector('.a-top [data-v="en"]')?.getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expect(element.ownerDocument.documentElement.lang).toBe('en');
-    expect(localStorage.getItem('pod.locale.v1')).toBe('en');
-    // the checkpoints keep their authored names: English is an interface language, not a course
-    expect(all(element, '.a-main .cp-name')).toEqual(taught);
-    await click('.a-bottom [data-action="tab"][data-v="profile"]');
-    expect(all(element, '.setting-row [data-action="lang"]')).toEqual([
-      'Magyar',
-      'Română',
+    expect(element.querySelector('.lang-menu')).toBeNull();
+    expect(element.querySelector('[data-action="lang"]')).toBeNull();
+    await click('.a-bottom [data-v="profile"]');
+    const button = () => element.querySelector('.setting-row #language-button');
+    expect(button()?.getAttribute('aria-label')).toBe('A felület nyelve: Magyar');
+
+    await click('#language-button');
+    expect(all(element, '.lang-menu-option .lang-menu-name')).toEqual([
       'English',
+      'Română',
+      'Magyar',
     ]);
-    await click('.setting-row [data-action="lang"][data-v="hu"]');
-    expect(element.ownerDocument.documentElement.lang).toBe('hu');
-    expect(localStorage.getItem('pod.locale.v1')).toBe('hu');
+    await click('[data-locale="ro"]');
+    expect(button()?.getAttribute('aria-label')).toBe('Limba interfeței: Română');
+    expect(localStorage.getItem('pod.locale.v1')).toBe('ro');
+
+    await click('#language-button');
+    await click('[data-locale="en"]');
+    expect(button()?.getAttribute('aria-label')).toBe('Interface language: English');
+    expect(element.ownerDocument.documentElement.lang).toBe('en');
+    await click('.a-bottom [data-v="learn"]');
+    expect(text(element, '.a-main h1')).toBe('Your way to the camp');
+    // The lessons' names are content: Hungarian, and marked so.
+    expect(element.querySelector('#node-l4 .cp-name')?.getAttribute('lang')).toBe('hu');
   });
 
   it('runs the Profile settings: calm switch and wardrobe', async () => {
@@ -360,12 +385,6 @@ describe('MapPageComponent', () => {
       'Beszélgetés Podival',
     );
     expect(element.ownerDocument.activeElement?.id).toBe('t-title');
-    // the language chosen inside changes the page's too
-    await click('#talk-root [data-t="lang"][data-v="ro"]');
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    await stable();
-    expect(element.ownerDocument.documentElement.lang).toBe('ro');
-    expect(text(element, '#t-title')).toBe('Vorbește cu Podi');
     element.ownerDocument.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     );

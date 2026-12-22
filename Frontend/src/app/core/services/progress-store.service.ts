@@ -14,7 +14,8 @@ import { ProgressSyncService } from './progress-sync.service';
 // The development lesson's progress, ported from the former src/storage/browser-progress-store.ts. Same key, same v3
 // format, same recovery, and every read-modify-write runs under one Web Lock so two tabs never award the same lesson
 // twice. Since accounts (D-039) the key is this device's working copy of the account's progress: it is filled from
-// the account after sign-in, and every write is also sent to the account (ProgressSyncService).
+// the account after sign-in, every write is also sent to the account, and what another device saved meanwhile
+// replaces it (ProgressSyncService).
 
 /** 'pod.progress.v1', as before. */
 export const PROGRESS_STORAGE_KEY = LESSON_PROGRESS_KEY;
@@ -55,6 +56,14 @@ export class ProgressStoreService {
 
   /** The last loaded or written progress; null until the first load. */
   readonly state = this.#state.asReadonly();
+
+  constructor() {
+    // Another device saved since this one read the account (D-040): the key holds the account's document now, so
+    // the progress that is shown is read again.
+    this.#sync.onReplaced((scope) => {
+      if (scope === 'lesson' && this.#state() !== null) void this.load().catch(() => undefined);
+    });
+  }
 
   /** Reads the stored progress, migrating or recovering it (and writing the result back) when needed. */
   load(): Promise<ProgressState> {

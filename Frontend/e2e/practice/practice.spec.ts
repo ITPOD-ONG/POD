@@ -15,7 +15,7 @@ import {
   stage,
 } from './play';
 
-// Practice (Phase 9, D-040): the hub of the nine mini games on the map's second tab, each game played as a learner
+// Practice (Phase 9, D-044): the hub of the nine mini games on the map's second tab, each game played as a learner
 // plays it, and the proof that playing changes nothing of the map's: no XP, no bridge plank, no saved progress.
 
 const XP = '.a-top .chip-xp b';
@@ -59,7 +59,7 @@ test('the hub shows nine games at once, in the interface language, above the tal
   await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
   await expect(page.getByRole('heading', { level: 1, name: ro.title })).toBeVisible();
   await expect(card(page, 'pisica')).toContainText(ro.games.pisica.name);
-  // English is the third interface language (D-042): every card, the note, and the page's language.
+  // English is the third interface language (D-046): every card, the note, and the page's language.
   await page.locator('.a-top [data-action="lang"][data-v="en"]').click();
   await expect(page.getByRole('heading', { level: 1, name: en.title })).toBeVisible();
   for (const game of PRACTICE_GAME_IDS)

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PRACTICE_GAME_IDS, type PracticeGameId } from '../../../../core/domain/practice/types';
 import { gameCoreIcon } from '../../art/core-icons';
 import { render as renderDragon } from '../../art/dragon';
@@ -10,9 +10,9 @@ import { PracticePodiComponent } from '../../practice/podi/practice-podi.compone
 import { practiceCopy } from '../../practice/practice.i18n';
 
 /**
- * The Practice tab: the hub of the nine mini games (Phase 9, D-040), each playable at once, and below them the talk
+ * The Practice tab: the hub of the nine mini games (Phase 9, D-044), each playable at once, and below them the talk
  * card, kept as the prototype drew it (shared/core.js tabBody()). Each card shows the place its game is played in
- * (D-042); Podi waits beside the title.
+ * (D-046); Podi waits beside the title.
  */
 @Component({
   selector: 'pod-practice-tab',
@@ -23,7 +23,7 @@ import { practiceCopy } from '../../practice/practice.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PracticeTabComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly podiStage = input.required<number>();
   readonly openGame = output<PracticeGameId>();
   readonly talk = output();

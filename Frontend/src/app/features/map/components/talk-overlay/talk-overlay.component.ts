@@ -11,7 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { contentLocale, LOCALES, type Locale } from '../../../../core/domain/locale';
+import { contentLangAttr, contentLocale, type AccountLocale } from '../../../../core/domain/locale';
 import { talkXp } from '../../../../core/domain/map/talk';
 import { render as renderDragon } from '../../art/dragon';
 import { ArtDirective } from '../../directives/art.directive';
@@ -64,7 +64,7 @@ const DIA = ['ă', 'â', 'î', 'ș', 'ț'] as const;
 })
 export class TalkOverlayComponent {
   readonly #talk = inject(MapTalkService);
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly state = input.required<OverlayState | null>();
   /** Calm mode or reduced motion: no pauses. */
   readonly still = input.required<boolean>();
@@ -73,8 +73,6 @@ export class TalkOverlayComponent {
   /** The form of Podi the learner has seen, read at each drawing. */
   readonly podiStage = input.required<number>();
   readonly act = output<TalkAction>();
-  /** The interface language chosen inside the conversation (it changes the page's too). */
-  readonly chooseLang = output<Locale>();
 
   protected readonly rootRef = viewChild<ElementRef<HTMLElement>>('root');
   protected readonly open = computed(() => this.state()?.overlay.type === 'talk');
@@ -104,9 +102,6 @@ export class TalkOverlayComponent {
             calm: this.still(),
             closeAction: true,
             age: this.age(),
-            onLang: (l) => {
-              this.chooseLang.emit(l);
-            },
           });
           return;
         }
@@ -148,7 +143,7 @@ export class TalkOverlayComponent {
     const T = d.state,
       u = TALK_UI[T.lang],
       lang = T.lang,
-      told = contentLocale(lang),
+      cl = contentLocale(lang),
       s = SCEN[T.scen],
       reg = this.#talk.register(s, T.age),
       stage = untracked(this.podiStage);
@@ -169,15 +164,20 @@ export class TalkOverlayComponent {
           : { kind: 'back' as const, label: u.back, icon: ic('back') },
       close: T.screen !== 'setup' && T.closeAction ? { label: u.close, icon: ic('x') } : null,
       title: u.title,
-      sub: T.screen === 'setup' ? '' : s.name[told],
-      langs: LOCALES.map((l) => ({
-        l,
-        pressed: String(T.lang === l),
-        text: l.toUpperCase(),
-      })),
+      sub: T.screen === 'setup' ? '' : s.name[cl],
     };
     const sw = { checked: String(T.hu), label: u.huHelp };
-    const base = { n: d.n, screen: T.screen, lang, u, head, sw, hu: T.hu };
+    const base = {
+      n: d.n,
+      screen: T.screen,
+      lang: cl,
+      /** The situations' names, descriptions and roles are content. */
+      contentLang: contentLangAttr(lang),
+      u,
+      head,
+      sw,
+      hu: T.hu,
+    };
     const setup =
       T.screen === 'setup'
         ? {
@@ -201,15 +201,15 @@ export class TalkOverlayComponent {
                 pressed: String(on),
                 disabled: !ok,
                 art: podi({ anim: 'still', size: 56 }),
-                name: sc.name[told],
-                desc: sc.desc[told],
+                name: sc.name[cl],
+                desc: sc.desc[cl],
                 ok,
                 icon: ic(sc.icon),
-                roles: `${sc.role[told][0]} ↔ ${sc.role[told][1]}`,
+                roles: `${sc.role[cl][0]} ↔ ${sc.role[cl][1]}`,
                 reg: u.register[sc.reg[T.age] ?? 'dv'],
               };
             }),
-            start: `${u.start} · ${s.name[told]}`,
+            start: `${u.start} · ${s.name[cl]}`,
           }
         : null;
     const done =
@@ -232,8 +232,8 @@ export class TalkOverlayComponent {
       chat: {
         pct: String(pct),
         bar: `width:${String(pct)}%`,
-        podi: podi({ mood: T.mood, anim: T.anim, size: 168, label: `Podi · ${s.role[told][0]}` }),
-        roles: s.role[told],
+        podi: podi({ mood: T.mood, anim: T.anim, size: 168, label: `Podi · ${s.role[cl][0]}` }),
+        roles: s.role[cl],
         reg: u.register[reg],
         learned: T.learned,
         log: T.log.map((m) => this.#message(m, d.seen, T.hu, lang)),
@@ -258,7 +258,7 @@ export class TalkOverlayComponent {
     };
   }
 
-  #message(m: TalkMessage, seen: number, hu: boolean, lang: Locale) {
+  #message(m: TalkMessage, seen: number, hu: boolean, lang: AccountLocale) {
     const fresh = m.id > seen ? ' is-new' : '';
     if (m.who === 'me')
       return {
@@ -283,7 +283,7 @@ export class TalkOverlayComponent {
     };
   }
 
-  #card(c: TalkCard, hu: boolean, lang: Locale) {
+  #card(c: TalkCard, hu: boolean, lang: AccountLocale) {
     const u = TALK_UI[lang];
     if (c.kind === 'vocab')
       return {

@@ -10,7 +10,7 @@ import { DevelopmentLessonApiService } from './services/development-lesson-api.s
 
 const content = DevelopmentContentSchema.parse(formerContent);
 
-async function render(locale: 'hu' | 'ro' | 'en') {
+async function render(locale: 'hu' | 'ro') {
   const responses = new Subject<DevelopmentContent>();
   TestBed.configureTestingModule({
     providers: [
@@ -51,22 +51,6 @@ describe('DevelopmentComponent', () => {
     expect(text(element, '.world-label')).toBe('Română de la 0 · 1.0.0');
     expect(text(element, '.lesson-card h2')).toBe('Saluturi de bază');
     expect(text(element, '.lesson-card .primary-button')).toBe('Pornește lecția demonstrativă');
-  });
-
-  it('is in English at /en, with the lesson as the API serves it (D-042)', async () => {
-    const { element, responses, stable } = await render('en');
-    expect(text(element, 'h1')).toBe('POD application base');
-    expect([...element.querySelectorAll('.locale-switcher a')].map((a) => a.textContent)).toEqual([
-      'HU',
-      'RO',
-      'EN',
-    ]);
-    expect(element.querySelector('a[href="/en"]')?.getAttribute('aria-current')).toBe('page');
-    responses.next(content);
-    await stable();
-    // the interface is English; the lesson has no English and stays in its familiar language
-    expect(text(element, '.lesson-card .primary-button')).toBe('Start the sample lesson');
-    expect(text(element, '.lesson-card h2')).toBe(content.lesson.title.hu);
   });
 
   it('says when the lesson cannot be loaded and offers to try again', async () => {

@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import {
+  INTERFACE_LOCALE_KEY,
+  InterfaceLocaleService,
+} from '../../../core/services/interface-locale.service';
 import { MapStore } from './map-store.service';
 import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
 import { mapVisit, type MapVisitOptions } from './testing';
@@ -18,7 +22,7 @@ describe('MapStore', () => {
     localStorage.clear();
   });
 
-  it('starts on the world selection in Hungarian, with the seed progress', () => {
+  it('starts on the world selection, with the seed progress', () => {
     const { store } = visit();
     expect(store.load()).toBe('ready');
     expect(store.screen()).toBe('worlds');
@@ -33,48 +37,34 @@ describe('MapStore', () => {
     expect(store.podiStage()).toBe(0);
   });
 
+  it('is in English until a language is chosen', () => {
+    const { store } = visit({}, true, { locale: null });
+    expect(store.lang()).toBe('en');
+    expect(store.t('learn')).toBe('Learn');
+  });
+
+  it('is in the language chosen on the sign-in pages, and a language chosen here is theirs', () => {
+    const { store } = visit({}, true, { locale: 'ro' });
+    const signIn = TestBed.inject(InterfaceLocaleService);
+    expect(store.lang()).toBe('ro');
+    store.setLang('hu');
+    expect(signIn.locale()).toBe('hu');
+    expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe('hu');
+  });
+
+  it('keeps the lessons’ own names in Hungarian while the interface is in English', () => {
+    const { store } = visit({ world: 'ro0', done: '4' }, true, { locale: 'en' });
+    expect(store.podiLine()).toBe(`Well done. Up next: ${MAP_LESSONS[4]?.title.hu ?? ''}.`);
+  });
+
   it('reads the language and the world from the address', () => {
     const { store } = visit({ lang: 'ro', world: 'ro0' });
     expect(store.lang()).toBe('ro');
+    // for this visit only: the learner's own choice stays
+    expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe('hu');
     expect(store.screen()).toBe('world');
     expect(store.podiStage()).toBe(3);
     expect(store.t('practice')).toBe('Exersare');
-  });
-
-  describe('the interface language (D-042)', () => {
-    it('is English when the address asks for it, and what is taught stays as it was written', () => {
-      const { store } = visit({ lang: 'en', done: '5' });
-      store.enterWorld('ro0');
-      expect(store.lang()).toBe('en');
-      expect(store.t('practice')).toBe('Practice');
-      // Podi names the next lesson by its authored (Hungarian) title, in an English sentence.
-      const hungarian = store.currentLesson()?.title.hu ?? '';
-      expect(hungarian).not.toBe('');
-      expect(store.podiLine()).toBe(`Nice work. Next: ${hungarian}.`);
-    });
-
-    it('follows the address, then the choice saved on the device, then the account, then Hungarian', () => {
-      expect(visit({}, true, { locale: 'en' }).store.lang()).toBe('en');
-      TestBed.resetTestingModule();
-      expect(visit({}, true, { locale: 'ro' }).store.lang()).toBe('ro');
-      TestBed.resetTestingModule();
-      localStorage.setItem('pod.locale.v1', 'ro');
-      expect(visit({}, true, { locale: 'en' }).store.lang()).toBe('ro');
-      TestBed.resetTestingModule();
-      expect(visit({ lang: 'hu' }, true, { locale: 'en' }).store.lang()).toBe('hu');
-      TestBed.resetTestingModule();
-      localStorage.setItem('pod.locale.v1', 'de');
-      expect(visit().store.lang()).toBe('hu');
-    });
-
-    it('keeps a chosen language for the next visit', () => {
-      const { store } = visit({ world: 'ro0' });
-      expect(store.setLang('en')).toBe(true);
-      expect(store.lang()).toBe('en');
-      expect(localStorage.getItem('pod.locale.v1')).toBe('en');
-      TestBed.resetTestingModule();
-      expect(visit({ world: 'ro0' }).store.lang()).toBe('en');
-    });
   });
 
   it('ignores an unknown language or world in the address', () => {
@@ -132,6 +122,8 @@ describe('MapStore', () => {
     expect(store.tab()).toBe('learn');
     expect(store.setLang('de')).toBe(false);
     expect(store.lang()).toBe('hu');
+    expect(store.setLang('en')).toBe(true);
+    expect(store.lang()).toBe('en');
     store.setOutfit('pirate');
     expect(store.outfit()).toBe('none');
     store.setOutfit('doctor');

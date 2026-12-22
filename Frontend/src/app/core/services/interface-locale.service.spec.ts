@@ -1,40 +1,55 @@
 import { TestBed } from '@angular/core/testing';
 import { INTERFACE_LOCALE_KEY, InterfaceLocaleService } from './interface-locale.service';
 
+/** The service as a new page load creates it. */
+const load = () => {
+  TestBed.resetTestingModule();
+  return TestBed.inject(InterfaceLocaleService);
+};
+
 describe('InterfaceLocaleService', () => {
   beforeEach(() => {
     localStorage.clear();
-    history.replaceState(null, '', '/');
-  });
-  afterEach(() => {
-    history.replaceState(null, '', '/');
   });
 
-  const service = () => TestBed.inject(InterfaceLocaleService);
-
-  it('has no choice until the visitor makes one', () => {
-    expect(service().choice()).toBeNull();
-    expect(service().saved()).toBeNull();
+  it('is English until a language is chosen, and stores nothing by itself', () => {
+    expect(load().locale()).toBe('en');
+    expect(localStorage.length).toBe(0);
   });
 
-  it.each(['hu', 'ro', 'en'] as const)('keeps %s for the next visit', (locale) => {
-    service().set(locale);
-    expect(service().choice()).toBe(locale);
-    expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe(locale);
-    TestBed.resetTestingModule();
-    expect(service().choice()).toBe(locale);
+  it('keeps the choice for the next visit', () => {
+    load().set('hu');
+    expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe('hu');
+    expect(load().locale()).toBe('hu');
   });
 
-  it('prefers the language asked for in the address, without saving it', () => {
-    localStorage.setItem(INTERFACE_LOCALE_KEY, 'hu');
-    history.replaceState(null, '', '/?lang=en');
-    expect(service().choice()).toBe('en');
-    expect(service().saved()).toBe('hu');
+  it('uses a language the address asks for without keeping it, and ignores an unknown one', () => {
+    load().set('ro');
+    const locales = load();
+    locales.useForVisit('hu');
+    expect(locales.locale()).toBe('hu');
+    locales.useForVisit('de');
+    locales.useForVisit(null);
+    expect(locales.locale()).toBe('hu');
+    expect(load().locale()).toBe('ro');
   });
 
-  it('ignores a language it does not have', () => {
+  it('hands a sign-in choice over once, and none for a language that came from the account', () => {
+    load().set('hu');
+    // It waits across page loads until an account takes it.
+    const locales = load();
+    expect(locales.takeChoice()).toBe('hu');
+    expect(locales.takeChoice()).toBeNull();
+    expect(locales.locale()).toBe('hu');
+
+    locales.set('hu');
+    locales.keep('ro');
+    expect(load().locale()).toBe('ro');
+    expect(load().takeChoice()).toBeNull();
+  });
+
+  it('ignores a stored value that is not a language', () => {
     localStorage.setItem(INTERFACE_LOCALE_KEY, 'de');
-    history.replaceState(null, '', '/?lang=fr');
-    expect(service().choice()).toBeNull();
+    expect(load().locale()).toBe('en');
   });
 });

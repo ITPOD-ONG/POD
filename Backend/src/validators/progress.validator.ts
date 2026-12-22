@@ -8,6 +8,8 @@ export const ProgressParamsSchema = z.object({ scope: z.enum(PROGRESS_SCOPES) })
 
 export const ProgressBodySchema = z.object({
   state: z.record(z.string(), z.unknown()),
+  /** The revision the sender's copy was read at (0: nothing was saved); the save is refused if it is older. */
+  baseRevision: z.int().nonnegative().optional(),
 });
 
 const VERSION_MARKERS: Readonly<Record<ProgressScope, z.ZodType>> = {

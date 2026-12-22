@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@angular/core';
-import type { Locale } from '../../core/domain/locale';
+import type { AccountLocale } from '../../core/domain/locale';
 import { InterfaceLocaleService } from '../../core/services/interface-locale.service';
 
-/** The message, in the interface languages (D-042). The English one is the former app's, word for word. */
-export const NOT_FOUND_MESSAGE: Readonly<Record<Locale, string>> = {
+/** The message, in the interface languages (D-046). The English one is the former app's, word for word. */
+export const NOT_FOUND_MESSAGE: Readonly<Record<AccountLocale, string>> = {
   hu: 'Ez az oldal nem található.',
   ro: 'Această pagină nu a fost găsită.',
   en: 'This page could not be found.',
@@ -22,6 +22,6 @@ export const NOT_FOUND_MESSAGE: Readonly<Record<Locale, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotFoundComponent {
-  protected readonly locale: Locale = inject(InterfaceLocaleService).choice() ?? 'en';
+  protected readonly locale: AccountLocale = inject(InterfaceLocaleService).locale();
   protected readonly message = NOT_FOUND_MESSAGE[this.locale];
 }

@@ -51,6 +51,13 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The server could not be reached: no answer at all (status 0), or a gateway's answer that it got none (502, 503,
+ * 504). The service worker of the production build answers 504 itself when the device has no network.
+ */
+export const isUnreachable = (error: unknown): boolean =>
+  error instanceof ApiError && [0, 502, 503, 504].includes(error.status);
+
 /** The API's failure body: `{ success: false, message, errors? }`. */
 function parseFailure(body: unknown): { message: string; errors: FieldError[] } | null {
   if (!isRecord(body) || body['success'] !== false) return null;

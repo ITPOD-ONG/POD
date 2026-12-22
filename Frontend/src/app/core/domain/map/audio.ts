@@ -1,3 +1,4 @@
+import { MAP_AUDIO_OPTIN_KEY, MAP_AUDIO_SETTINGS_KEY } from '../saved-progress';
 import type { Condition, Phase, Season } from './weather';
 import type { RegionId } from './world-map';
 
@@ -23,9 +24,9 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
 };
 
 /** The saved settings: { version: 1, muted, volumes } (the production engine's key and schema). */
-export const AUDIO_SETTINGS_KEY = 'pod.audio-settings.v1';
+export const AUDIO_SETTINGS_KEY = MAP_AUDIO_SETTINGS_KEY;
 /** '1' once the learner turned sound on (the prototype's own key). */
-export const AUDIO_OPTIN_KEY = 'pod.design-lab.audio-optin.v1';
+export const AUDIO_OPTIN_KEY = MAP_AUDIO_OPTIN_KEY;
 
 export const isAudioChannel = (c: string): c is AudioChannel =>
   (AUDIO_CHANNELS as readonly string[]).includes(c);

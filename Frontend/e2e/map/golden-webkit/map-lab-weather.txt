@@ -499,8 +499,142 @@ theme=#0B4F4A
     svg a5485413 6163
   <p class="a-sub">
     "4 palló a napi sorozatodból, 3 a leckékből. Az utolsót a szintfelmérő teszi le."
-### .a-main .w-below .w-journey (0)
-### .a-main .w-below .w-surprises (0)
+### .a-main .w-below .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Régiók"
+  <h2 class="w-h2">
+    "Az utad"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Falu"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "A kertek virágba borulnak, ahogy haladsz."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-now w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg a5de91cf 641
+      <span class="w-region-txt">
+        <b>
+          "Mezők"
+        <small class="w-region-state">
+          "Itt jársz · 0/3"
+        <small>
+          "Forog a szélmalom, nő a gyümölcsös."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="">
+        <i class="">
+    <li class="is-locked w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Folyópart"
+        <small class="w-region-state">
+          "Zárolva"
+        <small>
+          "A 6. lecke után nyílik"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+    <li class="is-locked w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Város"
+        <small class="w-region-state">
+          "Zárolva"
+        <small>
+          "A szintfelmérő teszi le az utolsó pallót"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tábor 2027"
+        <small class="w-region-state">
+          "Hamarosan"
+        <small>
+          "Feltételek egyeztetés alatt"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+### .a-main .w-below .w-surprises (1)
+<section class="a-card w-surprises">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Meglepetések"
+      <h2 class="w-h2">
+        "0/8 megtalálva"
+    <span class="w-spark-ic">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+  <ul class="w-found">
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+  <p class="a-sub">
+    "Keresd a csillogó pontokat a térkép felfedezett részein."
 ### .a-main .w-below .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">
@@ -781,8 +915,142 @@ theme=#0B4F4A
     svg a5485413 6163
   <p class="a-sub">
     "4 palló a napi sorozatodból, 3 a leckékből. Az utolsót a szintfelmérő teszi le."
-### .a-rail .w-journey (0)
-### .a-rail .w-surprises (0)
+### .a-rail .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Régiók"
+  <h2 class="w-h2">
+    "Az utad"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Falu"
+        <small class="w-region-state">
+          "Felfedezve"
+        <small>
+          "A kertek virágba borulnak, ahogy haladsz."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-now w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg a5de91cf 641
+      <span class="w-region-txt">
+        <b>
+          "Mezők"
+        <small class="w-region-state">
+          "Itt jársz · 0/3"
+        <small>
+          "Forog a szélmalom, nő a gyümölcsös."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="">
+        <i class="">
+    <li class="is-locked w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Folyópart"
+        <small class="w-region-state">
+          "Zárolva"
+        <small>
+          "A 6. lecke után nyílik"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+    <li class="is-locked w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Város"
+        <small class="w-region-state">
+          "Zárolva"
+        <small>
+          "A szintfelmérő teszi le az utolsó pallót"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tábor 2027"
+        <small class="w-region-state">
+          "Hamarosan"
+        <small>
+          "Feltételek egyeztetés alatt"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+### .a-rail .w-surprises (1)
+<section class="a-card w-surprises">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Meglepetések"
+      <h2 class="w-h2">
+        "0/8 megtalálva"
+    <span class="w-spark-ic">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+  <ul class="w-found">
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Falu"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Mezők"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Folyópart"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Város"
+  <p class="a-sub">
+    "Keresd a csillogó pontokat a térkép felfedezett részein."
 ### .a-rail .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">

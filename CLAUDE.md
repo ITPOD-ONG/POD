@@ -8,7 +8,7 @@ For UI work, follow the canonical mobile/test rules in `AGENTS.md` and visual ru
 
 Living Picture-Book Plus is the approved artistic direction and map arrangement. The learner avatar leads and Podi accompanies them from egg through flight. The experience lives in the Angular application (`Frontend/`): standalone, signal-based components and services following the frontend rules in `AGENTS.md`. New dragon illustrations, movement and evolution cinematics remain subject to review.
 
-Use consistent vector iconography instead of emoji. Keep animation subtle and performant, provide reduced-motion states, and validate full Romanian/Hungarian glyph coverage. The official palette is approved; typography, Podi/human-character final art, asset licensing, checkpoint treatments, business mechanics, and sponsor scope are not approved until `DECISIONS.md` records them.
+Use consistent vector iconography instead of emoji. Keep animation subtle and performant, provide reduced-motion states, and validate full Romanian/Hungarian glyph coverage. The official palette is approved; typography, Podi/human-character final art, asset licensing, checkpoint treatments, business mechanics, and sponsor scope are not approved until a decision indexed in `DECISIONS.md` records them.
 
 For the learning map (`Frontend/src/app/features/map/`), follow "The learning map" in `AGENTS.md`: a change must keep its reference snapshots (`Frontend/e2e/map/map-snapshots.spec.ts`) passing, or come with the approved, reviewed update of the affected references.
 

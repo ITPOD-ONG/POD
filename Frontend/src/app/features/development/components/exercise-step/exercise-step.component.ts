@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import type { ContentLocale } from '../../../../core/domain/locale';
+import type { Locale } from '../../../../core/domain/locale';
 import type { ExerciseSubmission } from '../../../../core/domain/evaluation';
 import type { PlayableExercise } from '../../models/development-content';
 
@@ -29,7 +29,7 @@ const EMPTY = { choice: '', typed: '' };
 })
 export class ExerciseStepComponent {
   readonly exercise = input.required<PlayableExercise>();
-  readonly locale = input.required<ContentLocale>();
+  readonly locale = input.required<Locale>();
   /** 1-based position within the lesson, and the lesson's exercise count. */
   readonly position = input.required<number>();
   readonly total = input.required<number>();

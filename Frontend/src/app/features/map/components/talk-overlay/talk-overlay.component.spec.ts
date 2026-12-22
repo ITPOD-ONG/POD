@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { MapTalkService } from '../../services/map-talk.service';
 import type { OverlayState } from '../../services/map-store.service';
 import { TalkOverlayComponent, type TalkAction } from './talk-overlay.component';
@@ -14,14 +14,12 @@ const talk = (draw: number): OverlayState => ({
 const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
 
 async function render(
-  inputs: Partial<{ lang: Locale; still: boolean; age: 'kid' | 'teen' | 'adult' }> = {},
+  inputs: Partial<{ lang: AccountLocale; still: boolean; age: 'kid' | 'teen' | 'adult' }> = {},
 ) {
   TestBed.configureTestingModule({ providers: [MapTalkService] });
   const fixture = TestBed.createComponent(TalkOverlayComponent);
-  const acts: TalkAction[] = [],
-    langs: Locale[] = [];
+  const acts: TalkAction[] = [];
   fixture.componentInstance.act.subscribe((a) => acts.push(a));
-  fixture.componentInstance.chooseLang.subscribe((l) => langs.push(l));
   const ref = fixture.componentRef;
   ref.setInput('lang', inputs.lang ?? 'hu');
   ref.setInput('still', inputs.still ?? true);
@@ -55,7 +53,7 @@ async function render(
     await stable();
   };
   const text = (sel: string) => element.querySelector(sel)?.textContent;
-  return { element, acts, langs, ref, stable, press, key, open, close, text };
+  return { element, acts, ref, stable, press, key, open, close, text };
 }
 
 describe('TalkOverlayComponent', () => {
@@ -165,8 +163,8 @@ describe('TalkOverlayComponent', () => {
     expect(element.ownerDocument.activeElement?.getAttribute('data-t')).toBe('next');
   });
 
-  it('inserts a diacritic at the cursor, keeps the conversation between openings, and reports language and close', async () => {
-    const { element, open, press, key, close, langs, acts } = await render();
+  it('inserts a diacritic at the cursor, keeps the conversation between openings, follows the page’s language, and reports close', async () => {
+    const { element, open, press, key, close, ref, stable, acts } = await render();
     await open();
     await press('[data-t="start"]');
     await key('1');
@@ -184,10 +182,21 @@ describe('TalkOverlayComponent', () => {
     expect(element.querySelector<HTMLInputElement>('#t-in')?.getAttribute('value')).toBe(
       'Aș vrea ă pâine',
     );
-    await press('[data-t="lang"][data-v="ro"]');
-    expect(langs).toEqual(['ro']);
+    ref.setInput('lang', 'ro');
+    ref.setInput('state', talk(6));
+    await stable();
     expect(element.querySelector('#talk-root')?.getAttribute('lang')).toBe('ro');
     await press('.t-head-end [data-action="close"]');
     expect(acts).toEqual([{ action: 'close' }]);
+  });
+
+  it('is in English with the English interface, its situations staying in Hungarian', async () => {
+    const { element, open, text } = await render({ lang: 'en' });
+    await open();
+    expect(text('#t-title')).toBe('Talk with Podi');
+    expect(element.querySelector('#talk-root')?.getAttribute('lang')).toBe('en');
+    const shop = element.querySelector('[data-v="shop"] b');
+    expect(shop?.textContent).toBe('A boltban');
+    expect(shop?.getAttribute('lang')).toBe('hu');
   });
 });

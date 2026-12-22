@@ -30,7 +30,7 @@ export type PracticeFeedback = Readonly<{
  * One practice session, in memory. Provided by the game layer, so it is created when a game opens and destroyed when
  * it closes: nothing survives a game, and nothing is shared between games.
  *
- * It knows nothing of the map: it holds no XP, streak, reward or progress and has no way to reach them (D-040).
+ * It knows nothing of the map: it holds no XP, streak, reward or progress and has no way to reach them (D-044).
  */
 @Injectable()
 export class PracticeSessionService {

@@ -1,4 +1,4 @@
-import type { ContentLocale } from '../../../core/domain/locale';
+import type { Locale } from '../../../core/domain/locale';
 import type { Register, RegText } from '../../../core/domain/map/talk';
 
 /*
@@ -20,9 +20,9 @@ export type VocabCard = Readonly<{
 }>;
 export type GrammarCard = Readonly<{
   kind: 'grammar';
-  title: Readonly<Record<ContentLocale, string>>;
+  title: Readonly<Record<Locale, string>>;
   rows: readonly Readonly<{ hu: readonly string[]; ro: readonly string[]; hi: number }>[];
-  note: Readonly<Record<ContentLocale, string>>;
+  note: Readonly<Record<Locale, string>>;
 }>;
 export type TalkCard = VocabCard | GrammarCard;
 export type SayStep = Readonly<{
@@ -37,7 +37,7 @@ export type TalkOption = Readonly<{
   ro: string;
   hu: string;
   ok: boolean;
-  why: Readonly<Record<ContentLocale, string>>;
+  why: Readonly<Record<Locale, string>>;
 }>;
 export type ChoiceStep = Readonly<{ t: 'choice'; opts: readonly TalkOption[] }>;
 export type TypeStep = Readonly<{
@@ -54,15 +54,56 @@ export type TalkScen = Readonly<{
   acc: string;
   icon: string;
   reg: Readonly<Partial<Record<TalkAge, Register>>>;
-  name: Readonly<Record<ContentLocale, string>>;
-  desc: Readonly<Record<ContentLocale, string>>;
-  role: Readonly<Record<ContentLocale, readonly [string, string]>>;
+  name: Readonly<Record<Locale, string>>;
+  desc: Readonly<Record<Locale, string>>;
+  role: Readonly<Record<Locale, readonly [string, string]>>;
   learn: readonly (readonly [string, string])[];
   steps: readonly TalkStep[];
 }>;
 
 /* ------------------------------------------------------------------ interface text */
 export const TALK_UI = {
+  // Not the prototype's, which had Hungarian and Romanian only.
+  en: {
+    title: 'Talk with Podi',
+    kicker: 'Experimental · scripted dialogue',
+    lede: 'Practise Romanian in everyday and work situations. Podi is your conversation partner: choose an answer or write in Romanian.',
+    who: 'Who is it for?',
+    scen: 'Choose a situation',
+    huHelp: 'Hungarian explanations',
+    huHelpDesc: 'Translation and grammar under Podi’s lines.',
+    start: 'Start',
+    send: 'Send',
+    hint: 'Help',
+    next: 'Next',
+    typing: 'Podi is typing…',
+    placeholder: 'Write in Romanian…',
+    ages: {
+      kid: ['Child', 'ages 7–12 · playful'],
+      teen: ['Teen', 'ages 13–18 · direct'],
+      adult: ['Adult', 'work, paperwork · polite'],
+    },
+    register: { tu: 'informal (tu)', dv: 'formal (dumneavoastră)' },
+    podiIs: 'Podi',
+    youAre: 'You',
+    ageOnly: 'For teens and adults',
+    done: 'That was a nice conversation!',
+    doneSub: 'Scripted demo – the points are synthetic.',
+    learned: 'New words and structures',
+    firstTry: 'right first time',
+    again: 'Again',
+    other: 'Another situation',
+    close: 'Close',
+    back: 'Back',
+    progress: 'Progress',
+    diaKeys: 'Romanian accented letters',
+    wordsSoFar: 'Words learned so far',
+    scripted: 'No AI, microphone or speech service – a deterministic script.',
+    vocab: 'Word cards',
+    grammar: 'Grammar',
+    tap: 'Choose an answer',
+    artPending: 'Podi artwork: a proposal, waiting for approval',
+  },
   hu: {
     title: 'Beszélgess Podival',
     kicker: 'Kísérleti · előre megírt párbeszéd',
@@ -143,47 +184,6 @@ export const TALK_UI = {
     tap: 'Alege un răspuns',
     artPending: 'Grafica Podi: propunere, în așteptarea aprobării',
   },
-  // English (D-042): the controls only. The scenes, their lines and their explanations stay as they were written.
-  en: {
-    title: 'Talk with Podi',
-    kicker: 'Experimental · scripted dialogue',
-    lede: 'Practise Romanian in everyday and workplace situations. Podi is your partner: choose an answer or write in Romanian.',
-    who: 'Who is it for?',
-    scen: 'Choose a situation',
-    huHelp: 'Hungarian explanation',
-    huHelpDesc: "Translation and grammar under Podi's lines.",
-    start: "Let's start",
-    send: 'Send',
-    hint: 'Help',
-    next: 'Continue',
-    typing: 'Podi is typing…',
-    placeholder: 'Write in Romanian…',
-    ages: {
-      kid: ['Child', '7–12 years · playful'],
-      teen: ['Teen', '13–18 years · informal'],
-      adult: ['Adult', 'work, paperwork · polite'],
-    },
-    register: { tu: 'informal (tu)', dv: 'formal (dumneavoastră)' },
-    podiIs: 'Podi',
-    youAre: 'You',
-    ageOnly: 'For teens and adults',
-    done: 'That was a fine conversation!',
-    doneSub: 'A scripted demo – the points are synthetic.',
-    learned: 'New words and structures',
-    firstTry: 'right the first time',
-    again: 'Again',
-    other: 'Another situation',
-    close: 'Close',
-    back: 'Back',
-    progress: 'Progress',
-    diaKeys: 'Romanian accented letters',
-    wordsSoFar: 'Words learnt so far',
-    scripted: 'No AI, microphone or voice service – a deterministic script.',
-    vocab: 'Word cards',
-    grammar: 'Grammar',
-    tap: 'Choose an answer',
-    artPending: 'Podi artwork: a proposal, awaiting approval',
-  },
 } as const;
 export type TalkUi = (typeof TALK_UI)['hu'];
 
@@ -257,9 +257,9 @@ const V = (...items: readonly (readonly [string, string, string])[]): VocabCard 
   items: items.map(([ro, hu, icon]) => ({ ro, hu, icon })),
 });
 const G = (
-  title: Readonly<Record<ContentLocale, string>>,
+  title: Readonly<Record<Locale, string>>,
   rows: readonly (readonly [readonly string[], readonly string[], number])[],
-  note: Readonly<Record<ContentLocale, string>>,
+  note: Readonly<Record<Locale, string>>,
 ): GrammarCard => ({
   kind: 'grammar',
   title,

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { render as renderAvatar, type AvatarConfig } from '../../art/avatar';
 import { coreIcon } from '../../art/core-icons';
 import { render as renderDragon } from '../../art/dragon';
@@ -8,7 +8,6 @@ import { worldArt, type WorldId } from '../../art/world-art';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate } from '../../map.i18n';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
-import { LangToggleComponent } from '../lang-toggle/lang-toggle.component';
 
 /** The learning worlds (config/world-map.js WORLDS); only Română de la 0 is open. */
 const WORLDS = [
@@ -35,18 +34,17 @@ type WorldCard = Readonly<{
 /** The world-selection screen (ui/world-select.js worldsScreen()). */
 @Component({
   selector: 'pod-worlds-screen',
-  imports: [ArtDirective, BrandLogoComponent, LangToggleComponent],
+  imports: [ArtDirective, BrandLogoComponent],
   templateUrl: './worlds-screen.component.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorldsScreenComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly done = input.required<number>();
   readonly lessonCount = input.required<number>();
   readonly avatar = input.required<AvatarConfig>();
   readonly podiStage = input.required<number>();
-  readonly chooseLang = output<Locale>();
   readonly enter = output<WorldId>();
 
   protected readonly text = computed(() => {

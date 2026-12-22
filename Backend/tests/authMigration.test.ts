@@ -14,6 +14,7 @@ import { testPool } from './helpers.ts';
 
 const ACCOUNTS = '005_users_and_sessions.sql';
 const NAMES = '006_user_names_and_english.sql';
+const REVISIONS = '007_user_progress_revision.sql';
 
 // The account migrations (005: accounts, sessions, saved progress; 006: separate names, English), each test in its
 // own schema of pod_test.
@@ -68,6 +69,7 @@ describe('account migrations', () => {
     const result = await runMigrations(pool, undefined, silentLogger);
     expect(result.applied).toContain(ACCOUNTS);
     expect(result.applied).toContain(NAMES);
+    expect(result.applied).toContain(REVISIONS);
     expect(await tables()).toEqual(['user_progress', 'user_sessions', 'users']);
   });
 
@@ -92,7 +94,7 @@ describe('account migrations', () => {
     expect(await tables()).toEqual([]);
 
     const result = await runMigrations(pool, undefined, silentLogger);
-    expect(result.applied).toEqual([ACCOUNTS, NAMES]);
+    expect(result.applied).toEqual([ACCOUNTS, NAMES, REVISIONS]);
     expect(await tables()).toEqual(['user_progress', 'user_sessions', 'users']);
     expect(await content()).toEqual(counted);
   });
@@ -111,7 +113,7 @@ describe('account migrations', () => {
     await before('Bence', 'one@pod.test', 'hu');
 
     const result = await runMigrations(pool, undefined, silentLogger);
-    expect(result.applied).toEqual([NAMES]);
+    expect(result.applied).toEqual([NAMES, REVISIONS]);
     const { rows } = await pool.query(
       `SELECT email, first_name, last_name, locale, phone, password_hash FROM users ORDER BY email`,
     );
@@ -130,6 +132,24 @@ describe('account migrations', () => {
       [schema],
     );
     expect(columns.rows.map(({ column_name }) => column_name)).toEqual(['first_name', 'last_name']);
+  });
+
+  it('007 puts the progress saved before it at revision 1 and keeps the documents', async () => {
+    await migrateBefore(REVISIONS);
+    const { rows: users } = await insertUser('saved@pod.test');
+    const id = users[0]?.id;
+    await pool.query(
+      `INSERT INTO user_progress (user_id, scope, state) VALUES ($1, 'map', '{"v":1,"xp":340}')`,
+      [id],
+    );
+
+    const result = await runMigrations(pool, undefined, silentLogger);
+    expect(result.applied).toEqual([REVISIONS]);
+    const { rows } = await pool.query('SELECT scope, state, revision FROM user_progress');
+    expect(rows).toEqual([{ scope: 'map', state: { v: 1, xp: 340 }, revision: 1 }]);
+    await expect(
+      pool.query(`UPDATE user_progress SET revision = 0 WHERE user_id = $1`, [id]),
+    ).rejects.toMatchObject({ code: '23514' });
   });
 
   it('keeps one account per email, lowercase, with a valid optional phone number', async () => {

@@ -1,7 +1,7 @@
 # The learning path (chapters and lessons)
 
 The learning map's Phase 8 feature set, ported from the Design Lab prototype (legacy project, commit `b59cf7c`) into
-the Angular application. Decision record: **D-038** in `DECISIONS.md`, which says what the owner accepted and what is
+the Angular application. Decision record: **D-038** in `docs/decisions/D-038.md`, which says what the owner accepted and what is
 still proposed. This document says where things are, how they work, how to extend them and what the backend will
 need. It replaces the prototype's `docs/prototype/LESSON_PATH.md`.
 
@@ -166,10 +166,10 @@ The API's rate limit (300 requests in 15 minutes) is lower than a full run needs
 
 ## For the backend (hand-over notes)
 
-Nothing in the backend, the database or the API changed for this feature, and nothing here needs a change today:
-the path runs on the existing `GET /api/v1/map/lessons` and keeps its progress in the browser's memory, like the
-map's lesson progress. These notes describe what a later server side would have to support. They are coordination
-notes, not an agreed contract.
+The path runs on the existing `GET /api/v1/map/lessons`. Since D-040 its record is saved with the account, as a
+part of the map's saved document (`GET` and `PUT /api/v1/progress/map`); nothing else in the backend, the database
+or the API is specific to it. These notes describe what a later, server-authoritative side would have to support.
+They are coordination notes, not an agreed contract.
 
 - **Entities.** World → chapters (today's map lessons `l1` … `l8`, plus the level test `p1` as its own kind) →
   five lessons per chapter. A chapter has one teaching-content document. Lesson 5 of a chapter is the existing map
@@ -184,11 +184,15 @@ notes, not an agreed contract.
   `transcript.hu`/`.ro`, `duration` (seconds), `credit`. Vocabulary and example items: `ro`, `hu`, `audio`, `img`,
   `alt`, `note`. All paths must be same-origin and relative today; signed or CDN addresses would need the validation
   rule (`localPath`) changed deliberately.
-- **Progress today.** In memory only, per page visit: `{ v: 2, done, legacy, intro }`. No storage key was added
-  (the prototype proposed `pod.design-lab.book-dragon.lesson-path.v1`; not decided).
-  Since accounts (D-039) the chapters' own states, the XP and the rest of the map are saved with the account
-  (`services/map-save.ts`), but this record is not part of that document: after a reload a finished chapter shows its
-  five lessons done (`legacy`), and the chapter under way waits for its Start again with lessons 1–4 not done.
+- **Progress today.** The record `{ v: 2, done, legacy, intro }` is saved with the account (D-040), as the optional
+  `path` part of the map's document (`services/map-save.ts`), next to the chapters' own states, the XP and the rest.
+  No storage key was added (the prototype proposed `pod.design-lab.book-dragon.lesson-path.v1`; not used). After a
+  reload, or on another device, the chapter under way is started and its lessons done are done. A record read back
+  is made true for the chapters' states by the engine (`PATH.migrate`): out-of-order or locked lessons in it are
+  dropped, and a chapter finished without its record counts as `legacy`. A document saved before D-040 has no
+  `path`: its finished chapters show five lessons done (`legacy`) and its chapter under way waits for its Start. The
+  classic map (`?path=classic`) has no path and saves the record back unchanged. A path preview in the address
+  (`?steps=`, `?chapter=start`) is never saved.
 - **Future persistence.** A server record needs, per learner and chapter: started (`intro`), which lessons are done,
   and whether the chapter was finished before lessons existed (`legacy`, so no attempts are invented in a migration).
 - **Server-authoritative concerns.** The order guard, "lesson 5 only through its questions", the once-only milestone

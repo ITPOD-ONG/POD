@@ -1,0 +1,38 @@
+# Learning map guide
+
+Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at the repository root; the learning path is explained in `docs/LEARNING_PATH.md`. Update this file only when the structure changes.
+
+`map-page.component.ts` is the container: it provides the services below, one set per visit, and passes data to presentational components. Rules live in `core/domain/map/` (see `core/CLAUDE.md`), never here.
+
+| Task                                                    | Start at                                                                                 |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| State of a visit: progress, overlays, studio, saving    | `services/map-store.service.ts`                                                          |
+| The saved document, merging two devices                 | `services/map-save.ts`                                                                   |
+| A sheet or dialog                                       | `components/<name>-overlay/`                                                             |
+| Checkpoints, stones and the marker                      | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
+| Walking, scrolling, redrawing                           | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |
+| Lesson name labels                                      | `services/map-plates.service.ts`, `art/nameplates.ts`                                    |
+| The map picture                                         | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts` |
+| Podi, avatar, icons                                     | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                    |
+| Sound                                                   | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                 |
+| Talk and roleplay                                       | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/` |
+| Text (HU/RO; English in the `*.i18n.en.ts` beside each) | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`                        |
+| Styles                                                  | `styles/map.css` lists the stylesheets, what each covers, and their order                |
+
+## Traps
+
+- **Search before reading.** `map-store.service.ts`, `map-scene.ts`, `audio-engine.ts`, `map.i18n.ts` and `scenario-mama-manu.ts` have 1,000 to 2,300 lines: find the method, then read that range.
+- Never open `*.golden.json` or `e2e/map/golden*/`; compare them with the tests.
+- Templates reproduce the prototype's markup exactly, whitespace included, and are excluded from Prettier.
+- Comments such as `book.js mapArt()` name the removed prototype's files; they are in git history only.
+- `art/` and `scene/` return markup strings: escape any text with `art/escape.ts`.
+
+## Tests
+
+From `Frontend/`:
+
+- One file: `npx ng test --watch=false --include=src/app/features/map/services/map-store.service.spec.ts`
+- The states you touched: `npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` (names in `e2e/map/scenarios.ts`)
+- Behaviour: `e2e/map/map-flow.spec.ts` and `map-path-flow.spec.ts`
+
+Any change to look or behaviour must keep both the classic and the `path-*` snapshots passing. Update a reference only for an approved change (see `Frontend/README.md`).

@@ -113,6 +113,19 @@ theme=#0B4F4A
   <div class="a-brand">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 scânduri"
     <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
       <span class="g-meter-ic">
         <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -124,14 +137,6 @@ theme=#0B4F4A
             "340"
       <span class="sr-only">
         "340 XP în total · Obiectivul zilei: 0 / 30 XP"
-    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
-      <span aria-hidden="true" class="lang-knob" style="--i:1;--n:3">
-      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
-        "HU"
-      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
-        "RO"
-      <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
-        "EN"
     <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
       <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
         svg 49cac84e 1628
@@ -179,6 +184,19 @@ theme=#0B4F4A
         "Profil"
   <div class="a-side-foot">
     <div class="a-chips">
+      <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+        <span class="g-meter-ic">
+          <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+            svg a477c6d0 2463
+        <span aria-hidden="true" class="g-meter-bar">
+          <i class="g-meter-fill" style="width:58.3%">
+          <span class="g-meter-txt">
+            <b>
+              "7"
+            <i class="chip-of">
+              "/12"
+        <span class="sr-only">
+          "7/12 scânduri"
       <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
         <span class="g-meter-ic">
           <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -191,21 +209,541 @@ theme=#0B4F4A
         <span class="sr-only">
           "340 XP în total · Obiectivul zilei: 0 / 30 XP"
     <div class="g-side-row">
-      <div aria-label="Limba interfeței" class="seg w-lang" role="group">
-        <span aria-hidden="true" class="lang-knob" style="--i:1;--n:3">
-        <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
-          "HU"
-        <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
-          "RO"
-        <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
-          "EN"
       <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn-d" type="button">
         <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
           svg 49cac84e 1628
         <span aria-hidden="true" class="g-gear-st">
           <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
             svg 37a04826 832
+    <p class="a-sub">
+      "Experiment de design · date sintetice"
 ### .pod-toast (1)
 <div class="pod-toast" role="status">
-### .a-main .w-below .w-lab (0)
-### .a-rail .w-lab (0)
+### .a-main .w-below .w-lab (1)
+<section class="a-card w-lab">
+  <p class="a-kicker">
+    "Design Lab"
+  <h2 class="w-h2">
+    "Previzualizare lume"
+  <p class="a-sub">
+    "Doar în prototip: vezi cum se schimbă lumea."
+  <div class="w-labrow">
+    <span>
+      "Momentul zilei"
+    <div aria-label="Momentul zilei" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="time" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="time" data-v="dawn" type="button">
+        "Zori"
+      <button aria-pressed="true" data-action="time" data-v="day" type="button">
+        "Zi"
+      <button aria-pressed="false" data-action="time" data-v="dusk" type="button">
+        "Amurg"
+      <button aria-pressed="false" data-action="time" data-v="night" type="button">
+        "Noapte"
+  <div class="w-labrow">
+    <span>
+      "Modul vremii"
+    <div aria-label="Modul vremii" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="wxmode" data-v="auto" type="button">
+        "Automat"
+      <button aria-pressed="true" data-action="wxmode" data-v="manual" type="button">
+        "Manual"
+  <div class="w-labrow">
+    <span>
+      "Vremea"
+    <div aria-label="Vremea" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="wxcond" data-v="sunny" type="button">
+        "Însorit"
+      <button aria-pressed="false" data-action="wxcond" data-v="cloudy" type="button">
+        "Înnorat"
+      <button aria-pressed="false" data-action="wxcond" data-v="rain" type="button">
+        "Ploaie"
+      <button aria-pressed="false" data-action="wxcond" data-v="snow" type="button">
+        "Ninsoare"
+      <button aria-pressed="false" data-action="wxcond" data-v="wind" type="button">
+        "Vânt"
+      <button aria-pressed="false" data-action="wxcond" data-v="fog" type="button">
+        "Ceață"
+      <button aria-pressed="false" data-action="wxcond" data-v="storm" type="button">
+        "Furtună"
+  <div class="w-labrow">
+    <span>
+      "Anotimp"
+    <div aria-label="Anotimp" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="season" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="season" data-v="spring" type="button">
+        "Primăvară"
+      <button aria-pressed="false" data-action="season" data-v="summer" type="button">
+        "Vară"
+      <button aria-pressed="false" data-action="season" data-v="autumn" type="button">
+        "Toamnă"
+      <button aria-pressed="false" data-action="season" data-v="winter" type="button">
+        "Iarnă"
+  <div class="w-labrow">
+    <span>
+      "Decor de sărbători (iarna)"
+    <div aria-label="Decor de sărbători (iarna)" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="festive" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="festive" data-v="on" type="button">
+        "Pornit"
+      <button aria-pressed="false" data-action="festive" data-v="off" type="button">
+        "Oprit"
+  <div class="w-labrow">
+    <label for="w-city-m">
+      "Oraș – ales manual, fără GPS"
+    <select class="w-select" data-city="" id="w-city-m">
+      <option selected="" value="cluj">
+        "Cluj-Napoca"
+      <option value="targu-mures">
+        "Târgu Mureș"
+      <option value="miercurea-ciuc">
+        "Miercurea Ciuc"
+      <option value="sfantu-gheorghe">
+        "Sfântu Gheorghe"
+      <option value="oradea">
+        "Oradea"
+      <option value="satu-mare">
+        "Satu Mare"
+      <option value="brasov">
+        "Brașov"
+      <option value="bucuresti">
+        "București"
+  <div class="w-labrow w-liverow">
+    <span>
+      <b>
+        "Vreme live (opțional)"
+      <small>
+        "Mai târziu: date la nivel de oraș, actualizate cam la 30 de minute, cu rezervă simulată la erori. În acest prototip nu există cereri în rețea."
+    <button aria-checked="false" class="switch" data-action="wxlive" id="wx-live-m" role="switch" type="button">
+      <span class="sr-only">
+        "Vreme live (opțional)"
+  <p class="is-manual w-wxstatus" role="status">
+    <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
+      svg dd8445a1 1128
+    <span>
+      <b>
+        "Însorit · 9 °C · Primăvară"
+      <small>
+        "Sursa: Manual · Răsărit 06:40 · apus 20:11 (estimat)"
+  <p class="a-sub">
+    "Vremea e doar atmosferă: nu blochează niciodată învățarea și nu influențează XP-ul."
+  <div class="w-labrow w-life">
+    <span>
+      "Viața lumii"
+    <p class="w-life-sum" role="status">
+      <b>
+        "Afară 10 · la adăpost 0 · înăuntru 1"
+      <small>
+        "Locuitorii își urmează programul și anotimpul."
+    <details class="w-life-list">
+      <summary>
+        "Cine ce face?"
+      <ul>
+        <li class="is-out">
+          <b>
+            "Brutar"
+          <span>
+            "vinde"
+        <li class="is-out">
+          <b>
+            "Grădinăreasă"
+          <span>
+            "plantează flori"
+        <li class="is-out">
+          <b>
+            "Copil"
+          <span>
+            "se joacă cu mingea"
+        <li class="is-out">
+          <b>
+            "Copil"
+          <span>
+            "se joacă cu mingea"
+        <li class="is-out">
+          <b>
+            "Fermier"
+          <span>
+            "plantează flori"
+        <li class="is-out">
+          <b>
+            "Bunica"
+          <span>
+            "stă la soare pe bancă"
+        <li class="is-out">
+          <b>
+            "Apicultor"
+          <span>
+            "verifică stupii"
+        <li class="is-out">
+          <b>
+            "Grădinarul"
+          <span>
+            "plantează flori"
+        <li class="is-out">
+          <b>
+            "Stăpânul câinelui"
+          <span>
+            "plimbă câinele"
+        <li class="is-in">
+          <b>
+            "Lăptarul"
+          <span>
+            "acasă"
+        <li class="is-out">
+          <b>
+            "Copil în poiană"
+          <span>
+            "aleargă după fluturi"
+    <p class="a-sub">
+      "Doar decor: viața lumii nu influențează niciodată învățarea, XP-ul, recompensele sau progresul."
+  <div class="w-labrow">
+    <span>
+      "Nivel de detaliu"
+    <div aria-label="Nivel de detaliu" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="detail" data-v="rich" type="button">
+        "Bogat"
+      <button aria-pressed="false" data-action="detail" data-v="lite" type="button">
+        "Simplificat"
+    <small class="a-sub">
+      "Simplificat: mai puțin decor și mai puțină mișcare pe dispozitive mai slabe."
+  <div class="w-labrow">
+    <span>
+      "Progres"
+    <div aria-label="Progres" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="stage" data-v="start" type="button">
+        "Început"
+      <button aria-pressed="false" data-action="stage" data-v="today" type="button">
+        "Azi"
+      <button aria-pressed="false" data-action="stage" data-v="bridge" type="button">
+        "Înainte de pod"
+      <button aria-pressed="false" data-action="stage" data-v="town" type="button">
+        "Oraș"
+      <button aria-pressed="false" data-action="stage" data-v="end" type="button">
+        "Final"
+  <div class="w-labrow">
+    <span>
+      "Evoluția lui Podi"
+    <div class="w-cmp">
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="0" type="button">
+        "Oul"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="1" type="button">
+        "Puiul curios"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="2" type="button">
+        "Oul cu picioare"
+      <button aria-pressed="true" class="w-chipbtn" data-action="dstage" data-v="3" type="button">
+        "Pui de dragon"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="4" type="button">
+        "Dragon tânăr"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="5" type="button">
+        "Dragon înaripat"
+  <div class="w-labrow">
+    <span>
+      "Transformare"
+    <div class="w-cmp">
+      <button class="w-chipbtn" data-action="evoplay" data-v="1" id="evo-play-1-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Puiul curios"
+      <button class="w-chipbtn" data-action="evoplay" data-v="2" id="evo-play-2-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Oul cu picioare"
+      <button class="w-chipbtn" data-action="evoplay" data-v="3" id="evo-play-3-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Pui de dragon"
+      <button class="w-chipbtn" data-action="evoplay" data-v="4" id="evo-play-4-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Dragon tânăr"
+      <button class="w-chipbtn" data-action="evoplay" data-v="5" id="evo-play-5-m" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Dragon înaripat"
+      <button class="w-chipbtn" data-action="dmove" id="dmove-m" type="button">
+        <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+          svg 309554c7 31
+        "Reia mișcarea"
+    <small class="a-sub">
+      "Previzualizare: transformarea și mișcarea nu schimbă progresul."
+  <div class="w-labrow">
+    <span>
+      "Sunet și muzică"
+    <button class="w-chipbtn" data-action="audio" id="audio-lab-m" type="button">
+      <svg aria-hidden="true" class="gi gi-soundOff ic" focusable="false" viewBox="0 0 32 32">
+        svg 37a04826 832
+      "Sunet și animații"
+  <div class="w-labrow">
+    <span>
+      "Scenă"
+    <button class="w-chipbtn w-cinebtn" data-action="cineplay" id="cine-play-m" type="button">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Redă scena podului"
+### .a-rail .w-lab (1)
+<section class="a-card w-lab">
+  <p class="a-kicker">
+    "Design Lab"
+  <h2 class="w-h2">
+    "Previzualizare lume"
+  <p class="a-sub">
+    "Doar în prototip: vezi cum se schimbă lumea."
+  <div class="w-labrow">
+    <span>
+      "Momentul zilei"
+    <div aria-label="Momentul zilei" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="time" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="time" data-v="dawn" type="button">
+        "Zori"
+      <button aria-pressed="true" data-action="time" data-v="day" type="button">
+        "Zi"
+      <button aria-pressed="false" data-action="time" data-v="dusk" type="button">
+        "Amurg"
+      <button aria-pressed="false" data-action="time" data-v="night" type="button">
+        "Noapte"
+  <div class="w-labrow">
+    <span>
+      "Modul vremii"
+    <div aria-label="Modul vremii" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="wxmode" data-v="auto" type="button">
+        "Automat"
+      <button aria-pressed="true" data-action="wxmode" data-v="manual" type="button">
+        "Manual"
+  <div class="w-labrow">
+    <span>
+      "Vremea"
+    <div aria-label="Vremea" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="wxcond" data-v="sunny" type="button">
+        "Însorit"
+      <button aria-pressed="false" data-action="wxcond" data-v="cloudy" type="button">
+        "Înnorat"
+      <button aria-pressed="false" data-action="wxcond" data-v="rain" type="button">
+        "Ploaie"
+      <button aria-pressed="false" data-action="wxcond" data-v="snow" type="button">
+        "Ninsoare"
+      <button aria-pressed="false" data-action="wxcond" data-v="wind" type="button">
+        "Vânt"
+      <button aria-pressed="false" data-action="wxcond" data-v="fog" type="button">
+        "Ceață"
+      <button aria-pressed="false" data-action="wxcond" data-v="storm" type="button">
+        "Furtună"
+  <div class="w-labrow">
+    <span>
+      "Anotimp"
+    <div aria-label="Anotimp" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="season" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="season" data-v="spring" type="button">
+        "Primăvară"
+      <button aria-pressed="false" data-action="season" data-v="summer" type="button">
+        "Vară"
+      <button aria-pressed="false" data-action="season" data-v="autumn" type="button">
+        "Toamnă"
+      <button aria-pressed="false" data-action="season" data-v="winter" type="button">
+        "Iarnă"
+  <div class="w-labrow">
+    <span>
+      "Decor de sărbători (iarna)"
+    <div aria-label="Decor de sărbători (iarna)" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="festive" data-v="auto" type="button">
+        "Auto"
+      <button aria-pressed="false" data-action="festive" data-v="on" type="button">
+        "Pornit"
+      <button aria-pressed="false" data-action="festive" data-v="off" type="button">
+        "Oprit"
+  <div class="w-labrow">
+    <label for="w-city">
+      "Oraș – ales manual, fără GPS"
+    <select class="w-select" data-city="" id="w-city">
+      <option selected="" value="cluj">
+        "Cluj-Napoca"
+      <option value="targu-mures">
+        "Târgu Mureș"
+      <option value="miercurea-ciuc">
+        "Miercurea Ciuc"
+      <option value="sfantu-gheorghe">
+        "Sfântu Gheorghe"
+      <option value="oradea">
+        "Oradea"
+      <option value="satu-mare">
+        "Satu Mare"
+      <option value="brasov">
+        "Brașov"
+      <option value="bucuresti">
+        "București"
+  <div class="w-labrow w-liverow">
+    <span>
+      <b>
+        "Vreme live (opțional)"
+      <small>
+        "Mai târziu: date la nivel de oraș, actualizate cam la 30 de minute, cu rezervă simulată la erori. În acest prototip nu există cereri în rețea."
+    <button aria-checked="false" class="switch" data-action="wxlive" id="wx-live" role="switch" type="button">
+      <span class="sr-only">
+        "Vreme live (opțional)"
+  <p class="is-manual w-wxstatus" role="status">
+    <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
+      svg dd8445a1 1128
+    <span>
+      <b>
+        "Însorit · 9 °C · Primăvară"
+      <small>
+        "Sursa: Manual · Răsărit 06:40 · apus 20:11 (estimat)"
+  <p class="a-sub">
+    "Vremea e doar atmosferă: nu blochează niciodată învățarea și nu influențează XP-ul."
+  <div class="w-labrow w-life">
+    <span>
+      "Viața lumii"
+    <p class="w-life-sum" role="status">
+      <b>
+        "Afară 10 · la adăpost 0 · înăuntru 1"
+      <small>
+        "Locuitorii își urmează programul și anotimpul."
+    <details class="w-life-list">
+      <summary>
+        "Cine ce face?"
+      <ul>
+        <li class="is-out">
+          <b>
+            "Brutar"
+          <span>
+            "vinde"
+        <li class="is-out">
+          <b>
+            "Grădinăreasă"
+          <span>
+            "plantează flori"
+        <li class="is-out">
+          <b>
+            "Copil"
+          <span>
+            "se joacă cu mingea"
+        <li class="is-out">
+          <b>
+            "Copil"
+          <span>
+            "se joacă cu mingea"
+        <li class="is-out">
+          <b>
+            "Fermier"
+          <span>
+            "plantează flori"
+        <li class="is-out">
+          <b>
+            "Bunica"
+          <span>
+            "stă la soare pe bancă"
+        <li class="is-out">
+          <b>
+            "Apicultor"
+          <span>
+            "verifică stupii"
+        <li class="is-out">
+          <b>
+            "Grădinarul"
+          <span>
+            "plantează flori"
+        <li class="is-out">
+          <b>
+            "Stăpânul câinelui"
+          <span>
+            "plimbă câinele"
+        <li class="is-in">
+          <b>
+            "Lăptarul"
+          <span>
+            "acasă"
+        <li class="is-out">
+          <b>
+            "Copil în poiană"
+          <span>
+            "aleargă după fluturi"
+    <p class="a-sub">
+      "Doar decor: viața lumii nu influențează niciodată învățarea, XP-ul, recompensele sau progresul."
+  <div class="w-labrow">
+    <span>
+      "Nivel de detaliu"
+    <div aria-label="Nivel de detaliu" class="seg w-seg" role="group">
+      <button aria-pressed="true" data-action="detail" data-v="rich" type="button">
+        "Bogat"
+      <button aria-pressed="false" data-action="detail" data-v="lite" type="button">
+        "Simplificat"
+    <small class="a-sub">
+      "Simplificat: mai puțin decor și mai puțină mișcare pe dispozitive mai slabe."
+  <div class="w-labrow">
+    <span>
+      "Progres"
+    <div aria-label="Progres" class="seg w-seg" role="group">
+      <button aria-pressed="false" data-action="stage" data-v="start" type="button">
+        "Început"
+      <button aria-pressed="false" data-action="stage" data-v="today" type="button">
+        "Azi"
+      <button aria-pressed="false" data-action="stage" data-v="bridge" type="button">
+        "Înainte de pod"
+      <button aria-pressed="false" data-action="stage" data-v="town" type="button">
+        "Oraș"
+      <button aria-pressed="false" data-action="stage" data-v="end" type="button">
+        "Final"
+  <div class="w-labrow">
+    <span>
+      "Evoluția lui Podi"
+    <div class="w-cmp">
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="0" type="button">
+        "Oul"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="1" type="button">
+        "Puiul curios"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="2" type="button">
+        "Oul cu picioare"
+      <button aria-pressed="true" class="w-chipbtn" data-action="dstage" data-v="3" type="button">
+        "Pui de dragon"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="4" type="button">
+        "Dragon tânăr"
+      <button aria-pressed="false" class="w-chipbtn" data-action="dstage" data-v="5" type="button">
+        "Dragon înaripat"
+  <div class="w-labrow">
+    <span>
+      "Transformare"
+    <div class="w-cmp">
+      <button class="w-chipbtn" data-action="evoplay" data-v="1" id="evo-play-1" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Puiul curios"
+      <button class="w-chipbtn" data-action="evoplay" data-v="2" id="evo-play-2" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Oul cu picioare"
+      <button class="w-chipbtn" data-action="evoplay" data-v="3" id="evo-play-3" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Pui de dragon"
+      <button class="w-chipbtn" data-action="evoplay" data-v="4" id="evo-play-4" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Dragon tânăr"
+      <button class="w-chipbtn" data-action="evoplay" data-v="5" id="evo-play-5" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        "Dragon înaripat"
+      <button class="w-chipbtn" data-action="dmove" id="dmove" type="button">
+        <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+          svg 309554c7 31
+        "Reia mișcarea"
+    <small class="a-sub">
+      "Previzualizare: transformarea și mișcarea nu schimbă progresul."
+  <div class="w-labrow">
+    <span>
+      "Sunet și muzică"
+    <button class="w-chipbtn" data-action="audio" id="audio-lab" type="button">
+      <svg aria-hidden="true" class="gi gi-soundOff ic" focusable="false" viewBox="0 0 32 32">
+        svg 37a04826 832
+      "Sunet și animații"
+  <div class="w-labrow">
+    <span>
+      "Scenă"
+    <button class="w-chipbtn w-cinebtn" data-action="cineplay" id="cine-play" type="button">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Redă scena podului"

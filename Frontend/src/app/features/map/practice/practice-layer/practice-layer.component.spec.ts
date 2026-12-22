@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError, type Observable } from 'rxjs';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { ROUNDS, TEST_LEXICON } from '../../../../core/domain/practice/testing/fixtures';
 import {
   PRACTICE_GAME_IDS,
@@ -27,7 +27,7 @@ const PACK: ValidatedPack = {
 
 async function open(
   game: PracticeGameId = 'pisica',
-  lang: Locale = 'hu',
+  lang: AccountLocale = 'hu',
   load: () => Observable<ValidatedPack> = () => of(PACK),
 ) {
   TestBed.configureTestingModule({

@@ -8,10 +8,10 @@ import {
   output,
 } from '@angular/core';
 import {
+  contentLangAttr,
   contentLocale,
-  LOCALE_NAMES,
-  otherContentLocale,
-  type ContentLocale,
+  otherLocale,
+  type AccountLocale,
   type Locale,
 } from '../../../../core/domain/locale';
 import {
@@ -149,7 +149,9 @@ const count = (n: number): readonly number[] => Array.from({ length: n }, (_, i)
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PathOverlayComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
+  /** The chapters' names and teaching content, marked with their language while the interface is in another. */
+  protected readonly contentLang = computed(() => contentLangAttr(this.lang()));
   readonly state = input.required<OverlayState | null>();
   readonly lessons = input.required<readonly MapLesson[]>();
   readonly progress = input.required<MapProgress>();
@@ -229,8 +231,8 @@ export class PathOverlayComponent {
       state: this.t(s.st),
     }));
   }
-  #other(): ContentLocale {
-    return otherContentLocale(this.lang());
+  #other(): Locale {
+    return otherLocale(this.lang());
   }
   /** The chapter's kicker: "1. fejezet · 2/5 lecke". */
   #chapterKicker(l: MapLesson, done: number, total: number): string {
@@ -394,7 +396,7 @@ export class PathOverlayComponent {
     };
   });
 
-  /** Authored text, in the learner's familiar language (Hungarian, then Romanian, when one is missing). */
+  /** The text in the content's language (Hungarian, then Romanian, when one is missing). */
   #loc(o: Bilingual | undefined): string {
     return o ? o[contentLocale(this.lang())] || o.hu || o.ro : '';
   }
@@ -416,7 +418,7 @@ export class PathOverlayComponent {
   }
   /** One section of the teaching content, ready to draw; what is not approved carries only its placeholder's size. */
   #section(s: SectionView, at: number): Section {
-    const lang = this.lang(),
+    const lang = contentLocale(this.lang()),
       { ready } = s;
     switch (s.type) {
       case 'video': {
@@ -430,9 +432,9 @@ export class PathOverlayComponent {
           webm: s.src?.webm ?? null,
           tracks: (['hu', 'ro'] as const).map((k) => ({
             lang: k,
-            label: LOCALE_NAMES[k],
+            label: k === 'hu' ? 'Magyar' : 'Română',
             src: s.captions?.[k] ?? '',
-            def: k === contentLocale(lang) ? '' : null,
+            def: k === lang ? '' : null,
           })),
           meta:
             this.pt('chCaptions') +
@@ -449,7 +451,7 @@ export class PathOverlayComponent {
           ready,
           id: s.id,
           title: ready && s.title ? this.#loc(s.title) : null,
-          paras: ready ? (s.body?.[contentLocale(lang)] ?? s.body?.hu ?? []) : [],
+          paras: ready ? (s.body?.[lang] ?? s.body?.hu ?? []) : [],
           bars: count(s.slots * 2).map(
             (i) => `width:${String(BAR_WIDTHS[i % BAR_WIDTHS.length] ?? 96)}%`,
           ),

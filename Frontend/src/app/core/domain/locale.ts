@@ -1,46 +1,39 @@
-// The interface languages. Kept free of zod so the router can check a locale without loading the validators.
+// The app's languages. Kept free of zod so the router can check a locale without loading the validators.
 
-/** The languages the interface is written in (D-042): Hungarian, Romanian and English, in the order they are offered. */
-export const LOCALES = ['hu', 'ro', 'en'] as const;
+/** The two languages of the learning content (lessons, conversations, treasures) and of the /hu and /ro pages. */
+export const LOCALES = ['hu', 'ro'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
-/** Each interface language under its own name, for the places that offer the choice. */
-export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
-  hu: 'Magyar',
-  ro: 'Română',
-  en: 'English',
-};
-
 /**
- * The languages the learning content is written in: what is taught and what it is explained in. English is an
- * interface language only (D-042): there is no English course, and nothing authored is translated into English.
- */
-export const CONTENT_LOCALES = ['hu', 'ro'] as const;
-export type ContentLocale = (typeof CONTENT_LOCALES)[number];
-
-export const isContentLocale = (value: unknown): value is ContentLocale =>
-  typeof value === 'string' && (CONTENT_LOCALES as readonly string[]).includes(value);
-
-/**
- * The language authored content is read in under an interface language. Hungarian and Romanian readers get their own
- * text, as before. An English interface changes no content: the one world teaches Romanian from Hungarian, so its
- * explanations stay in Hungarian, the language its learners already know.
- */
-export const contentLocale = (locale: Locale): ContentLocale => (locale === 'en' ? 'hu' : locale);
-
-/** The other content language: the one beside the one being read. */
-export const otherContentLocale = (locale: Locale): ContentLocale =>
-  contentLocale(locale) === 'hu' ? 'ro' : 'hu';
-
-/**
- * The languages of the sign-in and registration pages, and of an account (D-039), in the order the language menu
- * lists them. The same three as the interface's.
+ * The languages of the interface (the sign-in pages, the map) and of an account: English as well, in the order the
+ * language menu lists them.
  */
 export const ACCOUNT_LOCALES = ['en', 'ro', 'hu'] as const;
 export type AccountLocale = (typeof ACCOUNT_LOCALES)[number];
 
 export const isAccountLocale = (value: unknown): value is AccountLocale =>
   typeof value === 'string' && (ACCOUNT_LOCALES as readonly string[]).includes(value);
+
+/** Each language's own name, as the language menu shows it whatever the page's language. */
+export const LANGUAGE_NAMES: Readonly<Record<AccountLocale, string>> = {
+  en: 'English',
+  ro: 'Română',
+  hu: 'Magyar',
+};
+
+/**
+ * The language the learning content is shown in. The content exists in Hungarian and Romanian only, and its learners
+ * are Hungarian speakers: with the English interface it stays in Hungarian.
+ */
+export const contentLocale = (locale: AccountLocale): Locale => (locale === 'en' ? 'hu' : locale);
+
+/** The `lang` of content inside the interface: null (no attribute) while the page itself is in that language. */
+export const contentLangAttr = (locale: AccountLocale): Locale | null =>
+  locale === 'en' ? contentLocale(locale) : null;
+
+/** The content's other language, shown under a title. */
+export const otherLocale = (locale: AccountLocale): Locale =>
+  contentLocale(locale) === 'hu' ? 'ro' : 'hu';

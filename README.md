@@ -91,8 +91,9 @@ Official setup references: [Codex MCP](https://developers.openai.com/codex/mcp),
 - `.github/workflows/ci.yml` — CI for both projects (no deployment).
 - `AGENTS.md` — binding engineering and mobile-first rules.
 - `MASTER_PLAN.md` — milestones through the sponsor demo and beyond.
-- `PROGRESS.md` — current state and next actions.
-- `DECISIONS.md` — accepted and pending decisions.
+- `PROGRESS.md` — current state and next actions, in under 60 lines; `docs/history/` holds the earlier logs.
+- `DECISIONS.md` — index of accepted and pending decisions; each record is in `docs/decisions/`.
+- `Backend/CLAUDE.md`, `Frontend/src/app/core/CLAUDE.md`, `Frontend/src/app/features/map/CLAUDE.md` — where things are in each folder, for AI agents and newcomers.
 - `DESIGN_SYSTEM.md` — mobile-first visual and interaction system.
 - `docs/REFERENCE_AUDIT.md` — audit of the supplied prototype and technical guide.
 - `docs/REQUIREMENTS.md` — consolidated requirements and traceability.

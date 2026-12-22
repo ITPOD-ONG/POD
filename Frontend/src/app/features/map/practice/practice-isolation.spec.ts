@@ -13,7 +13,7 @@ import { mapVisit } from '../services/testing';
 import { DRAFT_LEXICON, DRAFT_PACK } from './content/draft-pack';
 import { PRACTICE_CONTENT, PRACTICE_RANDOM } from './practice-content';
 
-// Practice awards nothing (D-040). This is the proof on the real page: a whole set of ten rounds is played over the
+// Practice awards nothing (D-044). This is the proof on the real page: a whole set of ten rounds is played over the
 // map, and the map's progress, its header and what it saves are exactly what they were. A control at the end shows
 // that the same harness does see a save when the map's own state changes.
 

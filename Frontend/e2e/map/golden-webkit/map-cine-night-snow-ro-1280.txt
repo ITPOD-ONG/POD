@@ -515,8 +515,142 @@ theme=#0B4F4A
     svg 628b6099 7115
   <p class="a-sub">
     "Podul e gata – poți trece în oraș."
-### .a-main .w-below .w-journey (0)
-### .a-main .w-below .w-surprises (0)
+### .a-main .w-below .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Regiuni"
+  <h2 class="w-h2">
+    "Drumul tău"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Sat"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Grădinile înfloresc pe măsură ce avansezi."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Câmpuri"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Moara se învârte, livada crește."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Malul râului"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Fiecare zi de învățat și fiecare lecție aduc o scândură."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Oraș"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Magazinele se deschid, seara se aprind felinarele."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tabăra 2027"
+        <small class="w-region-state">
+          "În curând"
+        <small>
+          "Condiții în curs de stabilire"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+### .a-main .w-below .w-surprises (1)
+<section class="a-card w-surprises">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Surprize"
+      <h2 class="w-h2">
+        "0/8 găsite"
+    <span class="w-spark-ic">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+  <ul class="w-found">
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Sat"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Sat"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Câmpuri"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Câmpuri"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Malul râului"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Malul râului"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Oraș"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Oraș"
+  <p class="a-sub">
+    "Caută punctele care strălucesc în zonele explorate ale hărții."
 ### .a-main .w-below .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">
@@ -882,8 +1016,142 @@ theme=#0B4F4A
     svg 628b6099 7115
   <p class="a-sub">
     "Podul e gata – poți trece în oraș."
-### .a-rail .w-journey (0)
-### .a-rail .w-surprises (0)
+### .a-rail .w-journey (1)
+<section class="a-card w-journey">
+  <p class="a-kicker">
+    "Regiuni"
+  <h2 class="w-h2">
+    "Drumul tău"
+  <ol class="w-regions">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Sat"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Grădinile înfloresc pe măsură ce avansezi."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Câmpuri"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Moara se învârte, livada crește."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Malul râului"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Fiecare zi de învățat și fiecare lecție aduc o scândură."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-done w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 6e4d987f 1500
+      <span class="w-region-txt">
+        <b>
+          "Oraș"
+        <small class="w-region-state">
+          "Explorat"
+        <small>
+          "Magazinele se deschid, seara se aprind felinarele."
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="on">
+        <i class="on">
+        <i class="on">
+    <li class="is-future w-region">
+      <span aria-hidden="true" class="w-region-dot">
+        <svg aria-hidden="true" class="w-medal" focusable="false" viewBox="-20 -18 40 42">
+          svg 9765a248 454
+      <span class="w-region-txt">
+        <b>
+          "Tabăra 2027"
+        <small class="w-region-state">
+          "În curând"
+        <small>
+          "Condiții în curs de stabilire"
+      <span aria-hidden="true" class="w-stagebar">
+        <i class="">
+        <i class="">
+        <i class="">
+### .a-rail .w-surprises (1)
+<section class="a-card w-surprises">
+  <div class="w-cardhead">
+    <div>
+      <p class="a-kicker">
+        "Surprize"
+      <h2 class="w-h2">
+        "0/8 găsite"
+    <span class="w-spark-ic">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+  <ul class="w-found">
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Sat"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Sat"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Câmpuri"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Câmpuri"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Malul râului"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Malul râului"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Oraș"
+    <li class="">
+      <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+        svg 4e359737 1177
+      <span>
+        "Oraș"
+  <p class="a-sub">
+    "Caută punctele care strălucesc în zonele explorate ale hărții."
 ### .a-rail .w-lab (1)
 <section class="a-card w-lab">
   <p class="a-kicker">

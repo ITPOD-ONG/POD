@@ -28,7 +28,7 @@ const RIG: Readonly<Record<PodiMood, string>> = {
 };
 
 /**
- * Podi in Practice (Phase 9, D-042): the map's own dragon, at the stage the learner has reached, with one of five
+ * Podi in Practice (Phase 9, D-046): the map's own dragon, at the stage the learner has reached, with one of five
  * moods. One component for the hub, the game layer and the nine games, so no game draws or animates its own mascot.
  *
  * Decorative: whatever Podi reacts to is also said in text. A new `beat` replays the mood's animation (the same mood

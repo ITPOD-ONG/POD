@@ -1,4 +1,4 @@
-import type { ContentLocale, Locale } from '../../../core/domain/locale';
+import type { Locale } from '../../../core/domain/locale';
 import type { AvatarConfig } from '../art/avatar';
 import type { Director } from './director';
 import type { SceneEnv, SceneDef } from './scene';
@@ -9,8 +9,8 @@ import type { SceneEnv, SceneDef } from './scene';
  * opaque (`object`); the scenario's own functions read it with its own type.
  */
 
-/** Authored text, in the two languages the scenes are written in (an English interface reads the Hungarian). */
-export type LText = Readonly<Record<ContentLocale, string>>;
+/** Text in both content languages. */
+export type LText = Readonly<Record<Locale, string>>;
 
 /** One answer of a step: its line, its explanation, and the reaction it plays (a wrong one returns its undo). */
 export type ScenarioOption = Readonly<{

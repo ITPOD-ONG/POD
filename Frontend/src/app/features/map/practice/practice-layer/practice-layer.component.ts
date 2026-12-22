@@ -15,7 +15,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { firstLetter, scrisPair } from '../../../../core/domain/practice/games/scris';
 import { ROUNDS_PER_SET, type PracticeSession } from '../../../../core/domain/practice/session';
 import {
@@ -45,7 +45,7 @@ import { practiceCopy, type PracticeCopy } from '../practice.i18n';
 export type PracticeSound = 'correct' | 'retry';
 
 /**
- * A mini game, full screen over the map (Phase 9, D-040): the round in play, its feedback, the way on and, after ten
+ * A mini game, full screen over the map (Phase 9, D-044): the round in play, its feedback, the way on and, after ten
  * rounds, a neutral summary. It owns one session (PracticeSessionService) that begins when the layer opens and is
  * forgotten when it closes. It shows no XP, streak or reward and has none to give.
  *
@@ -84,7 +84,7 @@ export type PracticeSound = 'correct' | 'retry';
 export class PracticeLayerComponent {
   readonly game = input.required<PracticeGameId>();
   /** The interface language. */
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   /** What is practised and from which language: the world's, whatever the interface language. */
   readonly langs = input.required<PracticeLangs>();
   /** Podi as the learner has seen it (the route game's marker). */

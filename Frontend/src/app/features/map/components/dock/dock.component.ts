@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { render as renderAvatar, type AvatarConfig } from '../../art/avatar';
 import { render as renderDragon } from '../../art/dragon';
 import { gameIcon } from '../../art/game-icons';
@@ -42,7 +42,7 @@ type TalkItem = Readonly<{
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DockComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly tab = input.required<MapTab>();
   readonly podiStage = input.required<number>();
   readonly avatar = input.required<AvatarConfig>();

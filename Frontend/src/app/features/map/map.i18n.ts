@@ -1,11 +1,11 @@
-import type { Locale } from '../../core/domain/locale';
+import type { AccountLocale } from '../../core/domain/locale';
 import { en } from './map.i18n.en';
 
 /*
  * The map's interface text in Hungarian and Romanian, unchanged from the prototype: the shared core copy
  * (shared/core.js) extended by the world copy (i18n/strings.js), merged as the prototype merged them. Placeholders
  * {0}, {1} are filled by translate(). Keep every key in both languages and keep the diacritics as written
- * (ă â î ș ț / á é í ó ö ő ú ü ű).
+ * (ă â î ș ț / á é í ó ö ő ú ü ű). The English text is not the prototype's: it is in map.i18n.en.ts.
  */
 const hu = {
   tagline: 'Híd két nyelv között',
@@ -1049,16 +1049,15 @@ const ro: Readonly<Record<MapCopyKey, string>> = {
   settingsTitle: 'Sunet și animații',
 };
 
-// English (D-042) lives in its own file: this one stays the prototype's two tables, string for string.
-export const mapCopy: Readonly<Record<Locale, Readonly<Record<MapCopyKey, string>>>> = {
+export const mapCopy: Readonly<Record<AccountLocale, Readonly<Record<MapCopyKey, string>>>> = {
+  en,
   hu,
   ro,
-  en,
 };
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function translate(
-  locale: Locale,
+  locale: AccountLocale,
   key: MapCopyKey,
   ...args: readonly (string | number)[]
 ): string {
@@ -1073,7 +1072,7 @@ const isCopyKey = (key: string): key is MapCopyKey => Object.hasOwn(hu, key);
  * state). As in the prototype's t(), a key without text falls back to the key itself.
  */
 export function translateAny(
-  locale: Locale,
+  locale: AccountLocale,
   key: string,
   ...args: readonly (string | number)[]
 ): string {

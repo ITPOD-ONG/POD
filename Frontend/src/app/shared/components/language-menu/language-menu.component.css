@@ -1,0 +1,101 @@
+/*
+ * The language menu. Unencapsulated: its elements are named after it (lang-menu-*) and Angular removes the
+ * stylesheet with the last menu. It stands on pages with different styles (the sign-in pages, and the map, whose
+ * stylesheet has no part of styles.css), so it brings its own resets and takes its colours as --lang-menu-*, which
+ * a page with other tokens sets (features/map/map-page.component.css).
+ */
+.lang-menu {
+  position: relative;
+  flex: none;
+  --lang-menu-ink: var(--color-ink);
+  --lang-menu-surface: var(--color-surface);
+  --lang-menu-primary: var(--color-primary);
+  --lang-menu-muted: var(--color-muted);
+  --lang-menu-border: #76828f;
+  --lang-menu-edge: #d9d4ca;
+  --lang-menu-tint: #e2f1ef;
+  --lang-menu-shadow: var(--shadow-card);
+}
+.lang-menu-button,
+.lang-menu-option {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  border: 0;
+  color: var(--lang-menu-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-menu-button {
+  padding: 0.35rem 0.7rem 0.35rem 0.75rem;
+  border: 1.5px solid var(--lang-menu-border);
+  border-radius: 999px;
+  background: var(--lang-menu-surface);
+}
+.lang-menu-button[aria-expanded='true'] {
+  border-color: var(--lang-menu-primary);
+}
+.lang-menu svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lang-menu .lang-menu-flag {
+  width: 1.65rem;
+  height: 1.1rem;
+  border-radius: 0.2rem;
+  /* A hairline, so the white of a flag does not melt into the page. */
+  box-shadow: 0 0 0 1px rgb(30 42 59 / 25%);
+  stroke: none;
+}
+.lang-menu .lang-menu-flag path {
+  fill: none;
+  stroke-linecap: butt;
+}
+.lang-menu .lang-menu-chevron {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--lang-menu-muted);
+}
+.lang-menu-list {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-end: 0;
+  display: grid;
+  min-width: 12rem;
+  padding: 0.35rem;
+  border: 1px solid var(--lang-menu-edge);
+  border-radius: 0.9rem;
+  background: var(--lang-menu-surface);
+  box-shadow: var(--lang-menu-shadow);
+}
+.lang-menu-option {
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.6rem;
+  background: none;
+  text-align: start;
+}
+.lang-menu-option[aria-checked='true'] {
+  background: var(--lang-menu-tint);
+}
+@media (hover: hover) {
+  .lang-menu-option:hover {
+    background: var(--lang-menu-tint);
+  }
+}
+.lang-menu-option .lang-menu-name {
+  flex: 1;
+}
+.lang-menu .lang-menu-check {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--lang-menu-primary);
+}

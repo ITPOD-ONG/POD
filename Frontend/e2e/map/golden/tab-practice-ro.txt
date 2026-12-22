@@ -8,6 +8,19 @@ theme=#0B4F4A
   <div class="a-brand">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "7/12 scânduri"
     <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
       <span class="g-meter-ic">
         <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -19,14 +32,6 @@ theme=#0B4F4A
             "340"
       <span class="sr-only">
         "340 XP în total · Obiectivul zilei: 0 / 30 XP"
-    <div aria-label="Limba interfeței" class="seg w-lang" role="group">
-      <span aria-hidden="true" class="lang-knob" style="--i:1;--n:3">
-      <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
-        "HU"
-      <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
-        "RO"
-      <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
-        "EN"
     <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
       <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
         svg 49cac84e 1628
@@ -74,6 +79,19 @@ theme=#0B4F4A
         "Profil"
   <div class="a-side-foot">
     <div class="a-chips">
+      <span class="chip chip-bridge chip-streak g-meter g-planks" title="7/12 scânduri">
+        <span class="g-meter-ic">
+          <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+            svg a477c6d0 2463
+        <span aria-hidden="true" class="g-meter-bar">
+          <i class="g-meter-fill" style="width:58.3%">
+          <span class="g-meter-txt">
+            <b>
+              "7"
+            <i class="chip-of">
+              "/12"
+        <span class="sr-only">
+          "7/12 scânduri"
       <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
         <span class="g-meter-ic">
           <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
@@ -86,20 +104,14 @@ theme=#0B4F4A
         <span class="sr-only">
           "340 XP în total · Obiectivul zilei: 0 / 30 XP"
     <div class="g-side-row">
-      <div aria-label="Limba interfeței" class="seg w-lang" role="group">
-        <span aria-hidden="true" class="lang-knob" style="--i:1;--n:3">
-        <button aria-pressed="false" data-action="lang" data-v="hu" lang="hu" type="button">
-          "HU"
-        <button aria-pressed="true" data-action="lang" data-v="ro" lang="ro" type="button">
-          "RO"
-        <button aria-pressed="false" data-action="lang" data-v="en" lang="en" type="button">
-          "EN"
       <button aria-label="Sunet și animații · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn-d" type="button">
         <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
           svg 49cac84e 1628
         <span aria-hidden="true" class="g-gear-st">
           <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
             svg 37a04826 832
+    <p class="a-sub">
+      "Experiment de design · date sintetice"
 ### .a-main (1)
 <main class="a-main" id="main" tabindex="-1">
   <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
@@ -112,104 +124,40 @@ theme=#0B4F4A
         "Română de la 0"
     <svg aria-hidden="true" class="ic w-chev" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
       svg 309554c7 31
-  <section class="panel pg-hub">
-    <div class="pg-hero">
-      <div class="pg-hero-text">
-        <h1 class="panel-title">
-          "Exersare"
-        <p class="panel-text">
-          "Nouă jocuri, la liber. Alege unul: nivelul se adaptează singur."
-      <span class="pg-podi">
-        <svg aria-hidden="true" class="d-anim-idle dragon ds-3 podi podi-anim-idle" data-stage="3" focusable="false" height="84" viewBox="0 0 120 120" width="84">
-          svg 63051394 5669
-    <ul class="pg-cards">
+  <section class="panel">
+    <p class="panel-kicker">
+      "Exersare"
+    <h1 class="panel-title">
+      "De repetat"
+    <p class="panel-text">
+      "Patru cuvinte din lecțiile anterioare."
+    <ul class="word-chips">
       <li>
-        <button class="pg-card" data-practice-card="pisica" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 7360c3fa 1877
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Unde e pisica?"
-            <span class="pg-card-skill">
-              "Poziții în spațiu"
+        <span lang="ro">
+          "mamă"
+        <span lang="hu">
+          "anya"
       <li>
-        <button class="pg-card" data-practice-card="fire" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg eb29fa1b 2141
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Fire bilingve"
-            <span class="pg-card-skill">
-              "Asocierea cuvintelor"
+        <span lang="ro">
+          "trei"
+        <span lang="hu">
+          "három"
       <li>
-        <button class="pg-card" data-practice-card="traseu" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 1d18bd10 1469
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Pe urmele lui Podi"
-            <span class="pg-card-skill">
-              "Orientare"
+        <span lang="ro">
+          "mulțumesc"
+        <span lang="hu">
+          "köszönöm"
       <li>
-        <button class="pg-card" data-practice-card="piata" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 7f7d94d5 2146
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Piața de sâmbătă"
-            <span class="pg-card-skill">
-              "Cantități și substantive"
-      <li>
-        <button class="pg-card" data-practice-card="silabe" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 839cb23f 2429
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Trenul silabelor"
-            <span class="pg-card-skill">
-              "Citire și ortografie"
-      <li>
-        <button class="pg-card" data-practice-card="culori" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 4dd3d703 1620
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Atelierul de culori"
-            <span class="pg-card-skill">
-              "Culori și acord"
-      <li>
-        <button class="pg-card" data-practice-card="radio" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 1723fa6a 2044
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Radio Podi"
-            <span class="pg-card-skill">
-              "Ordine și memorie"
-      <li>
-        <button class="pg-card" data-practice-card="mesaj" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg a81a9d40 1600
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Mesager în familie"
-            <span class="pg-card-skill">
-              "Mediere între limbi"
-      <li>
-        <button class="pg-card" data-practice-card="scris" type="button">
-          <svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 96">
-            svg 06e8edf8 2187
-          <span class="pg-card-text">
-            <span class="pg-card-name">
-              "Codul secret"
-            <span class="pg-card-skill">
-              "Scriere din memorie"
-    <p class="pg-note">
-      "Material de exersare în lucru: încă neverificat de echipă."
+        <span lang="ro">
+          "frate"
+        <span lang="hu">
+          "testvér"
+    <button class="btn btn-primary" data-action="concept" type="button">
+      "Începe repetarea"
   <section class="panel talk-card">
     <div class="talk-card-art">
       <svg aria-hidden="true" class="d-anim-talk dragon ds-3 podi podi-anim-talk" data-stage="3" focusable="false" height="88" viewBox="0 0 120 120" width="88">
-        svg bda22e06 5671
+        svg 63051394 5669
     <div>
       <p class="panel-kicker">
         "Podi"
@@ -221,7 +169,24 @@ theme=#0B4F4A
         <svg aria-hidden="true" class="gi gi-voice ic" focusable="false" viewBox="0 0 32 32">
           svg 4f63b13f 672
         "Începe conversația"
-### .a-rail .a-goal (0)
+  <section class="panel panel-muted">
+    <h2 class="panel-h2">
+      "Exersare continuă"
+    <p class="panel-text">
+      "Exerciții noi, mereu, din cuvintele deja învățate."
+    <span class="badge">
+      "În curând"
+### .a-rail .a-goal (1)
+<section class="a-card a-goal">
+  <svg aria-label="Obiectivul zilei: 0 / 30 XP" class="ring" height="72" role="img" viewBox="0 0 64 64" width="72">
+    svg fc707d7b 290
+  <div>
+    <p class="a-kicker">
+      "Obiectivul zilei"
+    <b>
+      "0 / 30 XP"
+    <small>
+      "Lecția de azi: Culorile"
 ### .a-bottom (1)
 <nav aria-label="Navigare principală" class="a-bottom">
   <span aria-hidden="true" class="nav-sockets">
@@ -244,7 +209,7 @@ theme=#0B4F4A
   <button aria-haspopup="dialog" aria-label="Conversații cu Podi" class="nav-item nav-talk" data-action="rphub" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-        svg 6a918dd2 5671
+        svg bda22e06 5671
     <span>
       "Podi"
   <button class="nav-item" data-action="tab" data-v="opps" type="button">

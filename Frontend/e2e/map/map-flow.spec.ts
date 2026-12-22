@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { chooseMapLanguage, expect, test } from '../fixtures';
 
 // The map's behaviour around the markup: document state, keyboard use, saved settings and the API states.
 // The tests that walk the map's checkpoints run on the classic map (path=classic), which they were written for; the
@@ -43,9 +43,14 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await expect(page.locator('.w-worlds-h')).toBeFocused();
 });
 
-test('switches the language from the header and tells a Design Lab frame', async ({ page }) => {
+test('switches the language in the settings, English included', async ({ page }) => {
   await page.goto('/map?world=ro0');
-  await page.locator('.a-top [data-action="lang"][data-v="ro"]').click();
+  // Nowhere else: the header has no language switch.
+  await expect(page.locator('[data-action="lang"], .lang-menu')).toHaveCount(0);
+  await chooseMapLanguage(page, 'en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your way to the camp' })).toBeVisible();
+  await chooseMapLanguage(page, 'ro');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Drumul tău spre tabără' }),
