@@ -2,7 +2,7 @@ import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, combineLatest, firstValueFrom, of, throwError } from 'rxjs';
-import type { Locale } from '../../../core/domain/locale';
+import { contentLocale, isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
   applyDone,
   applyStagePreset,
@@ -78,6 +78,7 @@ import {
 } from '../../../core/domain/map/weather';
 import { clean, DEFAULT, isLocked, randomLook, type AvatarConfig } from '../art/avatar';
 import { AuthService } from '../../../core/services/auth.service';
+import { InterfaceLocaleService } from '../../../core/services/interface-locale.service';
 import { PendingProgressService } from '../../../core/services/pending-progress.service';
 import {
   ACCOUNT_CHECK_MIN_MS,
@@ -266,7 +267,9 @@ export class MapStore {
 
   readonly #load = signal<LoadState>('loading');
   readonly #lessons = signal<readonly MapLesson[]>([]);
-  readonly #lang = signal<Locale>(this.#query.get('lang') === 'ro' ? 'ro' : 'hu');
+  /** The interface's language, the same as the sign-in pages'. */
+  readonly #locales = inject(InterfaceLocaleService);
+  readonly #lang = this.#locales.locale;
   readonly #screen = signal<MapScreen>(this.#query.get('world') === 'ro0' ? 'world' : 'worlds');
   readonly #tab = signal<MapTab>('learn');
   readonly #progress = signal<MapProgress | null>(null);
@@ -331,7 +334,7 @@ export class MapStore {
    */
   #loadedPath: SavedPath | undefined;
   /** The language the learner switched the map to (saved with the account); null until they do. */
-  readonly #langChoice = signal<Locale | null>(null);
+  readonly #langChoice = signal<AccountLocale | null>(null);
   readonly #age = signal<LearnerAge>('teen');
   readonly #job = signal<LearnerJob>('none');
   /** The studio's tab (W.studioTab), kept between openings. */
@@ -424,7 +427,7 @@ export class MapStore {
 
   readonly load = this.#load.asReadonly();
   readonly lessons = this.#lessons.asReadonly();
-  readonly lang = this.#lang.asReadonly();
+  readonly lang = this.#lang;
   readonly screen = this.#screen.asReadonly();
   readonly tab = this.#tab.asReadonly();
   readonly labStage = this.#labStage.asReadonly();
@@ -553,6 +556,7 @@ export class MapStore {
   });
 
   constructor() {
+    this.#locales.useForVisit(this.#query.get('lang'));
     const pack = resolveContent(CHAPTER_CONTENT, inject(CHAPTER_PACK));
     this.chapterContent = pack.content;
     if (pack.rejected.length) console.warn('POD content pack rejected:', pack.rejected);
@@ -847,8 +851,8 @@ export class MapStore {
   }
 
   setLang(lang: string): boolean {
-    if (lang !== 'hu' && lang !== 'ro') return false;
-    this.#lang.set(lang);
+    if (!isAccountLocale(lang)) return false;
+    this.#locales.keep(lang);
     // The learner's choice follows the account to the next visit and device.
     this.#langChoice.set(lang);
     // The prototype redrew the page and the overlay: the page shows a completed lesson's progress and the treasures
@@ -1426,7 +1430,9 @@ export class MapStore {
     const status = progress.status;
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next ? this.t('podiNext', next.title[this.#lang()]) : this.t('podiAllDone');
+    return next
+      ? this.t('podiNext', next.title[contentLocale(this.#lang())])
+      : this.t('podiAllDone');
   }
 
   #commitFound(): void {
@@ -1622,6 +1628,8 @@ export class MapStore {
           this.#revision = revision;
           this.#accountDoc = saved;
           if (!this.#unconfirmed) this.#keepSnapshot();
+          // Chosen on the sign-in pages since the account was last seen: newer than what the account has (D-043).
+          const chosenLang = this.#locales.takeChoice();
           if (saved) this.#restore(lessons, saved);
           else this.#progress.set(startProgress(lessons));
           // What was just read is what the account has: only a change from here on is sent.
@@ -1636,6 +1644,10 @@ export class MapStore {
               moved ? mergeMapSaves(saved, owed.state, owed.base) : owed.state,
             );
             this.#backlog = true;
+          }
+          if (chosenLang) {
+            this.#langChoice.set(chosenLang);
+            if (!this.#query.has('lang')) this.#locales.keep(chosenLang);
           }
           this.#saveReady.set(true);
           if (this.#screen() === 'world') this.#showWorld();
@@ -1674,7 +1686,7 @@ export class MapStore {
     // The language the learner chose, unless the address asks for one.
     if (saved.lang) {
       this.#langChoice.set(saved.lang);
-      if (!this.#query.has('lang')) this.#lang.set(saved.lang);
+      if (!this.#query.has('lang')) this.#locales.keep(saved.lang);
     }
     // The learner's settings: they replace the device's (the address's ?calm still calms this visit).
     const settings = saved.settings;

@@ -51,7 +51,7 @@ cookie. For them `e2e/fixtures.ts` answers the session check and the saved progr
 the map's former starting state, `E2E_MAP_SAVE`, which the reference snapshots were captured from), so every test
 starts from the same state and a run asks the API for no more than before. `e2e/auth.spec.ts` uses none of that: it registers,
 signs in and out, saves and reads back progress on two devices, plays with the network cut and deletes its account
-against the API. It makes 16 registrations and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
+against the API. It makes 18 registrations and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
 `AUTH_RATE_LIMIT` higher in `Backend/.env`.
 
 `e2e/map/map-snapshots.spec.ts` compares the map, state by state, with reference snapshots: each scenario in
@@ -105,7 +105,8 @@ for a look by hand: open it once, then cut the network. A real host must serve `
 `index.html` without caching, over HTTPS, and answer every page address with `index.html`.
 
 Conventions: pages are containers and children are presentational; only services call the API; private signals are
-exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text. Learning
+exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text; the
+sign-in pages and the map also have English, the default. Their one language is `InterfaceLocaleService` (D-043). Learning
 progress and settings are saved with the account (D-039, D-040, D-041); the existing browser keys are the device's
 working copy of them, and what was not sent yet waits in a pending record that is removed once the account has it.
 

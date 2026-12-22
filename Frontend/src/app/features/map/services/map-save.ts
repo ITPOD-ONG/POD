@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACCOUNT_LOCALES } from '../../../core/domain/locale';
 import type { PathRecord } from '../../../core/domain/map/lesson-progress';
 import {
   statusesFor,
@@ -63,8 +64,8 @@ const MapSaveSchema = z.object({
     })
     .optional()
     .catch(undefined),
-  /** The language the learner switched the map to; absent until they do. */
-  lang: z.enum(['hu', 'ro']).optional().catch(undefined),
+  /** The interface language the learner chose (at sign-in or in the settings); absent until they do. */
+  lang: z.enum(ACCOUNT_LOCALES).optional().catch(undefined),
   /**
    * The learner's settings. Each one is optional by itself: a visit that cannot tell one (a page without sound)
    * leaves it out, and the one the account had is kept.

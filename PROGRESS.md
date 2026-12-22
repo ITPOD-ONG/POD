@@ -2,6 +2,16 @@
 
 Last updated: 2026-12-22
 
+## One interface language, in Settings (D-043, branch `app-cleanup`)
+
+Merged into the local `main` on 2026-12-22 at the owner's request, on top of D-040 to D-042. Not pushed, not deployed.
+
+- **Done:** the sign-in page's language menu is now shared and also sits in the map's Profile tab, under Settings; both use `InterfaceLocaleService`. English is the default. The map's interface has English text (`map.i18n.en.ts`, `lesson-path.i18n.en.ts`, `roleplay.i18n.en.ts`). The other HU/RO switches are removed.
+- **With the account's language (D-040, D-041):** the last choice wins. One made on the sign-in pages is taken by the account that signs in; otherwise the account's language is used. The saved `lang` now accepts English.
+- **Verified (Windows, merged tree):** lint, typecheck, 1,740 unit tests and the production build pass. Browser tests in Chromium 390 px and WebKit 375 px against a separate API instance: accounts (20, including the link in both directions and two devices), the offline start, shell, development lesson, map flows, and the 221 map references. Two WebKit tests timed out at 30 s while three suites ran at once, and passed when run again with less in parallel. WebKit skips five tests, as before. Ten references were captured again and reviewed; the switches were removed from the others by script. No horizontal overflow on the Profile tab at 320, 360, 390 and 1,280 px in the three languages (measured before the merge). The backend has no change here and its tests were not rerun.
+- **Known, not changed:** at 1,280 px the Profile tab's accessory list runs past its panel, in Hungarian and Romanian too; at 320 px the dock shortens "Lehetőségek" and "Oportunități".
+- **Not verified:** real devices, a screen reader, a review of the English text.
+
 ## The app opens with no network (D-042, branch `auth`, 2026-12-22)
 
 The owner approved a service worker and a copy of the app, the lessons and the last progress on each device, so that learners can play offline. Built on top of D-041 (below). Committed on `auth` and merged into the local `main` on 2026-12-22 at the owner's request; not pushed, not deployed.

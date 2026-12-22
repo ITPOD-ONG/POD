@@ -75,6 +75,10 @@ test('opens with no network, lets the learner play, and saves the progress when 
 }, testInfo) => {
   const email = `e2e-offline-${testInfo.project.name}-${String(Date.now())}@pod.test`;
   const context = await browser.newContext();
+  // The interface is English until a language is chosen (D-043): this device has Hungarian.
+  await context.addInitScript(() => {
+    localStorage.setItem('pod.locale.v1', 'hu');
+  });
   const page = await context.newPage();
 
   // Online first: the account, the map, the first chapter started, and the development lesson looked at.

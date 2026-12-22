@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLangAttr, contentLocale, type AccountLocale } from '../../../../core/domain/locale';
 import { TREASURES, treasureRegion } from '../../../../core/domain/map/treasures';
 import { icon } from '../../art/icons';
 import { IC_KIND } from '../../art/treasure-art';
@@ -18,7 +18,7 @@ import { translate } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TreasureCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly found = input.required<ReadonlySet<string>>();
 
   protected readonly sparkle = icon('sparkle');
@@ -35,7 +35,8 @@ export class TreasureCardComponent {
           id: t.id,
           cls: f ? 'is-found' : '',
           icon: icon(f ? IC_KIND[t.kind] : 'lock'),
-          text: f ? t.title[lang] : translate(lang, `r_${treasureRegion(t)}`),
+          lang: f ? contentLangAttr(lang) : null,
+          text: f ? t.title[contentLocale(lang)] : translate(lang, `r_${treasureRegion(t)}`),
         };
       }),
     };

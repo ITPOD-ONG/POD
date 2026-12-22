@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import { contentLocale, type AccountLocale } from '../../../../core/domain/locale';
 import type { MapLesson } from '../../../../core/domain/map/map-progress';
 import { ring } from '../../art/core-art';
 import { ArtDirective } from '../../directives/art.directive';
@@ -14,7 +14,7 @@ import { translate } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GoalCardComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly today = input.required<number>();
   readonly goal = input.required<number>();
   readonly currentLesson = input.required<MapLesson | null>();
@@ -32,7 +32,7 @@ export class GoalCardComponent {
       note:
         today >= goal
           ? translate(lang, 'goalDone')
-          : `${translate(lang, 'todayLesson')}: ${this.currentLesson()?.title[lang] ?? ''}`,
+          : `${translate(lang, 'todayLesson')}: ${this.currentLesson()?.title[contentLocale(lang)] ?? ''}`,
     };
   });
 }

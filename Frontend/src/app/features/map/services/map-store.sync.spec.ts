@@ -1,3 +1,7 @@
+import {
+  INTERFACE_LOCALE_CHOICE_KEY,
+  INTERFACE_LOCALE_KEY,
+} from '../../../core/services/interface-locale.service';
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
 import { statusesFor } from '../../../core/domain/map/map-progress';
@@ -235,6 +239,29 @@ describe('MapStore, everything saved with the account', () => {
       );
       expect(store.lang()).toBe('hu');
       store.setOutfit('camp');
+      await settle();
+      expect(last()?.lang).toBe('ro');
+    });
+
+    it('takes a language just chosen on the sign-in pages over the one the account had, and saves it', async () => {
+      localStorage.setItem(INTERFACE_LOCALE_CHOICE_KEY, 'en');
+      const { store, settle, last } = visit(
+        { world: 'ro0' },
+        { saved: { ...DEMO_MAP_SAVE, lang: 'ro' }, locale: 'en' },
+      );
+      expect(store.lang()).toBe('en');
+      await settle();
+      expect(last()?.lang).toBe('en');
+      expect(localStorage.getItem(INTERFACE_LOCALE_CHOICE_KEY)).toBeNull();
+    });
+
+    it('otherwise opens in the account’s language, which is then the next sign-in’s', async () => {
+      const { store, settle, last } = visit(
+        { world: 'ro0' },
+        { saved: { ...DEMO_MAP_SAVE, lang: 'ro' }, locale: null },
+      );
+      expect(store.lang()).toBe('ro');
+      expect(localStorage.getItem(INTERFACE_LOCALE_KEY)).toBe('ro');
       await settle();
       expect(last()?.lang).toBe('ro');
     });

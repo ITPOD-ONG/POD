@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { accountCopy, matchesPhrase } from './account.i18n';
 
 export type AccountAction = 'logout' | 'delete';
@@ -27,7 +27,7 @@ export type AccountAction = 'logout' | 'delete';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountPanelComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   /** The action the page is carrying out: its dialog stays open, with its button working. */
   readonly busy = input<AccountAction | null>(null);
   /** The account could not be deleted. */

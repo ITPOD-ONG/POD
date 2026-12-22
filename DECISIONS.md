@@ -464,3 +464,17 @@ Statuses: **Accepted**, **Proposed**, **Open**, **Superseded**. Proposed decisio
 - **Database and API:** unchanged.
 - **Map references:** no reference snapshot changed.
 
+
+### D-043: One interface language, chosen at sign-in or in Settings
+
+- **Status:** **Accepted** (2026-12-22): the owner asked for it. Built on the branch `app-cleanup` and merged into the local `main` on 2026-12-22 at the owner's request, together with D-040 to D-042. Not pushed.
+- **Decision (owner):** the interface language (Hungarian, Romanian, English) is changed inside the settings, with the same menu as on the sign-in page. The two are linked: a language chosen at sign-in is the app's, and one chosen in the app is the next sign-in's. Someone who has never chosen one gets English.
+- **How it was carried out (implementation choices, for the owner to confirm):**
+  - "Settings" is the Settings panel of the map's Profile tab, which already had the language row.
+  - The HU/RO switches in the map's header, sidebar, world selection and Talk with Podi are removed.
+  - The language in use is remembered on the device (`pod.locale.v1`) and survives signing out.
+  - **With the account's language (D-040, D-041), the last choice wins.** A language chosen on the sign-in pages waits on the device (`pod.locale.choice.v1`) for the account that signs in, replaces the one it had, and is saved with it. When none was chosen there, the account's language is used and becomes the device's. A change made on another device is followed as before. The saved `lang` now also accepts English. `users.locale` stays the one from registration.
+  - Lesson content (lesson titles, treasures, conversations, roleplay scenes) exists only in Hungarian and Romanian. Under the English interface it is shown in Hungarian; no English content was invented.
+- **Changes to earlier decisions:** replaces D-039's rule that English is for the sign-in pages only, and D-040's "Hungarian or Romanian" for the saved language.
+- **Open:** a review of the map's new English interface text; whether learning content gets English.
+- **Approved change to the map's references:** the language switches are gone from all of them, the Profile tab's show the menu, `talk-lang-inside` became `talk-chat-ro` (the conversation opened in Romanian), and `path-finish-wave-lang` changes the language in the settings. Nothing else changed in them.

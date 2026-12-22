@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { AccountLocale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../core/domain/locale';
 import { LanguageMenuComponent } from './language-menu.component';
 
 async function render(locale: AccountLocale = 'en') {
@@ -16,7 +16,7 @@ async function render(locale: AccountLocale = 'en') {
   };
   await stable();
   const button = () => element.querySelector<HTMLButtonElement>('#language-button');
-  const options = () => [...element.querySelectorAll<HTMLButtonElement>('.auth-lang-option')];
+  const options = () => [...element.querySelectorAll<HTMLButtonElement>('.lang-menu-option')];
   const key = async (target: HTMLElement | null, name: string) => {
     target?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
     await stable();
@@ -44,7 +44,7 @@ describe('LanguageMenuComponent', () => {
   it('shows the current language with its flag on a button, and no list until it is opened', async () => {
     const menu = await render('en');
     expect(menu.button()?.textContent.trim()).toBe('English');
-    expect(menu.button()?.querySelector('svg.auth-flag')).not.toBeNull();
+    expect(menu.button()?.querySelector('svg.lang-menu-flag')).not.toBeNull();
     // The accessible name says what the button is for and contains the text that is shown.
     expect(menu.button()?.getAttribute('aria-label')).toBe('Language: English');
     expect(menu.button()?.getAttribute('aria-haspopup')).toBe('menu');
@@ -65,12 +65,12 @@ describe('LanguageMenuComponent', () => {
     expect(menu.options().map((option) => option.lang)).toEqual(['en', 'ro', 'hu']);
     for (const option of menu.options()) {
       expect(option.getAttribute('role')).toBe('menuitemradio');
-      expect(option.querySelector('svg.auth-flag')).not.toBeNull();
+      expect(option.querySelector('svg.lang-menu-flag')).not.toBeNull();
     }
     // Three different flags.
-    expect(new Set(menu.options().map((o) => o.querySelector('.auth-flag')?.innerHTML)).size).toBe(
-      3,
-    );
+    expect(
+      new Set(menu.options().map((o) => o.querySelector('.lang-menu-flag')?.innerHTML)).size,
+    ).toBe(3);
     expect(menu.options().map((option) => option.getAttribute('aria-checked'))).toEqual([
       'true',
       'false',
@@ -94,13 +94,13 @@ describe('LanguageMenuComponent', () => {
     expect(menu.button()?.getAttribute('aria-label')).toBe('Language: Magyar');
   });
 
-  it('changes nothing when the current language is chosen again', async () => {
+  it('tells of the current language chosen again: that is a choice too', async () => {
     const menu = await render('ro');
     await menu.open();
     expect(document.activeElement).toBe(menu.options()[1]);
     menu.options()[1]?.click();
     await menu.stable();
-    expect(menu.chosen).toEqual([]);
+    expect(menu.chosen).toEqual(['ro']);
     expect(menu.menu()).toBeNull();
   });
 

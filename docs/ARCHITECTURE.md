@@ -37,6 +37,14 @@ PostgreSQL (versioned synthetic content; accounts, sessions and saved progress)
 - **Opening with no network (D-042):** the production build registers Angular's service worker (`Frontend/ngsw-config.json`, `provideServiceWorker` in `app.config.ts`; not in development). It prefetches the app's files and keeps `GET /map/lessons` and `GET /development-lesson` when read (network first, the kept copy after 5 s or with no network). It keeps nothing of an account. With no network it answers an API request with 504, which the app treats like no answer (`isUnreachable`). `AuthService.restore()` then opens the app for the account whose id the device holds (`pod.progress.owner.v1`), with `offline` set and no other detail; `confirm()`, called by the shell when the browser is online again, asks the server, and a 401 on any other request signs the app out as always. `MapStore` starts from `PendingProgressService.mapSnapshot` (the account's document at its last known revision) when the account cannot be read, and from the pending record on top of it; the two browser keys carry their last synced revision (`syncedRevision`). A host must serve `ngsw-worker.js`, `ngsw.json` and `index.html` uncached, over HTTPS, and answer every page address with `index.html`.
 - **Trust:** the documents are the app's own versioned formats and are validated again when read, like values from browser storage. The server stores what the app reports and does not yet re-check answers. A real multi-user pilot makes the server authoritative for attempts and progress while reusing the domain contracts.
 
+### Interface language (D-043)
+
+- `InterfaceLocaleService` (core) holds the one language of the sign-in pages and the learning map: English, Romanian or Hungarian, stored on the device as `pod.locale.v1`. English applies until one is chosen. An address's `?lang=` decides that visit only and is not stored.
+- The map's saved document carries the learner's choice (`lang`). A choice made on the sign-in pages waits as `pod.locale.choice.v1` until `MapStore` takes it for the account; otherwise the account's language replaces the device's.
+- `LanguageMenuComponent` (shared) is the only control: on the sign-in pages and in the map's Profile tab, under Settings.
+- Lesson content exists in Hungarian and Romanian only. `contentLocale()` gives the language to read it in (Hungarian under the English interface), and the content is marked with its own `lang`.
+- The development lesson's `/hu` and `/ro` addresses keep deciding their own language.
+
 ## Repository shape
 
 ```text

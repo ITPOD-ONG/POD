@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { Locale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { PEOPLE, person } from '../../art/core-art';
 import { render as renderDragon } from '../../art/dragon';
 import { ArtDirective } from '../../directives/art.directive';
@@ -14,7 +14,7 @@ import { mapCopy } from '../../map.i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OppsTabComponent {
-  readonly lang = input.required<Locale>();
+  readonly lang = input.required<AccountLocale>();
   readonly podiStage = input.required<number>();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);

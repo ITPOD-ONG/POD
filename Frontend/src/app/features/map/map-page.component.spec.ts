@@ -201,14 +201,32 @@ describe('MapPageComponent', () => {
     expect(visit.saves.every((save) => (save['progress'] as { xp: number }).xp !== 400)).toBe(true);
   });
 
-  it('switches the interface language from the header', async () => {
+  it('switches the interface language in the settings, and only there', async () => {
     const { element, click } = await render({ world: 'ro0' });
-    await click('.a-top [data-action="lang"][data-v="ro"]');
-    expect(text(element, '.a-main h1')).toBe('Drumul tău spre tabără');
-    expect(element.querySelector('.a-top [data-v="ro"]')?.getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expect(element.querySelector('.a-top .lang-knob')?.getAttribute('style')).toBe('--i:1');
+    expect(element.querySelector('.lang-menu')).toBeNull();
+    expect(element.querySelector('[data-action="lang"]')).toBeNull();
+    await click('.a-bottom [data-v="profile"]');
+    const button = () => element.querySelector('.setting-row #language-button');
+    expect(button()?.getAttribute('aria-label')).toBe('A felület nyelve: Magyar');
+
+    await click('#language-button');
+    expect(all(element, '.lang-menu-option .lang-menu-name')).toEqual([
+      'English',
+      'Română',
+      'Magyar',
+    ]);
+    await click('[data-locale="ro"]');
+    expect(button()?.getAttribute('aria-label')).toBe('Limba interfeței: Română');
+    expect(localStorage.getItem('pod.locale.v1')).toBe('ro');
+
+    await click('#language-button');
+    await click('[data-locale="en"]');
+    expect(button()?.getAttribute('aria-label')).toBe('Interface language: English');
+    expect(element.ownerDocument.documentElement.lang).toBe('en');
+    await click('.a-bottom [data-v="learn"]');
+    expect(text(element, '.a-main h1')).toBe('Your way to the camp');
+    // The lessons' names are content: Hungarian, and marked so.
+    expect(element.querySelector('#node-l4 .cp-name')?.getAttribute('lang')).toBe('hu');
   });
 
   it('runs the Profile settings: calm switch and wardrobe', async () => {
@@ -331,12 +349,6 @@ describe('MapPageComponent', () => {
       'Beszélgetés Podival',
     );
     expect(element.ownerDocument.activeElement?.id).toBe('t-title');
-    // the language chosen inside changes the page's too
-    await click('#talk-root [data-t="lang"][data-v="ro"]');
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    await stable();
-    expect(element.ownerDocument.documentElement.lang).toBe('ro');
-    expect(text(element, '#t-title')).toBe('Vorbește cu Podi');
     element.ownerDocument.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     );
