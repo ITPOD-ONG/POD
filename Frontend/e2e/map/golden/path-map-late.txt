@@ -505,7 +505,7 @@ theme=#0B4F4A
 <button aria-label="Kertész – integess neki" class="w-react" data-action="react" data-id="wave" style="left:11%;top:91.2%" type="button">
   <span aria-hidden="true">
 ### .a-main .a-jump (1)
-<div class="a-jump is-on" data-dir="down">
+<div class="a-jump" data-dir="down">
   <button class="jump" data-action="jump" type="button">
     <span aria-hidden="true" class="jump-arrow">
       <svg aria-hidden="true" class="gi gi-arrow uic uic-arrow" focusable="false" viewBox="0 0 32 32">

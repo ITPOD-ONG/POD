@@ -313,7 +313,7 @@ export class MapPageComponent {
 
   protected enter(id: WorldId): void {
     this.motion.change(() => {
-      if (this.store.enterWorld(id)) this.#document.refocus('#worlds-open');
+      if (this.store.enterWorld(id)) this.#document.focusMain();
     });
   }
 

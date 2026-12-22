@@ -159,17 +159,6 @@ theme=#0B4F4A
         svg d059bd2d 2892
     <span>
       "Profil"
-### .a-main .w-worldbtn (1)
-<button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
-  <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
-    svg 722dc1d5 758
-  <span>
-    <small>
-      "Világ"
-    <b>
-      "Română de la 0"
-  <svg aria-hidden="true" class="ic w-chev" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
-    svg 309554c7 31
 ### .a-main .a-level (1)
 <section class="a-card a-level">
   <div class="a-level-row">

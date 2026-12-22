@@ -31,13 +31,17 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   const enter = page.getByRole('button', { name: 'Folytatás' });
   await enter.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#worlds-open')).toBeFocused();
+  await expect(page.locator('.w-world main')).toBeFocused();
   const practice = page.locator('.a-bottom [data-v="practice"]');
   await practice.focus();
   await page.keyboard.press('Enter');
   await expect(practice).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main')).toBeFocused();
   await expect(page.getByRole('heading', { level: 1, name: 'Ismétlésre vár' })).toBeVisible();
+  // The world selection is offered in the Profile tab only (D-045).
+  await expect(page.locator('#worlds-open')).toHaveCount(0);
+  await page.locator('.a-bottom [data-v="profile"]').focus();
+  await page.keyboard.press('Enter');
   await page.locator('#worlds-open').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.w-worlds-h')).toBeFocused();
