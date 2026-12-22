@@ -132,7 +132,7 @@ describe('ProgressPanelComponent', () => {
     expect(all('.w-suggest li')).toEqual(['Ai terminat tot ce este pe hartă.']);
   });
 
-  it('keeps the lesson names in Hungarian under the English interface, and marks them there', async () => {
+  it('names the lessons in the interface language, English included (D-052)', async () => {
     const { element, all, set, text } = await render({ lang: 'hu' });
     expect(text('#progress-title')).toBe('Haladás');
     expect(all('.w-suggest-name')).toEqual(['Színek', 'Család']);
@@ -142,8 +142,11 @@ describe('ProgressPanelComponent', () => {
     await set({ lang: 'en' });
     expect(text('#progress-title')).toBe('Progress');
     expect(all('.w-suggest-meta')).toEqual(['Lesson 3 of 5', 'Lesson 5 of 5 · about 3 min']);
-    expect(all('.w-suggest-name')).toEqual(['Színek', 'Család']);
-    expect(element.querySelector('.w-suggest-name')?.getAttribute('lang')).toBe('hu');
+    expect(all('.w-suggest-name')).toEqual(['Colors', 'Family']);
+    expect(element.querySelector('.w-suggest-name')?.hasAttribute('lang')).toBe(false);
     expect(all('[data-action="suggest"]')).toEqual(['Go to the lesson', 'Repeat the lesson']);
+    expect(element.querySelector('[data-action="suggest"]')?.getAttribute('aria-label')).toBe(
+      'Go to the lesson: Colors',
+    );
   });
 });

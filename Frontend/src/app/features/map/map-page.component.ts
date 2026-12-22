@@ -21,7 +21,6 @@ import type { AccountAction } from './components/account-panel/account-panel.com
 import type { WorldId } from './art/world-art';
 import { BrandLogoComponent } from './components/brand-logo/brand-logo.component';
 import { DockComponent } from './components/dock/dock.component';
-import { GoalCardComponent } from './components/goal-card/goal-card.component';
 import { HelloCardComponent } from './components/hello-card/hello-card.component';
 import { LabCardComponent, type LabAction } from './components/lab-card/lab-card.component';
 import { HudMetersComponent } from './components/hud-meters/hud-meters.component';
@@ -50,14 +49,19 @@ import {
   type PodiAction,
 } from './components/podi-overlay/podi-overlay.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
+import { practiceLangs } from './practice/practice-content';
+import {
+  PracticeLayerComponent,
+  type PracticeSound,
+} from './practice/practice-layer/practice-layer.component';
+import { PracticeRouteService } from './practice/practice-route.service';
+import type { PracticeGameId } from '../../core/domain/practice/types';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
 import { SoundButtonComponent } from './components/sound-button/sound-button.component';
 import { WorldBarComponent } from './components/world-bar/world-bar.component';
 import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.component';
 import { mapCopy } from './map.i18n';
 import { BridgeCardComponent } from './components/progress-cards/bridge-card.component';
-import { JourneyCardComponent } from './components/progress-cards/journey-card.component';
-import { TreasureCardComponent } from './components/treasure-card/treasure-card.component';
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
 import { TODAY_NODE } from './services/today-node';
@@ -129,9 +133,7 @@ const EVO_AFTER_LESSON_MS = 450,
     AudioOverlayComponent,
     BrandLogoComponent,
     BridgeCardComponent,
-    JourneyCardComponent,
     DockComponent,
-    GoalCardComponent,
     HelloCardComponent,
     HudMetersComponent,
     LabCardComponent,
@@ -140,13 +142,13 @@ const EVO_AFTER_LESSON_MS = 450,
     OppsTabComponent,
     PathOverlayComponent,
     PodiOverlayComponent,
+    PracticeLayerComponent,
     PracticeTabComponent,
     ProfileTabComponent,
     SoundButtonComponent,
     StudioOverlayComponent,
     TalkOverlayComponent,
     RoleplayOverlayComponent,
-    TreasureCardComponent,
     WorldBarComponent,
     WorldsScreenComponent,
   ],
@@ -168,6 +170,7 @@ const EVO_AFTER_LESSON_MS = 450,
     MapAudioService,
     MapTalkService,
     MapRoleplayService,
+    PracticeRouteService,
   ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -189,6 +192,10 @@ export class MapPageComponent {
   #rpAuto = false;
   readonly #auth = inject(AuthService);
   readonly #router = inject(Router);
+  /** The mini game open over the map, by the address (Phase 9, D-049). Practice changes nothing of the map's. */
+  protected readonly practice = inject(PracticeRouteService);
+  /** What this world teaches and from which language: the games follow it, not the interface language. */
+  protected readonly practiceLangs = practiceLangs('ro0');
   /** The account action under way (the Profile tab's dialog shows it), and whether deleting the account failed. */
   protected readonly accountBusy = signal<AccountAction | null>(null);
   protected readonly deleteFailed = signal(false);
@@ -231,6 +238,17 @@ export class MapPageComponent {
         untracked(() => {
           this.motion.shown();
         });
+    });
+    // A game opens over the Practice tab and, when it closes, hands focus back to its card on the hub.
+    let played: PracticeGameId | null = null;
+    effect(() => {
+      const game = this.practice.game();
+      untracked(() => {
+        if (game) {
+          if (this.store.tab() !== 'practice') this.store.setTab('practice');
+        } else if (played) this.#document.refocus(`[data-practice-card="${played}"]`);
+        played = game;
+      });
     });
     // A chapter's recording never outlives its teaching page: closing it, opening a lesson from it, anything else.
     effect(() => {
@@ -312,6 +330,11 @@ export class MapPageComponent {
     });
     this.#document.scrollToTop();
     this.#document.focusMain();
+  }
+
+  /** A game's answer sounds are the lessons' own; it never plays the sounds of XP or of an achievement. */
+  protected practiceSound(sound: PracticeSound): void {
+    this.audio.sfx(sound === 'correct' ? 'sfx.answer.correct' : 'sfx.answer.retry');
   }
 
   protected showWorlds(): void {

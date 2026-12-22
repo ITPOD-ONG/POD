@@ -1,4 +1,4 @@
-import { contentLocale, type AccountLocale } from '../../../core/domain/locale';
+import type { AccountLocale } from '../../../core/domain/locale';
 import type { AvatarConfig } from '../art/avatar';
 import { createDirector, type CueOptions, type Director } from './director';
 import { CANCEL, clock, killAll, sleep, startClock, stopClock } from './kernel';
@@ -34,6 +34,8 @@ export type RoleplayDeps = Readonly<{
   avatar: () => AvatarConfig | null;
   audio: RoleplayAudio | null;
   query: () => URLSearchParams;
+  /** The internal test view (?lab in a development build): shows the venue switch of the hub. */
+  lab?: () => boolean;
   /** Opens the roleplay overlay (P.openOverlay({ type: 'rp' }, null)). */
   openOverlay: () => void;
   /** Focus back on the dock's Podi button after the overlay closed. */
@@ -230,11 +232,7 @@ export function createRoleplay(deps: RoleplayDeps, scenarios: readonly ScenarioD
     try {
       go('intro');
       UI.skip(true);
-      await guard(
-        (d) => def.intro(d, { replay: CTL.replay || !!o.quick, lang: contentLocale(lang()) }),
-        D,
-        20000,
-      );
+      await guard((d) => def.intro(d, { replay: CTL.replay || !!o.quick, lang: lang() }), D, 20000);
       D.live();
       UI.skip(false);
       CTL.keepCaption = clock.instant; // calm: nothing moves, so the scene caption stays readable until the first answer
@@ -436,6 +434,7 @@ export function createRoleplay(deps: RoleplayDeps, scenarios: readonly ScenarioD
     lang,
     calm,
     lite,
+    lab: () => deps.lab?.() ?? false,
     query,
     choose,
     exitScene,

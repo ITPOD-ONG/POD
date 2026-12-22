@@ -3,6 +3,7 @@ import { Router, type Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { localeGuard } from './core/guards/locale.guard';
+import { InterfaceLocaleService } from './core/services/interface-locale.service';
 
 export const APP_TITLE = 'POD development foundation';
 
@@ -36,7 +37,13 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: '404: This page could not be found.',
+    // In the interface's language, like the page (D-052); the message is loaded with the page.
+    title: () => {
+      const locale = inject(InterfaceLocaleService).locale();
+      return import('./features/not-found/not-found.component').then(
+        ({ NOT_FOUND_MESSAGE }) => `404: ${NOT_FOUND_MESSAGE[locale]}`,
+      );
+    },
     loadChildren: () => import('./features/not-found/not-found.routes'),
   },
 ];

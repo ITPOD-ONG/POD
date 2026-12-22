@@ -14,7 +14,8 @@ import {
   throwError,
   type Observable,
 } from 'rxjs';
-import { contentLocale, isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
+import { labelText } from '../../../core/domain/content-label';
+import { isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
   applyDone,
   applyStagePreset,
@@ -143,6 +144,10 @@ import {
   type MapDetail,
   type SavedMotion,
 } from './map-preferences';
+import { environment } from '../../../../environments/environment';
+
+/** A build that may show the Design Lab (development and the browser tests); a production build never does. */
+const labBuild = (): boolean => !environment.production;
 
 /*
  * One visit to the learning map: the state of the prototype's shared core (S) and world (W), and its rules. Provided
@@ -317,6 +322,11 @@ export class MapStore {
   /** The Design Lab progress preview selected (W.stage); null after a ?done= preview. */
   readonly #labStage = signal<StagePreset | null>('start');
   readonly #growth = signal<PodiGrowth>(initialGrowth);
+  /**
+   * The Design Lab and the map's time and weather controls: an internal tool for the reference scenarios (?lab), never
+   * shown to learners and never in a production build. Without it the season, weather and time of day are automatic.
+   */
+  readonly lab = labBuild() && this.#query.has('lab');
   readonly #calm = signal(this.#query.has('calm') || readMotion() === 'calm');
   readonly #motionOn = signal(readMotion() === 'on');
   /** The animation choice as it is saved (the address's ?calm and the Design Lab frame's switch are not). */
@@ -1561,9 +1571,7 @@ export class MapStore {
     const status = progress.status;
     if (status['l4'] === 'current') return this.t('podiHome');
     const next = this.#lessons().find((l) => status[l.key] === 'current');
-    return next
-      ? this.t('podiNext', next.title[contentLocale(this.#lang())])
-      : this.t('podiAllDone');
+    return next ? this.t('podiNext', labelText(next.title, this.#lang())) : this.t('podiAllDone');
   }
 
   #commitFound(): void {

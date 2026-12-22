@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { contentLangAttr, contentLocale, type AccountLocale } from '../../../../core/domain/locale';
+import { contentLabel } from '../../../../core/domain/content-label';
+import type { AccountLocale, Locale } from '../../../../core/domain/locale';
 import type {
   GoalState,
   Suggestion,
@@ -20,6 +21,8 @@ type Item = Readonly<{
   id: string;
   why: string;
   title: string;
+  /** The title's language when it is not the interface's (D-052). */
+  titleLang: Locale | null;
   meta: string;
   label: string;
   primary: boolean;
@@ -53,8 +56,6 @@ export class ProgressPanelComponent {
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
   protected readonly own = computed(() => profileCopy[this.lang()]);
-  /** The lessons' titles are content: in Hungarian under the English interface, and marked as such there. */
-  protected readonly contentLang = computed(() => contentLangAttr(this.lang()));
   protected readonly lessonsDone = computed(
     () => `${String(this.done())}/${String(this.lessonCount())}`,
   );
@@ -78,10 +79,12 @@ export class ProgressPanelComponent {
   protected readonly items = computed((): readonly Item[] => {
     const own = this.own(),
       lessons = this.lessons(),
-      locale = contentLocale(this.lang());
+      lang = this.lang();
     return this.suggestions().map((s, i) => {
       const t = s.target,
-        title = lessons.find((l) => l.key === t.key)?.title[locale] ?? '';
+        lesson = lessons.find((l) => l.key === t.key),
+        // The lesson's name leads to the content: it follows the interface (D-052).
+        name = lesson ? contentLabel(lesson.title, lang) : { text: '', lang: null };
       const meta = [
         t.kind === 'step' ? fill(own.stepOf, t.n, STEP_COUNT) : '',
         s.minutes ? fill(own.about, s.minutes) : '',
@@ -90,7 +93,8 @@ export class ProgressPanelComponent {
         target: t,
         id: t.kind === 'step' ? t.id : t.key,
         why: own[`why_${s.why}`],
-        title,
+        title: name.text,
+        titleLang: name.lang,
         meta: meta.join(' · '),
         label:
           s.why === 'repeat'

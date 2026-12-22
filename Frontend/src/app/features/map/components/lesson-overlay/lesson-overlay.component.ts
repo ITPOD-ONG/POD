@@ -11,12 +11,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import {
-  contentLangAttr,
-  contentLocale,
-  otherLocale,
-  type AccountLocale,
-} from '../../../../core/domain/locale';
+import { contentLabel, labelText } from '../../../../core/domain/content-label';
+import { otherLocale, type AccountLocale } from '../../../../core/domain/locale';
 import { question, type LessonSession } from '../../../../core/domain/map/lesson-session';
 import type { MapLesson, MapProgress } from '../../../../core/domain/map/map-progress';
 import { treasureById, treasureRegion } from '../../../../core/domain/map/treasures';
@@ -155,8 +151,8 @@ export class LessonOverlayComponent {
       artCls: `sheet-art cp cp-${s}${pod ? ' cp-podium' : ''}${pod && tier ? ` tier-${tier}` : ''}`,
       art: checkpoint(l, s, tier),
       kicker: `${pod ? this.t('podiumName') : this.t('lessonN', l.number)} · ${this.t(s)}`,
-      name: l.title[contentLocale(lang)],
-      nameLang: contentLangAttr(lang),
+      name: contentLabel(l.title, lang).text,
+      nameLang: contentLabel(l.title, lang).lang,
       otherLang: otherLocale(lang),
       other: l.title[otherLocale(lang)],
       pod,
@@ -188,8 +184,8 @@ export class LessonOverlayComponent {
       cls: `pod-sheet w-spotsheet w-k-${t.kind}`,
       badge: icon(IC_KIND[t.kind]),
       kicker: `${this.t(`k_${t.kind}`)} · ${this.t(`r_${treasureRegion(t)}`)}`,
-      title: t.title[contentLocale(lang)],
-      titleLang: contentLangAttr(lang),
+      title: contentLabel(t.title, lang).text,
+      titleLang: contentLabel(t.title, lang).lang,
       otherLang: other,
       other: t.title[other],
       kind: t.kind,
@@ -199,7 +195,7 @@ export class LessonOverlayComponent {
         hu: l[1],
         cls: i % 2 ? 'is-them' : 'is-you',
       })),
-      text: t.body?.[contentLocale(lang)] ?? '',
+      text: t.body?.[lang] ?? '',
       reward: item
         ? {
             art: renderAvatar(clean({ ...avatar, [item[0]]: item[1] }), {
@@ -268,7 +264,7 @@ export class LessonOverlayComponent {
     const fb = s.fb;
     return {
       enter: st.enter,
-      name: les?.title[contentLocale(lang)] ?? '',
+      name: les ? labelText(les.title, lang) : '',
       max: n,
       now: progressNow,
       barStyle: `width:${String((progressNow / n) * 100)}%`,
@@ -350,8 +346,8 @@ export class LessonOverlayComponent {
         anim: 'celebrate',
         size: 132,
       }),
-      name: les?.title[contentLocale(lang)] ?? '',
-      nameLang: contentLangAttr(lang),
+      name: les ? contentLabel(les.title, lang).text : '',
+      nameLang: les ? contentLabel(les.title, lang).lang : null,
       title: R.tier ? this.t('tierTitle', tierName.toLowerCase()) : this.t('doneTitle'),
       gain: R.gain,
       first: `${String(s.first)}/${String(s.qs.length)}`,

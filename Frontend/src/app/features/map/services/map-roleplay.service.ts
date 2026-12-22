@@ -54,6 +54,7 @@ export class MapRoleplayService {
         avatar: () => store.avatar(),
         audio: this.#audio.roleplayAudio(),
         query: () => new URLSearchParams(doc.location.search),
+        lab: () => store.lab,
         openOverlay: () => {
           store.openRoleplay();
         },

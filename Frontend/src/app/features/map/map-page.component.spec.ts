@@ -43,7 +43,7 @@ describe('MapPageComponent', () => {
     visit.lessons.next(MAP_LESSONS);
     await stable();
     expect(text(element, 'h1.w-worlds-h')).toBe('Válassz világot');
-    expect(all(element, '.w-wcard h2')).toEqual(['Română de la 0', 'Școală', 'Job']);
+    expect(all(element, '.w-wcard h2')).toEqual(['Román nulláról', 'Iskola', 'Munka']);
     expect(text(element, '.w-pill-on')).toBe('3 / 8 lecke kész');
     expect(element.querySelectorAll('.w-wcard [data-action="enter"]')).toHaveLength(1);
     expect(element.querySelectorAll('.w-wcard button[disabled]')).toHaveLength(2);
@@ -60,7 +60,7 @@ describe('MapPageComponent', () => {
   });
 
   it('shows the map card on the Learn tab and changes the time of day', async () => {
-    const { element, click } = await render({ world: 'ro0', time: 'day', wx: 'rain' });
+    const { element, click } = await render({ world: 'ro0', time: 'day', wx: 'rain', lab: '' });
     const card = () => element.querySelector('.a-main .w-mapcard');
     expect(card()?.getAttribute('data-time')).toBe('day');
     expect(card()?.getAttribute('data-wx')).toBe('rain');
@@ -82,12 +82,12 @@ describe('MapPageComponent', () => {
       wx: 'cloudy',
       season: 'winter',
     });
-    // Above the level card, as in the prototype.
-    const [hello, level] = ['.w-hello', '.a-level'].map((s) =>
+    // Above the map (the world bar is in the Profile tab only, D-045; the level card is gone, D-050).
+    const [hello, map] = ['.w-hello', '.w-mapcard'].map((s) =>
       element.querySelector(`.a-main ${s}`),
     );
-    if (!hello || !level) throw new Error('not rendered');
-    expect(hello.compareDocumentPosition(level) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    if (!hello || !map) throw new Error('not rendered');
+    expect(hello.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(text(element, '.w-hello .a-kicker')).toBe('Szia, Bence!');
     expect(text(element, '.w-podictx')).toBe('Podi ásít, de éjjel is szívesen tanul veled.');
     await click('.w-poke');
@@ -103,6 +103,7 @@ describe('MapPageComponent', () => {
       stage: 'start',
       time: 'day',
       wx: 'sunny',
+      lab: '',
     });
     expect(element.querySelector('.a-rail .w-lab')).not.toBeNull();
     expect(element.querySelector('.a-main .w-below.a-only-mobile .w-lab')).not.toBeNull();
@@ -122,7 +123,7 @@ describe('MapPageComponent', () => {
   });
 
   it('changes the world from the Design Lab: time, weather and detail', async () => {
-    const { element, click } = await render({ world: 'ro0', time: 'day', wx: 'sunny' });
+    const { element, click } = await render({ world: 'ro0', time: 'day', wx: 'sunny', lab: '' });
     const card = () => element.querySelector('.a-main .w-mapcard');
     await click('.w-below [data-action="time"][data-v="night"]');
     expect(card()?.getAttribute('data-time')).toBe('night');
@@ -142,7 +143,7 @@ describe('MapPageComponent', () => {
     );
 
     await click('.a-bottom [data-action="tab"][data-v="practice"]');
-    expect(text(element, '.a-main h1')).toBe('Ismétlésre vár');
+    expect(text(element, '.a-main h1')).toBe('Gyakorlás');
     expect(
       element.querySelector('.a-bottom [data-v="practice"]')?.getAttribute('aria-current'),
     ).toBe('page');
@@ -174,23 +175,48 @@ describe('MapPageComponent', () => {
     }
   });
 
-  it('shows the header meters, the goal and the talk item', async () => {
+  it('shows the XP meter, the bridge as the one progress panel, and the talk item', async () => {
     const { element } = await render({ world: 'ro0' });
     const meters = element.querySelectorAll('.a-top .g-meter');
-    expect(meters[0]?.getAttribute('title')).toBe('7/12 palló');
-    expect(meters[1]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
-    expect(text(element, '.a-rail .a-goal small')).toBe('Mai lecke: Színek');
+    expect(meters.length).toBe(1);
+    expect(meters[0]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
+    for (const panels of ['.a-rail', '.a-main .w-below']) {
+      expect(
+        [...element.querySelectorAll(`${panels} > *`)].map((card) => card.tagName.toLowerCase()),
+      ).toEqual(['pod-bridge-card']);
+      expect(element.querySelector(`${panels} .w-bridgecard`)?.textContent).toContain('7/12');
+    }
+    // No Design Lab, time or weather controls, level, goal or journey panels, nor the prototype's notes.
+    for (const gone of [
+      '.w-lab',
+      '.w-timebtn',
+      '.w-wxpill',
+      '.a-level',
+      '.a-today',
+      '.a-goal',
+      '.a-note',
+      '.a-sub',
+    ]) {
+      expect(element.querySelector(`.w-world ${gone}:not(.w-bridgecard *)`)).toBeNull();
+    }
+    expect(text(element, '.a-main h1')).toBe('Utad a táborig');
     const talk = element.querySelector('.a-bottom .nav-talk');
     expect(talk?.getAttribute('data-action')).toBe('rphub');
     expect(talk?.getAttribute('aria-label')).toBe('Beszélgetés Podival');
     expect(talk?.querySelector('.nav-podi')?.classList.contains('ds-3')).toBe(true);
   });
 
+  it("keeps the Design Lab and the map's time and weather controls as an internal tool (?lab)", async () => {
+    const { element } = await render({ world: 'ro0', lab: '' });
+    expect(element.querySelector('.a-rail .w-lab')).not.toBeNull();
+    expect(element.querySelector('.a-main .w-below .w-lab')).not.toBeNull();
+    expect(element.querySelector('.a-main .w-mapcard > .w-timebtn')).not.toBeNull();
+    expect(element.querySelector('.a-main .w-mapcard > .w-wxpill')).not.toBeNull();
+  });
   it('continues from what another device saved once the page is shown again and no sheet is open', async () => {
     const { element, visit, stable, click } = await render({ world: 'ro0', noscroll: '' });
-    // The XP meter's title (its number counts up to a gain).
-    const xp = () =>
-      element.querySelectorAll('.a-top .g-meter')[1]?.getAttribute('title')?.split(' ')[0];
+    // The XP meter's title (its number counts up to a gain); the header's one meter since the map's cleanup (D-050).
+    const xp = () => element.querySelector('.a-top .chip-xp')?.getAttribute('title')?.split(' ')[0];
     expect(xp()).toBe('340');
     // What entering the world changed (Podi was seen) has been saved: nothing of this visit's own is on the way.
     await new Promise((resolve) => setTimeout(resolve, SAVE_DELAY_MS + 50));
@@ -264,8 +290,12 @@ describe('MapPageComponent', () => {
     expect(focused()?.id).toBe('sound-btn');
     await click('.a-bottom [data-v="learn"]');
     expect(text(element, '.a-main h1')).toBe('Your way to the camp');
-    // The lessons' names are content: Hungarian, and marked so.
-    expect(element.querySelector('#node-l4 .cp-name')?.getAttribute('lang')).toBe('hu');
+    // The lessons' names lead to the content: they follow the interface (D-052).
+    expect(text(element, '#node-l4 .cp-name')).toBe('Colors');
+    expect(element.querySelector('#node-l4 .cp-name')?.hasAttribute('lang')).toBe(false);
+    // The world bar is in the Profile tab (D-045).
+    await click('.a-bottom [data-v="profile"]');
+    expect(text(element, '#worlds-open b')).toBe('Romanian from zero');
   });
 
   it('shows the learner in the character card, and dresses Podi in the sheet "Edit Podi" opens', async () => {
@@ -355,11 +385,18 @@ describe('MapPageComponent', () => {
     expect(focused()?.textContent).toBe('Család');
   });
 
-  it('answers the review button with the concept note', async () => {
+  it('shows the nine mini games on the Practice tab, and nothing else', async () => {
     const { element, click } = await render({ world: 'ro0' });
     await click('.a-bottom [data-v="practice"]');
-    await click('[data-action="concept"]');
-    expect(text(element, '.pod-toast')).toBe('Koncepció – nem része ennek a kísérletnek.');
+    expect(element.querySelectorAll('[data-practice-card]')).toHaveLength(9);
+    // The former placeholder (a review set that only showed a concept note) is gone, and so is the talk card.
+    expect(element.querySelector('[data-action="concept"]')).toBeNull();
+    expect(element.querySelector('.talk-card')).toBeNull();
+    expect(element.querySelector('.a-main [data-action="talk"]')).toBeNull();
+    expect(element.querySelector('.a-main .pg-hub ~ section')).toBeNull();
+    // No game is open, so nothing of Practice lies over the map.
+    expect(element.querySelector('.pg-layer')).toBeNull();
+    expect(element.querySelector('.a-app')?.hasAttribute('inert')).toBe(false);
   });
 
   describe('the sound and animation settings', () => {
@@ -375,7 +412,12 @@ describe('MapPageComponent', () => {
 
     it('open from the gear, turn sound on inside the click, and close back to the gear', async () => {
       installFakeAudio(window);
-      const { element, click, stable } = await render({ world: 'ro0', time: 'day', wx: 'sunny' });
+      const { element, click, stable } = await render({
+        world: 'ro0',
+        time: 'day',
+        wx: 'sunny',
+        lab: '',
+      });
       const focused = () => element.ownerDocument.activeElement;
       const gear = () => element.querySelector('#sound-btn');
       const gearState = () =>
@@ -441,8 +483,9 @@ describe('MapPageComponent', () => {
     });
   });
 
-  it('opens Talk with Podi from the Practice tab, and Escape closes it back to its card', async () => {
-    const { element, click, stable } = await render({ world: 'ro0', calm: '' });
+  // Talk with Podi is kept for later: its card is an internal tool (?lab), not something learners see.
+  it('opens Talk with Podi from its internal card, and Escape closes it back to the card', async () => {
+    const { element, click, stable } = await render({ world: 'ro0', calm: '', lab: '' });
     await click('.a-bottom [data-v="practice"]');
     await click('[data-action="talk"]');
     await new Promise((resolve) => setTimeout(resolve, 50));

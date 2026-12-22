@@ -10,7 +10,6 @@ import {
   untracked,
 } from '@angular/core';
 import type { AccountLocale } from '../../../../core/domain/locale';
-import { PLANKS } from '../../../../core/domain/map/map-progress';
 import { rd } from '../../art/draw-kit';
 import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
@@ -26,7 +25,7 @@ type Meter = Readonly<{
   label: string;
 }>;
 
-type GainKey = 'built' | 'xp';
+type GainKey = 'xp';
 /** A meter counting up to a gain: the number shown, and the "+N" over the XP meter. */
 type Gain = Readonly<{ shown: number; plus: number | null }>;
 const COUNT_MS = 900,
@@ -36,8 +35,9 @@ const SPARKS = [0, 1, 2] as const;
 const pctStyle = (pct: number) => `width:${String(rd(Math.max(0, Math.min(100, pct))))}%`;
 
 /**
- * The header's resource meters (ui/hud.js chipsHtml()): bridge planks built of the twelve, and the XP total with
- * today's progress toward the daily goal as its fill. A real gain (book.js uiMotion() and gain()) counts the number
+ * The header's resource meter (ui/hud.js chipsHtml()): the XP total with today's progress toward the daily goal as its
+ * fill. The planks built are shown by the bridge card alone (the header's plank meter was removed for a calmer header
+ * that fits a 320 px window). A real gain (book.js uiMotion() and gain()) counts the number
  * up, pops the meter, and for XP shows a small "+N" with sparks; it plays once the header can be seen (not under an
  * overlay), and not with reduced motion.
  */
@@ -50,7 +50,6 @@ const pctStyle = (pct: number) => `width:${String(rd(Math.max(0, Math.min(100, p
 })
 export class HudMetersComponent {
   readonly lang = input.required<AccountLocale>();
-  readonly planks = input.required<number>();
   readonly xp = input.required<number>();
   readonly today = input.required<number>();
   readonly goal = input.required<number>();
@@ -59,7 +58,7 @@ export class HudMetersComponent {
   /** Calm mode or reduced motion: no gain animation. */
   readonly still = input(false);
 
-  readonly #gain = signal<Readonly<Partial<Record<GainKey, Gain>>>>({});
+  readonly #gain = signal<Readonly<Partial<Record<GainKey, Gain | undefined>>>>({});
   /** The values the learner last saw (book.js W.ui). */
   #seen: Readonly<Record<GainKey, number>> | null = null;
   readonly #frames = new Map<GainKey, number>();
@@ -72,14 +71,13 @@ export class HudMetersComponent {
       for (const t of this.#timers.values()) clearTimeout(t);
     });
     effect(() => {
-      const now = { xp: this.xp(), built: this.planks() },
+      const now = { xp: this.xp() },
         hidden = this.hidden(),
         still = this.still();
       untracked(() => {
         const prev = this.#seen;
         if (prev && !hidden) {
           if (now.xp > prev.xp) this.#play('xp', prev.xp, now.xp, still, true);
-          if (now.built > prev.built) this.#play('built', prev.built, now.built, still, false);
         }
         if (!hidden || !prev) this.#seen = now;
       });
@@ -117,19 +115,9 @@ export class HudMetersComponent {
 
   protected readonly meters = computed((): readonly Meter[] => {
     const lang = this.lang(),
-      built = this.planks(),
       goal = this.goal();
     const today = Math.min(this.today(), goal);
     return [
-      {
-        key: 'built',
-        classes: 'chip chip-streak chip-bridge g-meter g-planks',
-        icon: gameIcon('bridge', 'uic uic-bridge'),
-        fillStyle: pctStyle((built / PLANKS) * 100),
-        num: built,
-        of: PLANKS,
-        label: translate(lang, 'planks', built, PLANKS),
-      },
       {
         key: 'xp',
         classes: 'chip chip-xp g-meter g-honey',

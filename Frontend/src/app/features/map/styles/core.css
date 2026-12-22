@@ -32,6 +32,9 @@ main:focus { outline: none; }
 .icon-btn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--surface-2); cursor: pointer; }
 .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface-2); flex: none; }
 .seg button { min-width: 44px; min-height: 38px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; font-weight: 700; font-size: 13px; letter-spacing: .03em; color: var(--muted); cursor: pointer; }
+/* The settings' form of the switch (D-051): each language under its own name, on its own line when the row is narrow. */
+.seg-names button { padding: 0 12px; letter-spacing: 0; }
+.setting-row:has(.seg-names) { flex-wrap: wrap; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(30, 42, 59, .14); }
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 11px; border-radius: 999px; background: var(--surface-2); font-weight: 750; font-size: 14px; white-space: nowrap; }
 .chip .ic { width: 18px; height: 18px; }

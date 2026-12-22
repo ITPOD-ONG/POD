@@ -1,0 +1,204 @@
+/*
+ * The game layer and what the nine games share (pg-). The base is the map's lesson look (styles/core.css,
+ * game-ui.css); on top of it each game has its own accent (D-051): --pg-a the accent, --pg-a-deep its readable dark,
+ * --pg-wash its light ground. Accents colour shapes and edges; text stays navy or the deep tone, so contrast holds.
+ *
+ * Four stylesheets, loaded in this order (practice-layer.component.ts): this one (the layer, the stepping stones,
+ * Podi and the task), practice-parts.css (what the games share, the feedback line), practice-summary.css (the end of
+ * a set) and practice-adapt.css (screen sizes, calm mode and reduced motion, which must come last).
+ */
+.pg-layer {
+  --pg-a: #23a091;
+  --pg-a-deep: #0f6b63;
+  --pg-wash: #d7eeeb;
+  z-index: 40;
+  /* As wide as the window that is seen, not the page: a layer from edge to edge of a page that pans sideways would
+     put its right side out of sight. */
+  right: auto;
+  width: min(100%, 100vw);
+  background: color-mix(in srgb, var(--pg-wash) 34%, #fbf8f3);
+}
+.pg-layer[data-practice-open='pisica'] {
+  --pg-a: #f2a541;
+  --pg-a-deep: #8a4f08;
+  --pg-wash: #fdebd0;
+}
+.pg-layer[data-practice-open='fire'] {
+  --pg-a: #c2557e;
+  --pg-a-deep: #8a2c55;
+  --pg-wash: #fbe6ee;
+}
+.pg-layer[data-practice-open='traseu'] {
+  --pg-a: #5caa3e;
+  --pg-a-deep: #2f6b24;
+  --pg-wash: #e3f1d3;
+}
+.pg-layer[data-practice-open='piata'] {
+  --pg-a: #d9573f;
+  --pg-a-deep: #96301e;
+  --pg-wash: #fbe3da;
+}
+.pg-layer[data-practice-open='silabe'] {
+  --pg-a: #3b7fc4;
+  --pg-a-deep: #1f548c;
+  --pg-wash: #ddebfa;
+}
+.pg-layer[data-practice-open='culori'] {
+  --pg-a: #9156c0;
+  --pg-a-deep: #5f2f8c;
+  --pg-wash: #eee3f8;
+}
+.pg-layer[data-practice-open='mesaj'] {
+  --pg-a: #2e9bb8;
+  --pg-a-deep: #15627a;
+  --pg-wash: #dbf0f6;
+}
+.pg-layer[data-practice-open='scris'] {
+  --pg-a: #c9982f;
+  --pg-a-deep: #73510c;
+  --pg-wash: #f6eac9;
+}
+/* A soft hill of the game's colour behind the top of the page. */
+.pg-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 176px;
+  border-radius: 0 0 50% 50% / 0 0 36px 36px;
+  background: var(--pg-wash);
+  pointer-events: none;
+}
+/* And a low rise of it at the foot, so a short game does not end in an empty page. */
+.pg-layer::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 132px;
+  border-radius: 50% 50% 0 0 / 64px 64px 0 0;
+  background: color-mix(in srgb, var(--pg-wash) 72%, #fbf8f3);
+  pointer-events: none;
+}
+.pg-layer > * {
+  position: relative;
+  z-index: 1;
+}
+.pg-layer:focus {
+  outline: none;
+}
+
+/* ---------- the ten stepping stones of a set ---------- */
+.pg-steps {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+.pg-steps i {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: #e9dcc0;
+  box-shadow: inset 0 2px 2px rgba(90, 60, 20, 0.22);
+  transition:
+    background-color 0.3s,
+    transform 0.3s var(--g-press);
+}
+.pg-steps i.is-done {
+  background: var(--g-leaf);
+  box-shadow: inset 0 -3px 0 var(--g-leaf-sh);
+  animation: pg-step 0.42s var(--g-press);
+}
+.pg-steps i.is-now {
+  background: var(--g-gold);
+  box-shadow:
+    inset 0 -3px 0 var(--g-gold-sh),
+    0 0 0 3px color-mix(in srgb, var(--g-gold) 32%, transparent);
+  transform: scaleY(1.3);
+}
+@keyframes pg-step {
+  0% {
+    transform: scale(0.6, 1.5);
+  }
+}
+
+/* ---------- Podi and the task ---------- */
+.pg-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.pg-guide {
+  margin: 0 -4px -8px -12px;
+}
+.pg-guide svg {
+  width: clamp(58px, 19vw, 76px);
+  height: auto;
+}
+.pg-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px 14px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow:
+    inset 0 -4px 0 #f1e3c6,
+    0 4px 0 color-mix(in srgb, var(--pg-a) 34%, #e2cb9c);
+}
+.pg-bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 24px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.pg-head.is-plain .pg-bubble::before {
+  display: none;
+}
+.pg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pg-a-deep);
+}
+.pg-meta .badge {
+  padding: 3px 10px;
+  color: #5a4326;
+}
+.pg-layer .q-ask {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- a round arrives ---------- */
+.pg-stage.pg-in-a {
+  animation: pg-in-a 0.3s var(--ease) both;
+}
+.pg-stage.pg-in-b {
+  animation: pg-in-b 0.3s var(--ease) both;
+}
+@keyframes pg-in-a {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes pg-in-b {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

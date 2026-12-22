@@ -1,4 +1,4 @@
-import type { Locale } from '../../../core/domain/locale';
+import type { AccountLocale, Locale } from '../../../core/domain/locale';
 import type { Register, RegText } from '../../../core/domain/map/talk';
 
 /*
@@ -20,7 +20,7 @@ export type VocabCard = Readonly<{
 }>;
 export type GrammarCard = Readonly<{
   kind: 'grammar';
-  title: Readonly<Record<Locale, string>>;
+  title: Readonly<Record<AccountLocale, string>>;
   rows: readonly Readonly<{ hu: readonly string[]; ro: readonly string[]; hi: number }>[];
   note: Readonly<Record<Locale, string>>;
 }>;
@@ -54,9 +54,10 @@ export type TalkScen = Readonly<{
   acc: string;
   icon: string;
   reg: Readonly<Partial<Record<TalkAge, Register>>>;
-  name: Readonly<Record<Locale, string>>;
-  desc: Readonly<Record<Locale, string>>;
-  role: Readonly<Record<Locale, readonly [string, string]>>;
+  /** The situation's name, description and roles are interface text: in every interface language. */
+  name: Readonly<Record<AccountLocale, string>>;
+  desc: Readonly<Record<AccountLocale, string>>;
+  role: Readonly<Record<AccountLocale, readonly [string, string]>>;
   learn: readonly (readonly [string, string])[];
   steps: readonly TalkStep[];
 }>;
@@ -70,7 +71,7 @@ export const TALK_UI = {
     lede: 'Practise Romanian in everyday and work situations. Podi is your conversation partner: choose an answer or write in Romanian.',
     who: 'Who is it for?',
     scen: 'Choose a situation',
-    huHelp: 'Hungarian explanations',
+    huHelp: 'English explanations',
     huHelpDesc: 'Translation and grammar under Podi’s lines.',
     start: 'Start',
     send: 'Send',
@@ -257,7 +258,7 @@ const V = (...items: readonly (readonly [string, string, string])[]): VocabCard 
   items: items.map(([ro, hu, icon]) => ({ ro, hu, icon })),
 });
 const G = (
-  title: Readonly<Record<Locale, string>>,
+  title: Readonly<Record<AccountLocale, string>>,
   rows: readonly (readonly [readonly string[], readonly string[], number])[],
   note: Readonly<Record<Locale, string>>,
 ): GrammarCard => ({
@@ -273,9 +274,17 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
     acc: 'shop',
     icon: 'shop',
     reg: { kid: 'tu', teen: 'tu', adult: 'dv' },
-    name: { hu: 'A boltban', ro: 'La magazin' },
-    desc: { hu: 'Kérj udvariasan: aș vrea, un / o.', ro: 'Cere politicos: aș vrea, un / o.' },
-    role: { hu: ['eladó', 'vásárló'], ro: ['vânzător', 'cumpărător'] },
+    name: { en: 'At the shop', hu: 'A boltban', ro: 'La magazin' },
+    desc: {
+      en: 'Ask politely: aș vrea, un / o.',
+      hu: 'Kérj udvariasan: aș vrea, un / o.',
+      ro: 'Cere politicos: aș vrea, un / o.',
+    },
+    role: {
+      en: ['shopkeeper', 'customer'],
+      hu: ['eladó', 'vásárló'],
+      ro: ['vânzător', 'cumpărător'],
+    },
     learn: [
       ['aș vrea', 'szeretnék'],
       ['un măr', 'egy alma'],
@@ -335,7 +344,7 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
         {
           anim: 'point',
           card: G(
-            { hu: 'Udvarias kérés', ro: 'Cerere politicoasă' },
+            { en: 'Polite request', hu: 'Udvarias kérés', ro: 'Cerere politicoasă' },
             [[['Szeretnék', 'egy almát.'], ['Aș vrea', 'un măr.'], 0]],
             {
               hu: 'A román feltételes mód (aș) tompítja a kérést.',
@@ -351,7 +360,7 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
           mood: 'think',
           anim: 'tilt',
           card: G(
-            { hu: 'un / o = egy', ro: 'un / o = egy' },
+            { en: 'un / o = a, an', hu: 'un / o = egy', ro: 'Articolul nehotărât: un / o' },
             [
               [['egy', 'alma'], ['un', 'măr'], 0],
               [['egy', 'kenyér'], ['o', 'pâine'], 0],
@@ -428,12 +437,13 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
     acc: 'doctor',
     icon: 'doctor',
     reg: { kid: 'tu', teen: 'tu', adult: 'dv' },
-    name: { hu: 'Az orvosnál', ro: 'La doctor' },
+    name: { en: 'At the doctor’s', hu: 'Az orvosnál', ro: 'La doctor' },
     desc: {
+      en: 'Say what hurts: mă doare + article.',
       hu: 'Mondd el, mi fáj: mă doare + névelő.',
       ro: 'Spune ce te doare: mă doare + articol.',
     },
-    role: { hu: ['orvos', 'beteg'], ro: ['doctor', 'pacient'] },
+    role: { en: ['doctor', 'patient'], hu: ['orvos', 'beteg'], ro: ['doctor', 'pacient'] },
     learn: [
       ['mă doare', 'fáj'],
       ['capul', 'a fej'],
@@ -488,7 +498,7 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
         {
           anim: 'point',
           card: G(
-            { hu: 'Fáj a…', ro: 'Mă doare…' },
+            { en: 'My … hurts', hu: 'Fáj a…', ro: 'Mă doare…' },
             [
               [['Fáj', 'a fejem.'], ['Mă doare', 'capul.'], 1],
               [['Fáj', 'a hasam.'], ['Mă doare', 'burta.'], 1],
@@ -572,7 +582,11 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
         {
           anim: 'point',
           card: G(
-            { hu: 'Tegezés és magázás', ro: 'Tu și dumneavoastră' },
+            {
+              en: 'Informal and polite “you”',
+              hu: 'Tegezés és magázás',
+              ro: 'Tu și dumneavoastră',
+            },
             [
               [['Fáj', 'neked?'], ['Te', 'doare?'], 0],
               [['Fáj', 'Önnek?'], ['Vă', 'doare?'], 0],
@@ -592,9 +606,17 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
     acc: 'police',
     icon: 'police',
     reg: { teen: 'dv', adult: 'dv' },
-    name: { hu: 'Rendőri ellenőrzés', ro: 'Control de poliție' },
-    desc: { hu: 'Iratok és magázás: mergi / mergeți.', ro: 'Acte și politețe: mergi / mergeți.' },
-    role: { hu: ['rendőr', 'állampolgár'], ro: ['agent de poliție', 'cetățean'] },
+    name: { en: 'Police check', hu: 'Rendőri ellenőrzés', ro: 'Control de poliție' },
+    desc: {
+      en: 'Documents and polite address: mergi / mergeți.',
+      hu: 'Iratok és magázás: mergi / mergeți.',
+      ro: 'Acte și politețe: mergi / mergeți.',
+    },
+    role: {
+      en: ['police officer', 'citizen'],
+      hu: ['rendőr', 'állampolgár'],
+      ro: ['agent de poliție', 'cetățean'],
+    },
     learn: [
       ['actele', 'az iratok'],
       ['poftiți', 'tessék'],
@@ -639,7 +661,11 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
         {
           anim: 'point',
           card: G(
-            { hu: 'Tegezés és magázás', ro: 'Tu și dumneavoastră' },
+            {
+              en: 'Informal and polite “you”',
+              hu: 'Tegezés és magázás',
+              ro: 'Tu și dumneavoastră',
+            },
             [
               [['Hová', 'mész?'], ['Unde', 'mergi?'], 1],
               [['Hová', 'megy?'], ['Unde', 'mergeți?'], 1],
@@ -719,12 +745,13 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
     acc: 'waiter',
     icon: 'restaurant',
     reg: { teen: 'dv', adult: 'dv' },
-    name: { hu: 'Az étteremben', ro: 'La restaurant' },
+    name: { en: 'At the restaurant', hu: 'Az étteremben', ro: 'La restaurant' },
     desc: {
+      en: 'A table, an order, the bill: o masă, un ceai.',
       hu: 'Asztal, rendelés, számla: o masă, un ceai.',
       ro: 'Masă, comandă, notă: o masă, un ceai.',
     },
-    role: { hu: ['pincér', 'vendég'], ro: ['ospătar', 'client'] },
+    role: { en: ['waiter', 'guest'], hu: ['pincér', 'vendég'], ro: ['ospătar', 'client'] },
     learn: [
       ['o masă', 'egy asztal'],
       ['meniul', 'az étlap'],
@@ -775,7 +802,7 @@ export const SCEN: Readonly<Record<TalkScenId, TalkScen>> = {
         mood: 'think',
         anim: 'point',
         card: G(
-          { hu: 'un / o = egy', ro: 'un / o = egy' },
+          { en: 'un / o = a, an', hu: 'un / o = egy', ro: 'Articolul nehotărât: un / o' },
           [
             [['egy', 'tea'], ['un', 'ceai'], 0],
             [['egy', 'víz'], ['o', 'apă'], 0],

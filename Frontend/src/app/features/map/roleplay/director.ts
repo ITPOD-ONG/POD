@@ -10,7 +10,7 @@ import { anchor, SC, type Shot, type Target } from './scene';
  */
 
 /** A spoken line: always Romanian, with an optional Hungarian translation and a recording id. */
-export type RoleplayLine = Readonly<{ ro: string; hu?: string; voice?: string }>;
+export type RoleplayLine = Readonly<{ ro: string; hu?: string; en?: string; voice?: string }>;
 /** Options of a scene sound cue: who makes it, a delay. */
 export type CueOptions = Readonly<{ who?: string; at?: number }>;
 

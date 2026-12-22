@@ -163,6 +163,62 @@ export default defineConfig([
     },
   },
   {
+    // Practice (Phase 9, D-049) awards nothing and changes nothing of the map's. Its code cannot reach the map's state,
+    // progress, saves, rewards, sounds or the API: the page hands a game what it needs (language, Podi's form) and
+    // plays its sounds. practice-isolation.spec.ts is the proof on the running page; this rule keeps the door shut.
+    files: ['src/app/features/map/practice/**/*.ts', 'src/app/core/domain/practice/**/*.ts'],
+    ignores: ['src/app/features/map/practice/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@ngrx/store',
+              message: 'State lives in services with signals; do not add NgRx.',
+            },
+            {
+              name: '@angular/common/http',
+              message:
+                'Practice content comes through PRACTICE_CONTENT; nothing in Practice calls the API.',
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                '**/map-store.service',
+                '**/map-audio.service',
+                '**/map-progress',
+                '**/map-save',
+                '**/lesson-session',
+                '**/saved-progress',
+                '**/progress-api.service',
+                '**/progress-sync.service',
+                '**/api.service',
+              ],
+              message:
+                "Practice gives no XP and changes no progress (D-049): it must not reach the map's state, saves or the API.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The rules of the games are plain TypeScript: no framework, no streams, nothing of the browser.
+    files: ['src/app/core/domain/practice/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        'window',
+        'document',
+        'localStorage',
+        'sessionStorage',
+        'fetch',
+      ],
+    },
+  },
+  {
     files: ['src/**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {

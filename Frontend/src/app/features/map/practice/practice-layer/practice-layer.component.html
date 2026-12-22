@@ -1,0 +1,232 @@
+<div
+  #box
+  class="pod-lesson pg-layer"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  [attr.aria-label]="name()"
+  [attr.inert]="suspended() ? '' : null"
+  [attr.data-practice-open]="game()"
+>
+  <div class="lesson-top">
+    <button
+      type="button"
+      class="icon-btn"
+      data-action="practice-close"
+      [attr.aria-label]="copy().close"
+      [podArt]="closeIcon"
+      (click)="closed.emit()"
+    ></button>
+    <div
+      class="pg-steps"
+      role="progressbar"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="perSet"
+      [attr.aria-valuenow]="doneInSet()"
+      [attr.aria-label]="count()"
+    >
+      @for (step of steps(); track $index) {
+        <i [class.is-done]="step === 'done'" [class.is-now]="step === 'now'"></i>
+      }
+    </div>
+    <span class="lesson-count" aria-hidden="true">{{ count() }}</span>
+  </div>
+
+  <div class="lesson-body">
+    @switch (practice.status()) {
+      @case ('failed') {
+        <section class="panel" role="alert">
+          <p class="panel-text">{{ copy().failed }}</p>
+          <button type="button" class="btn btn-primary" data-action="practice-retry" (click)="retry()">
+            {{ copy().retry }}
+          </button>
+        </section>
+      }
+      @case ('ready') {
+        @if (practice.summary(); as summary) {
+          <section class="pg-summary" data-practice-summary>
+            <div class="pg-fest" aria-hidden="true">
+              <pod-practice-scene class="pg-fest-scene" [game]="game()" />
+              <span class="pg-fest-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <pod-practice-podi class="pg-fest-podi" mood="party" [stage]="podiStage()" [size]="104" />
+            </div>
+            <p class="pg-meta">
+              <span>{{ name() }}</span>
+            </p>
+            <h1 #title class="q-ask" tabindex="-1">{{ copy().summaryTitle }}</h1>
+            <ul class="pg-facts">
+              @for (fact of facts(); track $index) {
+                <li [attr.data-fact]="$index">{{ fact }}</li>
+              }
+            </ul>
+            @if (summary.clean < summary.rounds) {
+              <p class="pg-hint">{{ copy().summaryMore }}</p>
+            }
+            <p class="pg-hint" data-practice-note>{{ copy().summaryNote }}</p>
+          </section>
+        } @else {
+          @if (practice.session(); as session) {
+            @let run = session.run;
+            @let lexicon = practice.lexicon();
+            <div class="pg-head" [class.is-plain]="!guide()">
+              @if (guide()) {
+                <pod-practice-podi class="pg-guide" [stage]="podiStage()" [mood]="mood()" [beat]="beat()" [size]="76" />
+              }
+              <div class="pg-bubble">
+                <p class="pg-meta">
+                  <span>{{ name() }}</span>
+                  <span class="badge" data-practice-level [attr.title]="copy().levelAuto">{{ level() }}</span>
+                  @if (session.review) {
+                    <span class="badge" data-practice-review>{{ copy().again }}</span>
+                  }
+                </p>
+                <h1 #title class="q-ask" tabindex="-1">{{ ask() }}</h1>
+              </div>
+            </div>
+            @if (lexicon) {
+              <div
+                class="pg-stage"
+                [class.pg-in-a]="session.completed % 2 === 0"
+                [class.pg-in-b]="session.completed % 2 === 1"
+                [attr.data-practice-round]="run.round.id"
+                [attr.data-practice-phase]="session.phase"
+                [attr.data-practice-moves]="practice.feedback()?.serial ?? 0"
+              >
+                @switch (run.game) {
+                  @case ('pisica') {
+                    <pod-pisica-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [pictures]="copy().pictures"
+                      (act)="practice.act({ game: 'pisica', action: $event })"
+                    />
+                  }
+                  @case ('fire') {
+                    <pod-fire-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [copy]="copy()"
+                      (act)="practice.act({ game: 'fire', action: $event })"
+                    />
+                  }
+                  @case ('traseu') {
+                    <pod-traseu-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [copy]="copy()"
+                      [podiStage]="podiStage()"
+                      [mood]="mood()"
+                      [beat]="beat()"
+                      (act)="practice.act({ game: 'traseu', action: $event })"
+                    />
+                  }
+                  @case ('piata') {
+                    <pod-piata-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [copy]="copy()"
+                      (act)="practice.act({ game: 'piata', action: $event })"
+                    />
+                  }
+                  @case ('silabe') {
+                    <pod-silabe-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [copy]="copy()"
+                      (act)="practice.act({ game: 'silabe', action: $event })"
+                    />
+                  }
+                  @case ('culori') {
+                    <pod-culori-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [copy]="copy()"
+                      (act)="practice.act({ game: 'culori', action: $event })"
+                    />
+                  }
+                  @case ('radio') {
+                    <pod-radio-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [copy]="copy()"
+                      [podiStage]="podiStage()"
+                      [mood]="mood()"
+                      [beat]="beat()"
+                      (act)="practice.act({ game: 'radio', action: $event })"
+                    />
+                  }
+                  @case ('mesaj') {
+                    <pod-mesaj-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [lexicon]="lexicon"
+                      [copy]="copy()"
+                      (act)="practice.act({ game: 'mesaj', action: $event })"
+                    />
+                  }
+                  @case ('scris') {
+                    <pod-scris-game
+                      [round]="run.round"
+                      [state]="run.state"
+                      [langs]="langs()"
+                      [copy]="copy()"
+                      (act)="practice.act({ game: 'scris', action: $event })"
+                    />
+                  }
+                }
+              </div>
+            }
+            <p
+              #said
+              class="q-feedback"
+              role="status"
+              [class.pg-ok]="tone() === 'ok'"
+              [class.pg-retry]="tone() === 'retry'"
+              [class.pg-note]="tone() === 'note'"
+            >@for (line of lines(); track line.serial) {<span class="pg-line"><svg class="pg-line-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor" /><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" [attr.d]="toneIcon[line.tone]" /></svg>{{ line.text }}</span>}</p>
+          }
+        }
+      }
+      @default {
+        <p class="panel-text" role="status">{{ copy().loading }}</p>
+      }
+    }
+  </div>
+
+  <div class="lesson-foot">
+    @if (practice.summary()) {
+      <div class="pg-actions">
+        <button type="button" class="btn btn-primary btn-block" data-action="practice-more" (click)="practice.more()">
+          {{ copy().more }}
+        </button>
+        <button type="button" class="btn btn-block" data-action="practice-back" (click)="closed.emit()">
+          {{ copy().back }}
+        </button>
+      </div>
+    } @else if (practice.session()?.phase === 'solved') {
+      <button
+        #next
+        type="button"
+        class="btn btn-primary btn-block"
+        data-action="practice-next"
+        (click)="practice.next()"
+      >
+        {{ copy().next }}
+      </button>
+    }
+  </div>
+</div>

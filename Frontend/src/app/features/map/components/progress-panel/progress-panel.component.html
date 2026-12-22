@@ -19,7 +19,7 @@
       <li class="w-suggest-item">
         <div class="w-suggest-text">
           <p class="w-suggest-why">{{ s.why }}</p>
-          <p class="w-suggest-name" [attr.lang]="contentLang()">{{ s.title }}</p>
+          <p class="w-suggest-name" [attr.lang]="s.titleLang">{{ s.title }}</p>
           @if (s.meta) {
             <p class="w-suggest-meta">{{ s.meta }}</p>
           }

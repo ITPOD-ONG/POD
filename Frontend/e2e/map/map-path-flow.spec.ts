@@ -4,7 +4,8 @@ import { chooseMapLanguage, type Page, expect, test } from '../fixtures';
 // learner, and what a chapter's media loads and when. The states' markup is compared in map-snapshots.spec.ts.
 
 const XP = '.a-top .chip-xp b';
-const PLANKS = '.a-top .chip-bridge';
+// The bridge card's plank count, below the map on a phone.
+const PLANKS = '.a-main .w-below .w-bridgecard .w-h2';
 const MAIN_BTN = '#pod-overlay .lesson-foot .btn';
 
 /** Lesson 4's three questions (Színek / Culorile), answered right at the first attempt, to its reward screen. */
@@ -134,7 +135,7 @@ test('opens a chapter’s teaching page from the keyboard; Start walks to lesson
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll');
-  const planks = await page.locator(PLANKS).getAttribute('title');
+  const planks = await page.locator(PLANKS).textContent();
   await expect(page.locator(XP)).toHaveText('340');
   // The chapter waits for its Start: none of its lessons is open yet.
   await expect(page.locator('.w-mapcard button.st')).toHaveCount(0);
@@ -177,7 +178,7 @@ test('opens a chapter’s teaching page from the keyboard; Start walks to lesson
     },
   );
   await expect(page.locator(XP)).toHaveText('340');
-  await expect(page.locator(PLANKS)).toHaveAttribute('title', planks ?? '');
+  await expect(page.locator(PLANKS)).toHaveText(planks ?? '');
   await expect(page.locator('.w-evo')).toHaveCount(0);
 });
 
@@ -185,7 +186,7 @@ test('finishes a practice lesson: the next stone opens, nothing is awarded, Esca
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&steps=2&noscroll');
-  const planks = await page.locator(PLANKS).getAttribute('title');
+  const planks = await page.locator(PLANKS).textContent();
   const stone = page.locator('#step-l4-3');
   await stone.focus();
   await page.keyboard.press('Enter');
@@ -201,7 +202,7 @@ test('finishes a practice lesson: the next stone opens, nothing is awarded, Esca
   await expect(next).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#step-l4-3')).toHaveAccessibleName('3. lecke · Teljesítve');
   await expect(page.locator(XP)).toHaveText('340');
-  await expect(page.locator(PLANKS)).toHaveAttribute('title', planks ?? '');
+  await expect(page.locator(PLANKS)).toHaveText(planks ?? '');
   await expect(page.locator('.w-evo')).toHaveCount(0);
 });
 
@@ -249,7 +250,7 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
 }) => {
   test.slow(); // two whole lessons, each with its walk and its counters
   await page.goto('/map?world=ro0&done=3&steps=4&noscroll');
-  await expect(page.locator(PLANKS)).toHaveAttribute('title', '7/12 palló');
+  await expect(page.locator(PLANKS)).toHaveText('7/12 palló');
   await page.locator('#step-l4-5').click();
   await page.locator('#pod-overlay [data-action="start"]').click();
   await answerColours(page);
@@ -258,7 +259,7 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
   await expect(page.locator(XP)).toHaveText('370');
   // The milestone, as the reference counts it (340 → 370 XP, 7 → 9 planks): the next chapter opens and the five
   // stones turn mint in a wave that plays once.
-  await expect(page.locator(PLANKS)).toHaveAttribute('title', '9/12 palló');
+  await expect(page.locator(PLANKS)).toHaveText('9/12 palló');
   await expect(page.locator('#node-l4')).toHaveClass(/cp-done/);
   await expect(page.locator('#node-l5')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard .st-mintin[data-cat="l4"]')).toHaveCount(5);
@@ -275,7 +276,7 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
   await page.getByRole('button', { name: 'Vissza a térképhez' }).click();
   await expect(page.locator('#pod-overlay')).toBeHidden();
   await expect(page.locator(XP)).toHaveText('375');
-  await expect(page.locator(PLANKS)).toHaveAttribute('title', '9/12 palló');
+  await expect(page.locator(PLANKS)).toHaveText('9/12 palló');
   await expect(page.locator('#node-l5')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard .st-mintin')).toHaveCount(0);
   await expect(page.locator('.w-evo')).toHaveCount(0);
@@ -444,7 +445,8 @@ test('says when a recording cannot be played', async ({ page, browserName }) => 
 test('keeps the treasures, the studio and the bridge cinematic working along the path', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&steps=2&calm&noscroll');
+  // With the Design Lab (an internal tool, ?lab) for the cinematic at the end.
+  await page.goto('/map?world=ro0&done=3&steps=2&calm&noscroll&lab');
   // A treasure, from the keyboard.
   await page.locator('#spot-hives').focus();
   await page.keyboard.press('Enter');
@@ -452,7 +454,6 @@ test('keeps the treasures, the studio and the bridge cinematic working along the
   await page.getByRole('button', { name: 'Szuper' }).click();
   await expect(page.locator('#spot-hives')).toBeFocused();
   await expect(page.locator('#spot-hives')).toHaveClass(/is-found/);
-  await expect(page.locator('.a-main .w-surprises .w-h2')).toHaveText('1/8 megtalálva');
   // The avatar studio opens and returns to its button.
   await page.locator('#studio-open').focus();
   await page.keyboard.press('Enter');

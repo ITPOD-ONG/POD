@@ -16,6 +16,7 @@ import {
   type TalkScenId,
   type TypeStep,
 } from '../talk/talk-content';
+import { TALK_HELP_LINES, talkHelp, talkHelpLang } from '../talk/talk-content.en';
 
 /** A message about to join the conversation: Podi's line (with its kind), the learner's answer, or a card. */
 type NewMessage = Readonly<
@@ -267,6 +268,13 @@ export class MapTalkService {
   #pick(x: RegText): string {
     return pickReg(x, this.#reg());
   }
+  /** Help texts in the help's language (English with the English interface, D-052), joined by a space. */
+  #help(...hu: readonly string[]): string {
+    return hu
+      .map((text) => talkHelp(text, this.#T.lang))
+      .filter(Boolean)
+      .join(' ');
+  }
   #firstFor(age: TalkAge): TalkScenId {
     return ORDER.find((k) => SCEN[k].ages.includes(age)) ?? 'shop';
   }
@@ -365,7 +373,7 @@ export class MapTalkService {
       if (st.t === 'say') {
         const ok = await this.#podiSays(
           this.#pick(st.ro),
-          this.#pick(st.hu),
+          this.#help(this.#pick(st.hu)),
           { card: st.card, mood: st.mood, anim: st.anim },
           id,
         );
@@ -377,7 +385,7 @@ export class MapTalkService {
       if (st.t === 'type') {
         const ok = await this.#podiSays(
           this.#pick(st.ask.ro),
-          this.#pick(st.ask.hu),
+          this.#help(this.#pick(st.ask.hu)),
           { mood: 'idle', anim: 'point', quick: true },
           id,
         );
@@ -421,7 +429,7 @@ export class MapTalkService {
       const p = this.#praise();
       const ok = await this.#podiSays(
         `${p[0]} ${o.why.ro}`,
-        `${p[1]} ${o.why.hu}`,
+        this.#help(p[1], o.why.hu),
         { mood: 'happy', anim: T.wrong.length ? 'nod' : 'celebrate', kind: 'ok', quick: true },
         id,
       );
@@ -433,7 +441,7 @@ export class MapTalkService {
       const n = NOT_YET[T.age];
       const ok = await this.#podiSays(
         `${n[0]} ${o.why.ro}`,
-        `${n[1]} ${o.why.hu}`,
+        this.#help(n[1], o.why.hu),
         { mood: 'concerned', anim: 'tilt', kind: 'retry', quick: true },
         id,
       );
@@ -464,7 +472,10 @@ export class MapTalkService {
       const p = this.#praise();
       let ok = await this.#podiSays(
         `${p[0]} ${this.#pick({ tu: 'Te-am înțeles perfect.', dv: 'V-am înțeles perfect.' })}`,
-        `${p[1]} ${this.#pick({ tu: 'Tökéletesen értettelek.', dv: 'Tökéletesen értettem.' })}`,
+        this.#help(
+          p[1],
+          this.#pick({ tu: 'Tökéletesen értettelek.', dv: 'Tökéletesen értettem.' }),
+        ),
         { mood: 'happy', anim: 'celebrate', kind: 'ok', quick: true },
         id,
       );
@@ -473,7 +484,7 @@ export class MapTalkService {
         const group = r.group ?? [];
         ok = await this.#podiSays(
           `Un mic detaliu: cu diacritice se scrie ${group.map((w) => `„**${w}**”`).join(', ')}.`,
-          `Egy apróság: ékezetekkel így írjuk: ${group.map((w) => `„${w}”`).join(', ')}.`,
+          TALK_HELP_LINES[talkHelpLang(T.lang)].accents(group.map((w) => `„${w}”`).join(', ')),
           { mood: 'idle', anim: 'point', kind: 'note', quick: true },
           id,
         );
@@ -485,7 +496,7 @@ export class MapTalkService {
       const n = NOT_YET[T.age];
       const ok = await this.#podiSays(
         `${n[0]} ${this.#pick(st.hint.ro)}`,
-        `${n[1]} ${this.#pick(st.hint.hu)}`,
+        this.#help(n[1], this.#pick(st.hint.hu)),
         { mood: 'think', anim: 'point', kind: 'retry', quick: true },
         id,
       );
@@ -496,7 +507,7 @@ export class MapTalkService {
       T.wait = null;
       const ok = await this.#podiSays(
         `Nu-i nimic! Uite cum se spune: **${st.model}**`,
-        `Semmi baj! Így mondjuk: ${st.model}`,
+        TALK_HELP_LINES[talkHelpLang(T.lang)].model(st.model),
         { mood: 'idle', anim: 'nod', kind: 'model', quick: true },
         id,
       );
@@ -514,7 +525,7 @@ export class MapTalkService {
     if (inp) T.typed = inp.value;
     const ok = await this.#podiSays(
       this.#pick(st.hint.ro),
-      this.#pick(st.hint.hu),
+      this.#help(this.#pick(st.hint.hu)),
       { mood: 'think', anim: 'point', kind: 'hint', quick: true },
       T.run,
     );

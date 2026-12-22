@@ -49,7 +49,7 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await page.keyboard.press('Enter');
   await expect(practice).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main')).toBeFocused();
-  await expect(page.getByRole('heading', { level: 1, name: 'Ismétlésre vár' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gyakorlás' })).toBeVisible();
   // The world selection is offered in the Profile tab only (D-045).
   await expect(page.locator('#worlds-open')).toHaveCount(0);
   await page.locator('.a-bottom [data-v="profile"]').focus();
@@ -439,7 +439,6 @@ test('finds a treasure from the keyboard, wears its item and returns to its ches
   await page.getByRole('button', { name: 'Szuper' }).click();
   await expect(page.locator('#spot-hives')).toBeFocused();
   await expect(page.locator('#spot-hives')).toHaveClass(/is-found/);
-  await expect(page.locator('.a-main .w-surprises .w-h2')).toHaveText('1/8 megtalálva');
   // The fields' next chest appears: the scarecrow's hat.
   await page.locator('#spot-crow').click();
   await page.getByRole('button', { name: 'Felveszem' }).click();
@@ -478,7 +477,8 @@ test('lets Podi grow after a lesson, then walks on in the new form', async ({ pa
 test('plays the bridge cinematic from the Design Lab and returns to today’s lesson', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=3&calm&noscroll&path=classic');
+  // The Design Lab is an internal tool, shown with ?lab outside production builds.
+  await page.goto('/map?world=ro0&done=3&calm&noscroll&path=classic&lab');
   await page.locator('#cine-play-m').click();
   const cine = page.getByRole('dialog', { name: 'Város' });
   await expect(cine).toBeVisible();
@@ -573,8 +573,9 @@ test('sets sound and animations in the settings from the keyboard, kept for the 
   await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
 });
 
+// Talk with Podi is kept for later use: learners have no entry to it, and its card is an internal tool (?lab).
 test('talks with Podi from the keyboard and returns to its card', async ({ page, browserName }) => {
-  await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic');
+  await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic&lab');
   await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();
   const card = page.locator('[data-action="talk"]');
   await card.focus();

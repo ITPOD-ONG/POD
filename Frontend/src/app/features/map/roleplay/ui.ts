@@ -1,4 +1,4 @@
-import { contentLocale, type AccountLocale } from '../../../core/domain/locale';
+import type { AccountLocale } from '../../../core/domain/locale';
 import type { AvatarConfig } from '../art/avatar';
 import type { RoleplayLine } from './director';
 import { clamp, clock, esc, M, rd, stopClock } from './kernel';
@@ -87,6 +87,7 @@ export function createUi(deps: {
   calm: () => boolean;
   lite: () => boolean;
   query: () => URLSearchParams;
+  lab: () => boolean;
   choose: (id: string) => Promise<boolean>;
   exitScene: (to?: 'hub' | 'map') => void;
   skipIntro: () => Promise<void>;
@@ -101,6 +102,7 @@ export function createUi(deps: {
     calm,
     lite,
     query,
+    lab,
     choose,
     exitScene,
     skipIntro,
@@ -108,10 +110,23 @@ export function createUi(deps: {
   } = deps;
   const tx = (k: string, ...a: readonly (string | number)[]): string =>
     roleplayTextAny(lang(), k, ...a);
-  /** The scene's own text is content: Hungarian or Romanian, whatever the interface's language. */
-  const textLang = () => contentLocale(lang());
+  /** Text about the scene follows the interface; the Romanian lines being learned stay Romanian. */
   const L = (o: LText | string | null | undefined): string =>
-    o == null ? '' : typeof o === 'string' ? o : o[textLang()];
+    o == null ? '' : typeof o === 'string' ? o : o[lang()];
+  /** What a Romanian line means: nothing under a Romanian interface, else in the interface's language. */
+  const glossLang = (): 'hu' | 'en' | null =>
+    lang() === 'ro' ? null : lang() === 'en' ? 'en' : 'hu';
+  const gloss = (o: Readonly<{ hu?: string; en?: string }>): string => {
+    const g = glossLang();
+    return (g && o[g]) || '';
+  };
+  const setGloss = (el: Element | null, o: Readonly<{ hu?: string; en?: string }>): void => {
+    if (!el) return;
+    el.textContent = gloss(o);
+    const g = glossLang();
+    if (g) el.setAttribute('lang', g);
+    else el.removeAttribute('lang');
+  };
   const brandKey = (): 'concept' | 'neutral' => {
     const q = query().get('rpbrand');
     if (q === 'off' || q === 'neutral') return 'neutral';
@@ -334,14 +349,17 @@ export function createUi(deps: {
       `<p class="rp-hub-lede">${esc(tx('hubLede'))}</p>${cards}` +
       `<p class="rp-hub-note">${esc(tx('noXp'))}</p>` +
       `<button type="button" class="rp-legacy" data-rp="legacy">${ic('chat')}<span><b>${esc(tx('legacyTitle'))}</b><small>${esc(tx('legacyDesc'))}</small></span></button>` +
-      `<div class="rp-lab"><span class="rp-lab-lbl">${esc(tx('labBrand'))}</span><div class="rp-seg" role="group" aria-label="${esc(tx('labBrand'))}">` +
-      (['concept', 'neutral'] as const)
-        .map(
-          (v) =>
-            `<button type="button" data-rp="brand" data-v="${v}" aria-pressed="${String(bk === v)}">${esc(tx(v === 'concept' ? 'brandConcept' : 'brandNeutral'))}</button>`,
-        )
-        .join('') +
-      `</div><button type="button" class="rp-linkbtn" data-rp="labreset">${esc(tx('labReset'))}</button></div></section>`;
+      (lab()
+        ? `<div class="rp-lab"><span class="rp-lab-lbl">${esc(tx('labBrand'))}</span><div class="rp-seg" role="group" aria-label="${esc(tx('labBrand'))}">` +
+          (['concept', 'neutral'] as const)
+            .map(
+              (v) =>
+                `<button type="button" data-rp="brand" data-v="${v}" aria-pressed="${String(bk === v)}">${esc(tx(v === 'concept' ? 'brandConcept' : 'brandNeutral'))}</button>`,
+            )
+            .join('') +
+          `</div><button type="button" class="rp-linkbtn" data-rp="labreset">${esc(tx('labReset'))}</button></div>`
+        : '') +
+      `</section>`;
     if (!CTL.entered) {
       CTL.entered = true;
       r.querySelectorAll('.rp-hub, .rp-backdrop').forEach((n) => {
@@ -368,7 +386,7 @@ export function createUi(deps: {
       )
       .join('');
     const brand = def.branding[brandKey()];
-    r.classList.toggle('rp-tr', load().tr && textLang() === 'hu');
+    r.classList.toggle('rp-tr', load().tr && glossLang() !== null);
     r.innerHTML =
       `<section class="rp-scene is-enter" role="dialog" aria-modal="true" aria-labelledby="rp-title" data-motion="${calm() ? 'calm' : 'full'}" data-detail="${lite() ? 'lite' : 'rich'}">` +
       `<header class="rp-head"><button type="button" class="rp-icbtn rp-back" data-rp="back" aria-label="${esc(tx('back'))}">${ic('back')}</button>` +
@@ -459,7 +477,7 @@ export function createUi(deps: {
       t = b.querySelector('.rp-trline');
     if (w) w.textContent = tx(who === 'podi' ? 'podi' : 'narrator');
     if (l) l.textContent = line.ro || '';
-    if (t) t.textContent = line.hu || '';
+    setGloss(t, line);
     if (!clock.instant && typeof b.animate === 'function')
       b.animate(
         [
@@ -499,7 +517,7 @@ export function createUi(deps: {
     const l = b.querySelector('.rp-line'),
       t = b.querySelector('.rp-trline');
     if (l) l.textContent = line.ro || '';
-    if (t) t.textContent = line.hu || '';
+    setGloss(t, line);
     UI.place(true);
     if (!clock.instant && typeof b.animate === 'function')
       b.animate(
@@ -578,7 +596,7 @@ export function createUi(deps: {
           return (
             `<button type="button" class="rp-opt${tried ? ' is-tried' : ''}${glow ? ' is-hinted' : ''}" data-rp="pick" data-id="${o.id}">` +
             `<span class="rp-opt-k" aria-hidden="true">${'ABC'[i] ?? ''}</span><span class="rp-opt-txt"><span class="rp-opt-ro" lang="ro">${esc(o.ro)}</span>` +
-            `<span class="rp-opt-tr" lang="hu">${esc(o.hu)}</span></span>` +
+            `<span class="rp-opt-tr"${glossLang() ? ` lang="${glossLang()}"` : ''}>${esc(gloss(o))}</span></span>` +
             (tried
               ? `<span class="rp-opt-tag">${ic('retry')}<span>${esc(tx('retryTag'))}</span></span>`
               : glow
@@ -669,7 +687,7 @@ export function createUi(deps: {
       ex = L(opt.explain);
     let extra = '';
     if (n >= 2 && step.key)
-      extra = `<p class="rp-tip-key"><b>${esc(tx('hintLvl2'))}</b> <span lang="ro">${esc(step.key.ro)}</span>${textLang() === 'hu' && step.key.hu ? ` <span class="rp-tip-gloss">(${esc(step.key.hu)})</span>` : ''}</p>`;
+      extra = `<p class="rp-tip-key"><b>${esc(tx('hintLvl2'))}</b> <span lang="ro">${esc(step.key.ro)}</span>${gloss(step.key) ? ` <span class="rp-tip-gloss">(${esc(gloss(step.key))})</span>` : ''}</p>`;
     if (n >= 3) extra += `<p class="rp-tip-key">${esc(tx('hintLvl3'))}</p>`;
     UI.tip(
       `${ic('bulb', 'rp-tip-ic')}<div><p class="rp-tip-title">${esc(tx('tipTitle'))}</p><p>${esc(ex)}</p>${extra}</div>`,
@@ -690,7 +708,7 @@ export function createUi(deps: {
     const words = (step.words ?? [])
       .map(
         (w) =>
-          `<li><span lang="ro">${esc(w[0])}</span>${textLang() === 'hu' ? ` – ${esc(w[1])}` : ''}</li>`,
+          `<li><span lang="ro">${esc(w[0])}</span>${glossLang() ? ` – ${esc(gloss({ hu: w[1], en: w[2] }))}` : ''}</li>`,
       )
       .join('');
     h.hidden = false;
@@ -717,7 +735,7 @@ export function createUi(deps: {
       `<div class="rp-done-card"><p class="rp-kicker">${ic('check')}${esc(tx('completeKicker'))}${s && s.n > 1 ? ` · ${esc(tx('timesN', s.n))}` : ''}</p>` +
       `<h2 id="rp-done-title" tabindex="-1">${esc(L(C.title))}</h2>` +
       `<p class="rp-done-sub">${esc(tx('noXp'))}</p>` +
-      `<h3>${esc(tx('phrases'))}</h3><ul class="rp-phrases">${C.phrases.map((p) => `<li><span lang="ro">${esc(p.ro)}</span>${textLang() === 'hu' ? `<small lang="hu">${esc(p.hu)}</small>` : ''}</li>`).join('')}</ul>` +
+      `<h3>${esc(tx('phrases'))}</h3><ul class="rp-phrases">${C.phrases.map((p) => `<li><span lang="ro">${esc(p.ro)}</span>${glossLang() ? `<small lang="${glossLang()}">${esc(gloss(p))}</small>` : ''}</li>`).join('')}</ul>` +
       `<div class="rp-done-row"><button type="button" class="rp-cta" data-rp="again">${ic('retry')}<span>${esc(tx('again'))}</span></button>` +
       `<button type="button" class="rp-btn2" data-rp="tohub">${ic('chat')}<span>${esc(tx('toHub'))}</span></button>` +
       `<button type="button" class="rp-btn2" data-rp="tomap">${ic('map')}<span>${esc(tx('toMap'))}</span></button></div></div>`;
@@ -761,7 +779,7 @@ export function createUi(deps: {
     const scen = CTL.scen;
     if (!scen) return;
     const s = load();
-    r.classList.toggle('rp-tr', s.tr && textLang() === 'hu');
+    r.classList.toggle('rp-tr', s.tr && glossLang() !== null);
     const set = (sel: string, v: string): void => {
       const n = r.querySelector(sel);
       if (n) n.textContent = v;

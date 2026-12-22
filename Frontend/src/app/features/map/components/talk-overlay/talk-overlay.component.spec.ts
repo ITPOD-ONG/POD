@@ -190,13 +190,14 @@ describe('TalkOverlayComponent', () => {
     expect(acts).toEqual([{ action: 'close' }]);
   });
 
-  it('is in English with the English interface, its situations staying in Hungarian', async () => {
+  it('is in English with the English interface, its situations named in English too', async () => {
     const { element, open, text } = await render({ lang: 'en' });
     await open();
     expect(text('#t-title')).toBe('Talk with Podi');
     expect(element.querySelector('#talk-root')?.getAttribute('lang')).toBe('en');
     const shop = element.querySelector('[data-v="shop"] b');
-    expect(shop?.textContent).toBe('A boltban');
-    expect(shop?.getAttribute('lang')).toBe('hu');
+    expect(shop?.textContent).toBe('At the shop');
+    expect(shop?.getAttribute('lang')).toBe('en');
+    expect(element.querySelector('[data-v="shop"] small')?.hasAttribute('lang')).toBe(false);
   });
 });

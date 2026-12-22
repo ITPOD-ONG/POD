@@ -6,7 +6,7 @@ theme=#0B4F4A
 ### .w-worlds (1)
 <div class="w-worlds">
   <header class="w-worlds-top">
-    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="44" src="assets/brand/pod_logo.png" style="height:44px">
+    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="44" lang="ro" src="assets/brand/pod_logo.png" style="height:44px">
   <main class="w-worlds-main" id="main">
     <h1 class="w-worlds-h" tabindex="-1">
       "Válassz világot"
@@ -29,7 +29,7 @@ theme=#0B4F4A
               <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
                 svg 529fa817 924
             <h2 lang="ro">
-              "Română de la 0"
+              "Román nulláról"
             <span class="w-pill w-pill-on">
               "3 / 8 lecke kész"
           <p>
@@ -51,7 +51,7 @@ theme=#0B4F4A
               <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
                 svg c0936d44 2413
             <h2 lang="ro">
-              "Școală"
+              "Iskola"
             <span class="badge">
               "Hamarosan"
           <p>
@@ -73,7 +73,7 @@ theme=#0B4F4A
               <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
                 svg 4b9c8434 76
             <h2 lang="ro">
-              "Job"
+              "Munka"
             <span class="badge">
               "Hamarosan"
           <p>

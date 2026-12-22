@@ -11,7 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { contentLangAttr, contentLocale, type AccountLocale } from '../../../../core/domain/locale';
+import type { AccountLocale } from '../../../../core/domain/locale';
 import { talkXp } from '../../../../core/domain/map/talk';
 import { render as renderDragon } from '../../art/dragon';
 import { ArtDirective } from '../../directives/art.directive';
@@ -30,6 +30,7 @@ import {
   type TalkAge,
   type TalkCard,
 } from '../../talk/talk-content';
+import { talkHelp, talkHelpLang } from '../../talk/talk-content.en';
 
 export type TalkAction = Readonly<{ action: 'close' }>;
 
@@ -143,7 +144,7 @@ export class TalkOverlayComponent {
     const T = d.state,
       u = TALK_UI[T.lang],
       lang = T.lang,
-      cl = contentLocale(lang),
+      cl = lang,
       s = SCEN[T.scen],
       reg = this.#talk.register(s, T.age),
       stage = untracked(this.podiStage);
@@ -171,9 +172,11 @@ export class TalkOverlayComponent {
       n: d.n,
       screen: T.screen,
       lang: cl,
-      /** The situations' names, descriptions and roles are content. */
-      contentLang: contentLangAttr(lang),
+      /** The situations' names, descriptions and roles follow the interface (D-052). */
+      contentLang: null,
       u,
+      /** The language of the help under Podi's lines (D-052). */
+      helpLang: talkHelpLang(lang),
       head,
       sw,
       hu: T.hu,
@@ -218,7 +221,7 @@ export class TalkOverlayComponent {
             podi: podi({ mood: 'happy', anim: 'celebrate', size: 150, label: 'Podi' }),
             xp: `+${String(talkXp(T.first))}`,
             firstTry: `${String(T.first)}/${String(T.answered)}`,
-            learn: s.learn,
+            learn: s.learn.map(([ro, hu]) => [ro, talkHelp(hu, lang)] as const),
           }
         : null;
     if (T.screen !== 'chat') return { ...base, setup, done, chat: null };
@@ -248,7 +251,7 @@ export class TalkOverlayComponent {
                     key: String(i + 1),
                     bad: T.wrong.includes(i),
                     ro: o.ro,
-                    hu: o.hu,
+                    hu: talkHelp(o.hu, lang),
                   })),
                 } as const)
               : w.t === 'type'
@@ -289,19 +292,23 @@ export class TalkOverlayComponent {
       return {
         kind: c.kind,
         label: u.vocab,
-        items: c.items.map((w) => ({ icon: ic(w.icon), ro: w.ro, hu: hu ? w.hu : null })),
+        items: c.items.map((w) => ({
+          icon: ic(w.icon),
+          ro: w.ro,
+          hu: hu ? talkHelp(w.hu, lang) : null,
+        })),
       };
     return {
       kind: c.kind,
       label: u.grammar,
       icon: ic('hint'),
-      title: c.title[contentLocale(lang)],
+      title: c.title[lang],
       rows: c.rows.map((r) => ({
         hu: r.hu.map((w, i) => ({ w, cls: `t-chip${i === r.hi ? ' is-hl-hu' : ''}` })),
         ro: r.ro.map((w, i) => ({ w, cls: `t-chip${i === r.hi ? ' is-hl' : ''}` })),
       })),
-      noteLang: hu ? 'hu' : 'ro',
-      note: c.note[hu ? 'hu' : 'ro'],
+      noteLang: hu ? talkHelpLang(lang) : 'ro',
+      note: hu ? talkHelp(c.note.hu, lang) : c.note.ro,
     };
   }
 

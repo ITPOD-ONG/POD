@@ -28,7 +28,7 @@ This document separates binding foundation requirements from proposed demo/produ
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| LRN-001 | Provide RO/HU language selection and preserve the selection across the demo journey. | Demo Must |
+| LRN-001 | Provide HU/RO/EN interface-language selection and preserve the selection across visits on the device (D-051). | Demo Must |
 | LRN-002 | Present a 5–7-stop map region plus podium with locked, current, and complete/replayable states; only approved stops are playable. | Demo Must |
 | LRN-003 | Provide at least one approved, end-to-end lesson with presentation, representative interaction, feedback, and completion. | Demo Must |
 | LRN-004 | Completion is calculated deterministically by pure domain rules and stored through the demo `ProgressStore`; no unapproved XP/ranking claim is made. | Demo Must |
@@ -45,15 +45,17 @@ This document separates binding foundation requirements from proposed demo/produ
 | LRN-015 | The learner avatar is the persistent main character across worlds; Podi is the contextual companion. Avatar appearance and owned/equipped cosmetics are validated against a versioned catalogue. | Must architecture |
 | LRN-016 | Bridge stages and region states are deterministic projections of learning progress; animation completion, weather, local time, and presentation state never grant or gate learning value. | Must |
 | LRN-017 | Discoverable surprises and cosmetic rewards are versioned, accessible without precision interaction, and collected once through stable item/source keys. | Should |
+| LRN-018 | Practice (D-049): nine mini games behind the Practice tab, playable at once, with automatic difficulty, sessions kept in memory, and no effect on XP, streaks, rewards, map progress or saved data. Content is typed, validated and marked draft until reviewed; a listening game says when it has no recordings. See `docs/PRACTICE.md`. | Must |
 
 ## Localization and content
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| I18N-001 | No user-facing UI string is hardcoded in a component; RO and HU resources have stable keys and parameter/plural support. | Must |
+| I18N-001 | No user-facing UI string is hardcoded in a component; HU, RO and EN resources have stable keys and parameter/plural support, and no text is left in another language (D-051). | Must |
 | I18N-002 | Use correct Romanian and Hungarian Unicode; format dates/numbers/durations by locale. | Must |
 | I18N-003 | Published lesson content has pedagogical Romanian review and native-Hungarian review; sensitive domains also have specialist review. | Production Must |
 | I18N-004 | Components tolerate realistic Hungarian expansion, zoom, and OS font scaling without clipping. | Must |
+| I18N-005 | The interface language never selects or translates learning content: English is an interface language only, and each world keeps its target and familiar languages (D-051). | Must |
 | CNT-001 | Content is versioned and separated from UI translations; media carries language, dimensions/duration, license, and accessibility metadata. | Should/Demo |
 | CNT-002 | Synthetic or unreviewed content/data is visibly labelled and never presented as measured impact or approved curriculum. | Must |
 | CNT-003 | Every shipped brand, character, map, icon, font, photo, media, testimonial, and likeness has documented owner/source, license/assignment, permitted uses, attribution/release needs, version, and approval. | Must |

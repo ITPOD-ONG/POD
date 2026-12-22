@@ -356,14 +356,17 @@ const AUDIO_KEY = 'pod.audio-settings.v1',
   OPTIN_KEY = 'pod.design-lab.audio-optin.v1',
   MOTION_KEY = 'pod.book-dragon.motion';
 
-/** "Talk with Podi": opened from the Practice tab's card. */
+/**
+ * "Talk with Podi": opened from the Practice tab's card, which only the internal tool shows (?lab): learners have
+ * no entry to it, and the conversation is kept for later.
+ */
 const TALK = [tab('practice'), '[data-action="talk"]'];
 const tk = (t: string, v?: string) =>
   `#talk-root [data-t="${t}"]${v === undefined ? '' : `[data-v="${v}"]`}`;
 /** A Talk scenario: the overlay, the header behind it and the toast. Calm unless said: Podi's lines come at once. */
 const talk = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
   name: `talk-${name}`,
-  query: `world=ro0&done=3&noscroll&time=day&wx=sunny&${query}`,
+  query: `world=ro0&done=3&noscroll&time=day&wx=sunny&lab&${query}`,
   regions: OVERLAY,
   clock: SPRING,
   ...extra,
@@ -478,12 +481,6 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     query: WORLD,
     clicks: [tab('profile'), '[data-action="worlds"]'],
     regions: ['.w-worlds'],
-  },
-  {
-    name: 'act-concept',
-    query: WORLD,
-    clicks: [tab('practice'), ...held('[data-action="concept"]')],
-    regions: SHELL,
   },
   map('day', 'done=3&time=day&wx=sunny'),
   map('day-1280', 'done=3&time=day&wx=sunny', { width: 1280 }),
@@ -1453,6 +1450,17 @@ const estimated = (s: MapScenario): MapScenario => ({
   query: s.query ? `${s.query}&live=off` : 'live=off',
 });
 /**
+ * The Design Lab, the map's time button (D-050) and the roleplay's Venue panel (D-052) are an internal tool, shown
+ * only with ?lab outside production builds: a scenario that presses one of their controls opens the map with it.
+ * Every other scenario sees the map as learners do.
+ */
+const LAB_CONTROL =
+  /\.w-below \[data-action|\.a-rail \[data-action|#time-btn|#wx-live|#w-city|#audio-lab|#cine-play|#dmove|#evo-play|data-rp=\\"brand/;
+const withLab = (s: MapScenario): MapScenario =>
+  LAB_CONTROL.test(JSON.stringify([s.clicks ?? [], s.select ?? []]))
+    ? { ...s, query: `${s.query}&lab` }
+    : s;
+/**
  * Every state with a reference. The classic map's scenarios keep the references captured from the prototype the map
  * was ported from (2026-12, D-037): since the learning path became the map's default (D-038) they run with
  * path=classic, which shows that map unchanged. The learning path's scenarios follow, with their own references.
@@ -1461,4 +1469,4 @@ const estimated = (s: MapScenario): MapScenario => ({
 export const MAP_SCENARIOS: readonly MapScenario[] = [
   ...CLASSIC_SCENARIOS.map(classic),
   ...PATH_SCENARIOS,
-].map(estimated);
+].map((s) => estimated(withLab(s)));

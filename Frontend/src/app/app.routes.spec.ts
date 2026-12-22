@@ -11,7 +11,8 @@ import { ProgressSyncService } from './core/services/progress-sync.service';
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { DevelopmentComponent } from './features/development/development.component';
-import { NotFoundComponent } from './features/not-found/not-found.component';
+import { InterfaceLocaleService } from './core/services/interface-locale.service';
+import { NOT_FOUND_MESSAGE, NotFoundComponent } from './features/not-found/not-found.component';
 import { APP_TITLE, routes } from './app.routes';
 
 // The former Next.js routes: / redirects to /hu; /hu and /ro show the lesson; everything else is the 404 page.
@@ -87,8 +88,13 @@ describe('app routes, signed in', () => {
   it.each(['/en', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
     await harness.navigateByUrl(url, NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
-    expect(harness.routeNativeElement?.textContent).toContain('This page could not be found.');
-    expect(TestBed.inject(Title).getTitle()).toBe('404: This page could not be found.');
+    // The message and the document title are in the interface's language (D-043, D-052).
+    expect(harness.routeNativeElement?.textContent).toContain(
+      NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
+    );
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      `404: ${NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()]}`,
+    );
     expect(TestBed.inject(Router).url).toBe(url);
   });
 

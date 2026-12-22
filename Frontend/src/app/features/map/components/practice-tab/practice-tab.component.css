@@ -1,0 +1,195 @@
+/* The Practice hub: nine places to play (Phase 9, D-049, D-051). The panels and the talk card are the map's own. */
+.pg-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: -4px -4px 0;
+  padding: 16px 12px 14px 18px;
+  border-radius: 22px;
+  background: #e2f1ef;
+  overflow: hidden;
+}
+/* Two low hills behind Podi, in the map's own greens. */
+.pg-hero::before,
+.pg-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -46px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pg-hero::before {
+  right: -30px;
+  width: 190px;
+  height: 96px;
+  background: #c6e4e0;
+}
+.pg-hero::after {
+  right: 70px;
+  width: 150px;
+  height: 78px;
+  background: #d4ebe7;
+}
+.pg-hero-text {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+.pg-hero .panel-title {
+  margin: 0 0 4px;
+}
+.pg-hero .panel-text {
+  margin: 0;
+}
+.pg-hero-podi {
+  position: relative;
+  z-index: 1;
+  margin: 0 -2px -8px 0;
+}
+.pg-cards {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.pg-card {
+  --c: #e2cb9c;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--g-navy);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 2px #f1e3c6,
+    0 5px 0 1px var(--c);
+  transition:
+    transform 0.16s var(--g-press),
+    box-shadow 0.16s;
+}
+.pg-card[data-practice-card='pisica'] {
+  --c: #f2c98c;
+}
+.pg-card[data-practice-card='fire'] {
+  --c: #e3a6bf;
+}
+.pg-card[data-practice-card='traseu'] {
+  --c: #a9d490;
+}
+.pg-card[data-practice-card='piata'] {
+  --c: #eba898;
+}
+.pg-card[data-practice-card='silabe'] {
+  --c: #9fc1e6;
+}
+.pg-card[data-practice-card='culori'] {
+  --c: #c7a8e2;
+}
+.pg-card[data-practice-card='radio'] {
+  --c: #93cfc6;
+}
+.pg-card[data-practice-card='mesaj'] {
+  --c: #98cfdf;
+}
+.pg-card[data-practice-card='scris'] {
+  --c: #e2cb8d;
+}
+.pg-card-art {
+  flex: none;
+  aspect-ratio: 5 / 3;
+  width: 100%;
+  overflow: hidden;
+}
+.pg-card-art ::ng-deep svg {
+  transition: transform 0.35s var(--ease);
+}
+.pg-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 14px;
+}
+.pg-card-name {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pg-card-skill {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #6f5230;
+}
+@media (hover: hover) {
+  .pg-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 2px #f1e3c6,
+      0 7px 0 1px var(--c);
+  }
+  .pg-card:hover .pg-card-art ::ng-deep svg {
+    transform: scale(1.05);
+  }
+}
+.pg-card:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 2px #f1e3c6,
+    0 2px 0 1px var(--c);
+}
+.pg-card:focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 3px;
+}
+/* Two columns leave the ninth card alone: it lies across both, its picture beside its name. */
+@media (max-width: 559.98px) {
+  .pg-cards li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .pg-cards li:last-child:nth-child(odd) .pg-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .pg-cards li:last-child:nth-child(odd) .pg-card-art {
+    width: 46%;
+    aspect-ratio: auto;
+    min-height: 84px;
+  }
+  .pg-cards li:last-child:nth-child(odd) .pg-card-text {
+    justify-content: center;
+  }
+}
+@media (min-width: 560px) {
+  .pg-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pg-note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6f5230;
+}
+:host-context(.is-calm) .pg-card,
+:host-context(.is-calm) .pg-card-art ::ng-deep svg {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not(.pod-motion)) .pg-card,
+  :host-context(:root:not(.pod-motion)) .pg-card-art ::ng-deep svg {
+    transition: none;
+  }
+}

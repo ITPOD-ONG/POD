@@ -38,6 +38,10 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-044 | Accepted; privacy and licensing reviews open | The map shows the real time and the real weather |
 | D-045 | Accepted | The world selector is in the Profile tab only |
 | D-046 | Accepted | The Opportunities tab: a winter camp in 2027, meetings coming soon, and a teaser |
+| D-049 | Accepted | Practice hub with nine mini games; practice gives no XP |
+| D-050 | Accepted | The map without its Design Lab controls; the bridge is the one progress panel on the Learn tab |
+| D-051 | Accepted; its language part is replaced by D-043 and D-052 | Picture-book Practice games with Podi |
+| D-052 | Accepted | Titles and labels follow the interface; only learning material keeps its language |
 | D-012 | Accepted in part | Human-recorded learning audio only |
 | D-006 | Open | Sponsor demo scope |
 | D-008 | Open | Content and visual approval (palette confirmed) |

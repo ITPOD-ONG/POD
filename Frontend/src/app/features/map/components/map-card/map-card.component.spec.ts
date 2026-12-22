@@ -50,8 +50,18 @@ describe('MapCardComponent', () => {
     ref.setInput('podiStage', 3);
     ref.setInput('avatar', clean(DEFAULT));
     ref.setInput('still', false);
+    // The time button and the weather pill are the Design Lab's (an internal tool), tested here with it on.
+    ref.setInput('lab', true);
     element = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
+  });
+
+  it('shows no time or weather controls to learners', async () => {
+    ref.setInput('lab', false);
+    await fixture.whenStable();
+    expect(element.querySelector('.w-timebtn')).toBeNull();
+    expect(element.querySelector('.w-wxpill')).toBeNull();
+    expect(element.querySelector('.w-mapcard')?.getAttribute('data-time')).toBe('night');
   });
 
   it('describes the time, weather and settings on the card', () => {

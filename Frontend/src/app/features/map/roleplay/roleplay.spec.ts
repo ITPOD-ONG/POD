@@ -91,7 +91,7 @@ describe('the roleplay controller', () => {
     stopClock();
   });
 
-  function make(lang: 'hu' | 'ro' = 'hu') {
+  function make(lang: 'hu' | 'ro' | 'en' = 'hu', lab = false) {
     const host = { toast: vi.fn(), openTalk: vi.fn(), closeOverlay: vi.fn() };
     const holder: { rp: ReturnType<typeof createRoleplay> | null } = { rp: null };
     const rp = createRoleplay(
@@ -103,6 +103,7 @@ describe('the roleplay controller', () => {
         avatar: () => null,
         audio: null,
         query: () => new URLSearchParams(),
+        lab: () => lab,
         openOverlay: vi.fn(),
         focusDock: vi.fn(),
       },
@@ -183,5 +184,75 @@ describe('the roleplay controller', () => {
     mount.querySelector('.rp-root')?.remove();
     rp.hostClosed();
     expect(clock.running).toBe(false);
+  });
+
+  it('keeps the venue switch out of the learner’s hub; the internal view has it', async () => {
+    const learner = make();
+    learner.rp.open();
+    learner.rp.overlay(mount);
+    await flush();
+    expect(mount.querySelector('.rp-hub')).not.toBeNull();
+    expect(mount.querySelector('.rp-lab')).toBeNull();
+    expect(mount.querySelector('[data-rp="brand"], [data-rp="labreset"]')).toBeNull();
+    mount.querySelector('.rp-root')?.remove();
+    learner.rp.hostClosed();
+
+    const internal = make('hu', true);
+    internal.rp.open();
+    internal.rp.overlay(mount);
+    await flush();
+    expect(mount.querySelectorAll('.rp-lab [data-rp="brand"]')).toHaveLength(2);
+    expect(mount.querySelector('[data-rp="labreset"]')).not.toBeNull();
+    mount.querySelector('.rp-root')?.remove();
+    internal.rp.hostClosed();
+  });
+
+  it('is in English with the English interface: the card, a step’s options, the tip and the end', async () => {
+    const hungarian = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/u;
+    const { rp } = make('en');
+    rp.open();
+    rp.overlay(mount);
+    await flush();
+    expect(mount.querySelector('.rp-card h3')?.textContent).toBe(
+      'Conversation 1 — Fast-food restaurant',
+    );
+    expect(mount.querySelector('.rp-card-kicker')?.textContent).toBe('Situation practice');
+    expect(mount.querySelector('.rp-card-note')?.textContent).toContain('concept venue name');
+    expect(mount.querySelector('.rp-hub')?.textContent).not.toMatch(hungarian);
+    mount.querySelector<HTMLElement>('[data-rp="start"]')?.click();
+    await flush();
+    // What a Romanian line means is given in English, and marked as English.
+    const meaning = mount.querySelector('.rp-opt .rp-opt-tr');
+    expect(meaning?.getAttribute('lang')).toBe('en');
+    expect(meaning?.textContent).toBe('Good afternoon, a shawarma would be nice.');
+    expect(mount.querySelector('.rp-opt .rp-opt-ro')?.getAttribute('lang')).toBe('ro');
+    key('a');
+    await flush();
+    expect(mount.querySelector('.rp-tip')?.textContent).toContain('This can be understood');
+    for (const k of ['b', 'b', 'a', 'b', 'c', 'a']) {
+      key(k);
+      await flush();
+    }
+    expect(mount.querySelector('#rp-done-title')?.textContent).toBe(
+      'You did it! You can now order food in Romanian at a fast-food restaurant.',
+    );
+    expect(mount.querySelector('.rp-phrases small')?.getAttribute('lang')).toBe('en');
+    expect(mount.querySelector('.rp-scene')?.textContent).not.toMatch(hungarian);
+    mount.querySelector('.rp-root')?.remove();
+    rp.hostClosed();
+  });
+
+  it('gives no meaning under the Romanian lines with the Romanian interface', async () => {
+    const { rp } = make('ro');
+    rp.open();
+    rp.overlay(mount);
+    await flush();
+    mount.querySelector<HTMLElement>('[data-rp="start"]')?.click();
+    await flush();
+    const meaning = mount.querySelector('.rp-opt .rp-opt-tr');
+    expect(meaning?.textContent).toBe('');
+    expect(meaning?.hasAttribute('lang')).toBe(false);
+    mount.querySelector('.rp-root')?.remove();
+    rp.hostClosed();
   });
 });

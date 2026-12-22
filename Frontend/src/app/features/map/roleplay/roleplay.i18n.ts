@@ -110,6 +110,8 @@ const ro: Readonly<Record<RoleplayCopyKey, string>> = {
 };
 
 const copy = { en, hu, ro } as const;
+/** The three tables, for the test that checks they are whole (interface-languages.spec.ts). */
+export const roleplayCopy = copy;
 
 /** The text for `key` in `locale`, with {0}, {1}… filled in. */
 export function roleplayText(

@@ -21,7 +21,9 @@ const READING = {
 const MIDDAY = new Date(1797935400 * 1000);
 const EVENING_MS = 7 * 3600 * 1000;
 
-const MAP = '/map?world=ro0&noscroll';
+// The weather pill, its status line and the Design Lab's live-weather controls are an internal tool on this branch
+// (D-050): learners see the weather in the map's picture only. The map is opened with them (lab).
+const MAP = '/map?world=ro0&noscroll&lab';
 const PILL = '.w-wxpill';
 const CARD = 'section.w-mapcard';
 const STATUS = '.w-wxstatus';

@@ -60,7 +60,7 @@ Use the tiered verification cadence below rather than running the full matrix fo
 - The sponsor demo uses synthetic data only. PostgreSQL holds the versioned content and, since D-039, the accounts and each account's saved progress (`user_progress`, one versioned JSON document per area). The existing browser keys keep their names and formats and are the device's working copy of the account's progress. Never rename a storage key or change its format without a migration. Browser storage must contain no secrets or personal data: the session is an HTTP-only cookie, and nothing about the account is stored in the browser. Two exceptions, by D-041 and D-042, both tagged with the account's opaque id and removed at sign-out: what a device has not sent yet (a pending record per area, removed once the account has it), and the copy of the map's progress the app starts from with no network.
 - Accounts, sign-in and progress saved per account are approved and built (D-039): every page except signing in, registering and the 404 page needs a session, and so does every API route except the health check and signing in. Defer roles, password reset, email verification, an ORM, NestJS, Redis, queues, and production infrastructure until approved. The server stores the progress the app reports; before a real multi-user pilot, make the server authoritative without rewriting domain rules or UI consumers. D-009 is open: do not add an age gate, and create only synthetic or team accounts until legal counsel and the DPO have reviewed the data collected.
 - Keep UI state, server state, and domain rules separate. Do not duplicate business constants in components.
-- Store all user-facing copy in RO/HU localization resources. Lesson content is versioned content, not UI copy. The sign-in pages and the learning map's interface are also in English, the default until a language is chosen (D-043); lesson content is not: under the English interface it is shown in Hungarian. The interface has one language, `InterfaceLocaleService`, chosen on the sign-in pages or in the map's Settings and nowhere else.
+- Store all user-facing copy in RO/HU localization resources. Lesson content is versioned content, not UI copy. The sign-in pages and the learning map's interface are also in English, the default until a language is chosen (D-043); lesson content is not. Everything that names or explains content (titles, labels, descriptions, hints, explanations, notes) is interface text and follows the interface in all three languages; an English interface never falls back to Hungarian. Only learning material (exercise sentences, the vocabulary and its Hungarian meaning, studied dialogue lines, expected answers, audio) keeps its teaching language, marked with its own `lang` (D-052). `e2e/localization` checks this on every screen: a new screen or overlay joins its list. The interface has one language, `InterfaceLocaleService`, chosen on the sign-in pages or in the map's Settings and nowhere else.
 - Model conversational learning as versioned scenario content interpreted by a small state machine: audience/age band, profession, localized dialogue turns, choices, typed-answer rules, explanations, character cues, and deterministic outcomes stay separate from rendering. For the sponsor demo, use only explicitly approved scripted scenarios; do not call external AI, speech recognition, or speech-synthesis APIs.
 - Use original human-recorded playback audio identified by stable content/asset IDs and described in a versioned manifest. UI/content references IDs, never filenames. Do not implement AI-generated speech, voice cloning, or speech recognition.
 - Use feature flags or explicit demo adapters for unfinished integrations. Mock data must be unmistakably labelled and must never mix with real personal data.
@@ -74,6 +74,7 @@ The map was ported from the Design Lab prototype (Opus · Living Picture-Book Dr
 
 - Its stylesheets are the prototype's, unchanged, and its components reproduce that markup exactly, so the same CSS applies. Generated art comes from string builders in `art/` and `scene/` inserted with the `podArt` directive; the roleplay (`roleplay/`) is an imperative engine hosted by a thin overlay component.
 - `Frontend/e2e/map/map-snapshots.spec.ts` compares every scenario in `e2e/map/scenarios.ts` with its reference snapshot in each engine. A difference is a change of the map's behaviour or look: fix it, or, for an approved change, update the reference (`UPDATE_MAP_SNAPSHOTS=1`) and review its diff.
+- Learners see no Design Lab controls and one progress panel, the bridge card (D-050). The Design Lab card and the map's time and weather controls remain an internal tool for the reference scenarios, shown only with `?lab` in a development build.
 - Its storage keys keep their Design Lab names (`pod.book-dragon.*`, `pod.design-lab.*`, `pod.audio-settings.v1`); the same migration rule applies.
 - The learning path (D-038, `docs/LEARNING_PATH.md`: eight chapters of five lessons, the chapter teaching page) is the map's default; `?path=classic` shows the map before it. The classic scenarios run with `path=classic` against their original references, and the `path-*` scenarios against references captured from the Phase 8 prototype. A change must keep both sets passing. Chapter and lesson rules belong in `core/domain/map/` (`lesson-path.ts`, `lesson-progress.ts`, `chapter-content.ts`), never in a component; teaching content is shown only when it is approved and sourced, and none is invented.
 
@@ -85,7 +86,7 @@ Run the smallest relevant checks during development and the complete affected su
 
 - Relevant lint, type, and Vitest checks.
 - Mobile WebKit at 360/375 px and mobile Chromium at 390 px for affected UI journeys.
-- Romanian and Hungarian affected states, automated accessibility scan, reduced-motion state when animation changes, and no unintended horizontal overflow.
+- Hungarian, Romanian and English affected states, automated accessibility scan, reduced-motion state when animation changes, and no unintended horizontal overflow.
 
 ### Weekly or milestone checks
 
@@ -102,7 +103,7 @@ Playwright coverage must include:
 - Tablet portrait and landscape.
 - Desktop Chromium/Chrome, Firefox, and Edge.
 - Touch interactions, bottom navigation, learning-map scroll/selection/jump-to-current, lesson completion, and virtual-keyboard-sensitive forms.
-- Romanian and Hungarian, including overflow-prone strings.
+- Hungarian, Romanian and English, including overflow-prone strings.
 - Keyboard-only use, automated accessibility checks, focus order, and reduced motion.
 
 Mobile Lighthouse on representative pages targets 90+ performance where practical. Measure on throttled mobile profiles and verify important flows on real mid-range Android hardware and an older supported iPhone before sponsor acceptance. Browser emulation is necessary but not sufficient.
