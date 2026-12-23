@@ -58,10 +58,12 @@ Backend/
   sql/                 numbered, forward-only migrations
   scripts/             migrate and content import
   tests/               API and repository tests against a test database
+Edge/                  the one public address (D-053, proposed): a Cloudflare Worker that serves the frontend's build
+                       and passes /api on to the API
 content/               synthetic versioned content imported by the API
 ```
 
-The frontend's dependency direction (features -> shared -> core) is enforced by ESLint. There is no monorepo tooling or workspace.
+The frontend's dependency direction (features -> shared -> core) is enforced by ESLint. There is no monorepo tooling or workspace; `Edge/` is a third npm project.
 
 ## Module boundaries
 
@@ -348,5 +350,7 @@ Core journeys: onboarding, language switch, bottom/sidebar navigation, map verti
 ## Deployment evolution
 
 Phase/demo: the Angular application served as static files, the API, and a PostgreSQL database holding synthetic content, the accounts and their saved progress (D-039). No production analytics. The app and the API must be served from one origin (the session cookie is same-site and the app calls `/api` on its own origin). Hosting requirements are in `Frontend/README.md` and `Backend/README.md`. A preview must be access-controlled as appropriate and must not imply production security.
+
+Hosting foundation (D-053, proposed; nothing deployed, D-007 open): the API builds as one container image that also applies the migrations (`Backend/Dockerfile`); `Edge/` is the one origin, serving the build and passing `/api` on; and an API configured with `ORIGIN_SECRET` answers only requests that came through the edge, taking the browser's address for its rate limit from the edge. The proposal these come from, with the options compared, is `docs/proposed-arhitecture.md`.
 
 Pilot/production adds approved identity, database persistence, environment separation, backups/restore tests, observability, incident response, and vendor agreements. Introduce an ORM, Redis, queues, or NestJS only through new decisions backed by real requirements.

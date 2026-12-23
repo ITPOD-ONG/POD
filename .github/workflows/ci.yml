@@ -1,4 +1,5 @@
-# Continuous integration for the Angular frontend (Frontend/) and the Express API (Backend/), D-037.
+# Continuous integration for the Angular frontend (Frontend/), the Express API (Backend/), D-037, and the edge
+# (Edge/) with the API's container image, D-053.
 # The former Next.js application and the prototype keep their own local checks until the cleanup removes them.
 # Nothing here deploys anything. The database is an empty, throwaway instance for each run; the content it holds is
 # the repository's own synthetic content, and no secret is needed.
@@ -100,6 +101,73 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  edge:
+    name: Edge (lint, typecheck, format, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Edge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: Edge/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+
+  api-image:
+    name: API image (build, migrate, start)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pod
+          POSTGRES_PASSWORD: ci-throwaway-database-password
+          POSTGRES_DB: pod_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U pod -d pod_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      # What the container is given: a throwaway database and a throwaway secret of the edge, for this run only.
+      API_ENV: >-
+        -e NODE_ENV=test
+        -e DATABASE_URL=postgres://pod:ci-throwaway-database-password@127.0.0.1:5433/pod_test
+        -e CORS_ORIGINS=http://localhost:4300
+        -e ORIGIN_SECRET=ci-throwaway-edge-secret-for-this-run-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t pod-api Backend
+      - name: Apply the migrations with the image
+        run: docker run --rm --network host $API_ENV pod-api node scripts/migrate.ts
+      - name: Start the image
+        run: |
+          docker run -d --name pod-api --network host $API_ENV pod-api
+          for attempt in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/v1/health && break
+            sleep 1
+          done
+      - name: The health check answers, anything else is refused without the edge's secret, and it does not run as root
+        run: |
+          curl -fsS http://127.0.0.1:8080/api/v1/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/v1/auth/me)" = 403
+          test "$(docker exec pod-api id -un)" = node
+      - name: Show the container's log
+        if: failure()
+        run: docker logs pod-api
 
   e2e:
     name: Browser tests (${{ matrix.engine }}, part ${{ matrix.part }} of 2)

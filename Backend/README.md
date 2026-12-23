@@ -38,6 +38,23 @@ and sign-ins a client may make in 15 minutes; raise it in your own `.env` when y
 The app and the API must share an origin: a request that changes something is refused when its `Origin` is neither
 the request's own host nor listed in `CORS_ORIGINS`.
 
+## As a container (D-053)
+
+`Dockerfile` builds the API as one image: Node.js 26.14.0 on Alpine, an unprivileged user, port 8080 (a platform's
+`PORT` wins), no `.env` and no secret inside. The same image applies the migrations:
+
+```powershell
+docker build -t pod-api .
+docker run --rm -e DATABASE_URL=… -e CORS_ORIGINS=… pod-api node scripts/migrate.ts   # the migrations
+docker run -p 8080:8080 -e DATABASE_URL=… -e CORS_ORIGINS=… pod-api                   # the server
+```
+
+The image's `NODE_ENV` is `production` (HTTPS origins, a `Secure` cookie, a long database password); pass
+`-e NODE_ENV=development` to try it on this machine. Behind the edge (`../Edge`) set `ORIGIN_SECRET` to the edge's
+secret: the API then refuses, with 403, every request that did not come through the edge, except
+`GET /api/v1/health`, and counts the rate limit per browser address as the edge reports it (`x-client-ip`). Without
+`ORIGIN_SECRET` the API answers directly, as in development. Nothing is deployed; no host is chosen (D-007).
+
 ## Check it
 
 ```powershell
@@ -54,8 +71,8 @@ npm run content:check                  # validate ../content without touching a 
 
 ```text
 src/routes/          URL → middleware → controller
-src/middleware/      rate limit (300 requests per 15 minutes per client; 20 for registration and sign-in),
-                     the session check, the origin check, validation, the error handler
+src/middleware/      the edge check (D-053), rate limit (300 requests per 15 minutes per client; 20 for
+                     registration and sign-in), the session check, the origin check, validation, the error handler
 src/controllers/     HTTP in and out only; every response is { success, payload } or { success: false, message }
 src/services/        rules, no Express
 src/repositories/    SQL through pg (the only place besides src/db.ts that imports pg); WeatherRepository is the

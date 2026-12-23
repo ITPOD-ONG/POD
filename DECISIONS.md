@@ -23,7 +23,8 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-028 | Implemented; cutoffs need pedagogical review | Adaptive learning and review evidence |
 | D-021 | Accepted in part | Modular scripted conversation engine |
 | D-020 | Proposed | Locale routes and first-run language |
-| D-007 | Open | Hosting and EU data region |
+| D-007 | Accepted in part; the vendor review with the DPO is open | Hosting and EU data region: Cloudflare, Cloud Run and Neon, both in Frankfurt |
+| D-053 | Accepted in part; a private staging preview is deployed, not merged | Hosting foundation: the API as a container, one address at the edge, an API that answers only the edge |
 | D-013 | Open; partly built by D-041 and D-042 | Offline demand and synchronization |
 | D-014 | Open | Browser and device support floor |
 

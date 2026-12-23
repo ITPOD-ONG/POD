@@ -1,0 +1,12 @@
+# Only what the Dockerfile copies needs to reach the build; above all, no secrets and no local installs.
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+tests
+docker
+docker-compose.yml
+*.md
+*.log

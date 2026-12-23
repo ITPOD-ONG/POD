@@ -1,0 +1,46 @@
+// The edge of POD (D-053). Nothing here deploys by itself: "npm run dev" runs it on this machine, in the same
+// runtime as Cloudflare's, and "npm run build" only checks that it bundles.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pod-edge",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  // No usage statistics are sent to Cloudflare from this project's tools.
+  "send_metrics": false,
+  "assets": {
+    // The Angular production build: run "npm run build" in ../Frontend first.
+    "directory": "../Frontend/dist/pod-frontend/browser",
+    "binding": "ASSETS",
+    // Files are served exactly as named: "/" and the page addresses reach the worker, which answers with the app.
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"],
+  },
+  "vars": {
+    // This machine's API (the container of Backend/Dockerfile on port 4010). A deployment sets its own.
+    "API_ORIGIN": "http://127.0.0.1:4010",
+  },
+  "dev": {
+    "port": 8787,
+  },
+  "env": {
+    // The private preview: "wrangler deploy --env staging" publishes it as pod-edge-staging on a workers.dev address.
+    // Its secrets (ORIGIN_SECRET, PREVIEW_KEY) are set with "wrangler secret put <NAME> --env staging", never here.
+    "staging": {
+      "assets": {
+        "directory": "../Frontend/dist/pod-frontend/browser",
+        "binding": "ASSETS",
+        "html_handling": "none",
+        "not_found_handling": "none",
+        // Every request passes the preview gate (src/preview.ts), files included.
+        "run_worker_first": true,
+      },
+      "vars": {
+        // The staging API: Cloud Run, europe-west3, project pod-app-staging. It answers only this edge.
+        "API_ORIGIN": "https://pod-api-82290496094.europe-west3.run.app",
+      },
+      "workers_dev": true,
+      "preview_urls": false,
+    },
+  },
+}

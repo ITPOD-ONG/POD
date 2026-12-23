@@ -15,7 +15,8 @@ import {
 const PASSWORD = 'Synthetic-e2e-password1';
 const MAP = '/map?world=ro0&noscroll';
 const PENDING = 'pod.progress.pending.map.v1';
-const SERVER = 'http://localhost:4320';
+// The switch of the server under test (serve-dist.mjs, or edge-gate.mjs in front of the edge), at the base URL.
+const SWITCH = '/__test/network';
 
 type SavedMap = { path?: { done: Record<string, number> } };
 const saves = (page: Page, holds: (state: SavedMap) => boolean) =>
@@ -33,9 +34,9 @@ const pending = (page: Page) => page.evaluate((key) => localStorage.getItem(key)
 type Cut = Readonly<{ context: BrowserContext; request: APIRequestContext; browserName: string }>;
 /** Cuts the network, or brings it back and tells the open pages, as a browser does. */
 async function network(state: 'off' | 'on', { context, request, browserName }: Cut) {
-  if (state === 'on') await request.post(`${SERVER}/__test/network?state=on`);
+  if (state === 'on') await request.post(`${SWITCH}?state=on`);
   if (browserName === 'chromium') await context.setOffline(state === 'off');
-  if (state === 'off') await request.post(`${SERVER}/__test/network?state=off`);
+  if (state === 'off') await request.post(`${SWITCH}?state=off`);
   else
     for (const page of context.pages())
       await page.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -65,7 +66,7 @@ async function workerReady(page: Page): Promise<boolean> {
 
 // The server answers again whatever a test left behind.
 test.afterEach(async ({ request }) => {
-  await request.post(`${SERVER}/__test/network?state=on`);
+  await request.post(`${SWITCH}?state=on`);
 });
 
 test('opens with no network, lets the learner play, and saves the progress when the network is back', async ({

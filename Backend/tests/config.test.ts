@@ -29,7 +29,25 @@ describe('parseConfig', () => {
       sessionTtlDays: 30,
       authRateLimit: 20,
       weatherApiUrl: 'https://api.open-meteo.com/v1/forecast',
+      originSecret: null,
     });
+  });
+
+  it('takes the secret of the edge, which must be long and not a placeholder', () => {
+    const secret = 'a-synthetic-edge-secret-of-forty-characters';
+    expect(parseConfig({ ...valid, ORIGIN_SECRET: secret }).originSecret).toBe(secret);
+    // An empty value is "not behind the edge", as in .env.example.
+    expect(parseConfig({ ...valid, ORIGIN_SECRET: '' }).originSecret).toBeNull();
+    expect(parseConfig({ ...valid, ORIGIN_SECRET: '  ' }).originSecret).toBeNull();
+    expect(problemsOf({ ...valid, ORIGIN_SECRET: 'too-short' })).toEqual([
+      'ORIGIN_SECRET: must be at least 32 characters',
+    ]);
+    expect(problemsOf({ ...valid, ORIGIN_SECRET: 'CHANGE_ME' })).toEqual([
+      'ORIGIN_SECRET: uses a placeholder value',
+    ]);
+    expect(problemsOf({ ...valid, ORIGIN_SECRET: 'too-short' }).join(' ')).not.toContain(
+      'too-short',
+    );
   });
 
   it('takes another weather source, which must be a web address and use https in production', () => {

@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 const PLACEHOLDER_SECRETS = new Set(['change_me', 'changeme', 'password', 'postgres', 'secret']);
 const MIN_PRODUCTION_PASSWORD_LENGTH = 16;
+const MIN_ORIGIN_SECRET_LENGTH = 32;
 /** The weather source of the map's live weather (D-044): Open-Meteo's forecast API, which needs no key. */
 export const DEFAULT_WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -27,6 +28,12 @@ const EnvSchema = z
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(100_000).default(20),
     WEATHER_API_URL: z.url({ protocol: /^https?$/ }).default(DEFAULT_WEATHER_API_URL),
+    // Set only where the API runs behind the edge (Edge/): an empty value means the API is reached directly.
+    ORIGIN_SECRET: z
+      .string()
+      .trim()
+      .optional()
+      .transform((value) => (value === undefined || value === '' ? null : value)),
   })
   .superRefine((env, context) => {
     const issue = (path: string, message: string) => {
@@ -63,6 +70,13 @@ const EnvSchema = z
 
     if (env.NODE_ENV === 'production' && new URL(env.WEATHER_API_URL).protocol !== 'https:')
       issue('WEATHER_API_URL', 'must use https in production');
+
+    if (env.ORIGIN_SECRET !== null) {
+      if (PLACEHOLDER_SECRETS.has(env.ORIGIN_SECRET.toLowerCase()))
+        issue('ORIGIN_SECRET', 'uses a placeholder value');
+      else if (env.ORIGIN_SECRET.length < MIN_ORIGIN_SECRET_LENGTH)
+        issue('ORIGIN_SECRET', `must be at least ${MIN_ORIGIN_SECRET_LENGTH} characters`);
+    }
   });
 
 export type AppConfig = Readonly<{
@@ -78,6 +92,11 @@ export type AppConfig = Readonly<{
   authRateLimit: number;
   /** Where the real weather is read from (the forecast endpoint of the weather source). */
   weatherApiUrl: string;
+  /**
+   * The secret the edge sends with every request it passes on (D-053). When it is set, the API answers nothing else
+   * but its health check; null where the API is reached directly (development, tests).
+   */
+  originSecret: string | null;
 }>;
 
 export class ConfigError extends Error {
@@ -112,6 +131,7 @@ export function parseConfig(env: Readonly<Record<string, string | undefined>>): 
     sessionTtlDays: value.SESSION_TTL_DAYS,
     authRateLimit: value.AUTH_RATE_LIMIT,
     weatherApiUrl: value.WEATHER_API_URL,
+    originSecret: value.ORIGIN_SECRET,
   });
 }
 
