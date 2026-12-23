@@ -22,7 +22,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Complete localization** (D-052): titles, labels, hints and notes follow the interface in English, Hungarian and Romanian; only learning material keeps its language. `e2e/localization` checks every screen in the three languages. Lesson titles come from the API in Hungarian and Romanian only; their English is a frontend table until the contract carries it.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **Hosting** (D-007, D-053; branch `feature/hosting-foundation`, not merged): the owner chose option A of `docs/proposed-arhitecture.md`. The API is one container image that also applies the migrations; `Edge/` is a Cloudflare Worker that serves the build and passes `/api` on; the API answers only the edge. A **private staging preview** runs on it (Cloudflare, Cloud Run and Neon in Frankfurt) behind a preview key, with synthetic data only; there is no production.
-- **CI:** the projects' checks and the browser tests, on pushes to `main` and on pull requests. CI deploys nothing (staging was deployed by hand). The Edge checks and the image build were added with D-053 and have not run on GitHub yet.
+- **CI and deployment:** the projects' checks and the browser tests on pushes to `main` and on pull requests; every push to `main` then deploys staging by itself: migrations, synthetic content, API, app and edge, and a live test (`.github/workflows/deploy.yml`, D-053).
 
 ## Known limits
 
@@ -30,7 +30,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - The server stores the progress the app reports and does not re-check answers or the learning time (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
 - CI runs none of the offline tests (`e2e:offline`, `e2e:edge`, and `playwright.live.config.ts` for a deployed address). The live staging address passed the offline test in Chromium; WebKit was not tested live.
-- Hosting (D-053): the first request after idle takes about 5 s (API and database start from zero); the rate limit counts per API instance; content was imported by hand; one edge secret at a time; no Content-Security-Policy; no deployment workflow; no media storage.
+- Hosting (D-053): the first request after idle takes about 5 s (API and database start from zero); the rate limit counts per API instance; one edge secret at a time; no Content-Security-Policy; no media storage; `main` is unprotected, so a direct push is deployed.
 - At 320 px the dock shortens two labels, and the Learn tab (Romanian) runs past the screen. With D-047 the Profile tab fits at 320 px, and the accessory list that ran past its panel at 1,280 px is gone.
 - Not built: password reset, email verification, roles. Not verified: real devices, an installed app, a screen reader, Firefox and Edge.
 
@@ -52,7 +52,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 
 1. Replace the illustrative content with reviewed curriculum, through the content validator.
 2. Extend Playwright to the full viewport and browser matrix, and profile mobile performance.
-3. Hosting: merge the branch; a deployment workflow with an approval gate; media on R2; then a production environment, only after the legal review.
+3. Hosting: protect `main`; media on R2; then a production environment with an approval gate, only after the legal review.
 
 ## Blockers
 

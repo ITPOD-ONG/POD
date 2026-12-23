@@ -49,8 +49,17 @@ shows it to another container.)
 
 `https://pod-edge-staging.pod-edge.workers.dev`: the environment `staging` of `wrangler.jsonc`, a private preview in
 front of the Cloud Run service `pod-api` (project `pod-app-staging`, Frankfurt). The preview key and the edge secret
-of this machine are in the git-ignored `../.env.staging`; ask the owner for the key. To publish a new version by hand
-(needs `wrangler login`, and `gcloud auth login` for the API):
+of this machine are in the git-ignored `../.env.staging`; ask the owner for the key.
+
+**Staging deploys itself** (`../.github/workflows/deploy.yml`): every push to `main` applies the migrations, imports
+the synthetic content, deploys the API, builds and publishes the app with the edge, and runs the offline test
+against the live address. To try a branch on staging before merging, run the workflow for it (Actions, Deploy
+staging, Run workflow); mind that its migrations are then applied for good. The workflow needs two repository
+secrets: `CLOUDFLARE_API_TOKEN` (a Cloudflare API token from the "Edit Cloudflare Workers" template) and
+`POD_PREVIEW_KEY`. It holds no Google password: Google trusts workflows of this repository
+(Workload Identity Federation) to act as the service account `pod-deployer`.
+
+The same by hand (needs `wrangler login`, and `gcloud auth login` for the API):
 
 ```powershell
 # the app and the edge
