@@ -1,0 +1,164 @@
+# Deploys the staging preview (D-053): the database's migrations and synthetic content, the API (Cloud Run, Frankfurt)
+# and the app with its edge (Cloudflare), in that order, then tests the live address.
+#
+# It runs on every push to main, and on demand for any branch (Actions, Deploy staging, Run workflow, choose the
+# branch), so a feature can be tried on staging before it is merged. One deployment at a time; a newer one waits.
+#
+# No password of Google is stored in GitHub: the workflow proves to Google that it runs in this repository
+# (Workload Identity Federation) and acts as the service account pod-deployer, which can deploy and nothing else.
+# Repository secrets it needs: CLOUDFLARE_API_TOKEN (a token that may edit Workers) and POD_PREVIEW_KEY (the key of
+# the private preview, for the live test). Staging holds synthetic content and synthetic or team accounts only (D-009).
+name: Deploy staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  GCP_PROJECT: pod-app-staging
+  GCP_REGION: europe-west3
+  API_IMAGE: europe-west3-docker.pkg.dev/pod-app-staging/pod/api
+  API_SERVICE_ACCOUNT: pod-api-run@pod-app-staging.iam.gserviceaccount.com
+  WORKLOAD_IDENTITY_PROVIDER: projects/82290496094/locations/global/workloadIdentityPools/github/providers/pod-repo
+  DEPLOYER: pod-deployer@pod-app-staging.iam.gserviceaccount.com
+  STAGING_URL: https://pod-edge-staging.pod-edge.workers.dev
+  # An identifier, not a secret.
+  CLOUDFLARE_ACCOUNT_ID: 734a8982f74a07f1050713548e55ea49
+  npm_config_audit: "false"
+  npm_config_fund: "false"
+
+jobs:
+  api:
+    name: Database and API
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to Google Cloud as the deployer
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Build the API image and push it
+        run: |
+          gcloud auth configure-docker "$GCP_REGION-docker.pkg.dev" --quiet
+          docker build -t "$API_IMAGE:$GITHUB_SHA" Backend
+          docker push "$API_IMAGE:$GITHUB_SHA"
+      # The migrations run inside Google, from the image that is about to serve: the database address never leaves
+      # Secret Manager. They go first and must leave the version that is still running able to work.
+      - name: Apply the migrations
+        run: |
+          gcloud run jobs deploy pod-migrate \
+            --project "$GCP_PROJECT" --region "$GCP_REGION" \
+            --image "$API_IMAGE:$GITHUB_SHA" \
+            --command node --args scripts/migrate.ts \
+            --service-account "$API_SERVICE_ACCOUNT" \
+            --set-secrets DATABASE_URL=pod-database-url-direct:latest \
+            --set-env-vars "NODE_ENV=production,CORS_ORIGINS=$STAGING_URL" \
+            --max-retries 0 --task-timeout 300 --cpu 1 --memory 512Mi
+          gcloud run jobs execute pod-migrate --project "$GCP_PROJECT" --region "$GCP_REGION" --wait
+      # Staging only: the repository's synthetic content (content/). The import refuses a production configuration,
+      # so it runs here as a development tool against the staging database. A production needs its own way (D-053).
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - name: Import the synthetic content
+        working-directory: Backend
+        run: |
+          npm ci
+          DATABASE_URL="$(gcloud secrets versions access latest --secret=pod-database-url-direct --project "$GCP_PROJECT")"
+          echo "::add-mask::$DATABASE_URL"
+          NODE_ENV=development CORS_ORIGINS="$STAGING_URL" DATABASE_URL="$DATABASE_URL" node scripts/import-content.ts
+      # Only the image changes: the service keeps its secrets, its limits and its service account.
+      - name: Deploy the API
+        run: |
+          gcloud run deploy pod-api \
+            --project "$GCP_PROJECT" --region "$GCP_REGION" \
+            --image "$API_IMAGE:$GITHUB_SHA"
+      - name: The API answers
+        run: |
+          url="$(gcloud run services describe pod-api --project "$GCP_PROJECT" --region "$GCP_REGION" --format='value(status.url)')"
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "$url/api/v1/health"
+
+  edge:
+    name: App and edge
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The Cloudflare token is there
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::The repository secret CLOUDFLARE_API_TOKEN is missing: create a Cloudflare API token that may edit Workers and add it under Settings, Secrets and variables, Actions (Edge/README.md)."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            Frontend/package-lock.json
+            Edge/package-lock.json
+      - name: Build the app
+        working-directory: Frontend
+        run: |
+          npm ci
+          npm run build
+      # The preview key and the edge's secret stay as they are at Cloudflare: a deployment does not touch them.
+      - name: Test the edge and publish it with the app
+        working-directory: Edge
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npm ci
+          npm test
+          npx wrangler deploy --env staging
+
+  verify:
+    name: Test the live address
+    needs: edge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - name: Install the frontend and the test browser
+        working-directory: Frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      # Opens the app, plays with no network and saves when it is back, with one synthetic account that it deletes.
+      - name: Offline test against staging
+        working-directory: Frontend
+        env:
+          POD_LIVE_URL: ${{ env.STAGING_URL }}
+          POD_PREVIEW_KEY: ${{ secrets.POD_PREVIEW_KEY }}
+        run: npx playwright test -c playwright.live.config.ts
+      - name: Keep the report of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-live
+          path: Frontend/test-results
+          retention-days: 7

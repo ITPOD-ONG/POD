@@ -1,6 +1,6 @@
 # POD status
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 What is true now, and what comes next. **Overwrite this file; do not append to it, and keep it under 60 lines.** What was changed and how it was verified belongs in the commit message or pull request; why belongs in the decision record. Earlier logs: `docs/history/` (open only when a task needs them).
 
@@ -21,20 +21,23 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Map clean-up** (D-050): no Design Lab controls for learners (the live weather stays on); the bridge card is the Learn tab's one progress panel.
 - **Complete localization** (D-052): titles, labels, hints and notes follow the interface in English, Hungarian and Romanian; only learning material keeps its language. `e2e/localization` checks every screen in the three languages. Lesson titles come from the API in Hungarian and Romanian only; their English is a frontend table until the contract carries it.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
-- **CI:** both projects' checks and the browser tests, on pushes to `main` and on pull requests. Nothing is deployed.
+- **Hosting** (D-007, D-053; branch `feature/hosting-foundation`, not merged): the owner chose option A of `docs/proposed-arhitecture.md`. The API is one container image that also applies the migrations; `Edge/` is a Cloudflare Worker that serves the build and passes `/api` on; the API answers only the edge. A **private staging preview** runs on it (Cloudflare, Cloud Run and Neon in Frankfurt) behind a preview key, with synthetic data only; there is no production.
+- **CI and deployment:** the projects' checks and the browser tests on pushes to `main` and on pull requests; every push to `main` then deploys staging by itself: migrations, synthetic content, API, app and edge, and a live test (`.github/workflows/deploy.yml`, D-053).
 
 ## Known limits
 
 - Two WebKit browser tests (`auth.spec.ts`, "keeps a chapter's lessons and the language…"; `localization.spec.ts`, "practice: fire…" in English) each timed out once in the full run of 2026-12-22 (1,023 tests) and passed when repeated (4 and 10 times); not explained. The earlier timeout of "lets Podi grow after a lesson…" is fixed: a second Enter in the answer field, pressed before the first was drawn, was lost.
 - The server stores the progress the app reports and does not re-check answers or the learning time (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent. The development lesson is not merged between devices.
-- CI does not run the offline test (`npm run e2e:offline` in `Frontend/`), and the host's rules for the service worker are untested.
+- CI runs none of the offline tests (`e2e:offline`, `e2e:edge`, and `playwright.live.config.ts` for a deployed address). The live staging address passed the offline test in Chromium; WebKit was not tested live.
+- Hosting (D-053): the first request after idle takes about 5 s (API and database start from zero); the rate limit counts per API instance; one edge secret at a time; no Content-Security-Policy; no media storage; `main` is unprotected, so a direct push is deployed.
 - At 320 px the dock shortens two labels, and the Learn tab (Romanian) runs past the screen. With D-047 the Profile tab fits at 320 px, and the accessory list that ran past its panel at 1,280 px is gone.
 - Not built: password reset, email verification, roles. Not verified: real devices, an installed app, a screen reader, Firefox and Edge.
 
 ## Waiting for the owner
 
-- Sponsor-demo scope and script (D-006; was needed by 2026-12-18), hosting and region (D-007).
+- Sponsor-demo scope and script (D-006; was needed by 2026-12-18).
+- Hosting (D-007, D-053): the DPO's review of Cloudflare, Google and Neon before any real learner's data; the accounts and billing in the organisation's name (the Google project is on the owner's individual account); the domain; R2 enabled on the Cloudflare account for media.
 - The details of how D-040 to D-043 were built (merge rules, what stays on a device and for how long), and the new English interface text.
 - Audience, age and guardian consent with legal/DPO (D-009). Until then, only synthetic or team accounts.
 - Curriculum, teaching content and named pedagogical/Hungarian reviewers; a native-speaker review of the learning path's text.
@@ -49,7 +52,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 
 1. Replace the illustrative content with reviewed curriculum, through the content validator.
 2. Extend Playwright to the full viewport and browser matrix, and profile mobile performance.
-3. Deployment, only after separate authorization.
+3. Hosting: protect `main`; media on R2; then a production environment with an approval gate, only after the legal review.
 
 ## Blockers
 

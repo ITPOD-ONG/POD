@@ -1,0 +1,2 @@
+# Copy to .dev.vars (never commit the copy). The same value as the API's ORIGIN_SECRET; 32 characters or more.
+ORIGIN_SECRET=CHANGE_ME

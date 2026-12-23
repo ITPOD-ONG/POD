@@ -111,6 +111,15 @@ port 4000 (set `POD_API` for another one) and deletes it. `node e2e/offline/serv
 for a look by hand: open it once, then cut the network. A real host must serve `ngsw-worker.js`, `ngsw.json` and
 `index.html` without caching, over HTTPS, and answer every page address with `index.html`.
 
+```
+npm run e2e:edge       # the same test with the edge of ../Edge serving the build (D-053); needs "npm ci" in ../Edge
+```
+
+That run (`playwright.edge.config.ts`) starts an API that answers only the edge, the edge in Cloudflare's own runtime
+(`wrangler dev`), and `e2e/offline/edge-gate.mjs` in front of it, which exists only to cut the network for the test.
+`playwright.live.config.ts` runs the same test in Chromium against a deployed address (`POD_LIVE_URL`, and
+`POD_PREVIEW_KEY` for a private preview such as staging); it starts nothing.
+
 Conventions: pages are containers and children are presentational; only services call the API; private signals are
 exposed with `asReadonly()`; `@if` / `@for` with `track`; no `any`. Every feature has typed HU/RO text; the
 sign-in pages and the map also have English, the default. Their one language is `InterfaceLocaleService` (D-043). Learning
@@ -127,4 +136,8 @@ working copy of them, and what was not sent yet waits in a pending record that i
   answered;
 - forward `/api/` to the API, or serve both from one origin.
 
-No host is chosen yet; deployment needs the owner's approval.
+`../Edge` (D-053, proposed) is a host built to these rules: a Cloudflare Worker that serves the build, answers
+`/login` and `/register` with 200 as well, and passes `/api/` on. A new page address must be added to its `PAGES`.
+`public/_headers` gives the files with a content hash in their name a year in the browser's cache; hosts that do not
+read that file ignore it. A private staging preview runs on this hosting (D-053, `../Edge/README.md`); there is no
+production, which needs the owner's approval and the legal review.

@@ -9,6 +9,7 @@ import { MapLessonController } from './controllers/MapLessonController.ts';
 import { ProgressController } from './controllers/ProgressController.ts';
 import { WeatherController } from './controllers/WeatherController.ts';
 import type { Queryable } from './db.ts';
+import { edgeOnly } from './middleware/edgeOnly.ts';
 import { errorHandler, notFoundHandler } from './middleware/error.ts';
 import {
   createRateLimiter,
@@ -79,7 +80,10 @@ export function createApp({
       maxAge: 600,
     }),
   );
-  app.use(createRateLimiter(generalLimit));
+  // Behind the edge (D-053) only what the edge passed on is answered; the platform's own health check stays open.
+  const behindEdge = config.originSecret !== null;
+  app.use(edgeOnly(config.originSecret, [`${API_PREFIX}/health`]));
+  app.use(createRateLimiter(generalLimit, behindEdge));
   app.use(sameOrigin(config.corsOrigins));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
@@ -101,7 +105,7 @@ export function createApp({
     `${API_PREFIX}/auth`,
     authRoutes(
       new AuthController(authService, config),
-      createRateLimiter(authLimit),
+      createRateLimiter(authLimit, behindEdge),
       authenticated,
     ),
   );

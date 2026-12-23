@@ -26,7 +26,11 @@ npm ci                              # once
 npm start                           # http://localhost:4200
 ```
 
+`Edge/` (D-053, proposed) is a third, small npm project: the Cloudflare Worker that would serve the app and pass `/api` on in a hosted setup. It is not needed to develop the app (see `Edge/README.md`).
+
 Each project's checks are `npm run check` (lint, typecheck, tests, build) and `npm run format:check`; the frontend's browser tests are `npx playwright test` (see `Frontend/README.md`). CI (`.github/workflows/ci.yml`) runs all of them on every push to `main` and `restructure` and on every pull request; it deploys nothing.
+
+A change reaches the staging preview by itself: once its pull request is merged into `main`, `.github/workflows/deploy.yml` applies the database migrations, deploys the API and publishes the app, then tests the live address (D-053, `Edge/README.md`). Nobody needs a cloud account to ship a change; a new migration, endpoint or page travels with the merge.
 
 Work on a short branch from an up-to-date `main`, never on `main` itself; stage explicit paths (never `git add .`), use Conventional Commits, and open a pull request into `main`. The rules behind this are in `AGENTS.md` and `docs/AI_WORKFLOW.md`.
 
