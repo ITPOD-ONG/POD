@@ -1,8 +1,9 @@
 # Deploys the staging preview (D-053): the database's migrations and synthetic content, the API (Cloud Run, Frankfurt)
 # and the app with its edge (Cloudflare), in that order, then tests the live address.
 #
-# It runs on every push to main, and on demand for any branch (Actions, Deploy staging, Run workflow, choose the
-# branch), so a feature can be tried on staging before it is merged. One deployment at a time; a newer one waits.
+# It runs on every push to main that changes more than documents, and on demand for any branch (Actions, Deploy
+# staging, Run workflow, choose the branch), so a feature can be tried on staging before it is merged. One deployment
+# at a time; a newer one waits.
 #
 # No password of Google is stored in GitHub: the workflow proves to Google that it runs in this repository
 # (Workload Identity Federation) and acts as the service account pod-deployer, which can deploy and nothing else.
@@ -13,6 +14,9 @@ name: Deploy staging
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
