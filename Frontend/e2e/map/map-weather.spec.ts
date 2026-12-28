@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '../fixtures';
+import { expect, greetedOn, test, type Page } from '../fixtures';
 
 // The real weather and the device's clock on the map (D-044). The weather's answer is the test's own (the API would
 // read it from the weather source), so each test knows the sky: what the map asks for, what it shows of the answer,
@@ -58,6 +58,7 @@ test.describe('where the device shares its position', () => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
     await page.clock.setFixedTime(MIDDAY);
+    await greetedOn(page, MIDDAY);
     await page.goto(MAP);
 
     await expect(page.locator(PILL)).toHaveClass(/is-live/);
@@ -110,6 +111,7 @@ test.describe('where the device shares its position', () => {
 test('shows the chosen city’s real weather when the device gives no position', async ({ page }) => {
   const asked = await weather(page, { ...READING, code: 61, tempC: 4.4 });
   await page.clock.setFixedTime(MIDDAY);
+  await greetedOn(page, MIDDAY);
   await page.goto(`${MAP}&lang=ro`);
   await expect(page.locator(PILL)).toHaveClass(/is-live/);
   await expect(page.locator(PILL)).toHaveAttribute(
@@ -128,6 +130,7 @@ test('follows the device’s clock: evening comes, and the weather is read again
 }) => {
   const asked = await weather(page);
   await page.clock.install({ time: MIDDAY });
+  await greetedOn(page, MIDDAY);
   await page.goto(MAP);
   await expect(page.locator(PILL)).toHaveClass(/is-live/);
   await expect(page.locator(CARD)).toHaveAttribute('data-time', 'day');

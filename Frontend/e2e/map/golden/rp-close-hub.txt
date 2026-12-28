@@ -86,41 +86,6 @@ theme=#0B4F4A
             svg 37a04826 832
 ### .a-main (1)
 <main class="a-main" id="main">
-  <section class="a-card w-hello">
-    <div class="w-hello-stage">
-      <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
-        <span class="pc-sunny w-pctx">
-          <svg aria-hidden="true" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-            svg 8a6c07ab 5592
-          <i aria-hidden="true" class="is-sunny w-pcue">
-            <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
-              svg dd8445a1 1128
-      <span class="w-hello-av">
-        <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-          svg 99603b4b 2988
-    <div class="w-hello-copy">
-      <p class="a-kicker">
-        <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
-          svg dd8445a1 1128
-        "Szia, Bence!"
-      <p class="a-msg">
-        "Ma a színek jönnek. Nagyjából három perc."
-      <p class="w-podictx">
-        "Podi élvezi a napsütést, de egy leckére mindig van ideje."
-      <p class="w-grow w-wears">
-        <span aria-hidden="true" class="w-grow-pips">
-          <i class="is-past">
-          <i class="is-past">
-          <i class="is-past">
-          <i class="is-now">
-          <i class="">
-          <i class="">
-        <span>
-          "Podi: Sárkányfióka · még 2 lecke a következő növekedésig"
-      <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
-        <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
-          svg be862dba 650
-        "Karakter"
   <h1 class="sr-only">
     "Utad a táborig"
   <section aria-label="Utad a táborig" class="a-mapcard w-mapcard" data-detail="rich" data-palette="daylight" data-season="spring" data-style="book" data-time="day" data-wx="sunny">
@@ -325,13 +290,13 @@ theme=#0B4F4A
         <span class="ds-3 mv-hop w-duo">
           <span class="pc-sunny w-podi">
             <svg aria-hidden="true" class="d-anim-idle dragon ds-3 podi podi-anim-idle" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-              svg 97b6e501 5594
+              svg 8a6c07ab 5592
             <i aria-hidden="true" class="is-sunny w-pcue">
               <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
                 svg dd8445a1 1128
           <span class="w-av">
             <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="51" viewBox="0 0 64 96" width="34">
-              svg eddcba51 2988
+              svg 99603b4b 2988
       <div class="w-spots">
         <button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="bakery" id="spot-bakery" style="--d:-4.4s;left:90.5%;top:87.6%" type="button">
           <span class="w-spot-core">
@@ -405,7 +370,7 @@ theme=#0B4F4A
   <button aria-haspopup="dialog" aria-label="Beszélgetés Podival" class="nav-item nav-talk" data-action="rphub" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-        svg 6a918dd2 5671
+        svg bda22e06 5671
     <span>
       "Podi"
   <button class="nav-item" data-action="tab" data-v="opps" type="button">
@@ -416,7 +381,7 @@ theme=#0B4F4A
   <button class="nav-item" data-action="tab" data-v="profile" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
-        svg 0d71e9d5 2892
+        svg 6de27a5f 2892
     <span>
       "Profil"
 ### #pod-overlay (1)

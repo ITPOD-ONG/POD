@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { chooseMapLanguage, closeMapSheet, openMapSettings } from './fixtures';
+import { chooseMapLanguage, closeMapSheet, greetedToday, openMapSettings } from './fixtures';
 import { expect, test, type Page, type Response } from '@playwright/test';
 
 // Accounts against the real API (D-039): the sign-in pages in their three languages, registration, signing in and
@@ -296,6 +296,11 @@ test('registers an account, which starts the map from nothing, saves its first l
   // classic map (path=classic), where a checkpoint is its lesson: on the learning path, the map's default since D-038,
   // it opens the chapter, whose own lesson comes fifth (map-path-flow.spec.ts). What is saved is the same on both.
   await page.goto('/map?world=ro0&noscroll&path=classic');
+  // The day's first entry on this device: Podi greets the learner by the account's first name (D-054).
+  const greeting = page.getByRole('dialog', { name: `Hi, ${account.firstName}!` });
+  await expect(greeting).toBeVisible();
+  await greeting.getByRole('button', { name: 'Close' }).click();
+  await expect(greeting).toBeHidden();
   await expect(page.locator('.a-top .chip-xp b')).toHaveText('0');
   await expect(page.locator('#node-l1')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-0/);
@@ -356,6 +361,7 @@ test('registers an account, which starts the map from nothing, saves its first l
 test('rejects a wrong password, then signs in and returns to the page that was asked for', async ({
   page,
 }) => {
+  await greetedToday(page.context());
   await page.goto('/ro');
   await expect(page).toHaveURL(/\/login\?returnUrl=%2Fro$/);
   await signIn(page, 'not the password');
@@ -376,6 +382,7 @@ test('rejects a wrong password, then signs in and returns to the page that was a
 test('finds the lesson, the XP, Podi and the name again on another device', async ({ browser }) => {
   // A new browser context: nothing of the first one's storage or cookies.
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  await greetedToday(context);
   const page = await context.newPage();
   await page.goto('/login');
   await signIn(page);
@@ -397,6 +404,7 @@ test('keeps a chapter’s lessons and the language with the account, and a devic
 }) => {
   // Two devices of the same learner: a phone that stays open on the map, and a laptop.
   const phoneContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  await greetedToday(phoneContext);
   const phone = await phoneContext.newPage();
   await phone.goto('/login');
   await signIn(phone);
@@ -404,6 +412,7 @@ test('keeps a chapter’s lessons and the language with the account, and a devic
   const laptopContext = await browser.newContext({
     storageState: await phoneContext.storageState(),
   });
+  await greetedToday(laptopContext);
   const laptop = await laptopContext.newPage();
   const MAP = '/map?world=ro0&noscroll';
   /** Marks the chapter's current lesson (1 to 4, which have no exercises yet) as done. */
@@ -467,6 +476,7 @@ test('plays on with no network, keeps the progress on the device, and saves it o
   const PENDING = 'pod.progress.pending.map.v1';
   const MAP = '/map?world=ro0&noscroll';
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  await greetedToday(context);
   const page = await context.newPage();
   await page.goto('/login');
   await signIn(page);
@@ -518,6 +528,7 @@ test('plays on with no network, keeps the progress on the device, and saves it o
   // The other device has the session and nothing else: what it shows comes from the account.
   const { cookies } = await context.storageState();
   const other = await browser.newContext({ storageState: { cookies, origins: [] } });
+  await greetedToday(other);
   const otherPage = await other.newPage();
   await otherPage.goto(MAP);
   await expect(otherPage.locator('#step-l2-5')).toHaveAttribute('aria-current', 'step');
@@ -532,6 +543,7 @@ test('plays on with no network, keeps the progress on the device, and saves it o
 });
 
 test('has one language for signing in and for the app, chosen in either', async ({ page }) => {
+  await greetedToday(page.context());
   await page.goto('/login');
   await chooseLanguage(page, 'Română');
   await page.getByLabel('Adresă de e-mail').fill(account.email);
@@ -566,6 +578,7 @@ test('has one language for signing in and for the app, chosen in either', async 
 test('deletes the account only after its sentence is typed, and then it is gone', async ({
   page,
 }) => {
+  await greetedToday(page.context());
   await page.goto('/login');
   // The account has Hungarian; English is chosen here.
   await chooseLanguage(page, 'English');

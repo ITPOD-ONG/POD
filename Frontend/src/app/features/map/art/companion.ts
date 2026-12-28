@@ -4,7 +4,7 @@ import { icon, type IconKey } from './icons';
 
 /*
  * Podi's companion cue and mood for the living world's state (prototype features/marker.js podiCue and podiMood):
- * a small vector sign next to Podi, purely cosmetic. Used by the greeting card, and by the map marker later.
+ * a small vector sign next to Podi, purely cosmetic. Used by the greeting (D-054), and by the map marker later.
  */
 
 const PODI_CUE: Partial<Record<PodiContext, IconKey>> = {

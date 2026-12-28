@@ -90,7 +90,7 @@
 .pod-marker.face-left.is-evolved .w-duo { animation-name: d-evolved-l; }
 @keyframes d-evolved-l { 0% { transform: scale(-.7, .7); } 55% { transform: scale(-1.16, 1.16); } 100% { transform: scale(-1, 1); } }
 
-/* ---------- hello card growth line ---------- */
+/* ---------- the greeting: growth line ---------- */
 .w-grow { display: flex; align-items: center; gap: 8px; }
 .w-grow-pips { display: inline-flex; align-items: center; gap: 3px; flex: none; }
 .w-grow-pips i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--forest); box-sizing: border-box; }

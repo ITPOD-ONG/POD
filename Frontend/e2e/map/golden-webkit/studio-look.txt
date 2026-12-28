@@ -145,39 +145,37 @@ theme=#0B4F4A
           svg 37a04826 832
 ### .pod-toast (1)
 <div class="pod-toast" role="status">
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
-      <span class="pc-snowplay w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 63051394 5669
-        <i aria-hidden="true" class="is-snowplay w-pcue">
-          <svg aria-hidden="true" class="gi gi-snow ic" focusable="false" viewBox="0 0 32 32">
-            svg 5e7f976f 706
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 874b08e5 3755
-  <div class="w-hello-copy">
+### .a-main .w-profile-char (1)
+<section aria-labelledby="profile-name" class="a-card w-profile-char">
+  <div class="w-profile-art">
+    <svg aria-label="Bence" class="avatar avatar-anim-idle" focusable="false" height="156" role="img" viewBox="0 0 64 96" width="104">
+      svg 21018ed2 3263
+    <svg aria-label="Podi, a POD kabalája" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="108" role="img" viewBox="0 0 120 120" width="108">
+      svg 63051394 5669
+  <div class="w-profile-id">
     <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg dd8445a1 1128
-      "Szia, Bence!"
-    <p class="a-msg">
-      "Ma a színek jönnek. Nagyjából három perc."
-    <p class="w-podictx">
-      "Podi a hóban játszik, de bármikor tanul veled."
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-now">
-        <i class="">
-        <i class="">
-      <span>
-        "Podi: Sárkányfióka · még 2 lecke a következő növekedésig"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
+      "Karaktered"
+    <h1 class="w-profile-name" id="profile-name">
+      "Bence"
+    <p class="w-profile-level">
+      "1. szint · Kezdő"
+  <dl class="w-profile-facts">
+    <div>
+      <dt>
+        "Korosztály"
+      <dd>
+        "Tinédzser"
+    <div>
+      <dt>
+        "Szakma vagy cél"
+      <dd>
+        "Nincs megadva"
+  <div class="w-profile-actions">
+    <button class="btn btn-primary" data-action="studio" id="studio-open-2" type="button">
       <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
         svg be862dba 650
-      "Karakter"
+      "Karakter szerkesztése"
+    <button class="btn" data-action="podi" id="podi-open" type="button">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Podi szerkesztése"

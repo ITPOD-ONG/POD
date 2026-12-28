@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import {
   ACCOUNT_SETTINGS_KEYS,
+  MAP_GREETED_KEY,
   MAP_SNAPSHOT_KEY,
   PENDING_PROGRESS_KEYS,
   PENDING_PROGRESS_VERSION,
@@ -101,11 +102,13 @@ export class PendingProgressService {
 
   /**
    * The account left this device (signed out, expired, deleted): what was still owed, and the settings that
-   * belonged to it, leave the device with it.
+   * belonged to it, leave the device with it; so does the day the map last greeted it (D-054), and the next
+   * account is greeted.
    */
   clear(): void {
     this.removeAll();
     for (const key of ACCOUNT_SETTINGS_KEYS) this.#remove(key);
+    this.#remove(MAP_GREETED_KEY);
   }
 
   /** The record under `key` if it is `owner`'s and in this version's format. */

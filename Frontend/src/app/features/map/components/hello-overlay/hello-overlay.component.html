@@ -1,0 +1,16 @@
+@for (d of draws(); track d.draw) {
+  <div class="pod-backdrop" [class.is-enter]="d.enter" data-action="close"></div>
+  <section class="w-hellopop" [class.is-enter]="d.enter" role="dialog" aria-modal="true" aria-labelledby="hello-title">
+    <button type="button" class="icon-btn w-hellopop-x" data-action="close" [attr.aria-label]="copy().close" [podArt]="closeIcon" (click)="act.emit({ action: 'close' })"></button>
+    <div class="w-hellopop-stage">
+      <button type="button" class="w-poke" data-action="poke" [attr.aria-label]="copy().pokePodi" (click)="act.emit({ action: 'poke' })"><span [class]="view().podiClass" [podArt]="view().podi"></span></button>
+      <span class="w-hello-av" [podArt]="view().avatar"></span>
+    </div>
+    <h2 class="w-hellopop-title" id="hello-title" tabindex="-1"><ng-container [podArt]="view().timeIcon" />{{ view().hello }}</h2>
+    <p class="w-hellopop-line">{{ line() }}</p>
+    <p class="w-wears w-grow"><span class="w-grow-pips" aria-hidden="true">@for (pip of view().pips; track $index) {<i [attr.class]="pip"></i>}</span><span>{{ view().grow }}</span></p>
+    @if (canStart()) {
+      <button type="button" class="btn btn-primary btn-block" data-action="hellostart" id="hello-start" (click)="act.emit({ action: 'start' })">{{ copy().start }}</button>
+    }
+  </section>
+}

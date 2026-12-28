@@ -21,7 +21,10 @@ import type { AccountAction } from './components/account-panel/account-panel.com
 import type { WorldId } from './art/world-art';
 import { BrandLogoComponent } from './components/brand-logo/brand-logo.component';
 import { DockComponent } from './components/dock/dock.component';
-import { HelloCardComponent } from './components/hello-card/hello-card.component';
+import {
+  HelloOverlayComponent,
+  type HelloAction,
+} from './components/hello-overlay/hello-overlay.component';
 import { LabCardComponent, type LabAction } from './components/lab-card/lab-card.component';
 import { HudMetersComponent } from './components/hud-meters/hud-meters.component';
 import { LearnTabComponent } from './components/learn-tab/learn-tab.component';
@@ -134,7 +137,7 @@ const EVO_AFTER_LESSON_MS = 450,
     BrandLogoComponent,
     BridgeCardComponent,
     DockComponent,
-    HelloCardComponent,
+    HelloOverlayComponent,
     HudMetersComponent,
     LabCardComponent,
     LearnTabComponent,
@@ -266,6 +269,14 @@ export class MapPageComponent {
           this.store.takeAccount();
         });
         this.#jump.watch();
+      });
+    });
+    // The day's first entry greets the learner (D-054): Podi's pop-up opens over the Learn tab once the world is
+    // shown, and its title takes focus.
+    effect(() => {
+      if (this.view() !== 'world') return;
+      untracked(() => {
+        if (this.store.greet()) this.#document.refocus(OVERLAY_TITLE);
       });
     });
     // The Learn tab scrolls today's checkpoint into view on entry, after a tab change and after a preview (core.js
@@ -499,6 +510,7 @@ export class MapPageComponent {
    * and the marker walks on; focus goes back to the checkpoint that opened the sheet.
    */
   #closeOverlay(): void {
+    const greeting = this.store.overlay()?.overlay.type === 'hello';
     let closed = { focus: null as string | null, completed: false, cine: false, talk: false };
     if (this.store.overlayRedraws())
       this.motion.change(() => {
@@ -514,6 +526,15 @@ export class MapPageComponent {
     this.#roleplay.hostClosed();
     this.#jump.watch();
     if (closed.focus) this.#document.refocus(`#${closed.focus}`);
+    if (greeting) {
+      // Podi's greeting (D-054) opened by itself, on entry: the learner is left where entering leaves them, on the
+      // page's content, and an evolution that waited behind the greeting plays.
+      this.#document.focusMain();
+      if (this.store.evolutionWaiting())
+        this.#later(this.store.reduced() ? 0 : EVO_WAITING_MS, () => {
+          this.#openEvolution();
+        });
+    }
     if (closed.cine) {
       // bridge-cinematic.js endCine() and afterClose(): its sound stops and the ambience returns to the map; focus on
       // today's lesson, then a waiting evolution.
@@ -588,15 +609,20 @@ export class MapPageComponent {
    * title takes focus; closing it returns to that place on the map.
    */
   protected openSuggestion(target: SuggestionTarget): void {
-    const store = this.store;
     this.motion.change(() => {
-      store.setTab('learn');
-      if (target.kind === 'step') store.openStep(target.id);
-      else if (target.kind === 'chapter') store.openChapter(target.key, `node-${target.key}`);
-      else store.openSheet(target.key, `node-${target.key}`);
+      this.store.setTab('learn');
+      this.#openTarget(target);
     });
     this.#document.scrollToTop();
     this.#document.refocus(OVERLAY_TITLE);
+  }
+
+  /** Opens a lesson's sheet (or a chapter's teaching page) as its place on the map does. */
+  #openTarget(target: SuggestionTarget): void {
+    const store = this.store;
+    if (target.kind === 'step') store.openStep(target.id);
+    else if (target.kind === 'chapter') store.openChapter(target.key, `node-${target.key}`);
+    else store.openSheet(target.key, `node-${target.key}`);
   }
 
   /** The Profile tab's "Edit Podi" opens Podi's accessories (D-047); their title takes focus. */
@@ -682,11 +708,25 @@ export class MapPageComponent {
     this.#document.refocus(`#pod-overlay ${focus}`);
   }
 
-  protected pokePodi(): void {
-    this.motion.change(() => {
-      this.store.pokePodi();
-    });
-    this.#document.refocus('.w-poke');
+  /**
+   * Podi's greeting (D-054). A press on Podi plays the next animation; the pop-up is not drawn again and nothing of
+   * the map changes, so Podi keeps the focus. "Start the lesson" closes it and opens the next thing on the map, as
+   * if its place had been pressed (a suggestion's button does the same, D-048); the map stays where it is. Closing
+   * it any way (the button, the backdrop, Escape) is #closeOverlay()'s.
+   */
+  protected helloAct(a: HelloAction): void {
+    const store = this.store;
+    if (a.action === 'poke') {
+      store.pokePodi();
+      // Not every browser focuses a button it is pressed with a pointer (Safari).
+      this.#document.refocus('#pod-overlay .w-poke');
+      return;
+    }
+    const next = a.action === 'start' ? store.nextTarget() : null;
+    this.#closeOverlay();
+    if (!next) return;
+    this.#openTarget(next);
+    this.#document.refocus(OVERLAY_TITLE);
   }
 
   /** The Design Lab's controls (book.js actions); each keeps focus on the pressed control. */

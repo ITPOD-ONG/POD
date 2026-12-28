@@ -1,0 +1,289 @@
+lang=hu
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="chapter" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="sheet-title" aria-modal="true" class="ch-sheet is-enter pod-sheet sheet-open st-sheet" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="cp cp-current sheet-art">
+        <span class="cp-art">
+          <svg viewBox="0 0 72 80">
+            svg e7ccc83b 5667
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "1. fejezet · 0/5 lecke"
+        <h2 id="sheet-title" tabindex="-1">
+          "Köszönések"
+        <p class="sheet-other" lang="ro">
+          "Saluturile"
+      <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div aria-label="Köszönések" class="ch-tabs" role="tablist">
+      <button aria-controls="ch-teach" aria-selected="true" class="ch-tab" data-action="chtab" data-v="teach" id="ch-tab-teach" role="tab" tabindex="0" type="button">
+        <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+          svg c0936d44 2413
+        <span>
+          "Tananyag"
+      <button aria-controls="ch-lessons" aria-selected="false" class="ch-tab" data-action="chtab" data-v="lessons" id="ch-tab-lessons" role="tab" tabindex="-1" type="button">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        <span>
+          "Leckék"
+        <span class="ch-count">
+          "0/5"
+    <div aria-labelledby="ch-tab-teach" class="ch-panel" id="ch-teach" role="tabpanel">
+      <p class="ch-preview">
+        <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+          svg c6d5cadc 1005
+        <span>
+          <b>
+            "Előnézet"
+          <small>
+            "A tananyagot a tanári csapat készíti. Jóváhagyva: 0/6 rész."
+      <div class="ch-podi is-first">
+        <span aria-hidden="true" class="ch-podi-art">
+          <svg aria-hidden="true" class="d-anim-wave dragon ds-0 podi podi-anim-wave" data-stage="0" focusable="false" height="66" viewBox="0 0 120 120" width="66">
+            svg 8a900883 1477
+        <p class="ch-bubble">
+          "Új fejezet! A tananyaga még készül, de az első leckével már elindulhatsz."
+      <section aria-labelledby="ch-goals-h" class="ch-card ch-goals is-pending">
+        <h3 class="ch-h" id="ch-goals-h">
+          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" viewBox="0 0 24 24">
+            svg 846011ff 100
+          <span>
+            "Ebben a fejezetben megtanulod"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "Készül"
+        <ul>
+          <li class="is-ph">
+            <span aria-hidden="true" class="ch-star">
+              <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+                svg c6d5cadc 1005
+            <span class="ch-bar">
+          <li class="is-ph">
+            <span aria-hidden="true" class="ch-star">
+              <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+                svg c6d5cadc 1005
+            <span class="ch-bar">
+          <li class="is-ph">
+            <span aria-hidden="true" class="ch-star">
+              <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+                svg c6d5cadc 1005
+            <span class="ch-bar">
+        <p class="ch-ph-note">
+          "A tanulási célok hamarosan itt lesznek."
+      <section class="ch-card ch-video is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" viewBox="0 0 24 24">
+            svg 64b9280e 57
+          <span>
+            "Bevezető videó"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "Készül"
+        <div class="ch-frame">
+          <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+            svg b31b0066 441
+          <span aria-hidden="true" class="ch-playdisc is-off">
+            <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" viewBox="0 0 24 24">
+              svg 64b9280e 57
+          <span class="ch-frame-note">
+            "A videó készül"
+      <section class="ch-card ch-text is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+            svg c0936d44 2413
+          <span>
+            "Magyarázat"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "Készül"
+        <div aria-hidden="true" class="ch-lines">
+          <span class="ch-bar" style="width:96%">
+          <span class="ch-bar" style="width:88%">
+          <span class="ch-bar" style="width:92%">
+          <span class="ch-bar" style="width:64%">
+        <p class="ch-ph-note">
+          "A magyarázat szövege készül."
+      <figure class="ch-card ch-figure is-pending">
+        <div class="ch-frame is-pic">
+          <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+            svg b31b0066 441
+          <span class="ch-frame-note">
+            "Az illusztráció készül"
+      <section class="ch-card ch-vocab is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
+            svg 529fa817 924
+          <span>
+            "Szókincs"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "Készül"
+        <ul class="ch-wordlist">
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="A hangfelvétel készül" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="A hangfelvétel készül" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="A hangfelvétel készül" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-word is-ph">
+            <span class="ch-pic">
+              <svg aria-hidden="true" class="ch-scene" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 60">
+                svg c64af32a 315
+            <span class="ch-words">
+              <span class="ch-bar" style="width:70%">
+              <span class="ch-bar is-thin" style="width:48%">
+            <span aria-label="A hangfelvétel készül" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+        <p class="ch-ph-note">
+          "A szókártyák képpel és hangfelvétellel érkeznek."
+      <section class="ch-card ch-examples is-pending">
+        <h3 class="ch-h">
+          <svg aria-hidden="true" class="gi gi-dialog ic" focusable="false" viewBox="0 0 32 32">
+            svg 07606cde 1205
+          <span>
+            "Példamondatok"
+          <span class="ch-chip">
+            <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+              svg c6d5cadc 1005
+            "Készül"
+        <ul>
+          <li class="ch-ex is-ph">
+            <span class="ch-exwords">
+              <span class="ch-bar" style="width:82%">
+              <span class="ch-bar is-thin" style="width:60%">
+            <span aria-label="A hangfelvétel készül" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+          <li class="ch-ex is-ph">
+            <span class="ch-exwords">
+              <span class="ch-bar" style="width:82%">
+              <span class="ch-bar is-thin" style="width:60%">
+            <span aria-label="A hangfelvétel készül" class="ch-say is-off" role="img">
+              <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+                svg 26a2147c 1226
+        <p class="ch-ph-note">
+          "A példamondatok hangfelvétellel érkeznek."
+    <div aria-labelledby="ch-tab-lessons" class="ch-panel" hidden="" id="ch-lessons" role="tabpanel">
+      <p class="sheet-text">
+        "Öt gyakorló lecke a fejezet tananyagára építve, egyre nehezebben. Sorban haladj!"
+      <ol aria-label="A fejezet leckéi" class="st-list">
+        <li class="is-locked st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.1" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 377e8b25 4491
+            <span class="st-rowtxt">
+              <b>
+                "1 · Készülő lecke"
+              <small>
+                "Zárolva"
+        <li class="is-locked st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.2" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 48724b61 4519
+            <span class="st-rowtxt">
+              <b>
+                "2 · Készülő lecke"
+              <small>
+                "Zárolva"
+        <li class="is-locked st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.3" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 57afca56 4492
+            <span class="st-rowtxt">
+              <b>
+                "3 · Készülő lecke"
+              <small>
+                "Zárolva"
+        <li class="is-locked st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.4" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg c63f12c9 4528
+            <span class="st-rowtxt">
+              <b>
+                "4 · Készülő lecke"
+              <small>
+                "Zárolva"
+        <li class="is-locked st-row">
+          <button class="st-rowbtn" data-action="step" data-id="l1.5" type="button">
+            <span aria-hidden="true" class="st-rowart">
+              <svg viewBox="0 0 44 44">
+                svg 79fdd490 4519
+            <span class="st-rowtxt">
+              <b>
+                "5 · Köszönések"
+              <small>
+                "Zárolva"
+    <footer class="ch-foot sheet-foot">
+      <button class="btn btn-block btn-primary ch-start" data-action="chstart" data-id="l1" type="button">
+        "Kezdjük: 1. lecke"
+        <svg aria-hidden="true" class="gi gi-next ic" focusable="false" viewBox="0 0 32 32">
+          svg e59ed09b 674
+      <p class="st-proto">
+        "A tananyag később is bármikor elérhető innen."
+### @:focus (1)
+<h2 id="sheet-title" tabindex="-1">
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-xp g-honey g-meter" title="0 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "0"
+      <span class="sr-only">
+        "0 XP összesen · Napi cél: 0 / 30 XP"
+    <button aria-label="Beállítások · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

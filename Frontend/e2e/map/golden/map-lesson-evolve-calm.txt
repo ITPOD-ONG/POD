@@ -259,42 +259,6 @@ theme=#0B4F4A
         svg d1a346ee 824
     <span>
       "Ugrás a mai leckéhez"
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
-      <span class="pc-sunny w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 8a6c07ab 5592
-        <i aria-hidden="true" class="is-sunny w-pcue">
-          <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
-            svg dd8445a1 1128
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 99603b4b 2988
-  <div class="w-hello-copy">
-    <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg dd8445a1 1128
-      "Szia, Bence!"
-    <p class="a-msg">
-      "Szép munka. Következik: Ételek."
-    <p class="w-podictx">
-      "Podi élvezi a napsütést, de egy leckére mindig van ideje."
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-now">
-        <i class="">
-        <i class="">
-      <span>
-        "Podi: Sárkányfióka · a következő lecke után nő"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
-      <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
-        svg be862dba 650
-      "Karakter"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
 ### .a-main .w-below .w-bridgecard (1)
@@ -369,10 +333,10 @@ theme=#0B4F4A
       <span class="evo-ring">
       <span class="evo-from">
         <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="150" viewBox="0 0 120 120" width="150">
-          svg bda22e06 5671
+          svg 63051394 5669
       <span class="evo-to">
         <svg aria-hidden="true" class="d-anim-evo dragon ds-4 podi podi-anim-evo" data-stage="4" focusable="false" height="150" viewBox="0 0 120 120" width="150">
-          svg b3a75575 5597
+          svg 6c24534d 5597
       <span class="evo-sparks">
         <i>
         <i>
@@ -394,37 +358,37 @@ theme=#0B4F4A
       <li class="is-past">
         <span aria-hidden="true">
           <svg aria-hidden="true" class="d-anim-still dragon ds-0 podi podi-anim-still" data-stage="0" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-            svg 023c9ebc 1482
+            svg a752db9f 1482
         <small>
           "Tojás"
       <li class="is-past">
         <span aria-hidden="true">
           <svg aria-hidden="true" class="d-anim-still dragon ds-1 podi podi-anim-still" data-stage="1" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-            svg dfe429a4 4048
+            svg 812bd31d 4048
         <small>
           "Kukucskáló"
       <li class="is-past">
         <span aria-hidden="true">
           <svg aria-hidden="true" class="d-anim-still dragon ds-2 podi podi-anim-still" data-stage="2" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-            svg df46a1e8 5029
+            svg 0c47223f 5029
         <small>
           "Totyogó tojás"
       <li class="is-past">
         <span aria-hidden="true">
           <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-            svg f5fd468a 5671
+            svg da2fb882 5671
         <small>
           "Sárkányfióka"
       <li aria-current="step" class="is-now">
         <span aria-hidden="true">
           <svg aria-hidden="true" class="d-anim-still dragon ds-4 podi podi-anim-still" data-stage="4" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-            svg d05864c2 5725
+            svg 3ed969aa 5725
         <small>
           "Ifjú sárkány"
       <li class="">
         <span aria-hidden="true">
           <svg aria-hidden="true" class="d-anim-still dragon ds-5 podi podi-anim-still" data-stage="5" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-            svg b55d5a64 6263
+            svg 18f8b2b8 6263
         <small>
           "Szárnyas sárkány"
     <p class="evo-next">

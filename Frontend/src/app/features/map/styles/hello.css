@@ -1,0 +1,114 @@
+/*
+ * D-054: Podi's greeting, a pop-up on the day's first entry. The map's own addition, not the prototype's, on its
+ * tokens (core.css, game-ui.css); Podi, the learner's character and the growth line keep the prototype's rules
+ * (book.css .w-poke, .w-hello-av, .w-pctx; dragon.css .w-grow).
+ *
+ * Mobile first: a card in the middle of the screen, as wide as the screen allows, that scrolls inside itself when
+ * the screen is shorter than its content (a phone held sideways, large text).
+ */
+.w-hellopop {
+  position: fixed;
+  inset: 0;
+  width: min(22.5rem, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Room for the button's lower edge and shadow inside the card. */
+  padding: 20px 20px 26px;
+  border-radius: 28px;
+  background: var(--g-cream);
+  box-shadow:
+    inset 0 3px 0 #fff,
+    0 18px 36px -14px rgba(30, 42, 59, 0.55);
+  font-family: var(--g-display);
+  color: var(--g-navy);
+  text-align: center;
+}
+.w-hellopop.is-enter {
+  animation: hello-in 0.24s var(--ease);
+}
+@keyframes hello-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+/* The close button in the card's corner, a full touch target. */
+.w-hellopop-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+/* Podi and the learner's character side by side, on the ground they stand on. */
+.w-hellopop-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: fit-content;
+  margin: 6px auto 0;
+  padding: 0 10px;
+}
+.w-hellopop-stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  border-radius: 50%;
+  background: #e4ebc2;
+}
+/* The sign of what the world is doing to Podi sits on Podi's own side, clear of the learner's character. */
+.w-hellopop .w-pcue {
+  right: auto;
+  left: -6px;
+}
+.w-hellopop .w-poke:focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 2px;
+}
+.w-hellopop-title {
+  margin: 14px 0 0;
+  font-family: var(--g-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--forest-deep);
+  overflow-wrap: anywhere;
+}
+.w-hellopop-title:focus {
+  outline: none;
+}
+.w-hellopop-title .w-kic {
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+.w-hellopop-line {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.w-hellopop .w-grow {
+  justify-content: center;
+  margin: 12px 0 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  text-align: left;
+}
+/*
+ * "Start the lesson": the game UI's material (game-ui.css .btn) in the brand teal, whose white text passes 4.5:1,
+ * as on the Profile tab's card (profile.css).
+ */
+.w-hellopop .btn-primary {
+  margin-top: 18px;
+  --b: var(--forest);
+  --sh: var(--forest-deep);
+  --li: var(--g-teal);
+  --ed: var(--g-teal-dk);
+  color: var(--on-primary);
+}

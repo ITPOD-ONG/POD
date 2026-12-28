@@ -1,0 +1,65 @@
+lang=ro
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="hello" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="hello-title" aria-modal="true" class="is-enter w-hellopop" role="dialog">
+    <button aria-label="Închide" class="icon-btn w-hellopop-x" data-action="close" type="button">
+      <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+        svg 1c7500df 1006
+    <div class="w-hellopop-stage">
+      <button aria-label="Fă-i cu mâna lui Podi" class="w-poke" data-action="poke" type="button">
+        <span class="pc-sunny w-pctx">
+          <svg aria-hidden="true" class="d-anim-wave dragon ds-5 podi podi-anim-wave" data-stage="5" focusable="false" height="96" viewBox="0 0 120 120" width="96">
+            svg 9d715f5a 6077
+          <i aria-hidden="true" class="is-sunny w-pcue">
+            <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
+              svg dd8445a1 1128
+      <span class="w-hello-av">
+        <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="87" viewBox="0 0 64 96" width="58">
+          svg 283a90a5 2988
+    <h2 class="w-hellopop-title" id="hello-title" tabindex="-1">
+      <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
+        svg dd8445a1 1128
+      "Salut, Bence!"
+    <p class="w-hellopop-line">
+      "Toate lecțiile din această etapă sunt gata."
+    <p class="w-grow w-wears">
+      <span aria-hidden="true" class="w-grow-pips">
+        <i class="is-past">
+        <i class="is-past">
+        <i class="is-past">
+        <i class="is-past">
+        <i class="is-past">
+        <i class="is-now">
+      <span>
+        "Podi: Dragon înaripat · a crescut pe deplin"
+### @:focus (1)
+<h2 class="w-hellopop-title" id="hello-title" tabindex="-1">
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-xp g-honey g-meter" title="640 XP în total · Obiectivul zilei: 30 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:100%">
+        <span class="g-meter-txt">
+          <b>
+            "640"
+      <span class="sr-only">
+        "640 XP în total · Obiectivul zilei: 30 / 30 XP"
+    <button aria-label="Setări · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

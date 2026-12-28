@@ -1,6 +1,6 @@
 # POD status
 
-Last updated: 2026-12-23
+Last updated: 2026-12-28
 
 What is true now, and what comes next. **Overwrite this file; do not append to it, and keep it under 60 lines.** What was changed and how it was verified belongs in the commit message or pull request; why belongs in the decision record. Earlier logs: `docs/history/` (open only when a task needs them).
 
@@ -18,7 +18,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - **Opportunities** (D-046): the 2027 winter camp, the POD team meetings (coming soon) and a teaser of what comes next.
 - **Profile tab** (D-047, D-048): a character card with the learner's details and the buttons "Edit your character" and "Edit Podi" (Podi's accessories open in a sheet); a progress panel with XP, bridge and lessons, the day's learning time against a goal of 10 minutes, and up to two suggestions, each with a button to its lesson. The interface language is in the settings sheet the gear opens; the Profile tab has no settings.
 - **Practice** (D-049, D-051; merged 2026-12-22): the map's second tab holds nine mini games, open at once, with automatic difficulty and ten-round sessions. Practice gives no XP or map progress. Its 80 rounds are draft content.
-- **Map clean-up** (D-050): no Design Lab controls for learners (the live weather stays on); the bridge card is the Learn tab's one progress panel.
+- **Map clean-up** (D-050): no Design Lab controls for learners (the live weather stays on); the bridge card is the Learn tab's one progress panel. **Podi's greeting** (D-054) is no longer a card above the map but a pop-up on the day's first entry on a device, with Podi's line, "Start the lesson" (it opens the next lesson's sheet) and a close button; a press outside it or Escape closes it too. The avatar studio opens from the Profile tab only.
 - **Complete localization** (D-052): titles, labels, hints and notes follow the interface in English, Hungarian and Romanian; only learning material keeps its language. `e2e/localization` checks every screen in the three languages. Lesson titles come from the API in Hungarian and Romanian only; their English is a frontend table until the contract carries it.
 - **Development lesson** (`/hu`, `/ro`): the synthetic greetings lesson.
 - **Hosting** (D-007, D-053): the owner chose option A of `docs/proposed-arhitecture.md`. The API is one container image that also applies the migrations; `Edge/` is a Cloudflare Worker that serves the build and passes `/api` on; the API answers only the edge. A **private staging preview** runs on it (Cloudflare, Cloud Run and Neon in Frankfurt) behind a preview key, with synthetic data only; there is no production.
@@ -44,7 +44,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 - Art, logo and character rights (D-008, D-018); human recordings and their releases (D-012).
 - Visual review of the learning path (D-038), the game UI (D-033), the Opus art direction (D-031), and the roleplay's art and sound (D-032).
 - Rich or Lite as the map's default detail, after real-device testing.
-- For D-047: confirmation of how it was carried out (the calm switch replaced by the sheet's animation choice, the gear named "Settings"), and a native-speaker review of the new text.
+- For D-047: confirmation of how it was carried out (the calm switch replaced by the sheet's animation choice, the gear named "Settings"), and a native-speaker review of the new text. For D-054: confirmation that "Start the lesson" opens the lesson's sheet rather than its first question, and that the greeting is once a day per device, not per account.
 - For D-048, a first version: the goal's length (10 minutes), what counts as learning time, the suggestion rules, one daily goal or two (the XP goal is still shown), and the legal/DPO view of saving a day's learning time.
 - For D-044, before real learners use it: legal/DPO review of device location, Open-Meteo's licence and attribution, and a native-speaker review of the new text. Learners have no time button (D-050).
 

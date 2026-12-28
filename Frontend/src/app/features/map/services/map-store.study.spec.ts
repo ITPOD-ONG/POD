@@ -79,7 +79,7 @@ describe('MapStore, the daily learning time (D-048)', () => {
     store.openPodi('podi-open');
     pass(9 * MIN);
     store.closeOverlay();
-    store.openStudio('studio-open');
+    store.openStudio('studio-open-2');
     pass(9 * MIN);
     store.closeOverlay();
     store.openAudio('sound-btn');

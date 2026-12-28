@@ -5,7 +5,12 @@ import { of, Subject, throwError, type Observable } from 'rxjs';
 import { initialProgress, type MapLesson } from '../../../core/domain/map/map-progress';
 import type { LiveReading, Place } from '../../../core/domain/map/weather';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
-import type { ProgressDocument, SavedProgress } from '../../../core/domain/saved-progress';
+import { dayKey } from '../../../core/domain/map/learning-goal';
+import {
+  MAP_GREETED_KEY,
+  type ProgressDocument,
+  type SavedProgress,
+} from '../../../core/domain/saved-progress';
 import { ApiError } from '../../../core/services/api.service';
 import type { AccountLocale } from '../../../core/domain/locale';
 import { AuthService } from '../../../core/services/auth.service';
@@ -28,6 +33,11 @@ export type MapVisitOptions = Readonly<{
    * null when none was chosen yet.
    */
   locale?: AccountLocale | null;
+  /**
+   * The device greeted its learner earlier today (D-054), so the visit starts on the map itself: true by default,
+   * as the map's tests were written without the greeting in front. False for the day's first entry.
+   */
+  greeted?: boolean;
 }>;
 
 /**
@@ -109,9 +119,10 @@ export const settled = async (): Promise<void> => {
  */
 export function mapVisit(
   query: Params = {},
-  { saved = DEMO_MAP_SAVE, firstName, userId, locale = 'hu' }: MapVisitOptions = {},
+  { saved = DEMO_MAP_SAVE, firstName, userId, locale = 'hu', greeted = true }: MapVisitOptions = {},
 ) {
   if (locale) localStorage.setItem(INTERFACE_LOCALE_KEY, locale);
+  if (greeted) localStorage.setItem(MAP_GREETED_KEY, dayKey(new Date()));
   const lessons = new Subject<readonly MapLesson[]>();
   const requests = { count: 0 };
   const saves: ProgressDocument[] = [];

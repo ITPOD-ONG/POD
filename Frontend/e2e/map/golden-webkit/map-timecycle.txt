@@ -237,42 +237,6 @@ theme=#0B4F4A
         svg d1a346ee 824
     <span>
       "Ugrás a mai leckéhez"
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
-      <span class="pc-bloom w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 63051394 5669
-        <i aria-hidden="true" class="is-bloom w-pcue">
-          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
-            svg a93fad32 237
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 99603b4b 2988
-  <div class="w-hello-copy">
-    <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-dusk ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg 50b5f917 1307
-      "Szia, Bence!"
-    <p class="a-msg">
-      "Ma a színek jönnek. Nagyjából három perc."
-    <p class="w-podictx">
-      "podi_bloom"
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-now">
-        <i class="">
-        <i class="">
-      <span>
-        "Podi: Sárkányfióka · még 2 lecke a következő növekedésig"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
-      <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
-        svg be862dba 650
-      "Karakter"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
 ### .a-main .w-below .w-bridgecard (1)

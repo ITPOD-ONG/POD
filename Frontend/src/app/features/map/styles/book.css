@@ -31,15 +31,10 @@
 @media (hover: hover) { .w-worldbtn:hover { background: var(--surface); } }
 
 /* ---------- hello: avatar + Podi ---------- */
-.w-hello { display: flex; align-items: center; gap: 10px; padding: 10px 14px 12px 8px; margin-bottom: 12px; }
-.w-hello-stage { position: relative; display: flex; align-items: flex-end; flex: none; width: 112px; height: 92px; }
-.w-hello-stage::before { content: ""; position: absolute; left: 6px; right: 4px; bottom: 2px; height: 14px; border-radius: 50%; background: #E4EBC2; }
 .w-poke { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 20px; }
 .w-poke .podi { display: block; }
 .w-hello-av { position: relative; margin-left: -18px; margin-bottom: 2px; }
 .w-hello-av .avatar { display: block; }
-.w-hello-copy { min-width: 0; }
-.w-hello .a-msg { font-size: 15px; }
 .w-wears { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
 
 /* ---------- map card: time button, tint, lights, fauna ---------- */
@@ -310,7 +305,6 @@ body.is-worlds { background: var(--bg); }
 /* ---------- desktop composition ---------- */
 @media (min-width: 960px) {
   .w-world .a-rail { max-height: 100vh; overflow: auto; padding-bottom: 28px; scrollbar-width: thin; }
-  .w-hello-stage { width: 128px; }
   .w-studio-body { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 24px; align-items: start; max-width: 1040px; width: 100%; margin: 0 auto; }
   .w-studio-stage { position: sticky; top: 0; padding-top: 28px; }
   .w-studio-chars { height: 176px; transform: scale(1.15); transform-origin: bottom center; margin-bottom: 18px; }
@@ -320,8 +314,6 @@ body.is-worlds { background: var(--bg); }
   .w-studio-top { max-width: 1040px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 }
 @media (max-width: 380px) {
-  .w-hello-stage { width: 96px; }
-  .w-hello-stage .podi { width: 64px; height: 64px; }
   .w-found { grid-template-columns: 1fr; }
   .w-rules ul { grid-template-columns: 1fr; }
 }
