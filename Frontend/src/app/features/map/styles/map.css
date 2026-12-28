@@ -15,7 +15,7 @@
  *
  * Last, and not the prototype's: profile.css, the Profile tab's character card and progress panel, Podi's sheet and the
  * language row of the settings sheet (D-047, D-048); hello.css, Podi's greeting, a pop-up on the day's first entry
- * (D-054).
+ * (D-054); learn.css, the Learn tab's layout: the map fills the screen and scrolls inside its own frame (D-055).
  */
 @import './core.css';
 @import './talk.css';
@@ -31,3 +31,4 @@
 @import './opps.css';
 @import './profile.css';
 @import './hello.css';
+@import './learn.css';

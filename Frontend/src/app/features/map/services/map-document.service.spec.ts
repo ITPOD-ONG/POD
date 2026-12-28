@@ -214,4 +214,53 @@ describe('MapDocumentService', () => {
     expect(store.lang()).toBe('ro');
     expect(store.calm()).toBe(true);
   });
+
+  describe('going to today’s lesson (D-055)', () => {
+    /** A map card holding today's checkpoint, with the sizes a layout would give it. */
+    function frameWith(scrollHeight: number, clientHeight: number) {
+      const frame = document.createElement('section');
+      frame.className = 'w-mapcard';
+      const node = document.createElement('button');
+      node.className = 'cp cp-current';
+      node.setAttribute('aria-current', 'step');
+      frame.appendChild(node);
+      document.body.appendChild(frame);
+      Object.defineProperties(frame, {
+        scrollHeight: { value: scrollHeight },
+        clientHeight: { value: clientHeight },
+        scrollTop: { value: 120 },
+      });
+      frame.getBoundingClientRect = () => new DOMRect(16, 80, 358, clientHeight);
+      node.getBoundingClientRect = () => new DOMRect(100, 700, 70, 60);
+      const inFrame = vi.fn();
+      frame.scrollTo = inFrame;
+      return { frame, node, inFrame };
+    }
+
+    afterEach(() => {
+      document.querySelector('.w-mapcard')?.remove();
+      vi.restoreAllMocks();
+    });
+
+    it('scrolls the map inside its frame, to the middle of it, and leaves the page where it is', () => {
+      const { service, store } = open({ world: 'ro0', calm: '' });
+      const { node, inFrame } = frameWith(1300, 650);
+      const inPage = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+      service.jumpToCurrent();
+      // 120 scrolled already; the checkpoint is 620 px below the frame's top, 60 px tall, in a frame of 650 px.
+      expect(inFrame).toHaveBeenCalledWith({ top: 120 + 620 - 325 + 30, behavior: 'auto' });
+      expect(inPage).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(node);
+      expect(store.reduced()).toBe(true);
+    });
+
+    it('scrolls the page where the frame holds the whole map', () => {
+      const { service } = open({ world: 'ro0', calm: '' });
+      const { inFrame } = frameWith(650, 650);
+      const inPage = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+      service.jumpToCurrent();
+      expect(inFrame).not.toHaveBeenCalled();
+      expect(inPage).toHaveBeenCalledTimes(1);
+    });
+  });
 });

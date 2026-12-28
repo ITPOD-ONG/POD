@@ -292,7 +292,6 @@
   background: #EFE8DA; box-shadow: inset 0 3px 3px rgba(90, 60, 20, .14); }
 .w-world .w-found li .ic { width: 26px; height: 26px; }
 .w-world .w-found li.is-found { color: var(--g-navy); font-weight: 800; background: #FFFFFF; box-shadow: inset 0 -4px 0 #F1E3C6, 0 3px 0 #E2CB9C; }
-.w-world .w-bridgesvg { margin: 8px 0 10px; }
 
 /* desktop: a cream side panel with game tiles; the honey slime marks the destination */
 @media (min-width: 960px) {

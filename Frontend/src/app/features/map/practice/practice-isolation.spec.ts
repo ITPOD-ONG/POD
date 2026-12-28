@@ -83,12 +83,12 @@ describe('practice and the map', () => {
     const before = {
       progress: JSON.stringify(store.progress()),
       xp: text('.a-top .chip-xp b'),
-      planks: text('.a-rail .w-bridgecard .w-h2'),
+      planks: text('.a-top .chip-bridge .g-meter-txt'),
       podi: store.podiStage(),
       found: [...store.found()],
       saves: saves.length,
     };
-    expect(before.planks).toBe('7/12 palló');
+    expect(before.planks).toBe('7/12');
     expect(before.xp).toBe('340');
 
     await click('[data-practice-card="pisica"]');
@@ -118,7 +118,7 @@ describe('practice and the map', () => {
     await settle();
     expect(JSON.stringify(store.progress())).toBe(before.progress);
     expect(text('.a-top .chip-xp b')).toBe(before.xp);
-    expect(text('.a-rail .w-bridgecard .w-h2')).toBe(before.planks);
+    expect(text('.a-top .chip-bridge .g-meter-txt')).toBe(before.planks);
     expect(store.podiStage()).toBe(before.podi);
     expect([...store.found()]).toEqual(before.found);
     expect(store.session()).toBeNull();

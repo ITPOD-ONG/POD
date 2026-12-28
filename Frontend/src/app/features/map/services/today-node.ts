@@ -10,3 +10,9 @@
  * exactly as its references show: the first scroll, the scroll after a walk and the arrival pop.
  */
 export const TODAY_NODE = '.cp-current[aria-current="step"]';
+
+/**
+ * The map's frame: the map card, which fills the screen on the Learn tab and scrolls the map inside itself, so the
+ * page stays where it is (D-055, styles/learn.css).
+ */
+export const MAP_FRAME = '.w-mapcard';

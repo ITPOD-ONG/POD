@@ -284,17 +284,29 @@ describe('MapPageComponent', () => {
     }
   });
 
-  it('shows the XP meter, the bridge as the one progress panel, and the talk item', async () => {
-    const { element } = await render({ world: 'ro0' });
-    const meters = element.querySelectorAll('.a-top .g-meter');
-    expect(meters.length).toBe(1);
-    expect(meters[0]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
-    for (const panels of ['.a-rail', '.a-main .w-below']) {
-      expect(
-        [...element.querySelectorAll(`${panels} > *`)].map((card) => card.tagName.toLowerCase()),
-      ).toEqual(['pod-bridge-card']);
-      expect(element.querySelector(`${panels} .w-bridgecard`)?.textContent).toContain('7/12');
+  it('shows the bridge as a small meter beside the XP meter, no panel around the map, and the talk item (D-055)', async () => {
+    const { element, click } = await render({ world: 'ro0' });
+    for (const header of ['.a-top', '.a-side-foot']) {
+      const meters = element.querySelectorAll(`${header} .g-meter`);
+      expect(meters.length, header).toBe(2);
+      expect(meters[0]?.classList.contains('chip-bridge')).toBe(true);
+      expect(meters[0]?.getAttribute('title')).toBe('A híd épül · 7/12 palló');
+      expect(meters[0]?.querySelector('.g-meter-txt')?.textContent).toBe('7/12');
+      expect(meters[0]?.querySelector('.g-meter-fill')?.getAttribute('style')).toBe('width:58.3%');
+      expect(meters[1]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
     }
+    // The bridge card is gone from below the map and from the rail, and with it the rail itself.
+    expect(element.querySelector('.w-bridgecard, pod-bridge-card')).toBeNull();
+    expect(element.querySelector('.a-rail')).toBeNull();
+    expect(element.querySelector('.a-main .w-below')).toBeNull();
+    // The Learn tab is marked for its layout (the map in its own frame), and no other tab is.
+    const world = element.querySelector('.w-world');
+    expect(world?.getAttribute('data-tab')).toBe('learn');
+    expect(world?.classList.contains('has-lab')).toBe(false);
+    await click('.a-bottom [data-action="tab"][data-v="practice"]');
+    expect(world?.getAttribute('data-tab')).toBe('practice');
+    expect(element.querySelectorAll('.a-top .g-meter').length).toBe(2);
+    await click('.a-bottom [data-action="tab"][data-v="learn"]');
     // No Design Lab, time or weather controls, level, goal or journey panels, nor the prototype's notes.
     for (const gone of [
       '.w-lab',
@@ -306,7 +318,7 @@ describe('MapPageComponent', () => {
       '.a-note',
       '.a-sub',
     ]) {
-      expect(element.querySelector(`.w-world ${gone}:not(.w-bridgecard *)`)).toBeNull();
+      expect(element.querySelector(`.w-world ${gone}`)).toBeNull();
     }
     expect(text(element, '.a-main h1')).toBe('Utad a táborig');
     const talk = element.querySelector('.a-bottom .nav-talk');
@@ -317,6 +329,12 @@ describe('MapPageComponent', () => {
 
   it("keeps the Design Lab and the map's time and weather controls as an internal tool (?lab)", async () => {
     const { element } = await render({ world: 'ro0', lab: '' });
+    expect(element.querySelector('.w-world')?.classList.contains('has-lab')).toBe(true);
+    expect(
+      [...element.querySelectorAll('.a-rail > *, .a-main .w-below > *')].map((card) =>
+        card.tagName.toLowerCase(),
+      ),
+    ).toEqual(['pod-lab-card', 'pod-lab-card']);
     expect(element.querySelector('.a-rail .w-lab')).not.toBeNull();
     expect(element.querySelector('.a-main .w-below .w-lab')).not.toBeNull();
     expect(element.querySelector('.a-main .w-mapcard > .w-timebtn')).not.toBeNull();

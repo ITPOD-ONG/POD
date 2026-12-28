@@ -20,7 +20,7 @@ import {
 
 const XP = '.a-top .chip-xp b';
 // The bridge card's plank count (in the desktop rail; read even where the rail is not shown).
-const PLANKS = '.a-rail .w-bridgecard .w-h2';
+const PLANKS = '.a-top .chip-bridge .g-meter-txt';
 const hu = practiceCopy.hu;
 const ro = practiceCopy.ro;
 const en = practiceCopy.en;
@@ -282,7 +282,7 @@ test('ten rounds end in a neutral summary; practice gives no XP and saves nothin
   await openHub(page);
   const xp = await page.locator(XP).innerText();
   const planks = (await page.locator(PLANKS).textContent()) ?? '';
-  expect(planks).toMatch(/^\d+\/12 palló$/);
+  expect(planks).toMatch(/^\d+\/12$/);
   const before = saved();
   await card(page, 'fire').click();
   for (let round = 1; round <= 10; round++) {

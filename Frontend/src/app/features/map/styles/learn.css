@@ -1,0 +1,83 @@
+/*
+ * The Learn tab's layout (D-055), not the prototype's: the map fills the screen and is scrolled inside its own frame,
+ * the map card; the page itself does not scroll while the Learn tab is open. The header stays above the frame and
+ * the dock below it, as on every tab. The other tabs are pages that scroll, as before.
+ *
+ * The Design Lab (an internal tool, .has-lab) keeps its card below the map on mobile: there the tab's content
+ * scrolls inside the main area to reach it, and the page still does not.
+ */
+
+/* Mobile and tablet: one screen, from the header to the dock's clearance at the bottom of the main area. */
+@media not all and (min-width: 960px) {
+  .w-world[data-tab='learn'] {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .w-world[data-tab='learn'] .a-top {
+    flex: none;
+  }
+  .w-world[data-tab='learn'] .a-main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    padding-top: 8px;
+  }
+}
+
+/* The frame: as tall as the space it is given; the map moves inside it. */
+.w-world[data-tab='learn'] .w-mapcard {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.w-world[data-tab='learn'] .w-mapcard::-webkit-scrollbar {
+  display: none;
+}
+.w-world[data-tab='learn'] .w-motionnote,
+.w-world[data-tab='learn'] .w-below {
+  flex: none;
+}
+
+/* The Design Lab below the map: the frame is one screen, and the main area scrolls on to the card. */
+.w-world.has-lab[data-tab='learn'] .a-main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.w-world.has-lab[data-tab='learn'] .w-mapcard {
+  flex: 0 0 100%;
+}
+
+@media (min-width: 960px) {
+  /* The right-hand rail holds the Design Lab alone: without it the page is the side navigation and the content. */
+  .w-world:not(.has-lab) {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+  .w-world[data-tab='learn'] {
+    grid-template-rows: minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .w-world[data-tab='learn'] .a-main {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 0;
+    padding-bottom: 40px;
+  }
+  .w-world[data-tab='learn'] .w-mapcard {
+    scrollbar-width: thin;
+  }
+  .w-world[data-tab='learn'] .w-mapcard::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+}

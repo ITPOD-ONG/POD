@@ -454,43 +454,24 @@ theme=#0B4F4A
         svg d1a346ee 824
     <span>
       "Mergi la lecția de azi"
-### @.a-main .w-below (1)
-<div class="a-only-mobile w-below">
-### .a-main .w-below .w-bridgecard (1)
-<section class="a-card w-bridgecard">
-  <div class="w-cardhead">
-    <div>
-      <p class="a-kicker">
-        "Podul se construiește"
-      <h2 class="w-h2">
-        "0/12 scânduri"
-    <span class="w-pill">
-      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
-        svg c6d5cadc 1005
-      "Pod de 0 zile"
-  <svg aria-label="0/12 scânduri" class="w-bridgesvg" role="img" viewBox="0 0 320 84">
-    svg 3f8774b5 4346
-  <p class="a-sub">
-    "0 scânduri din seria zilnică, 0 din lecții. Ultima o pune testul de nivel."
+### @.a-main .w-below (0)
+### .a-top .chip-bridge (1)
+<span class="chip chip-bridge chip-streak g-meter g-planks" title="Podul se construiește · 0/12 scânduri">
+  <span class="g-meter-ic">
+    <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+      svg a477c6d0 2463
+  <span aria-hidden="true" class="g-meter-bar">
+    <i class="g-meter-fill" style="width:0%">
+    <span class="g-meter-txt">
+      <b>
+        "0"
+      <i class="chip-of">
+        "/12"
+  <span class="sr-only">
+    "Podul se construiește · 0/12 scânduri"
 ### .a-main .w-below .w-journey (0)
 ### .a-main .w-below .w-surprises (0)
 ### .a-main .w-below .w-lab (0)
-### .a-rail .w-bridgecard (1)
-<section class="a-card w-bridgecard">
-  <div class="w-cardhead">
-    <div>
-      <p class="a-kicker">
-        "Podul se construiește"
-      <h2 class="w-h2">
-        "0/12 scânduri"
-    <span class="w-pill">
-      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
-        svg c6d5cadc 1005
-      "Pod de 0 zile"
-  <svg aria-label="0/12 scânduri" class="w-bridgesvg" role="img" viewBox="0 0 320 84">
-    svg 3f8774b5 4346
-  <p class="a-sub">
-    "0 scânduri din seria zilnică, 0 din lecții. Ultima o pune testul de nivel."
 ### .a-rail .w-journey (0)
 ### .a-rail .w-surprises (0)
 ### .a-rail .w-lab (0)

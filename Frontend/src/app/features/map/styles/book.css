@@ -161,7 +161,6 @@
 
 /* ---------- side cards ---------- */
 .w-below { display: grid; gap: 12px; margin-top: 14px; }
-.w-bridgesvg { display: block; width: 100%; height: auto; margin: 6px 0 8px; }
 .w-water { stroke-dasharray: 10 8; animation: w-flow 6s linear infinite; }
 .w-hook { animation: w-hook 2.4s ease-in-out infinite alternate; }
 @keyframes w-hook { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }

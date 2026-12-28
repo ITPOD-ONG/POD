@@ -4,8 +4,8 @@ import { badgeD, PL } from './nameplates';
 
 /*
  * The art of the progress cards (the prototype's ui/progress-cards.js), verbatim: the illustrated bridge of the bridge
- * card and the region medals of the journey card. The cards themselves are BridgeCardComponent and
- * JourneyCardComponent.
+ * card and the region medals of the journey card. Neither card is shown any more (D-050, D-055: the bridge's planks
+ * are a meter in the header); their art is kept with its tests.
  */
 
 /**
