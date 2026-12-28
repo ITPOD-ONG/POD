@@ -9,6 +9,7 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | State of a visit: progress, overlays, studio, saving         | `services/map-store.service.ts`                                                          |
 | The saved document, merging two devices                      | `services/map-save.ts`                                                                   |
 | A sheet or dialog                                            | `components/<name>-overlay/`                                                             |
+| Podi's greeting on the day's first entry (D-054)             | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                  |
 | The Profile tab's card, Podi's sheet, settings (D-047)       | `components/profile-tab/`, `podi-overlay/`, `audio-overlay/`; `styles/profile.css`       |
 | Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
 | Checkpoints, stones and the marker                           | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |

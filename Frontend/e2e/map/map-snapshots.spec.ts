@@ -9,6 +9,7 @@ import {
   MAP_TIMEZONE,
   runStep,
   SCENARIO_CSS,
+  scenarioStorage,
   settleAfterSteps,
   withApprovedChanges,
 } from './scenarios';
@@ -45,10 +46,9 @@ for (const scenario of MAP_SCENARIOS) {
       await page.addInitScript((pack) => {
         (window as Window & { POD_CONTENT_PACK?: unknown }).POD_CONTENT_PACK = pack;
       }, scenario.pack);
-    if (scenario.storage)
-      await page.addInitScript((entries) => {
-        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-      }, scenario.storage);
+    await page.addInitScript((entries) => {
+      for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, scenarioStorage(scenario));
     await page.goto(`/map${scenario.query ? `?${scenario.query}` : ''}`);
     await page.locator('.w-world, .w-worlds').first().waitFor();
     await page.waitForFunction(mapFontLoaded);
@@ -62,12 +62,22 @@ for (const scenario of MAP_SCENARIOS) {
       `${scenario.name}.txt`,
     );
     if (UPDATE) {
-      writeFileSync(file, await page.evaluate(mapSnapshot, scenario.regions));
+      // The page draws just after a step, not inside it, and some of it settles a moment later (the jump button's
+      // check, 450 ms after a drawing): the reference is what the page settles on, two captures alike half a second
+      // apart. A passing state is captured with the page's timers paused, so it stays while this waits.
+      let text = await page.evaluate(mapSnapshot, scenario.regions);
+      for (let tries = 0; tries < 20; tries++) {
+        await page.waitForTimeout(500);
+        const next = await page.evaluate(mapSnapshot, scenario.regions);
+        if (next === text) break;
+        text = next;
+      }
+      writeFileSync(file, text);
       return;
     }
     // Checked out with CRLF on Windows; the snapshot uses LF.
     const golden = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-    const expected = withApprovedChanges(golden, scenario.query);
+    const expected = withApprovedChanges(golden);
     await expect
       .poll(() => page.evaluate(mapSnapshot, scenario.regions), { timeout: 10_000 })
       .toBe(expected);

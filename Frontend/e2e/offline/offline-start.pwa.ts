@@ -6,6 +6,7 @@ import {
   type Page,
   type Response,
 } from '@playwright/test';
+import { greetedToday } from '../fixtures';
 
 // The app opened with no network (D-042), against the production build and the API. One synthetic account, made
 // and deleted by the test. The network is cut where it can be cut for the page, the service worker and the API
@@ -80,6 +81,8 @@ test('opens with no network, lets the learner play, and saves the progress when 
   await context.addInitScript(() => {
     localStorage.setItem('pod.locale.v1', 'hu');
   });
+  // The device has greeted its learner today (D-054): the map opens on the map itself.
+  await greetedToday(context);
   const page = await context.newPage();
 
   // Online first: the account, the map, the first chapter started, and the development lesson looked at.
@@ -157,6 +160,7 @@ test('opens with no network, lets the learner play, and saves the progress when 
     // Another device, with the session and nothing else, finds the lesson done.
     const { cookies } = await context.storageState();
     const other = await browser.newContext({ storageState: { cookies, origins: [] } });
+    await greetedToday(other);
     const otherPage = await other.newPage();
     await otherPage.goto(MAP);
     await expect(otherPage.locator('#step-l1-2')).toHaveAttribute('aria-current', 'step');

@@ -6,6 +6,7 @@ import {
   InterfaceLocaleService,
 } from '../../../core/services/interface-locale.service';
 import { MapStore } from './map-store.service';
+import { MAP_GREETED_KEY } from '../../../core/domain/saved-progress';
 import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
 import { LIVE_READING, mapVisit, settled, type MapVisitOptions, type TestWeather } from './testing';
 
@@ -598,6 +599,99 @@ describe('MapStore', () => {
     });
   });
 
+  describe("Podi's greeting (D-054)", () => {
+    const FIRST = { greeted: false } as const;
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("opens on the day's first entry, by the device's own date, and records the day", () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 28, 23, 50));
+      const { store } = visit({ world: 'ro0' }, true, FIRST);
+      expect(store.greet()).toBe(true);
+      expect(store.overlay()).toEqual({
+        overlay: { type: 'hello' },
+        enter: true,
+        cheer: false,
+        draw: 1,
+      });
+      expect(store.overlayKind()).toBe('hello');
+      expect(localStorage.getItem(MAP_GREETED_KEY)).toBe('2026-12-28');
+      // closing it redraws nothing and hands focus to no control: it opened by itself
+      expect(store.overlayRedraws()).toBe(false);
+      expect(store.closeOverlay()).toEqual({
+        focus: null,
+        completed: false,
+        cine: false,
+        talk: false,
+      });
+      // once in a visit, even after midnight
+      vi.setSystemTime(new Date(2026, 11, 29, 0, 5));
+      expect(store.greet()).toBe(false);
+
+      // the same day, another visit: no greeting; the day after, one
+      TestBed.resetTestingModule();
+      vi.setSystemTime(new Date(2026, 11, 28, 23, 59));
+      expect(visit({ world: 'ro0' }, true, FIRST).store.greet()).toBe(false);
+      TestBed.resetTestingModule();
+      vi.setSystemTime(new Date(2026, 11, 29, 0, 1));
+      expect(visit({ world: 'ro0' }, true, FIRST).store.greet()).toBe(true);
+      expect(localStorage.getItem(MAP_GREETED_KEY)).toBe('2026-12-29');
+    });
+
+    it('greets on the world only: the world selection asks again once the world is entered', () => {
+      const { store } = visit({}, true, FIRST);
+      expect(store.greet()).toBe(false);
+      expect(localStorage.getItem(MAP_GREETED_KEY)).toBeNull();
+      store.enterWorld('ro0');
+      expect(store.greet()).toBe(true);
+    });
+
+    it('leaves the greeting for the next entry when something else opened the visit', () => {
+      // another tab
+      const tab = visit({ world: 'ro0' }, true, FIRST).store;
+      tab.setTab('profile');
+      expect(tab.greet()).toBe(false);
+      // a sheet already open
+      TestBed.resetTestingModule();
+      const sheet = visit({ world: 'ro0' }, true, FIRST).store;
+      sheet.openSheet('l4', 'node-l4');
+      expect(sheet.greet()).toBe(false);
+      expect(sheet.overlay()?.overlay.type).not.toBe('hello');
+      // the roleplay's address
+      TestBed.resetTestingModule();
+      expect(visit({ world: 'ro0', rp: 'mama-manu' }, true, FIRST).store.greet()).toBe(false);
+      expect(localStorage.getItem(MAP_GREETED_KEY)).toBeNull();
+    });
+
+    it('greets even where the day cannot be kept (private mode), once a visit', () => {
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('denied');
+      });
+      try {
+        const { store } = visit({ world: 'ro0' }, true, { ...FIRST, locale: null });
+        expect(store.greet()).toBe(true);
+        store.closeOverlay();
+        expect(store.greet()).toBe(false);
+      } finally {
+        setItem.mockRestore();
+      }
+    });
+
+    it('names the next place on the map for "Start the lesson"', () => {
+      const classic = visit({ world: 'ro0', path: 'classic' }).store;
+      expect(classic.nextTarget()).toEqual({ kind: 'lesson', key: 'l4', test: false });
+      TestBed.resetTestingModule();
+      const test = visit({ world: 'ro0', path: 'classic', done: '6' }).store;
+      expect(test.nextTarget()).toEqual({ kind: 'lesson', key: 'p1', test: true });
+      TestBed.resetTestingModule();
+      const end = visit({ world: 'ro0', path: 'classic', done: '9' }).store;
+      expect(end.nextTarget()).toBeNull();
+      // the learning path's next place: map-store.path.spec.ts
+    });
+  });
+
   it("counts the presses on Podi and gives Podi's line", () => {
     const { store } = visit({ world: 'ro0' });
     // Lesson l4 is the next one: Podi's own line for it.
@@ -901,15 +995,15 @@ describe('MapStore', () => {
 
     it('opens on the look tab, once, and keeps its tab between openings', () => {
       const { store } = visit({ world: 'ro0' });
-      expect(store.openStudio('studio-open')).toBe(true);
+      expect(store.openStudio('studio-open-2')).toBe(true);
       expect(store.overlay()?.overlay).toEqual({ type: 'studio' });
       expect(store.overlay()?.enter).toBe(true);
-      expect(store.openStudio('studio-open')).toBe(false);
+      expect(store.openStudio('studio-open-2')).toBe(false);
       expect(store.studioTab()).toBe('look');
       expect(store.setStudioTab('extras')).toBe(true);
       expect(store.setStudioTab('pockets')).toBe(false);
       expect(store.overlay()?.enter).toBe(false);
-      expect(store.closeOverlay().focus).toBe('studio-open');
+      expect(store.closeOverlay().focus).toBe('studio-open-2');
       store.openStudio('studio-open-2');
       expect(store.studioTab()).toBe('extras');
     });
@@ -933,19 +1027,19 @@ describe('MapStore', () => {
 
     it('draws the page again on close only after a choice', () => {
       const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       store.typeName('Ana');
       expect(store.overlayRedraws()).toBe(false);
       store.chooseLook('hair', 'curly');
       expect(store.overlayRedraws()).toBe(true);
       store.closeOverlay();
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       expect(store.overlayRedraws()).toBe(false);
     });
 
     it('puts on a look, a colour by its index, and whitelists the rest', () => {
       const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       const draw = store.overlay()?.draw ?? 0;
       expect(store.chooseLook('hair', 'braids')).toBe(true);
       expect(store.chooseLook('topC', '3')).toBe(true);
@@ -961,7 +1055,7 @@ describe('MapStore', () => {
     it('refuses a cosmetic still to be found, saying so, and allows it once found', () => {
       vi.useFakeTimers();
       const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       const draw = store.overlay()?.draw;
       expect(store.lookLocked('strawhat')).toBe(true);
       expect(store.chooseLook('hat', 'strawhat')).toBe(false);
@@ -972,7 +1066,7 @@ describe('MapStore', () => {
       store.closeOverlay();
       store.discover('crow', 'spot-crow');
       store.closeOverlay();
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       expect(store.lookLocked('strawhat')).toBe(false);
       expect(store.chooseLook('hat', 'strawhat')).toBe(true);
       expect(store.avatar().hat).toBe('strawhat');
@@ -980,7 +1074,7 @@ describe('MapStore', () => {
 
     it('sets the age group and the job, only known ones', () => {
       const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       expect(store.setAge('adult')).toBe(true);
       expect(store.setJob('doctor')).toBe(true);
       expect(store.setAge('baby')).toBe(false);
@@ -991,7 +1085,7 @@ describe('MapStore', () => {
 
     it('shuffles to a look the learner may wear', () => {
       const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       // the last value of each list: the shuffle never picks a hat or an extra still to be found
       store.shuffleLook(() => 0.999);
       expect(store.avatar()).toEqual({
@@ -1010,7 +1104,7 @@ describe('MapStore', () => {
 
     it('keeps the name typed, tidied, and shows it on the page from its next drawing', () => {
       const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open');
+      store.openStudio('studio-open-2');
       expect(store.typeName('  Ana   Maria  ')).toBe('Ana Maria');
       expect(store.typeName('Kristóf-Benedek Alexandra')).toBe('Kristóf-Benedek');
       expect(store.learnerName()).toBe('Kristóf-Benedek');

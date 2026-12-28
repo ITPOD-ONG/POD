@@ -278,42 +278,6 @@ theme=#0B4F4A
         svg d1a346ee 824
     <span>
       "Ugrás a mai leckéhez"
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
-      <span class="pc-sunny w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-4 podi podi-anim-wave" data-stage="4" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 63449ee9 5591
-        <i aria-hidden="true" class="is-sunny w-pcue">
-          <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
-            svg dd8445a1 1128
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 99603b4b 2988
-  <div class="w-hello-copy">
-    <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg dd8445a1 1128
-      "Szia, Bence!"
-    <p class="a-msg">
-      "Szép munka. Következik: Állatok."
-    <p class="w-podictx">
-      "Podi élvezi a napsütést, de egy leckére mindig van ideje."
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-now">
-        <i class="">
-      <span>
-        "Podi: Ifjú sárkány · a következő lecke után nő"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
-      <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
-        svg be862dba 650
-      "Karakter"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
 ### .a-main .w-below .w-bridgecard (1)
@@ -400,20 +364,20 @@ theme=#0B4F4A
         <div aria-hidden="true" class="cl cl-chars" style="--k:1">
           <span class="c-av">
             <svg aria-hidden="true" class="avatar avatar-anim-idle avatar-back" focusable="false" height="180" viewBox="0 0 64 96" width="120">
-              svg 6d5ab3f6 2221
+              svg 5c816ec6 2221
           <span class="c-podi c-podi-back">
             <svg aria-hidden="true" class="d-anim-idle dragon ds-4 podi podi-anim-idle podi-back" data-stage="4" focusable="false" height="140" viewBox="0 0 120 120" width="140">
-              svg 97f8724d 3308
+              svg 87df6ba5 3302
           <span class="c-podi c-podi-turn">
             <svg aria-hidden="true" class="d-anim-point dragon ds-4 podi podi-anim-point" data-stage="4" focusable="false" height="140" viewBox="0 0 120 120" width="140">
-              svg 8e718d85 5597
+              svg f8f04fa5 5597
         <div aria-hidden="true" class="cl cl-hero">
           <span class="c-av">
             <svg aria-hidden="true" class="avatar avatar-anim-wave" focusable="false" height="195" viewBox="0 0 64 96" width="130">
-              svg 5a57fb43 2988
+              svg eddcba51 2988
           <span class="c-podi">
             <svg aria-hidden="true" class="d-anim-celebrate dragon ds-4 podi podi-anim-celebrate" data-stage="4" focusable="false" height="160" viewBox="0 0 120 120" width="160">
-              svg e97cb525 5597
+              svg 8e718d85 5597
         <div aria-hidden="true" class="cl cl-fg" style="--k:1.3">
           <svg class="fg-l" viewBox="0 0 200 200">
             svg db053674 215

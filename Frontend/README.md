@@ -49,7 +49,10 @@ The app is for signed-in learners (D-039). `e2e/auth.setup.ts` runs first and si
 registers `e2e-learner@pod.test` in the API's database the first time); the other tests start with its session
 cookie. For them `e2e/fixtures.ts` answers the session check and the saved progress itself (the learner "has saved"
 the map's former starting state, `E2E_MAP_SAVE`, which the reference snapshots were captured from), so every test
-starts from the same state and a run asks the API for no more than before. `e2e/auth.spec.ts` uses none of that: it registers,
+starts from the same state and a run asks the API for no more than before. The fixture also marks the device as
+having greeted its learner today, so a test starts on the map and not behind Podi's greeting (D-054):
+`test.use({ greeting: true })` gives the day's first entry (`e2e/map/map-greeting.spec.ts`), and a test with a clock or
+a browser context of its own says so itself (`greetedOn()`, `greetedToday()`). `e2e/auth.spec.ts` uses none of that: it registers,
 signs in and out, saves and reads back progress on two devices, plays with the network cut and deletes its account
 against the API. It makes 18 registrations and sign-ins per run of both engines, and the API allows 20 in 15 minutes: to run it repeatedly, set
 `AUTH_RATE_LIMIT` higher in `Backend/.env`.
@@ -62,6 +65,7 @@ the same references. Since the map shows the real weather (D-044) every scenario
 the references were captured with, and `e2e/map/map-weather.spec.ts` covers the real weather with answers of its own; the `path-*` scenarios have references captured from the Phase 8 prototype, and
 `e2e/map/map-path-flow.spec.ts` covers the path's behaviour. After an intended change, update the affected references with
 `$env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` and review their diff.
+The update writes the state the page settles on: two captures alike, half a second apart.
 
 A scenario whose reference shows a state that lasts only a moment (a toast, Podi's cheer, the camera's return, a
 cinematic's shot) pauses the page's timers before the step that starts it (a `pause` step, `held()` in

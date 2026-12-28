@@ -1,0 +1,94 @@
+lang=hu
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="sheet" id="pod-overlay">
+  <div class="is-enter pod-backdrop" data-action="close">
+  <section aria-labelledby="sheet-title" aria-modal="true" class="is-enter pod-sheet sheet-current" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="cp cp-current sheet-art">
+        <span class="cp-art">
+          <svg viewBox="0 0 72 80">
+            svg 1487ae0b 5667
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "4. lecke · Következő"
+        <h2 id="sheet-title" tabindex="-1">
+          "Színek"
+        <p class="sheet-other" lang="ro">
+          "Culorile"
+      <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div class="sheet-body">
+      <p class="sheet-sub-h">
+        "Új szavak"
+      <ul class="word-list">
+        <li>
+          <span class="w-ro" lang="ro">
+            "roșu"
+          <span class="w-hu" lang="hu">
+            "piros"
+        <li>
+          <span class="w-ro" lang="ro">
+            "verde"
+          <span class="w-hu" lang="hu">
+            "zöld"
+        <li>
+          <span class="w-ro" lang="ro">
+            "albastru"
+          <span class="w-hu" lang="hu">
+            "kék"
+        <li>
+          <span class="w-ro" lang="ro">
+            "galben"
+          <span class="w-hu" lang="hu">
+            "sárga"
+      <ul class="sheet-meta">
+        <li>
+          <svg aria-hidden="true" class="gi gi-clock ic" focusable="false" viewBox="0 0 32 32">
+            svg e05422bd 841
+          "3 perc"
+        <li>
+          <svg aria-hidden="true" class="gi gi-star ic" focusable="false" viewBox="0 0 32 32">
+            svg 4130bf10 777
+          "+30 XP"
+        <li class="sheet-presenter">
+          <span class="mini-person">
+            <svg aria-hidden="true" class="person" focusable="false" viewBox="12 4 56 64">
+              svg 74fb426a 824
+          "Ana · tanár"
+    <footer class="sheet-foot">
+      <button class="btn btn-block btn-primary" data-action="start" data-id="l4" type="button">
+        "Lecke indítása"
+        <svg aria-hidden="true" class="gi gi-next ic" focusable="false" viewBox="0 0 32 32">
+          svg e59ed09b 674
+### @:focus (1)
+<h2 id="sheet-title" tabindex="-1">
+### .a-top (1)
+<header class="a-top">
+  <div class="a-brand">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <button aria-label="Beállítások · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .pod-toast (1)
+<div class="pod-toast" role="status">

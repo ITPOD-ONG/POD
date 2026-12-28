@@ -1,5 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { chooseMapLanguage, expect, openMapSettings, test, type Page } from '../fixtures';
+import {
+  chooseMapLanguage,
+  expect,
+  greetedOn,
+  openMapSettings,
+  test,
+  type Page,
+} from '../fixtures';
 
 // The map's behaviour around the markup: document state, keyboard use, saved settings and the API states.
 // The tests that walk the map's checkpoints run on the classic map (path=classic), which they were written for; the
@@ -206,6 +213,7 @@ test('counts the day’s learning time in the progress panel, and changes what i
 }) => {
   const at = (minutes: number) => new Date(2026, 11, 22, 9, minutes);
   await page.clock.setFixedTime(at(0));
+  await greetedOn(page, at(0));
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   const profile = page.locator('.a-bottom [data-v="profile"]');
   await profile.click();
@@ -328,13 +336,13 @@ test('says when the map cannot be loaded and loads it on retry', async ({ page }
 test('scrolls today’s lesson into view on entry, and jumps back to it from the keyboard', async ({
   page,
 }) => {
-  await page.goto('/map?world=ro0&done=5&path=classic');
-  const current = page.locator('#node-l6');
+  await page.goto('/map?world=ro0&done=3&path=classic');
+  const current = page.locator('#node-l4');
   await expect(current).toHaveAttribute('aria-current', 'step');
   await expect(current).toBeInViewport();
   const jump = page.locator('.a-jump');
   await expect(jump).not.toHaveClass(/is-on/);
-  // Away from the lesson, the button shows and points to it.
+  // Away from the lesson (at the top of the page, the lesson is below the screen), the button shows and points to it.
   await page.evaluate(() => scrollTo(0, 0));
   await expect(jump).toHaveClass(/is-on/);
   await expect(jump).toHaveAttribute('data-dir', 'down');
@@ -493,7 +501,10 @@ test('dresses the character in the studio from the keyboard and returns to its b
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
-  await page.locator('#studio-open').focus();
+  // The studio's door is the Profile tab's button: the greeting's went with its card (D-054).
+  await expect(page.locator('#studio-open')).toHaveCount(0);
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('#studio-open-2').focus();
   await page.keyboard.press('Enter');
   const studio = page.getByRole('dialog', { name: 'Karaktered' });
   await expect(studio).toBeVisible();
@@ -518,8 +529,8 @@ test('dresses the character in the studio from the keyboard and returns to its b
   await page.locator('#w-name').fill('Ana');
   await page.keyboard.press('Escape');
   await expect(studio).toBeHidden();
-  await expect(page.locator('#studio-open')).toBeFocused();
-  await expect(page.locator('.w-hello .a-kicker')).toContainText('Ana');
+  await expect(page.locator('#studio-open-2')).toBeFocused();
+  await expect(page.locator('.w-profile-char h1')).toHaveText('Ana');
 });
 
 test('sets sound and animations in the settings from the keyboard, kept for the next visit, and returns to the gear', async ({

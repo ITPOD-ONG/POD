@@ -454,15 +454,17 @@ test('keeps the treasures, the studio and the bridge cinematic working along the
   await page.getByRole('button', { name: 'Szuper' }).click();
   await expect(page.locator('#spot-hives')).toBeFocused();
   await expect(page.locator('#spot-hives')).toHaveClass(/is-found/);
-  // The avatar studio opens and returns to its button.
-  await page.locator('#studio-open').focus();
+  // The avatar studio opens from the Profile tab and returns to its button.
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('#studio-open-2').focus();
   await page.keyboard.press('Enter');
   const studio = page.getByRole('dialog', { name: 'Karaktered' });
   await expect(studio).toBeVisible();
   await expect(page.locator('#studio-title')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(studio).toBeHidden();
-  await expect(page.locator('#studio-open')).toBeFocused();
+  await expect(page.locator('#studio-open-2')).toBeFocused();
+  await page.locator('.a-bottom [data-v="learn"]').click();
   // The bridge cinematic from the Design Lab returns to today's lesson: the current stone.
   await page.locator('#cine-play-m').click();
   const cine = page.getByRole('dialog', { name: 'Város' });

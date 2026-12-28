@@ -9,6 +9,8 @@
 // weather (D-044), every scenario runs with live=off (MAP_SCENARIOS), which shows that estimate unchanged and asks
 // the network and the device for nothing; the real weather has its own tests (map-weather.spec.ts).
 export const MAP_TIMEZONE = 'Europe/Bucharest';
+/** The day the map last greeted a learner on the device (D-054; src/app/core/domain/saved-progress.ts). */
+const GREETED_KEY = 'pod.map.greeted.v1';
 /** Playwright's page.clock.setFixedTime(string) parses a naive date-time string (no offset, as every clock below
  * is written) in the test runner process's own time zone, not the browser's emulated one set below. Pinning the
  * process to MAP_TIMEZONE here keeps that parse correct regardless of the host machine or CI runner's default zone
@@ -24,28 +26,17 @@ export const FONT_SETTLE_MS = 150;
  * the same picture. */
 export const SCENARIO_CSS =
   '.w-mapcard .map, .w-mapcard .map * { animation-play-state: paused !important; }';
-/** Differences from the prototype that the owner approved, as [prototype text, port text] per language. The goldens stay
- * the prototype's own capture; the spec applies these to them before comparing (snapshot text nodes are JSON strings).
- * - 2026-12-18: Podi's spring and autumn lines, where the prototype showed the key itself.
+/** Differences from the prototype that the owner approved, as [prototype text, port text]: whole sentences of one
+ * language. The goldens keep the prototype's wording; the spec applies these to them before comparing, wherever a
+ * reference shows them, also where a scenario changes the language inside the page (snapshot text nodes are JSON
+ * strings).
  * - 2026-12-22: the Design Lab's description of live weather, which the prototype announced for later and the map now
  *   has (D-044): it says what is read, how the position is used, and names the weather source; and the label of the
- *   place, which promised "no GPS" (APPROVED_TEXT_CHANGES).
+ *   place, which promised "no GPS".
  * - 2026-12-22: the settings gear's name (D-047). The gear opens every setting now, the interface's language with
- *   the sound and the animations, so it is named Settings (APPROVED_TEXT_CHANGES). */
-export const APPROVED_CHANGES: Readonly<
-  Record<'hu' | 'ro', readonly (readonly [string, string])[]>
-> = {
-  hu: [
-    ['podi_bloom', 'Podi a virágokat szagolgatja. Jöhet egy lecke?'],
-    ['podi_leaf', 'Podi a falevelekkel játszik, de egy leckére mindig kész.'],
-  ],
-  ro: [
-    ['podi_bloom', 'Podi miroase florile. Facem o lecție?'],
-    ['podi_leaf', 'Podi se joacă printre frunze, dar e mereu gata de o lecție.'],
-  ],
-};
-/** Approved differences that are whole sentences of one language: replaced wherever a reference shows them, also
- * where a scenario changes the language inside the page (D-044 and D-047, 2026-12-22). */
+ *   the sound and the animations, so it is named Settings.
+ * Podi's spring and autumn lines, where the prototype showed the key itself (2026-12-18), are in no reference since
+ * the greeting's line about what Podi is doing was removed (D-054). */
 export const APPROVED_TEXT_CHANGES: readonly (readonly [string, string])[] = [
   [
     'Később: városszintű adat, kb. 30 percenként frissítve, hiba esetén szimulált tartalékkal. Ebben a prototípusban nincs hálózati kérés.',
@@ -65,9 +56,8 @@ export const APPROVED_TEXT_CHANGES: readonly (readonly [string, string])[] = [
   ['Sunet și animații · fără sunet', 'Setări · fără sunet'],
 ];
 /** The golden as the port should draw it: the prototype's capture with the approved changes. */
-export function withApprovedChanges(golden: string, query: string): string {
-  const lang = /(^|&)lang=ro(&|$)/.test(query) ? 'ro' : 'hu';
-  return [...APPROVED_CHANGES[lang], ...APPROVED_TEXT_CHANGES].reduce(
+export function withApprovedChanges(golden: string): string {
+  return APPROVED_TEXT_CHANGES.reduce(
     (text, [from, to]) => text.split(JSON.stringify(from)).join(JSON.stringify(to)),
     golden,
   );
@@ -100,13 +90,24 @@ export async function settleAfterSteps(page: Settling, wait = 0): Promise<void> 
   else if (wait) await page.waitForTimeout(wait);
   if (SLOW_MS) await page.waitForTimeout(SLOW_MS);
 }
+/**
+ * The browser storage a scenario starts with: its own, and the day the device last greeted its learner (D-054).
+ * That day is the scenario's own (its clock's, else today's), so the map itself is shown as before the greeting
+ * was a pop-up; for a scenario of the greeting it is a day long past.
+ */
+export function scenarioStorage(scenario: MapScenario): Record<string, string> {
+  const today =
+    scenario.clock?.slice(0, 10) ??
+    new Intl.DateTimeFormat('en-CA', { timeZone: MAP_TIMEZONE }).format(new Date());
+  return { [GREETED_KEY]: scenario.greeting ? '2000-01-01' : today, ...scenario.storage };
+}
 /** Runs a step in a Playwright page (typed loosely, so the capture tool can use it too). */
 export async function runStep(
   page: {
     locator(sel: string): {
       first(): {
         scrollIntoViewIfNeeded(): Promise<void>;
-        click(options?: { force?: boolean }): Promise<void>;
+        click(options?: { force?: boolean; position?: { x: number; y: number } }): Promise<void>;
         fill(text: string): Promise<void>;
         focus(): Promise<void>;
         waitFor(): Promise<void>;
@@ -133,6 +134,9 @@ export async function runStep(
     await control.scrollIntoViewIfNeeded();
     await settle(page, CLICK_SETTLE_MS);
     await control.click({ force: true });
+  } else if ('click' in step) {
+    const [selector, x, y] = step.click;
+    await page.locator(selector).first().click({ position: { x, y } });
   } else if ('fill' in step) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else if ('focus' in step) await page.locator(step.focus).first().focus();
   else if ('wait' in step) await settle(page, step.wait);
@@ -165,7 +169,8 @@ export function addScenarioCss(css: string): void {
       if (add()) observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
 }
-/** A scenario step: a click on a selector (forced on an aria-disabled control), text typed into a field, focus moved
+/** A scenario step: a click on a selector (forced on an aria-disabled control; at a point of it, for a backdrop
+ * whose middle a dialog covers), text typed into a field, focus moved
  * to a control (a slider, then moved with the arrow keys), a key pressed, or a wait for motion to end.
  *
  * A state that lasts only a moment (a toast, Podi's cheer, the camera's return, a cinematic's shot) is gone by the
@@ -176,6 +181,7 @@ export function addScenarioCss(css: string): void {
 export type Step =
   | string
   | Readonly<{ force: string }>
+  | Readonly<{ click: readonly [selector: string, x: number, y: number] }>
   | Readonly<{ fill: readonly [string, string] }>
   | Readonly<{ focus: string }>
   | Readonly<{ press: string }>
@@ -197,6 +203,8 @@ export type MapScenario = Readonly<{
   reducedMotion?: boolean;
   /** A content pack for the chapters' teaching pages, set as window.POD_CONTENT_PACK before the page loads. */
   pack?: unknown;
+  /** The day's first entry (D-054): Podi's greeting opens over the map. Every other scenario starts on the map. */
+  greeting?: boolean;
   /** Only in these engines (Playwright's WebKit on Windows has no Web Audio, so sound never turns on there). */
   engines?: readonly ('chromium' | 'webkit')[];
   /** After a moment captured with the timers paused: they advance `run` ms more, past its end, and the regions must
@@ -220,8 +228,8 @@ const SHELL = [
 ];
 /** The map card: its own tag, the time button and weather pill, the picture with its layers, the checkpoints with
  * their nameplates, the learner's marker, the treasure chests, the tappable reactions and their signs; the jump
- * button; Podi's greeting; the bridge, journey, Surprises and Design Lab cards (in the rail, and below the map on
- * mobile). */
+ * button; the bridge, journey, Surprises and Design Lab cards (in the rail, and below the map on mobile). Podi's
+ * greeting is no longer a card above the map (D-054): the hello-* scenarios show its pop-up. */
 const MAP_CARD = [
   '@.a-main .w-mapcard',
   '.a-main .w-mapcard > .w-timebtn',
@@ -234,7 +242,6 @@ const MAP_CARD = [
   '.a-main .w-mapcard .w-spots > .w-spot',
   '.a-main .w-mapcard .w-spots > .w-react',
   '.a-main .a-jump',
-  '.a-main .w-hello',
   '@.a-main .w-below',
   '.a-main .w-below .w-bridgecard',
   '.a-main .w-below .w-journey',
@@ -258,6 +265,16 @@ const map = (
   query: `world=ro0&${query}${scroll ? '' : '&noscroll'}`,
   regions: MAP_CARD,
   clock: SPRING,
+  ...extra,
+});
+/** Podi's greeting: the pop-up, the header behind it, the toast and where focus is (classic map, a spring day). */
+const HELLO = ['#pod-overlay', '@:focus', '.a-top', '.pod-toast'];
+const hello = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
+  name: `hello-${name}`,
+  query: `world=ro0&${query}&noscroll`,
+  regions: HELLO,
+  clock: SPRING,
+  greeting: true,
   ...extra,
 });
 /** The lesson overlay's parts. */
@@ -326,8 +343,16 @@ const lab = (action: string, v: string, desk = false) =>
  * return): the page's timers are paused before it, see Step. */
 const held = (selector: string): readonly Step[] => [{ pause: selector }, selector];
 
-/** The avatar studio: the overlay, the header behind it, the toast and Podi's greeting (the character behind). */
-const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-hello'];
+/** The avatar studio: the overlay, the header behind it, the toast and the Profile tab's card (the character behind). */
+const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-profile-char'];
+/** The studio's door is the Profile tab's "Edit your character" (the greeting's button went with its card, D-054);
+ * on desktop the tab is chosen in the side rail. */
+const STUDIO_BTN = '#studio-open-2';
+const OPEN_STUDIO: readonly Step[] = [tab('profile'), STUDIO_BTN];
+const OPEN_STUDIO_DESK: readonly Step[] = [
+  '.a-sidenav [data-action="tab"][data-v="profile"]',
+  STUDIO_BTN,
+];
 const studioBtn = (action: string, v: string) =>
   `#pod-overlay [data-action="${action}"][data-v="${v}"]`;
 const av = (k: string, v: string) =>
@@ -500,8 +525,23 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('timecycle-night', 'done=3&time=day&wx=sunny&season=summer', {
     clicks: ['#time-btn', '#time-btn'],
   }),
-  map('poke', 'done=3&time=day&wx=sunny', { clicks: ['.w-poke'] }),
-  map('poke-3', 'done=3&time=dusk&wx=rain', { clicks: ['.w-poke', '.w-poke', '.w-poke'] }),
+  // Podi's greeting (D-054): the pop-up the day's first entry opens over the map. Podi answers each press with the
+  // next animation; "Start the lesson" opens the next lesson's sheet and the close button, a press outside it and
+  // Escape close it; no start button once every lesson is done; Romanian, the small phone, desktop and calm mode.
+  hello('open', 'done=3&time=day&wx=sunny'),
+  hello('open-ro-night', 'done=5&time=night&wx=snow&lang=ro'),
+  hello('poke', 'done=3&time=day&wx=sunny', { clicks: ['.w-poke'] }),
+  hello('poke-3', 'done=3&time=dusk&wx=rain', { clicks: ['.w-poke', '.w-poke', '.w-poke'] }),
+  hello('start', 'done=3&time=day&wx=sunny', { clicks: ['#hello-start'] }),
+  hello('close', 'done=3&time=day&wx=sunny', { clicks: ['#pod-overlay .w-hellopop-x'] }),
+  hello('outside', 'done=3&time=day&wx=sunny', {
+    clicks: [{ click: ['#pod-overlay .pod-backdrop', 12, 12] }],
+  }),
+  hello('escape', 'done=3&time=day&wx=sunny', { clicks: [{ press: 'Escape' }] }),
+  hello('done9-ro', 'done=9&time=day&wx=sunny&lang=ro'),
+  hello('320', 'done=3&time=day&wx=sunny', { width: 320 }),
+  hello('1280', 'done=3&time=dusk&wx=cloudy', { width: 1280 }),
+  hello('calm-360', 'done=3&time=day&wx=sunny&calm', { width: 360 }),
   map('react-mill', 'done=3&time=day&wx=sunny', {
     clicks: held('[data-action="react"][data-id="mill"]'),
   }),
@@ -545,9 +585,11 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   // The jump button settles after a scroll (its re-check runs 450 ms after a drawing), so these wait for it.
   map('scroll', 'done=5&time=day&wx=sunny', { scroll: true, wait: 1000 }),
   map('jump', 'done=3&time=day&wx=sunny', { clicks: ['.a-jump.is-on .jump'], wait: 1000 }),
-  // The finished lesson's burst and the new planks last one drawing: Podi's next animation redraws without them.
-  map('stage-then-poke', 'stage=start&time=day&wx=sunny', {
-    clicks: [...held(lab('stage', 'bridge')), '.w-poke'],
+  // The finished lesson's burst and the new planks last one drawing: the next one shows the map without them. The
+  // Design Lab's detail button, pressed for the detail the map already has, draws the map again and changes nothing
+  // (Podi's next animation did, while the greeting was a card on the tab).
+  map('stage-then-redraw', 'stage=start&time=day&wx=sunny', {
+    clicks: [...held(lab('stage', 'bridge')), lab('detail', 'rich')],
     wait: 1000,
   }),
   // Slice 4b: the lesson flow. Sheets (current, locked, done, the level test before and after), the lesson's
@@ -816,21 +858,21 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     regions: [...MAP_CARD, '.a-top', '#pod-overlay'],
     wait: 1500,
   }),
-  // Slice 8: the avatar studio. Opened from Podi's greeting and from the Profile tab; each tab and its choices (a
+  // Slice 8: the avatar studio. Opened from the Profile tab (the greeting's button is gone, D-054); each tab and its choices (a
   // locked cosmetic only says so; a found one can be chosen); the name field, which the page shows from its next
   // drawing on; closing with Ready and Escape; Romanian, desktop and calm mode.
-  { name: 'studio-open', query: WORLD, clicks: ['#studio-open'], regions: STUDIO },
+  { name: 'studio-open', query: WORLD, clicks: OPEN_STUDIO, regions: STUDIO },
   {
     name: 'studio-look',
     query: WORLD,
-    clicks: ['#studio-open', av('hair', 'curly'), av('hairC', '3'), av('skin', '4')],
+    clicks: [...OPEN_STUDIO, av('hair', 'curly'), av('hairC', '3'), av('skin', '4')],
     regions: STUDIO,
   },
   {
     name: 'studio-clothes-ro',
     query: `${WORLD}&lang=ro`,
     clicks: [
-      '#studio-open',
+      ...OPEN_STUDIO,
       studioBtn('stab', 'clothes'),
       av('top', 'tee'),
       av('topC', '3'),
@@ -842,7 +884,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'studio-extras',
     query: WORLD,
     clicks: [
-      '#studio-open',
+      ...OPEN_STUDIO,
       studioBtn('stab', 'extras'),
       av('hat', 'cap'),
       av('eyes', 'glasses'),
@@ -854,7 +896,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'studio-locked',
     query: WORLD,
     clicks: [
-      '#studio-open',
+      ...OPEN_STUDIO,
       studioBtn('stab', 'extras'),
       { pause: av('hat', 'strawhat') },
       { force: av('hat', 'strawhat') },
@@ -867,18 +909,18 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
       '#pod-overlay .sheet-foot .btn',
       '#spot-crow',
       '#pod-overlay .sheet-head .icon-btn',
-      '#studio-open',
+      ...OPEN_STUDIO,
       studioBtn('stab', 'extras'),
       av('hat', 'strawhat'),
     ],
-    regions: [...MAP_CARD, '#pod-overlay'],
+    regions: STUDIO,
     wait: 600,
   }),
   {
     name: 'studio-about',
     query: WORLD,
     clicks: [
-      '#studio-open',
+      ...OPEN_STUDIO,
       studioBtn('stab', 'about'),
       studioBtn('age', 'adult'),
       studioBtn('job', 'doctor'),
@@ -889,7 +931,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'studio-about-kid-ro',
     query: `${WORLD}&lang=ro`,
     clicks: [
-      '#studio-open',
+      ...OPEN_STUDIO,
       studioBtn('stab', 'about'),
       studioBtn('job', 'police'),
       studioBtn('age', 'kid'),
@@ -899,14 +941,14 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'studio-name',
     query: WORLD,
-    clicks: ['#studio-open', { fill: ['#w-name', ' <Ana>   Maria '] }],
+    clicks: [...OPEN_STUDIO, { fill: ['#w-name', ' <Ana>   Maria '] }],
     regions: STUDIO,
   },
   {
     name: 'studio-name-drawn',
     query: WORLD,
     clicks: [
-      '#studio-open',
+      ...OPEN_STUDIO,
       { fill: ['#w-name', ' <Ana>   Maria '] },
       studioBtn('stab', 'clothes'),
     ],
@@ -915,13 +957,13 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'studio-name-ready',
     query: WORLD,
-    clicks: ['#studio-open', { fill: ['#w-name', 'Ana'] }, '#pod-overlay .w-studio-done'],
+    clicks: [...OPEN_STUDIO, { fill: ['#w-name', 'Ana'] }, '#pod-overlay .w-studio-done'],
     regions: STUDIO,
   },
   {
     name: 'studio-name-empty',
     query: WORLD,
-    clicks: ['#studio-open', { fill: ['#w-name', '   '] }, av('hair', 'bun'), { press: 'Escape' }],
+    clicks: [...OPEN_STUDIO, { fill: ['#w-name', '   '] }, av('hair', 'bun'), { press: 'Escape' }],
     regions: STUDIO,
   },
   {
@@ -939,21 +981,21 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   {
     name: 'studio-tab-kept',
     query: WORLD,
-    clicks: ['#studio-open', studioBtn('stab', 'extras'), { press: 'Escape' }, '#studio-open'],
+    clicks: [...OPEN_STUDIO, studioBtn('stab', 'extras'), { press: 'Escape' }, STUDIO_BTN],
     regions: STUDIO,
   },
   {
     name: 'studio-1280',
     query: `${WORLD}&time=night`,
     width: 1280,
-    clicks: ['#studio-open', studioBtn('stab', 'clothes'), av('bottom', 'shorts')],
+    clicks: [...OPEN_STUDIO_DESK, studioBtn('stab', 'clothes'), av('bottom', 'shorts')],
     regions: STUDIO,
   },
   {
     name: 'studio-calm-360',
     query: `${WORLD}&calm`,
     width: 360,
-    clicks: ['#studio-open', av('hair', 'braids')],
+    clicks: [...OPEN_STUDIO, av('hair', 'braids')],
     regions: STUDIO,
   },
   // Slice 9: the sound and animation settings. Opened from the header's gear and the Design Lab's sound row; sound
@@ -1294,6 +1336,14 @@ const TEST_PACK = {
 } as const;
 
 const PATH_SCENARIOS: readonly MapScenario[] = [
+  // Podi's greeting on the learning path (D-054): "Start the lesson" opens the next place, a chapter's teaching page
+  // to read first, or the current lesson's sheet once the chapter is under way.
+  pathSheet('hello-open', 'done=3&steps=2', { greeting: true }),
+  pathSheet('hello-start-chapter', 'done=0', { greeting: true, clicks: ['#hello-start'] }),
+  pathSheet('hello-start-step-ro', 'done=3&steps=2&lang=ro', {
+    greeting: true,
+    clicks: ['#hello-start'],
+  }),
   // The map: a fresh learner (chapter 1 waits for Start), a chapter under way, the level test, after the bridge, the
   // late map and everything finished; day, night, rain and snow; Hungarian and Romanian; the widths the map is built for
   path('map-fresh', 'done=0'),

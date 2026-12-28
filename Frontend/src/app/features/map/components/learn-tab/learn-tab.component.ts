@@ -12,10 +12,11 @@ import type { MapCamera, PathView } from '../../services/map-store.service';
 import { mapCopy } from '../../map.i18n';
 
 /**
- * The Learn tab around the map (book.js render()): Podi's greeting (projected), the note shown while the device's
- * reduced-motion request keeps the map still, the map card, the jump button, and below it on mobile the bridge card,
- * the one progress panel learners see (and the Design Lab card, projected, when that internal tool is on). The level,
- * today's goal, the journey and the treasure count are not shown: the progress behind them is unchanged.
+ * The Learn tab around the map (book.js render()): the note shown while the device's reduced-motion request keeps
+ * the map still, the map card, the jump button, and below it on mobile the bridge card, the one progress panel
+ * learners see (and the Design Lab card, projected, when that internal tool is on). The level, today's goal, the
+ * journey and the treasure count are not shown: the progress behind them is unchanged. Podi's greeting is no longer
+ * a card above the map: it is a pop-up on the day's first entry (D-054, components/hello-overlay).
  */
 @Component({
   selector: 'pod-learn-tab',

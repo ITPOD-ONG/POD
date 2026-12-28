@@ -139,39 +139,37 @@ theme=#0B4F4A
           svg 37a04826 832
 ### .pod-toast (1)
 <div class="pod-toast" role="status">
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Fă-i cu mâna lui Podi" class="w-poke" data-action="poke" type="button">
-      <span class="pc-snowplay w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 117ed896 5671
-        <i aria-hidden="true" class="is-snowplay w-pcue">
-          <svg aria-hidden="true" class="gi gi-snow ic" focusable="false" viewBox="0 0 32 32">
-            svg 5e7f976f 706
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 5b6e6cb6 3480
-  <div class="w-hello-copy">
+### .a-main .w-profile-char (1)
+<section aria-labelledby="profile-name" class="a-card w-profile-char">
+  <div class="w-profile-art">
+    <svg aria-label="Bence" class="avatar avatar-anim-idle" focusable="false" height="156" role="img" viewBox="0 0 64 96" width="104">
+      svg 99603b4b 2988
+    <svg aria-label="Podi, mascota POD" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="108" role="img" viewBox="0 0 120 120" width="108">
+      svg 117ed896 5671
+  <div class="w-profile-id">
     <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg dd8445a1 1128
-      "Salut, Bence!"
-    <p class="a-msg">
-      "Azi urmează culorile. Cam trei minute."
-    <p class="w-podictx">
-      "Podi se joacă în zăpadă, dar învață cu tine oricând."
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-now">
-        <i class="">
-        <i class="">
-      <span>
-        "Podi: Pui de dragon · încă 2 lecții până crește"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
+      "Personajul tău"
+    <h1 class="w-profile-name" id="profile-name">
+      "Bence"
+    <p class="w-profile-level">
+      "Nivelul 1 · Începător"
+  <dl class="w-profile-facts">
+    <div>
+      <dt>
+        "Grupa de vârstă"
+      <dd>
+        "Copil"
+    <div>
+      <dt>
+        "Meserie sau scop"
+      <dd>
+        "Ordine publică"
+  <div class="w-profile-actions">
+    <button class="btn btn-primary" data-action="studio" id="studio-open-2" type="button">
       <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
         svg be862dba 650
-      "Personaj"
+      "Editează personajul"
+    <button class="btn" data-action="podi" id="podi-open" type="button">
+      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+        svg c6d5cadc 1005
+      "Editează-l pe Podi"

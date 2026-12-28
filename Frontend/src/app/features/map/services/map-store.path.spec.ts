@@ -59,6 +59,21 @@ describe('MapStore on the learning path', () => {
     vi.restoreAllMocks();
   });
 
+  it('names the next place for the greeting\'s "Start the lesson": a chapter to read, then its lessons (D-054)', () => {
+    const store = visit({ world: 'ro0' });
+    const first = store.nextTarget();
+    if (first?.kind !== 'chapter') throw new Error('expected a chapter to start');
+    expect(store.startChapter(first.key)).toBe(true);
+    expect(store.nextTarget()).toEqual({
+      kind: 'step',
+      id: `${first.key}.1`,
+      key: first.key,
+      n: 1,
+    });
+    TestBed.resetTestingModule();
+    expect(visit({ world: 'ro0', steps: '2' }).nextTarget()).toMatchObject({ kind: 'step', n: 3 });
+  });
+
   it('is on for every address but ?path=classic, and off without a path world', () => {
     expect(visit({ world: 'ro0' }).pathOn).toBe(true);
     TestBed.resetTestingModule();

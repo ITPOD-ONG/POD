@@ -86,3 +86,10 @@ export const ACCOUNT_SETTINGS_KEYS = [
  */
 export const MAP_SNAPSHOT_KEY = 'pod.progress.snapshot.map.v1';
 export const SYNCED_REVISIONS_KEY = 'pod.progress.synced.v1';
+
+/**
+ * The day (the device's own, as YYYY-MM-DD) on which the map last greeted a learner on this device (D-054): the
+ * greeting is shown on the day's first entry only. It says nothing of the account, is not saved with it, and
+ * leaves the device when the account does (sign-out, an expired session, deletion), so the next one is greeted.
+ */
+export const MAP_GREETED_KEY = 'pod.map.greeted.v1';

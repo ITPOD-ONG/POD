@@ -7,10 +7,10 @@ import { MapPageComponent } from './map-page.component';
 import { MAP_STYLESHEET_HREF } from './services/map-document.service';
 import { accountCopy } from './components/account-panel/account.i18n';
 import { SAVE_DELAY_MS } from './services/map-store.service';
-import { DEMO_MAP_SAVE, mapVisit } from './services/testing';
+import { DEMO_MAP_SAVE, mapVisit, type MapVisitOptions } from './services/testing';
 
-async function render(query: Params = {}, loaded = true) {
-  const visit = mapVisit(query);
+async function render(query: Params = {}, loaded = true, options: MapVisitOptions = {}) {
+  const visit = mapVisit(query, options);
   TestBed.configureTestingModule({ providers: [{ provide: MAP_STYLESHEET_HREF, useValue: null }] });
   const fixture = TestBed.createComponent(MapPageComponent);
   const element = fixture.nativeElement as HTMLElement;
@@ -75,26 +75,135 @@ describe('MapPageComponent', () => {
     expect(card()).toBeNull();
   });
 
-  it('greets the learner above the map, and Podi answers a press', async () => {
-    const { element, click } = await render({
-      world: 'ro0',
-      time: 'night',
-      wx: 'cloudy',
-      season: 'winter',
+  describe("Podi's greeting (D-054)", () => {
+    const FIRST = { greeted: false } as const;
+    const NIGHT = { world: 'ro0', time: 'night', wx: 'cloudy', season: 'winter' } as const;
+    const hidden = (element: HTMLElement) =>
+      element.querySelector('#pod-overlay')?.hasAttribute('hidden');
+    const focused = (element: HTMLElement) => element.ownerDocument.activeElement;
+
+    it("opens as a pop-up on the day's first entry, and Podi answers a press", async () => {
+      const { element, click } = await render(NIGHT, true, FIRST);
+      // No card above the map any more: the greeting is a dialog over it.
+      expect(element.querySelector('.a-main .w-hello, .a-main .w-hellopop')).toBeNull();
+      expect(element.querySelector('.a-main')?.firstElementChild?.tagName).toBe('POD-LEARN-TAB');
+      expect(hidden(element)).toBe(false);
+      expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('hello');
+      expect(text(element, '#pod-overlay [role="dialog"] #hello-title')).toBe('Szia, Bence!');
+      expect(focused(element)?.id).toBe('hello-title');
+      expect(text(element, '#hello-start')).toBe('Lecke indítása');
+      // neither the "Character" button nor the line about what Podi is doing
+      expect(element.querySelector('#studio-open, .w-podictx')).toBeNull();
+      expect(element.textContent).not.toContain('Podi ásít');
+      // the page behind it does not scroll
+      expect(element.ownerDocument.documentElement.classList.contains('pod-locked')).toBe(true);
+      const map = element.querySelector('.w-mapcard .map');
+      await click('.w-poke');
+      expect(element.querySelector('.w-poke svg.dragon')?.getAttribute('class')).toContain(
+        'podi-anim-nod',
+      );
+      expect(focused(element)?.classList.contains('w-poke')).toBe(true);
+      // a press on Podi draws nothing of the map again
+      expect(element.querySelector('.w-mapcard .map')).toBe(map);
+      expect(hidden(element)).toBe(false);
     });
-    // Above the map (the world bar is in the Profile tab only, D-045; the level card is gone, D-050).
-    const [hello, map] = ['.w-hello', '.w-mapcard'].map((s) =>
-      element.querySelector(`.a-main ${s}`),
-    );
-    if (!hello || !map) throw new Error('not rendered');
-    expect(hello.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(text(element, '.w-hello .a-kicker')).toBe('Szia, Bence!');
-    expect(text(element, '.w-podictx')).toBe('Podi ásít, de éjjel is szívesen tanul veled.');
-    await click('.w-poke');
-    expect(element.querySelector('.w-poke svg.dragon')?.getAttribute('class')).toContain(
-      'podi-anim-nod',
-    );
-    expect(element.ownerDocument.activeElement?.classList.contains('w-poke')).toBe(true);
+
+    it('closes from its close button, from a press outside it and with Escape', async () => {
+      for (const close of ['.w-hellopop-x', '.pod-backdrop', 'Escape']) {
+        localStorage.clear();
+        TestBed.resetTestingModule();
+        const { element, click, stable } = await render({ world: 'ro0' }, true, FIRST);
+        expect(hidden(element), close).toBe(false);
+        // a press inside the pop-up closes nothing
+        await click('.w-hellopop-line');
+        expect(hidden(element), close).toBe(false);
+        if (close === 'Escape') {
+          element.ownerDocument.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+          );
+          await stable();
+        } else await click(close);
+        expect(hidden(element), close).toBe(true);
+        expect(element.querySelector('.w-hellopop'), close).toBeNull();
+        // the learner is on the map, as after entering it
+        expect(focused(element)?.tagName, close).toBe('MAIN');
+        expect(element.ownerDocument.documentElement.classList.contains('pod-locked')).toBe(false);
+      }
+    });
+
+    it('is shown once a day on a device', async () => {
+      const first = await render({ world: 'ro0' }, true, FIRST);
+      expect(hidden(first.element)).toBe(false);
+      const today = localStorage.getItem('pod.map.greeted.v1');
+      expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      // the same day, a new visit: the map itself
+      TestBed.resetTestingModule();
+      const again = await render({ world: 'ro0' }, true, FIRST);
+      expect(hidden(again.element)).toBe(true);
+      // another day
+      localStorage.setItem('pod.map.greeted.v1', '2026-01-01');
+      TestBed.resetTestingModule();
+      const next = await render({ world: 'ro0' }, true, FIRST);
+      expect(hidden(next.element)).toBe(false);
+      expect(localStorage.getItem('pod.map.greeted.v1')).toBe(today);
+    });
+
+    it('greets once the world is entered, and once in a visit', async () => {
+      const { element, click } = await render({}, true, FIRST);
+      // the world selection is not greeted
+      expect(element.querySelector('.w-worlds')).not.toBeNull();
+      expect(hidden(element)).toBe(true);
+      await click('.w-wcard [data-action="enter"]');
+      expect(hidden(element)).toBe(false);
+      expect(focused(element)?.id).toBe('hello-title');
+      await click('.w-hellopop-x');
+      // back to the worlds from the Profile tab, and in again, on another day: the visit has greeted
+      localStorage.setItem('pod.map.greeted.v1', '2026-01-01');
+      await click('.a-bottom [data-v="profile"]');
+      await click('[data-action="worlds"]');
+      await click('.w-wcard [data-action="enter"]');
+      expect(hidden(element)).toBe(true);
+    });
+
+    it('starts the lesson: the next place on the map opens, and closing it returns there', async () => {
+      const classic = await render({ world: 'ro0', path: 'classic' }, true, FIRST);
+      await classic.click('#hello-start');
+      expect(classic.element.querySelector('.w-hellopop')).toBeNull();
+      expect(hidden(classic.element)).toBe(false);
+      expect(classic.element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe(
+        'sheet',
+      );
+      expect(text(classic.element, '#pod-overlay .sheet-head h2')).toBe('Színek');
+      expect(focused(classic.element)?.closest('#pod-overlay')).not.toBeNull();
+      expect(classic.element.querySelector('#pod-overlay [data-action="start"]')).not.toBeNull();
+      await classic.click('#pod-overlay .icon-btn[data-action="close"]');
+      expect(focused(classic.element)?.id).toBe('node-l4');
+
+      // on the learning path the next place is the chapter's
+      localStorage.clear();
+      TestBed.resetTestingModule();
+      const path = await render({ world: 'ro0' }, true, FIRST);
+      await path.click('#hello-start');
+      expect(path.element.querySelector('.w-hellopop')).toBeNull();
+      expect(hidden(path.element)).toBe(false);
+      expect(['chapter', 'cat', 'step']).toContain(
+        path.element.querySelector('#pod-overlay')?.getAttribute('data-kind'),
+      );
+    });
+
+    it('has no start button once every lesson is done', async () => {
+      const { element } = await render({ world: 'ro0', done: '9', path: 'classic' }, true, FIRST);
+      expect(hidden(element)).toBe(false);
+      expect(text(element, '.w-hellopop-line')).toBe('Minden lecke kész ezen a szakaszon.');
+      expect(element.querySelector('#hello-start')).toBeNull();
+      expect(element.querySelector('.w-hellopop-x')).not.toBeNull();
+    });
+
+    it('waits for the next entry when the visit opens on the roleplay', async () => {
+      const { element } = await render({ world: 'ro0', rp: 'mama-manu' }, true, FIRST);
+      expect(element.querySelector('.w-hellopop')).toBeNull();
+      expect(localStorage.getItem('pod.map.greeted.v1')).toBeNull();
+    });
   });
 
   it('shows the Design Lab in the rail and below the map, and previews a stage with its announcement', async () => {
@@ -559,24 +668,27 @@ describe('MapPageComponent', () => {
     expect(element.querySelector('.rp-root')).toBeNull();
   });
 
-  it('opens the avatar studio from the greeting and the Profile tab, and closes it back to its button', async () => {
+  it('opens the avatar studio from the Profile tab, and closes it back to its button', async () => {
     const { element, click, stable } = await render({ world: 'ro0' });
     const focused = () => element.ownerDocument.activeElement;
-    const helloAvatar = () => element.querySelector('.w-hello-av')?.innerHTML;
+    const cardAvatar = () => element.querySelector('.w-profile-art')?.innerHTML;
+    // the greeting's "Character" button is gone with the card (D-054): the Profile tab's is the studio's door
+    expect(element.querySelector('#studio-open')).toBeNull();
+    await click('.a-bottom [data-v="profile"]');
     const escape = async () => {
       element.ownerDocument.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
       );
       await stable();
     };
-    await click('#studio-open');
+    await click('#studio-open-2');
     expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(false);
     expect(focused()?.id).toBe('studio-title');
 
     // a choice draws the page and the studio again, with focus kept on it
-    const before = helloAvatar();
+    const before = cardAvatar();
     await click('#pod-overlay [data-action="av"][data-k="hair"][data-v="curly"]');
-    expect(helloAvatar()).not.toBe(before);
+    expect(cardAvatar()).not.toBe(before);
     expect(focused()?.getAttribute('data-v')).toBe('curly');
     expect(
       element
@@ -603,13 +715,12 @@ describe('MapPageComponent', () => {
     }
     await stable();
     expect(element.querySelector('.w-studio-av svg')?.getAttribute('aria-label')).toBe('Ana Maria');
-    expect(text(element, '.w-hello .a-kicker')).toContain('Bence');
+    expect(text(element, '.w-profile-char h1')).toBe('Bence');
     await escape();
     expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
-    expect(focused()?.id).toBe('studio-open');
-    expect(text(element, '.w-hello .a-kicker')).toContain('Ana Maria');
+    expect(focused()?.id).toBe('studio-open-2');
+    expect(text(element, '.w-profile-char h1')).toBe('Ana Maria');
 
-    await click('.a-bottom [data-v="profile"]');
     await click('#studio-open-2');
     expect(
       element

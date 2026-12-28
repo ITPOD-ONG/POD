@@ -435,39 +435,6 @@ theme=#0B4F4A
         svg d1a346ee 824
     <span>
       "Ugrás a mai leckéhez"
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Integess Podinak" class="w-poke" data-action="poke" type="button">
-      <span class="pc-puddle w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-0 podi podi-anim-wave" data-stage="0" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg a02d5f75 1477
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg 2294e37d 3681
-  <div class="w-hello-copy">
-    <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-dusk ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg 50b5f917 1307
-      "Szia, Bence!"
-    <p class="a-msg">
-      "Szép munka. Következik: Köszönések."
-    <p class="w-podictx">
-      "Podi kerülgeti a tócsákat. A lecke esőben is megy."
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-now">
-        <i class="">
-        <i class="">
-        <i class="">
-        <i class="">
-        <i class="">
-      <span>
-        "Podi: Tojás · a következő lecke után nő"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
-      <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
-        svg be862dba 650
-      "Karakter"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
 ### .a-main .w-below .w-bridgecard (1)

@@ -502,42 +502,6 @@ theme=#0B4F4A
         svg d1a346ee 824
     <span>
       "Mergi la lecția de azi"
-### .a-main .w-hello (1)
-<section class="a-card w-hello">
-  <div class="w-hello-stage">
-    <button aria-label="Fă-i cu mâna lui Podi" class="w-poke" data-action="poke" type="button">
-      <span class="pc-sunny w-pctx">
-        <svg aria-hidden="true" class="d-anim-wave dragon ds-5 podi podi-anim-wave" data-stage="5" focusable="false" height="76" viewBox="0 0 120 120" width="76">
-          svg 575d6b0e 6091
-        <i aria-hidden="true" class="is-sunny w-pcue">
-          <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
-            svg dd8445a1 1128
-    <span class="w-hello-av">
-      <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="69" viewBox="0 0 64 96" width="46">
-        svg eddcba51 2988
-  <div class="w-hello-copy">
-    <p class="a-kicker">
-      <svg aria-hidden="true" class="gi gi-sun ic w-kic" focusable="false" viewBox="0 0 32 32">
-        svg dd8445a1 1128
-      "Salut, Bence!"
-    <p class="a-msg">
-      "Toate lecțiile din această etapă sunt gata."
-    <p class="w-podictx">
-      "Podi se bucură de soare, dar are mereu timp pentru o lecție."
-    <p class="w-grow w-wears">
-      <span aria-hidden="true" class="w-grow-pips">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-past">
-        <i class="is-now">
-      <span>
-        "Podi: Dragon înaripat · a crescut pe deplin"
-    <button class="w-chipbtn" data-action="studio" id="studio-open" type="button">
-      <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
-        svg be862dba 650
-      "Personaj"
 ### @.a-main .w-below (1)
 <div class="a-only-mobile w-below">
 ### .a-main .w-below .w-bridgecard (1)

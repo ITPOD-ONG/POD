@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   ACCOUNT_SETTINGS_KEYS,
+  MAP_GREETED_KEY,
   MAP_SNAPSHOT_KEY,
   PENDING_PROGRESS_KEYS,
   PROGRESS_SCOPES,
@@ -51,15 +52,20 @@ describe('PendingProgressService', () => {
     const { pending, storage } = make();
     for (const scope of PROGRESS_SCOPES) pending.write(scope, owed);
     for (const key of ACCOUNT_SETTINGS_KEYS) storage?.setItem(key, 'x');
+    storage?.setItem(MAP_GREETED_KEY, '2026-12-28');
     pending.removeAll();
     for (const scope of PROGRESS_SCOPES)
       expect(storage?.getItem(PENDING_PROGRESS_KEYS[scope])).toBeNull();
     for (const key of ACCOUNT_SETTINGS_KEYS) expect(storage?.getItem(key)).toBe('x');
+    // the day the map greeted on (D-054) stays while the account does: a device's first visit must not lose it
+    expect(storage?.getItem(MAP_GREETED_KEY)).toBe('2026-12-28');
 
     pending.write('map', owed);
     pending.clear();
     expect(storage?.getItem(PENDING_PROGRESS_KEYS.map)).toBeNull();
     for (const key of ACCOUNT_SETTINGS_KEYS) expect(storage?.getItem(key)).toBeNull();
+    // it leaves with the account, so the next one is greeted
+    expect(storage?.getItem(MAP_GREETED_KEY)).toBeNull();
   });
 
   it('keeps the map document the account had, to start from with no network', () => {

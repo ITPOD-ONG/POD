@@ -1,4 +1,8 @@
-import { MAP_DETAIL_KEY, MAP_MOTION_KEY } from '../../../core/domain/saved-progress';
+import {
+  MAP_DETAIL_KEY,
+  MAP_GREETED_KEY,
+  MAP_MOTION_KEY,
+} from '../../../core/domain/saved-progress';
 
 /*
  * The map's saved preferences, under the prototype's keys and value formats (config/storage.js). Never rename a key
@@ -42,4 +46,13 @@ export function readMotion(): SavedMotion {
 }
 export const saveMotion = (motion: SavedMotion): void => {
   write(MOTION_KEY, motion);
+};
+
+/**
+ * The day the map last greeted a learner on this device (D-054), as YYYY-MM-DD; null when it never did. Not a
+ * setting and not saved with the account: core removes it when the account leaves the device.
+ */
+export const readGreeted = (): string | null => read(MAP_GREETED_KEY);
+export const saveGreeted = (day: string): void => {
+  write(MAP_GREETED_KEY, day);
 };

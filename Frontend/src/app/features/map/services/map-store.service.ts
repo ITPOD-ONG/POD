@@ -46,6 +46,7 @@ import {
   studiedOn,
   suggestions,
   type StudyTime,
+  type SuggestionTarget,
 } from '../../../core/domain/map/learning-goal';
 import { CATEGORIES, STEP_CONTENT, STEP_COUNT } from '../../../core/domain/map/lesson-path';
 import { PATH, type PathRecord, type Statuses } from '../../../core/domain/map/lesson-progress';
@@ -138,8 +139,10 @@ import {
 import { MAP_WORLD } from './map-world';
 import {
   readDetail,
+  readGreeted,
   readMotion,
   saveDetail,
+  saveGreeted,
   saveMotion,
   type MapDetail,
   type SavedMotion,
@@ -231,6 +234,7 @@ export type MapOverlay = Readonly<
   | { type: 'cat'; id: string }
   | { type: 'chapter'; id: string; tab: ChapterTab | null }
   | { type: 'step'; id: string }
+  | { type: 'hello' }
 >;
 /** A chapter's teaching page: its two tabs. */
 export type ChapterTab = 'teach' | 'lessons';
@@ -418,8 +422,10 @@ export class MapStore {
   readonly #festive = signal<Festive>(this.#startFestive());
   /** Counts the times the world was entered: each visit draws the map afresh, without the growth of the last one. */
   readonly #visit = signal(0);
-  /** Presses on Podi in the greeting card (W.poke): each one plays the next animation. */
+  /** Presses on Podi in the greeting (W.poke): each one plays the next animation. */
   readonly #poke = signal(0);
+  /** This visit has had its chance to greet the learner (D-054): a visit greets once at most, on entry. */
+  #greetAsked = false;
   /** A progress preview is not a milestone: the next drawing announces opened regions but plays no cinematic. */
   #quietMilestone = false;
   /** The ?done= / ?stage= preview is applied once, the first time the world is shown. */
@@ -594,14 +600,10 @@ export class MapStore {
   readonly studyGoal = computed(() => goalState(studiedOn(this.#study(), dayKey(this.#now()))), {
     equal: (a, b) => a.minutes === b.minutes && a.goal === b.goal,
   });
-  /**
-   * What to learn now, for the Profile tab (D-048): the next thing on the map (a chapter's teaching page, its next
-   * lesson, a checkpoint's lesson or the level test) and the lesson finished last, to repeat.
-   */
-  readonly suggestions = computed(() => {
+  /** The next thing on the map and the lesson finished last, each with its length where that is known. */
+  readonly #places = computed(() => {
     const lessons = this.#lessons(),
-      progress = this.progress(),
-      status = progress.status;
+      status = this.progress().status;
     /** A chapter's lesson; its length is known where it has content. */
     const step = (key: string, n: number) => {
       const id = `${key}.${String(n)}`,
@@ -617,27 +619,42 @@ export class MapStore {
     const onPath = this.pathOn ? PATH.next(this.#pathRec(), status) : null,
       current = lessons.find((l) => status[l.key] === 'current'),
       done = lessons.filter((l) => l.kind !== 'podium' && status[l.key] === 'done').at(-1);
-    return suggestions({
-      next: onPath
-        ? onPath.id === null
-          ? { target: { kind: 'chapter', key: onPath.cat }, minutes: null }
-          : step(onPath.cat, onPath.n)
-        : current
-          ? lesson(current)
-          : null,
+    const next = onPath
+      ? onPath.id === null
+        ? ({ target: { kind: 'chapter', key: onPath.cat }, minutes: null } as const)
+        : step(onPath.cat, onPath.n)
+      : current
+        ? lesson(current)
+        : null;
+    return {
+      next,
       last: done
         ? this.pathOn && onMap(this.#ws, done.key)
           ? step(done.key, STEP_COUNT)
           : lesson(done)
         : null,
+    };
+  });
+  /**
+   * What to learn now, for the Profile tab (D-048): the next thing on the map (a chapter's teaching page, its next
+   * lesson, a checkpoint's lesson or the level test) and the lesson finished last, to repeat.
+   */
+  readonly suggestions = computed(() => {
+    const progress = this.progress();
+    return suggestions({
+      ...this.#places(),
       goal: this.studyGoal(),
       plankToday: progress.week[progress.todayIdx] === 1,
       streak: progress.streak,
     });
   });
+  /** The next thing on the map, which the greeting's "Start the lesson" opens (D-054); null once all is done. */
+  readonly nextTarget = computed(
+    (): SuggestionTarget | null => this.#places().next?.target ?? null,
+  );
   /** Checkpoints cleared, the level test included (Podi grows with them). */
   readonly cleared = computed(() => clearedCount(this.#lessons(), this.progress()));
-  /** Podi's line on the greeting card (core.js podiLine): home, the next lesson, or all done. */
+  /** Podi's line in the greeting (core.js podiLine): home, the next lesson, or all done. */
   readonly podiLine = computed(() => this.#podiLine(this.progress()));
   /** Podi's line on the reward screen, after the lesson just completed. */
   readonly overlayPodiLine = computed(() => this.#podiLine(this.overlayProgress()));
@@ -1526,9 +1543,26 @@ export class MapStore {
     return quiet;
   }
 
-  /** A press on Podi in the greeting card. */
+  /** A press on Podi in the greeting. */
   pokePodi(): void {
     this.#poke.update((n) => n + 1);
+  }
+
+  /**
+   * Podi's greeting (D-054): a pop-up over the Learn tab on the day's first entry on this device, by the device's
+   * own date. Asked once per visit, when the world is first shown; when another tab, a sheet or the roleplay's
+   * address opened the visit, the day's greeting is left for the next entry. Returns whether it opened.
+   */
+  greet(): boolean {
+    if (this.#greetAsked || this.#screen() !== 'world') return false;
+    this.#greetAsked = true;
+    if (this.#tab() !== 'learn' || this.#overlay() || this.#query.has('rp')) return false;
+    const day = dayKey(new Date());
+    if (readGreeted() === day) return false;
+    saveGreeted(day);
+    this.#lastFocus = null;
+    this.#show({ type: 'hello' });
+    return true;
   }
 
   /**

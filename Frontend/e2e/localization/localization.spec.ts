@@ -8,6 +8,7 @@ import {
   MAP_TIMEZONE,
   runStep,
   SCENARIO_CSS,
+  scenarioStorage,
   settleAfterSteps,
 } from '../map/scenarios';
 import { feedback, next, openGame, openHub, solveRound } from '../practice/play';
@@ -44,6 +45,8 @@ const QUOTES =
 const SCREENS = [
   'worlds',
   'learn',
+  'hello-open',
+  'hello-done9-ro',
   'map-day',
   'map-done1',
   'tab-practice',
@@ -120,10 +123,9 @@ for (const lang of LANGUAGES) {
           await page.addInitScript((pack) => {
             (window as Window & { POD_CONTENT_PACK?: unknown }).POD_CONTENT_PACK = pack;
           }, scenario.pack);
-        if (scenario.storage)
-          await page.addInitScript((entries) => {
-            for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-          }, scenario.storage);
+        await page.addInitScript((entries) => {
+          for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+        }, scenarioStorage(scenario));
         // The scenario's own language (some are captured in Romanian) gives way to the one under test.
         const query = scenario.query
           .split('&')
