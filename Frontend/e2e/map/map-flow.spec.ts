@@ -342,8 +342,10 @@ test('scrolls today’s lesson into view on entry, and jumps back to it from the
   await expect(current).toBeInViewport();
   const jump = page.locator('.a-jump');
   await expect(jump).not.toHaveClass(/is-on/);
-  // Away from the lesson (at the top of the page, the lesson is below the screen), the button shows and points to it.
-  await page.evaluate(() => scrollTo(0, 0));
+  // Away from the lesson (at the top of the map, the lesson is below its frame), the button shows and points to it.
+  await page.locator('.w-mapcard').evaluate((frame) => {
+    frame.scrollTo(0, 0);
+  });
   await expect(jump).toHaveClass(/is-on/);
   await expect(jump).toHaveAttribute('data-dir', 'down');
   await jump.getByRole('button', { name: 'Ugrás a mai leckéhez' }).focus();
@@ -351,6 +353,123 @@ test('scrolls today’s lesson into view on entry, and jumps back to it from the
   await expect(current).toBeFocused();
   await expect(current).toBeInViewport();
   await expect(jump).not.toHaveClass(/is-on/);
+});
+
+/** How far the page itself is scrolled and could be, and how much wider than the screen it is. */
+const pageScroll = (page: Page) =>
+  page.evaluate(() => ({
+    y: Math.round(window.scrollY),
+    room: document.documentElement.scrollHeight - window.innerHeight,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+
+test('fills the screen with the map, which scrolls inside its frame while the page stays (D-055)', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  const frame = page.locator('.w-mapcard');
+  const top = () => frame.evaluate((el) => Math.round(el.scrollTop));
+  // One screen: the page has nowhere to scroll to, and the frame takes the room between the header and the dock.
+  expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
+  const [box, header, dock] = await Promise.all(
+    ['.w-mapcard', '.a-top', '.a-bottom'].map((s) => page.locator(s).boundingBox()),
+  );
+  if (!box || !header || !dock) throw new Error('no layout');
+  expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(box.y + box.height).toBeLessThanOrEqual(dock.y);
+  expect(box.height).toBeGreaterThan(dock.y - (header.y + header.height) - 48);
+  // The map is taller than its frame, and moves inside it: to its last lesson, which is clear of the dock.
+  expect(await top()).toBe(0);
+  await expect(page.locator('#node-l1')).not.toBeInViewport();
+  await frame.evaluate((el) => {
+    el.scrollBy(0, 400);
+  });
+  expect(await top()).toBe(400);
+  await frame.evaluate((el) => {
+    el.scrollTo(0, el.scrollHeight);
+  });
+  await expect(page.locator('#node-l1')).toBeInViewport({ ratio: 1 });
+  // The page did not move, and cannot be moved.
+  await page.evaluate(() => {
+    window.scrollBy(0, 500);
+  });
+  expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
+
+  // The bridge is a small meter beside the XP in the header, and no longer a card around the map.
+  const bridge = page.locator('.a-top .chip-bridge');
+  await expect(bridge).toBeVisible();
+  await expect(bridge).toHaveAttribute('title', 'A híd épül · 7/12 palló');
+  await expect(bridge.locator('.g-meter-txt')).toHaveText('7/12');
+  await expect(page.locator('.a-top .chip-bridge + .chip-xp')).toBeVisible();
+  await expect(page.locator('.w-bridgecard, .a-rail, .a-main .w-below')).toHaveCount(0);
+
+  // The other tabs are pages that scroll, with the same header; back on the map, the page is one screen again.
+  await page.locator('.a-bottom [data-v="profile"]').click();
+  await expect(bridge).toBeVisible();
+  expect((await pageScroll(page)).room).toBeGreaterThan(0);
+  await page.locator('.a-bottom [data-v="learn"]').click();
+  await frame.waitFor();
+  expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
+});
+
+for (const lang of ['ro', 'hu', 'en'] as const)
+  test(`fits the header’s meters and the map’s frame at 320 px (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(`/map?world=ro0&done=3&noscroll&lang=${lang}`);
+    await page.locator('.w-world .cp-plate').first().waitFor();
+    expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
+    // The logo, the two meters and the gear stand side by side inside the header, none over another.
+    const boxes = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '.a-top .a-brand, .a-top .chip-bridge, .a-top .chip-xp, .a-top .w-soundbtn',
+        ),
+      ].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right };
+      }),
+    );
+    expect(boxes).toHaveLength(4);
+    for (const [i, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(320);
+      if (i) expect(box.left).toBeGreaterThanOrEqual((boxes[i - 1]?.right ?? 0) - 0.5);
+    }
+    // The frame keeps a usable height on a small phone.
+    expect((await page.locator('.w-mapcard').boundingBox())?.height).toBeGreaterThan(320);
+    await expectAccessible(page, '.a-top');
+  });
+
+test('centres the map’s frame on a desktop screen, with the bridge beside the XP in the side bar (D-055)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/map?world=ro0&done=3&path=classic');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
+  const [box, side] = await Promise.all(
+    ['.w-mapcard', '.a-side'].map((s) => page.locator(s).boundingBox()),
+  );
+  if (!box || !side) throw new Error('no layout');
+  // One screen tall, and in the middle of the room beside the navigation: no empty rail on the right.
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(800);
+  expect(box.height).toBeGreaterThan(680);
+  const room = side.x + side.width;
+  expect(Math.abs(box.x + box.width / 2 - (room + (1280 - room) / 2))).toBeLessThan(2);
+  await expect(page.locator('.a-rail')).toHaveCount(0);
+  // Today's lesson was brought to the middle of the frame by scrolling the map, not the page.
+  await expect(page.locator('#node-l4')).toBeInViewport({ ratio: 1 });
+  expect(await page.locator('.w-mapcard').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(page.locator('.a-side-foot .chip-bridge + .chip-xp')).toBeVisible();
+  await expect(page.locator('.a-side-foot .chip-bridge .g-meter-txt')).toHaveText('7/12');
+  // The other tabs keep the same place, and scroll as pages.
+  await page.locator('.a-sidenav [data-v="profile"]').click();
+  const profile = await page.locator('.a-main').boundingBox();
+  expect(
+    Math.abs((profile?.x ?? 0) + (profile?.width ?? 0) / 2 - (room + (1280 - room) / 2)),
+  ).toBeLessThan(2);
 });
 
 test('places every lesson nameplate inside the map, without overlaps', async ({ page }) => {

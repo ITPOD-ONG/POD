@@ -208,7 +208,7 @@ Practice awards nothing, by decision D-049. This is enforced in three ways:
    the API service or `HttpClient`. The page passes in the language and Podi's form, and plays the sounds.
 2. **No data:** no type in `core/domain/practice` has a field for XP, a streak, a reward or map progress.
 3. **Proof:** `practice-isolation.spec.ts` plays ten rounds on the real page and checks that progress, the XP meter,
-   the bridge card, Podi's form, the treasures and the saved document are unchanged and that no save was sent, then shows that the
+   the bridge's planks, Podi's form, the treasures and the saved document are unchanged and that no save was sent, then shows that the
    same harness does see a save when the map itself changes. `e2e/practice/practice.spec.ts` does the same in
    Chromium and WebKit by counting the save requests.
 

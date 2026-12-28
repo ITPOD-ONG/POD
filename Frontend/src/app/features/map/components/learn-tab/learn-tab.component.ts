@@ -7,28 +7,26 @@ import { ArtDirective } from '../../directives/art.directive';
 import type { MapSceneView } from '../../services/map-scene.service';
 import { JumpButtonComponent } from '../jump-button/jump-button.component';
 import { MapCardComponent } from '../map-card/map-card.component';
-import { BridgeCardComponent } from '../progress-cards/bridge-card.component';
 import type { MapCamera, PathView } from '../../services/map-store.service';
 import { mapCopy } from '../../map.i18n';
 
 /**
  * The Learn tab around the map (book.js render()): the note shown while the device's reduced-motion request keeps
- * the map still, the map card, the jump button, and below it on mobile the bridge card, the one progress panel
- * learners see (and the Design Lab card, projected, when that internal tool is on). The level, today's goal, the
- * journey and the treasure count are not shown: the progress behind them is unchanged. Podi's greeting is no longer
- * a card above the map: it is a pop-up on the day's first entry (D-054, components/hello-overlay).
+ * the map still, the map card and the jump button: the map fills the screen and is scrolled inside its own frame,
+ * so the page itself does not move (D-055). Below it on mobile, only when that internal tool is on, the Design Lab
+ * card (projected). The bridge is no longer a card here: its planks are a small meter in the header. The level,
+ * today's goal, the journey and the treasure count are not shown: the progress behind them is unchanged. Podi's
+ * greeting is a pop-up on the day's first entry (D-054, components/hello-overlay).
  */
 @Component({
   selector: 'pod-learn-tab',
-  imports: [ArtDirective, BridgeCardComponent, JumpButtonComponent, MapCardComponent],
+  imports: [ArtDirective, JumpButtonComponent, MapCardComponent],
   templateUrl: './learn-tab.component.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LearnTabComponent {
   readonly lang = input.required<AccountLocale>();
-  /** The bridge card's streak badge. */
-  readonly streak = input.required<number>();
   /** The Design Lab is on (an internal tool): the map card shows its time and weather controls. */
   readonly lab = input(false);
   /** The device asks for less motion and the learner has not chosen: say why the map is still. */

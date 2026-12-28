@@ -5,7 +5,7 @@ import { chooseMapLanguage, type Page, expect, test } from '../fixtures';
 
 const XP = '.a-top .chip-xp b';
 // The bridge card's plank count, below the map on a phone.
-const PLANKS = '.a-main .w-below .w-bridgecard .w-h2';
+const PLANKS = '.a-top .chip-bridge .g-meter-txt';
 const MAIN_BTN = '#pod-overlay .lesson-foot .btn';
 
 /** Lesson 4's three questions (Színek / Culorile), answered right at the first attempt, to its reward screen. */
@@ -235,7 +235,9 @@ test('scrolls today’s lesson into view on entry, and jumps back to its stone f
   await expect(page.locator('#node-l6')).not.toHaveAttribute('aria-current');
   const jump = page.locator('.a-jump');
   await expect(jump).not.toHaveClass(/is-on/);
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.w-mapcard').evaluate((frame) => {
+    frame.scrollTo(0, 0);
+  });
   await expect(jump).toHaveClass(/is-on/);
   await expect(jump).toHaveAttribute('data-dir', 'down');
   await jump.getByRole('button', { name: 'Ugrás a mai leckéhez' }).focus();
@@ -250,7 +252,7 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
 }) => {
   test.slow(); // two whole lessons, each with its walk and its counters
   await page.goto('/map?world=ro0&done=3&steps=4&noscroll');
-  await expect(page.locator(PLANKS)).toHaveText('7/12 palló');
+  await expect(page.locator(PLANKS)).toHaveText('7/12');
   await page.locator('#step-l4-5').click();
   await page.locator('#pod-overlay [data-action="start"]').click();
   await answerColours(page);
@@ -259,7 +261,7 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
   await expect(page.locator(XP)).toHaveText('370');
   // The milestone, as the reference counts it (340 → 370 XP, 7 → 9 planks): the next chapter opens and the five
   // stones turn mint in a wave that plays once.
-  await expect(page.locator(PLANKS)).toHaveText('9/12 palló');
+  await expect(page.locator(PLANKS)).toHaveText('9/12');
   await expect(page.locator('#node-l4')).toHaveClass(/cp-done/);
   await expect(page.locator('#node-l5')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard .st-mintin[data-cat="l4"]')).toHaveCount(5);
@@ -276,7 +278,7 @@ test('rewards a chapter once: its own lesson turns the stones mint, a replay giv
   await page.getByRole('button', { name: 'Vissza a térképhez' }).click();
   await expect(page.locator('#pod-overlay')).toBeHidden();
   await expect(page.locator(XP)).toHaveText('375');
-  await expect(page.locator(PLANKS)).toHaveText('9/12 palló');
+  await expect(page.locator(PLANKS)).toHaveText('9/12');
   await expect(page.locator('#node-l5')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard .st-mintin')).toHaveCount(0);
   await expect(page.locator('.w-evo')).toHaveCount(0);

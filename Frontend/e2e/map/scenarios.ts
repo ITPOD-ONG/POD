@@ -228,8 +228,9 @@ const SHELL = [
 ];
 /** The map card: its own tag, the time button and weather pill, the picture with its layers, the checkpoints with
  * their nameplates, the learner's marker, the treasure chests, the tappable reactions and their signs; the jump
- * button; the bridge, journey, Surprises and Design Lab cards (in the rail, and below the map on mobile). Podi's
- * greeting is no longer a card above the map (D-054): the hello-* scenarios show its pop-up. */
+ * button; the journey, Surprises and Design Lab cards (in the rail, and below the map on mobile); the bridge's
+ * planks, a meter in the header since its card left the Learn tab (D-055). Podi's greeting is no longer a card
+ * above the map (D-054): the hello-* scenarios show its pop-up. */
 const MAP_CARD = [
   '@.a-main .w-mapcard',
   '.a-main .w-mapcard > .w-timebtn',
@@ -243,11 +244,10 @@ const MAP_CARD = [
   '.a-main .w-mapcard .w-spots > .w-react',
   '.a-main .a-jump',
   '@.a-main .w-below',
-  '.a-main .w-below .w-bridgecard',
+  '.a-top .chip-bridge',
   '.a-main .w-below .w-journey',
   '.a-main .w-below .w-surprises',
   '.a-main .w-below .w-lab',
-  '.a-rail .w-bridgecard',
   '.a-rail .w-journey',
   '.a-rail .w-surprises',
   '.a-rail .w-lab',

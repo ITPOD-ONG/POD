@@ -64,7 +64,6 @@ import { SoundButtonComponent } from './components/sound-button/sound-button.com
 import { WorldBarComponent } from './components/world-bar/world-bar.component';
 import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.component';
 import { mapCopy } from './map.i18n';
-import { BridgeCardComponent } from './components/progress-cards/bridge-card.component';
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
 import { TODAY_NODE } from './services/today-node';
@@ -135,7 +134,6 @@ const EVO_AFTER_LESSON_MS = 450,
   imports: [
     AudioOverlayComponent,
     BrandLogoComponent,
-    BridgeCardComponent,
     DockComponent,
     HelloOverlayComponent,
     HudMetersComponent,

@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { MapStore } from './map-store.service';
-import { TODAY_NODE } from './today-node';
+import { MAP_FRAME, TODAY_NODE } from './today-node';
 
 /*
  * Everything the learning map does to the document outside its own view, as the prototype did it: the theme colour
@@ -236,15 +236,29 @@ export class MapDocumentService {
     node.focus({ preventScroll: true });
   }
 
-  /** Centres a checkpoint in the window (core.js scrollToNode(); the map page has no inner scroller). */
+  /**
+   * Centres a checkpoint in the map's frame (core.js scrollToNode()). The map is scrolled inside its own frame, the
+   * map card, and the page stays where it is (D-055); where the frame does not scroll (a layout without it), the
+   * window is scrolled, as the prototype did.
+   */
   #scrollToNode(node: Element, smooth: boolean): void {
     const view = this.#document.defaultView;
     if (!view) return;
-    const r = node.getBoundingClientRect();
-    view.scrollTo({
-      top: view.scrollY + r.top - view.innerHeight / 2 + r.height / 2,
-      behavior: smooth && !this.#store.reduced() ? 'smooth' : 'auto',
-    });
+    const behavior = smooth && !this.#store.reduced() ? 'smooth' : 'auto',
+      r = node.getBoundingClientRect(),
+      frame = node.closest<HTMLElement>(MAP_FRAME);
+    if (frame && frame.scrollHeight > frame.clientHeight) {
+      const f = frame.getBoundingClientRect();
+      frame.scrollTo({
+        top: frame.scrollTop + r.top - f.top - frame.clientHeight / 2 + r.height / 2,
+        behavior,
+      });
+      // With the Design Lab's card below it, the frame itself may have been scrolled away: it comes back too.
+      if (typeof frame.scrollIntoView === 'function')
+        frame.scrollIntoView({ block: 'nearest', behavior });
+      return;
+    }
+    view.scrollTo({ top: view.scrollY + r.top - view.innerHeight / 2 + r.height / 2, behavior });
   }
 
   /** After a tab change: the page content takes focus (shared core tab action). */
