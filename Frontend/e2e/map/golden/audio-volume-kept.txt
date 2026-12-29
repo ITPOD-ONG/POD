@@ -34,6 +34,53 @@ theme=#0B4F4A
               "Magyar"
             <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
               svg eaa85326 30
+      <section aria-labelledby="access-lbl" class="w-set-access w-setbox">
+        <p class="w-sethead">
+          <svg aria-hidden="true" class="gi gi-access" focusable="false" viewBox="0 0 32 32">
+            svg 1537d6e8 692
+          <b id="access-lbl">
+            "Akadálymentesség"
+        <ul class="w-access">
+          <li class="w-access-row">
+            <span class="w-access-txt">
+              <b>
+                "Nagyobb szöveg"
+              <small id="access-largeText-desc">
+                "Az oldalakon és a lapokon a szöveg és a gombok egyötöddel nagyobbak."
+            <button aria-checked="false" aria-describedby="access-largeText-desc" class="switch" data-action="access" data-v="largeText" id="access-largeText" role="switch" type="button">
+              <span class="sr-only">
+                "Nagyobb szöveg"
+          <li class="w-access-row">
+            <span class="w-access-txt">
+              <b>
+                "Nagy kontraszt"
+              <small id="access-highContrast-desc">
+                "Sötétebb szöveg és jól látható körvonal a gombok és dobozok körül."
+            <button aria-checked="false" aria-describedby="access-highContrast-desc" class="switch" data-action="access" data-v="highContrast" id="access-highContrast" role="switch" type="button">
+              <span class="sr-only">
+                "Nagy kontraszt"
+          <li class="w-access-row">
+            <span class="w-access-txt">
+              <b>
+                "Hang nélküli mód"
+              <small id="access-soundFree-desc">
+                "Nem szól hang. Amit hallanál, feliratként jelenik meg a képernyőn."
+            <button aria-checked="false" aria-describedby="access-soundFree-desc" class="switch" data-action="access" data-v="soundFree" id="access-soundFree" role="switch" type="button">
+              <span class="sr-only">
+                "Hang nélküli mód"
+          <li class="w-access-hand w-access-row">
+            <span class="w-access-txt">
+              <b id="hand-lbl">
+                "Egykezes mód"
+              <small id="hand-desc">
+                "A felső sáv és a bezáró gombok lejjebb kerülnek, a hüvelykujjad közelébe."
+            <div aria-describedby="hand-desc" aria-labelledby="hand-lbl" class="seg w-motionseg" role="group">
+              <button aria-pressed="true" data-action="hand" data-v="both" id="hand-both" type="button">
+                "Ki"
+              <button aria-pressed="false" data-action="hand" data-v="left" id="hand-left" type="button">
+                "Bal kéz"
+              <button aria-pressed="false" data-action="hand" data-v="right" id="hand-right" type="button">
+                "Jobb kéz"
       <section aria-labelledby="motion-lbl" class="w-motionset w-setbox">
         <p class="w-motionhead w-sethead">
           <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">

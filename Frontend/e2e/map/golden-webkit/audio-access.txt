@@ -1,0 +1,171 @@
+lang=hu
+html=pod-locked
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### #pod-overlay (1)
+<div data-kind="audio" id="pod-overlay">
+  <div class="pod-backdrop" data-action="close">
+  <section aria-labelledby="audio-title" aria-modal="true" class="pod-sheet w-audiosheet" role="dialog">
+    <div aria-hidden="true" class="sheet-grip">
+    <header class="sheet-head">
+      <div aria-hidden="true" class="w-spot-badge">
+        <svg aria-hidden="true" class="gi gi-soundOff ic" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+      <div class="sheet-titles">
+        <p class="sheet-kicker">
+          "Hang: ki"
+        <h2 id="audio-title" tabindex="-1">
+          "Beállítások"
+      <button aria-label="Bezárás" class="icon-btn" data-action="close" type="button">
+        <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
+          svg 1c7500df 1006
+    <div class="sheet-body">
+      <section aria-labelledby="lang-lbl" class="w-set-lang w-setbox">
+        <div class="w-langrow w-sethead">
+          <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
+            svg 722dc1d5 758
+          <b id="lang-lbl">
+            "A felület nyelve"
+          <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="A felület nyelve: Magyar" class="lang-menu-button" id="language-button" type="button">
+            <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
+              svg 96018257 175
+            <span class="lang-menu-name">
+              "Magyar"
+            <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
+              svg eaa85326 30
+      <section aria-labelledby="access-lbl" class="w-set-access w-setbox">
+        <p class="w-sethead">
+          <svg aria-hidden="true" class="gi gi-access" focusable="false" viewBox="0 0 32 32">
+            svg 1537d6e8 692
+          <b id="access-lbl">
+            "Akadálymentesség"
+        <ul class="w-access">
+          <li class="w-access-row">
+            <span class="w-access-txt">
+              <b>
+                "Nagyobb szöveg"
+              <small id="access-largeText-desc">
+                "Az oldalakon és a lapokon a szöveg és a gombok egyötöddel nagyobbak."
+            <button aria-checked="true" aria-describedby="access-largeText-desc" class="switch" data-action="access" data-v="largeText" id="access-largeText" role="switch" type="button">
+              <span class="sr-only">
+                "Nagyobb szöveg"
+          <li class="w-access-row">
+            <span class="w-access-txt">
+              <b>
+                "Nagy kontraszt"
+              <small id="access-highContrast-desc">
+                "Sötétebb szöveg és jól látható körvonal a gombok és dobozok körül."
+            <button aria-checked="true" aria-describedby="access-highContrast-desc" class="switch" data-action="access" data-v="highContrast" id="access-highContrast" role="switch" type="button">
+              <span class="sr-only">
+                "Nagy kontraszt"
+          <li class="w-access-row">
+            <span class="w-access-txt">
+              <b>
+                "Hang nélküli mód"
+              <small id="access-soundFree-desc">
+                "Nem szól hang. Amit hallanál, feliratként jelenik meg a képernyőn."
+            <button aria-checked="true" aria-describedby="access-soundFree-desc" class="switch" data-action="access" data-v="soundFree" id="access-soundFree" role="switch" type="button">
+              <span class="sr-only">
+                "Hang nélküli mód"
+          <li class="w-access-hand w-access-row">
+            <span class="w-access-txt">
+              <b id="hand-lbl">
+                "Egykezes mód"
+              <small id="hand-desc">
+                "A felső sáv és a bezáró gombok lejjebb kerülnek, a hüvelykujjad közelébe."
+            <div aria-describedby="hand-desc" aria-labelledby="hand-lbl" class="seg w-motionseg" role="group">
+              <button aria-pressed="false" data-action="hand" data-v="both" id="hand-both" type="button">
+                "Ki"
+              <button aria-pressed="true" data-action="hand" data-v="left" id="hand-left" type="button">
+                "Bal kéz"
+              <button aria-pressed="false" data-action="hand" data-v="right" id="hand-right" type="button">
+                "Jobb kéz"
+      <section aria-labelledby="motion-lbl" class="w-motionset w-setbox">
+        <p class="w-motionhead w-sethead">
+          <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
+            svg c6d5cadc 1005
+          <b id="motion-lbl">
+            "Animációk"
+        <div aria-labelledby="motion-lbl" class="seg w-motionseg" role="group">
+          <button aria-pressed="true" data-action="motionmode" data-v="auto" id="mo-auto" type="button">
+            "Automatikus"
+          <button aria-pressed="false" data-action="motionmode" data-v="rich" id="mo-rich" type="button">
+            "Gazdag"
+          <button aria-pressed="false" data-action="motionmode" data-v="calm" id="mo-calm" type="button">
+            "Nyugodt"
+        <p class="w-motion-now" role="status">
+          "Most: a térkép él és mozog."
+        <small class="w-motion-desc">
+          "Az Automatikus a készülék beállítását követi. A Gazdag akkor is mozgatja a térképet, ha a készülék kevesebb mozgást kér. A Nyugodt mindent megállít."
+      <section aria-labelledby="quality-lbl" class="w-set-quality w-setbox">
+        <p class="w-sethead">
+          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+            svg 923bca6d 83
+          <b id="quality-lbl">
+            "Grafikai minőség"
+        <div aria-labelledby="quality-lbl" class="seg w-motionseg" role="group">
+          <button aria-pressed="true" data-action="quality" data-v="auto" id="q-auto" type="button">
+            "Automatikus"
+          <button aria-pressed="false" data-action="quality" data-v="high" id="q-high" type="button">
+            "Magas"
+          <button aria-pressed="false" data-action="quality" data-v="low" id="q-low" type="button">
+            "Alacsony"
+        <p class="w-motion-now" role="status">
+          "Most: a térkép minden részlettel."
+        <small class="w-motion-desc">
+          "Az Automatikus figyeli, mennyire simán fut a térkép, és egyszerűbbre vált, ha ez az eszköz nem tart másodpercenként 30 képkockát. A Magas mindig minden részletet megmutat. Az Alacsony mindig az egyszerűbb térképet mutatja."
+      <section aria-labelledby="sound-lbl" class="w-set-sound w-setbox">
+        <div class="w-set-switch w-sethead">
+          <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+            svg 26a2147c 1226
+          <b id="sound-lbl">
+            "Hangok"
+          <button aria-checked="false" class="switch" data-action="soundtoggle" id="audio-toggle" role="switch" type="button">
+            <span class="sr-only">
+              "Hangok"
+        <p class="sheet-text" id="sounds-held">
+          "A hang nélküli mód be van kapcsolva. Ha bekapcsolod a hangokat, kikapcsol."
+        <p class="w-audio-note">
+          "Minden hang eredeti, a böngészőben generált helyőrző. Román kiejtést kizárólag emberi felvételek adnak majd – mesterséges hang nincs."
+### .a-top (1)
+<header class="a-top">
+  <button aria-label="POD – Válassz világot" class="a-brand" type="button">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="A híd épül · 7/12 palló">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "A híd épül · 7/12 palló"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP összesen · Napi cél: 0 / 30 XP"
+    <button aria-label="Beállítások · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .a-side (0)
+### .pod-toast (1)
+<div class="is-on pod-toast" role="status">
+  "Egykezes mód: Bal kéz"
+### .a-main .w-below .w-lab (0)
+### .a-rail .w-lab (0)
