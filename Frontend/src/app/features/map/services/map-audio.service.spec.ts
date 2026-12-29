@@ -52,7 +52,7 @@ describe('MapAudioService', () => {
     expect(sheet.channels).toEqual(['music', 'ambience', 'effects', 'voice']);
     expect(sheet.scape?.profile).toBe('night');
     expect(sheet.sounds).toEqual(['wind', 'water', 'crickets', 'owl']);
-    // The one switch again (D-063): the sound is turned off, and the sheet is drawn again.
+    // The one switch again (D-067): the sound is turned off, and the sheet is drawn again.
     audio.switchSound(drawn);
     expect(audio.state()).toBe('off');
     expect(drawn).toHaveBeenCalledTimes(2);
@@ -92,7 +92,7 @@ describe('MapAudioService', () => {
     button.click();
     await flush();
     expect(audio.state()).toBe('muted');
-    // A mute saved before the one switch existed (D-063): the switch, shown as off, ends it and the sound is heard.
+    // A mute saved before the one switch existed (D-067): the switch, shown as off, ends it and the sound is heard.
     const drawn = vi.fn();
     audio.switchSound(drawn);
     expect(audio.state()).toBe('on');
@@ -157,7 +157,7 @@ describe('MapAudioService', () => {
     expect(counts.oscillators).toBe(before + 1);
   });
 
-  describe('the sound-free mode (D-069)', () => {
+  describe('the sound-free mode (D-073)', () => {
     it('plays nothing and shows what a sound says as a caption, for a while', () => {
       vi.useFakeTimers();
       try {

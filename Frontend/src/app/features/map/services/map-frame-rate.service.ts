@@ -16,7 +16,7 @@ export const FRAME_WARM_UP_MS = 2500;
 export const FRAME_MEASURE_MS = 15_000;
 
 /*
- * The automatic graphics quality (D-066). While the learner looks at the moving map (the Learn tab, no sheet over
+ * The automatic graphics quality (D-070). While the learner looks at the moving map (the Learn tab, no sheet over
  * it, animations on) with the quality on Automatic and the full detail, the frames the browser draws are counted
  * (core/domain/map/frame-rate.ts). A device that does not keep 30 frames a second gets the lighter detail, once, and
  * keeps it; a device that keeps up is left alone until the map is shown again. Provided by the map page.

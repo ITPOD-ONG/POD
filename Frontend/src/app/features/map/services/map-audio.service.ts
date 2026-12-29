@@ -59,7 +59,7 @@ const NO_TAP = new Set(['spot', 'react', 'soundtoggle', 'voicetest', 'cineplay']
  * engine keeps them under its own browser keys, as before, this service reports every change of them to the store,
  * and it takes over the account's when the map continues from the account.
  *
- * In the sound-free mode (D-069) nothing is played and the sound stays off, whatever the account holds: a sound
+ * In the sound-free mode (D-073) nothing is played and the sound stays off, whatever the account holds: a sound
  * effect that says something is shown as a caption instead (core's soundCaption()).
  */
 @Injectable()
@@ -314,7 +314,7 @@ export class MapAudioService {
   }
 
   /**
-   * The settings' one "Sounds" switch (D-063), which does what the prototype's three controls did (audioon, audiooff,
+   * The settings' one "Sounds" switch (D-067), which does what the prototype's three controls did (audioon, audiooff,
    * audiomute). Off: the engine starts inside this click, with nothing muted; once it runs, `then` runs (the sheet is
    * drawn again); the soundscape is set at once and again then. On but muted (a mute saved before the switch
    * existed): the mute ends. On and heard: the sound is turned off. `then` runs after each.

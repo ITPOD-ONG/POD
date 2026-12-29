@@ -61,7 +61,7 @@ describe('MapPageComponent', () => {
     expect(visit.requests.count).toBe(2);
   });
 
-  it("holds the application's loading screen while the map loads, and lets it go when loading fails (D-067)", async () => {
+  it("holds the application's loading screen while the map loads, and lets it go when loading fails (D-071)", async () => {
     const released = vi.fn();
     const hold = vi.spyOn(StartScreenService.prototype, 'hold').mockReturnValue(released);
     const { element, visit, stable } = await render({}, false);
@@ -499,7 +499,7 @@ describe('MapPageComponent', () => {
       expect(element.querySelector(`.w-world ${gone}`)).toBeNull();
     }
     expect(text(element, '.a-main h1')).toBe('Utad a táborig');
-    // Podi's item is a tab like the others (D-061); nothing in the dock opens the roleplay hub any more.
+    // Podi's item is a tab like the others (D-065); nothing in the dock opens the roleplay hub any more.
     const podi = element.querySelector('.a-bottom [data-v="podi"]');
     expect(podi?.getAttribute('data-action')).toBe('tab');
     expect(podi?.querySelector('.nav-podi')?.classList.contains('ds-3')).toBe(true);
@@ -509,7 +509,7 @@ describe('MapPageComponent', () => {
         b.getAttribute('data-v'),
       ),
     ).toEqual(['learn', 'practice', 'podi', 'opps', 'social']);
-    // Icons only (D-062): an item shows no text and is named for a screen reader; no socket is drawn around it.
+    // Icons only (D-066): an item shows no text and is named for a screen reader; no socket is drawn around it.
     const items = [...element.querySelectorAll('.a-bottom [data-action="tab"]')];
     expect(items.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Tanulás',
@@ -648,13 +648,13 @@ describe('MapPageComponent', () => {
     expect(text(element, '#worlds-open b')).toBe('Romanian from zero');
   });
 
-  it('shows the learner in the character card, with one button, to the avatar studio (D-064)', async () => {
+  it('shows the learner in the character card, with one button, to the avatar studio (D-068)', async () => {
     const { element, click } = await render({ world: 'ro0' });
     await click('.a-bottom [data-v="social"]');
     expect(text(element, '.w-profile-char .a-kicker')).toBe('Karaktered');
     expect(text(element, '.w-profile-char h1')).toBe('Bence');
     expect(text(element, '.w-profile-level')).toBe('1. szint · Kezdő');
-    // No age group, no job or goal: they left with the studio's "about me" (D-065).
+    // No age group, no job or goal: they left with the studio's "about me" (D-069).
     expect(element.querySelector('.w-profile-facts')).toBeNull();
     // The figures are in the progress panel, below the card (D-048).
     expect(element.querySelector('.w-profile-char .stat-grid')).toBeNull();
@@ -716,7 +716,7 @@ describe('MapPageComponent', () => {
     expect(element.querySelector('[data-action="concept"]')).toBeNull();
     expect(element.querySelector('.talk-card:not(.pg-scenes)')).toBeNull();
     expect(element.querySelector('.a-main [data-action="talk"]')).toBeNull();
-    // The roleplay scenes' card, whose door was the dock's Podi button (D-061), is the one section after the games.
+    // The roleplay scenes' card, whose door was the dock's Podi button (D-065), is the one section after the games.
     expect(element.querySelectorAll('.a-main .pg-hub ~ section')).toHaveLength(1);
     expect(element.querySelector('.a-main .pg-hub ~ section [data-action="rphub"]')).not.toBeNull();
     // No game is open, so nothing of Practice lies over the map.
@@ -735,7 +735,7 @@ describe('MapPageComponent', () => {
       await stable();
     };
 
-    it('switch the accessibility options, which mark the page and stay on the device (D-069)', async () => {
+    it('switch the accessibility options, which mark the page and stay on the device (D-073)', async () => {
       installFakeAudio(window);
       const { element, click, stable } = await render({ world: 'ro0', lang: 'en' });
       const page = () =>
@@ -802,7 +802,7 @@ describe('MapPageComponent', () => {
       expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('audio');
       expect(focused()?.id).toBe('audio-title');
       expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: ki');
-      // One switch, "Sounds" (D-063): no separate button to turn sound on, no mute switch, no button to turn it off.
+      // One switch, "Sounds" (D-067): no separate button to turn sound on, no mute switch, no button to turn it off.
       const toggle = () => element.querySelector('#audio-toggle');
       expect(toggle()?.getAttribute('aria-checked')).toBe('false');
       expect(element.querySelector('#pod-overlay .w-vols')).toBeNull();

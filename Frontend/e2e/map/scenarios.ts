@@ -337,7 +337,7 @@ const L7_RIGHT: readonly Step[] = [
 const EVO_CLOSE = '#pod-overlay .w-evo .sheet-foot .btn';
 const OVERLAY = ['#pod-overlay', '.a-top', '.pod-toast'];
 const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
-/** A section of the Social tab, in its bar (D-068). */
+/** A section of the Social tab, in its bar (D-072). */
 const social = (v: string) => `.a-main [data-action="social"][data-v="${v}"]`;
 /** A Design Lab control, below the map at every width (the desktop rail went with the side rail, D-060). */
 const lab = (action: string, v: string) =>
@@ -367,7 +367,7 @@ const AUDIO = [
   '.a-main .w-below .w-lab',
   '.a-rail .w-lab',
 ];
-/** The gear opens the settings, and their one "Sounds" switch turns sound on (D-063). */
+/** The gear opens the settings, and their one "Sounds" switch turns sound on (D-067). */
 const AUDIO_ON = ['#sound-btn', '#audio-toggle'];
 /** A settings scenario: the world on a spring day (the sheet says what plays, which follows the season). */
 const audio = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
@@ -401,7 +401,7 @@ const ANSWERS: Step = { focus: '#talk-root .t-opt[data-v="0"]' };
 /** The shop dialog in calm mode up to its typed answer (the first choice right at once). */
 const SHOP_TO_TYPE: readonly Step[] = [...TALK, tk('start'), tk('pick', '0')];
 
-/** The roleplay: its card in the Practice tab opens the hub (the dock's Podi button did, until D-061), and the hub's
+/** The roleplay: its card in the Practice tab opens the hub (the dock's Podi button did, until D-065), and the hub's
  * card starts the Mama Manu scene. */
 const HUB = [tab('practice'), '.a-main [data-action="rphub"]'];
 const rpBtn = (a: string, extra = '') => `#pod-overlay [data-rp="${a}"]${extra}`;
@@ -441,7 +441,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   },
   { name: 'tab-practice', query: WORLD, clicks: [tab('practice')], regions: SHELL },
   { name: 'tab-practice-ro', query: `${WORLD}&lang=ro`, clicks: [tab('practice')], regions: SHELL },
-  // Podi's tab (D-061): the preview of Podi's story, its two buttons unavailable.
+  // Podi's tab (D-065): the preview of Podi's story, its two buttons unavailable.
   // Podi's item answers the press with a wiggle that lasts 900 ms: the state is captured once it is over.
   { name: 'tab-podi', query: WORLD, clicks: [tab('podi')], regions: SHELL, wait: 1000 },
   {
@@ -461,7 +461,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: [tab('social')],
     regions: SHELL,
   },
-  // The Social tab's other sections (D-068): each a preview of what is to come.
+  // The Social tab's other sections (D-072): each a preview of what is to come.
   { name: 'social-chat', query: WORLD, clicks: [tab('social'), social('chat')], regions: SHELL },
   {
     name: 'social-ranking',
@@ -988,7 +988,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     regions: STUDIO,
   },
   // Slice 9: the sound and animation settings. Opened from the header's gear and the Design Lab's sound row; sound
-  // turned on (inside the click) and off by the one "Sounds" switch (D-063), which also ends a mute saved before it
+  // turned on (inside the click) and off by the one "Sounds" switch (D-067), which also ends a mute saved before it
   // existed; the volumes, shown while sound is on, from the keyboard, kept when sound is turned off and on again; the
   // three animation modes (Rich also restores the full detail), whose change draws the page again when the sheet
   // closes; what plays now (night snow, the camp); a returning learner's saved settings; Romanian and desktop.
@@ -1052,7 +1052,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#sound-btn', ...held('#mo-calm'), { press: 'Escape' }],
     regions: [...AUDIO, ...MAP_CARD],
   }),
-  // The accessibility options (D-069), each switched on: the box's switches and the one-handed choice.
+  // The accessibility options (D-073), each switched on: the box's switches and the one-handed choice.
   audio('access', 'time=day&wx=sunny', {
     clicks: [
       '#sound-btn',

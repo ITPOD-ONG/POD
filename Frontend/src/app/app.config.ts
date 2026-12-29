@@ -17,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     { provide: RouteReuseStrategy, useClass: RemountOnParamChangeStrategy },
     provideHttpClient(withInterceptors([authInterceptor])),
-    // The map lowers its detail on a device that does not keep 30 frames a second (D-066).
+    // The map lowers its detail on a device that does not keep 30 frames a second (D-070).
     { provide: MAP_FRAME_METER, useFactory: measuresFrames },
     // The app opens with no network (D-042): the production build's service worker keeps the app's files and the
     // lessons on the device (ngsw-config.json). Not in development: the dev server's files change under it.

@@ -453,7 +453,7 @@ describe('MapStore, settings saved with the account', () => {
     expect(store.accountSound()).toEqual(sound);
     // The device's working copy follows, under its own key and format.
     expect(localStorage.getItem(MOTION_KEY)).toBe('calm');
-    // The map's detail is this device's own (D-066): what another device needed is not taken over.
+    // The map's detail is this device's own (D-070): what another device needed is not taken over.
     expect(store.detail()).toBe('rich');
     expect(localStorage.getItem(DETAIL_KEY)).toBe('rich');
     // Nothing changed since it was read: nothing is sent back.

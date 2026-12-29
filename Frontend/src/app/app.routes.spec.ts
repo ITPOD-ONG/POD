@@ -105,7 +105,7 @@ describe('app routes, signed in', () => {
     ['/map?world=ro0&path=classic&calm', '/ro-zero/learn?path=classic&calm='],
     ['/ro-zero', '/ro-zero/learn'],
     ['/ro-zero?lang=ro', '/ro-zero/learn?lang=ro'],
-    // The Social tab was the Profile tab (D-068).
+    // The Social tab was the Profile tab (D-072).
     ['/ro-zero/profile', '/ro-zero/social'],
     ['/ro-zero/profile?lang=ro', '/ro-zero/social?lang=ro'],
   ])('leads %s to %s', async (from, to) => {

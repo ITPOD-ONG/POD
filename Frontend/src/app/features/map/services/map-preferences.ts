@@ -25,7 +25,7 @@ export const MOTION_KEY = MAP_MOTION_KEY;
 export type MapDetail = 'rich' | 'lite';
 export type SavedMotion = 'auto' | 'on' | 'calm';
 /**
- * The graphics quality (D-066), this device's own: Automatic lowers the map's detail when the device does not keep
+ * The graphics quality (D-070), this device's own: Automatic lowers the map's detail when the device does not keep
  * 30 frames a second, High always draws the full detail, Low always the lighter one.
  */
 export const QUALITIES = ['auto', 'high', 'low'] as const;
@@ -53,7 +53,7 @@ export const saveDetail = (detail: MapDetail): void => {
 };
 
 /**
- * The saved graphics quality. A device that has none yet (it was added in D-066) keeps what it showed: the lighter
+ * The saved graphics quality. A device that has none yet (it was added in D-070) keeps what it showed: the lighter
  * detail where that was saved, and Automatic everywhere else.
  */
 export function readQuality(): MapQuality {
@@ -64,7 +64,7 @@ export const saveQuality = (quality: MapQuality): void => {
   write(MAP_QUALITY_KEY, quality);
 };
 
-/** The accessibility options chosen on this device (D-069); the defaults where none are saved. */
+/** The accessibility options chosen on this device (D-073); the defaults where none are saved. */
 export const readAccess = (): AccessSettings => parseAccess(read(MAP_ACCESS_KEY));
 export const saveAccess = (access: AccessSettings): void => {
   write(MAP_ACCESS_KEY, serializeAccess(access));

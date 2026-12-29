@@ -2,7 +2,7 @@ import type { AccountLocale } from '../../core/domain/locale';
 import type { Hand, SoundCaption } from '../../core/domain/map/accessibility';
 
 /*
- * The text of the settings' Accessibility box and of the sound-free mode's captions (D-069). The map's own text, not
+ * The text of the settings' Accessibility box and of the sound-free mode's captions (D-073). The map's own text, not
  * the prototype's (map.i18n.ts stays as it was ported). The Hungarian and Romanian await a native speaker's reading.
  */
 export type AccessCopy = Readonly<{

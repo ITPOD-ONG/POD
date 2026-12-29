@@ -1,5 +1,5 @@
 /*
- * D-063: the settings sheet, each group of settings in a box of its own: the interface's language, the animations,
+ * D-067: the settings sheet, each group of settings in a box of its own: the interface's language, the animations,
  * the sounds. Not the prototype's; on its tokens (game-ui.css). The box is the one the prototype drew around the
  * animation choice (game-ui.css .pod-sheet .w-motionset), now around all three.
  */

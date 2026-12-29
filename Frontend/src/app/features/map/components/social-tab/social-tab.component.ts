@@ -26,7 +26,7 @@ const SECTION_ICON: Readonly<Record<Exclude<SocialSection, 'profile'>, string>> 
 const TEAM_FREE_PLACES = [1, 2, 3, 4] as const;
 
 /**
- * The Social tab (D-068), the former Profile tab: a bar of five sections under the header, and the chosen section
+ * The Social tab (D-072), the former Profile tab: a bar of five sections under the header, and the chosen section
  * under it. Profile is the first, open on arrival, and is what the Profile tab was (the page passes it in).
  * The other four (the chat with Podi, the leaderboard, the teams, the classroom) are not built yet: each is a
  * "coming soon" preview that says so, with unavailable buttons. The leaderboard's names and numbers are examples,

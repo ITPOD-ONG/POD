@@ -215,7 +215,7 @@ describe('MapStore, saved with the account', () => {
     });
   });
 
-  it('saves on, unchanged, the age group and the job an account holds (nothing sets them, D-065)', async () => {
+  it('saves on, unchanged, the age group and the job an account holds (nothing sets them, D-069)', async () => {
     const { store, settle, last } = visit({}, { saved: saved() });
     await settle();
     store.setOutfit('camp');

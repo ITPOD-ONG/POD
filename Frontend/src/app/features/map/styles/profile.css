@@ -1,6 +1,6 @@
 /*
  * D-047 and D-048: the Profile tab's character card and progress panel, and the settings sheet's title on a narrow
- * phone (Podi's sheet left with D-064; the settings' boxes are in settings.css, D-063). These are the map's own
+ * phone (Podi's sheet left with D-068; the settings' boxes are in settings.css, D-067). These are the map's own
  * additions, not the prototype's, on its tokens (core.css, game-ui.css). Loaded after the prototype's stylesheets, so
  * the card's rules replace the smaller card of book.css (.w-profile-char) at the same specificity.
  */

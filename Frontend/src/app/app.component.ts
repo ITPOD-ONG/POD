@@ -10,7 +10,7 @@ import { StartScreenComponent } from './start-screen/start-screen.component';
 /**
  * The application shell. Pages render inside the router outlet; the announcer follows it, as in Next.js. While the
  * application starts (the server is asked whether this browser is signed in, the first page loads), the loading
- * screen stands over the page (D-067). After a start with no network it has the session confirmed when the network
+ * screen stands over the page (D-071). After a start with no network it has the session confirmed when the network
  * returns.
  */
 @Component({

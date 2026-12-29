@@ -59,7 +59,7 @@ type ColourSlot = 'skin' | 'hairC' | 'topC' | 'bottomC';
  * The avatar studio (features/avatar-studio.js studioHTML()): the learner's character and Podi on a small stage lit
  * for the time of day, the name field and the shuffle, and three tabs: look (skin, hair, hair colour), clothes and
  * extras (hats, eyewear and items, some found on the map first). The prototype's fourth tab, "about me" (age group,
- * job or goal, and the rules of Podi's outfit), was removed (D-065). The prototype drew the whole studio again after
+ * job or goal, and the rules of Podi's outfit), was removed (D-069). The prototype drew the whole studio again after
  * every choice, so each drawing builds it afresh. Choices go to the page; the name field only reports what was typed.
  */
 @Component({

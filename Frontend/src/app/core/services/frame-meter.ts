@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * Whether the map measures its frame rate, to lower its detail on a slow device (D-066). Off unless the application
+ * Whether the map measures its frame rate, to lower its detail on a slow device (D-070). Off unless the application
  * turns it on (app.config.ts), so that unit tests do not change the map under themselves.
  */
 export const MAP_FRAME_METER = new InjectionToken<boolean>('MAP_FRAME_METER', {

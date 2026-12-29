@@ -58,7 +58,7 @@ test('the hub shows nine games and nothing else, in the interface language', asy
     await expect(card(page, game)).toContainText(hu.games[game].name);
   }
   await expect(page.locator('.pg-note')).toHaveText(hu.draft);
-  // Practice holds the nine games and, below them, the roleplay scenes' card (D-061); the scripted conversation's
+  // Practice holds the nine games and, below them, the roleplay scenes' card (D-065); the scripted conversation's
   // card is not offered here.
   await expect(page.locator('[data-action="talk"]')).toHaveCount(0);
   await expect(page.locator('.a-main .talk-card:not(.pg-scenes)')).toHaveCount(0);

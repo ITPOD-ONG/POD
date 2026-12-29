@@ -185,7 +185,7 @@ const EVO_AFTER_LESSON_MS = 450,
   ],
   host: {
     style: 'display: contents',
-    // The accessibility options (D-069), for the map's stylesheets (styles/access.css); absent while off.
+    // The accessibility options (D-073), for the map's stylesheets (styles/access.css); absent while off.
     '[attr.data-text]': "store.access().largeText ? 'large' : null",
     '[attr.data-contrast]': "store.access().highContrast ? 'high' : null",
     '[attr.data-hand]': "store.access().hand === 'both' ? null : store.access().hand",
@@ -230,7 +230,7 @@ export class MapPageComponent {
   protected readonly progress = this.store.progress;
   protected readonly toastOn = computed(() => this.store.toast()?.on ?? false);
   protected readonly toastText = computed(() => this.store.toast()?.text ?? '');
-  /** The sound-free mode's caption (D-069): what the sound that would play now says. */
+  /** The sound-free mode's caption (D-073): what the sound that would play now says. */
   protected readonly caption = computed(() => {
     const caption = this.audio.caption();
     return caption ? accessCopy[this.store.lang()].captions[caption.key] : null;
@@ -253,7 +253,7 @@ export class MapPageComponent {
   });
 
   constructor() {
-    // The automatic graphics quality watches the map's frame rate from the visit's start (D-066).
+    // The automatic graphics quality watches the map's frame rate from the visit's start (D-070).
     inject(MapFrameRateService);
     this.#address.places.pipe(takeUntilDestroyed()).subscribe((place) => {
       this.#follow(place);
@@ -261,7 +261,7 @@ export class MapPageComponent {
     this.#roleplay.connect(() => {
       this.#closeOverlay();
     });
-    // The application's loading screen stands until the map can be seen: its stylesheet and its lessons (D-067).
+    // The application's loading screen stands until the map can be seen: its stylesheet and its lessons (D-071).
     // Held here, before the first render, so that nothing shows between the two.
     const start = inject(StartScreenService);
     let ready = this.view() === 'loading' ? start.hold() : null;
@@ -694,7 +694,7 @@ export class MapPageComponent {
     else store.openSheet(target.key, `node-${target.key}`);
   }
 
-  /** The scenes' card in the Practice tab opens the roleplay hub (PODRP.open()); the dock's Podi button did (D-061). */
+  /** The scenes' card in the Practice tab opens the roleplay hub (PODRP.open()); the dock's Podi button did (D-065). */
   protected openRoleplay(): void {
     this.#roleplay.open();
   }
@@ -717,7 +717,7 @@ export class MapPageComponent {
 
   /**
    * The settings' actions (audio-settings.js voicetest, motionmode and the volume sliders; the one "Sounds" switch
-   * of D-063 for its audioon, audiooff and audiomute; the graphics quality of D-066): each change draws the page and the sheet again and keeps
+   * of D-067 for its audioon, audiooff and audiomute; the graphics quality of D-070): each change draws the page and the sheet again and keeps
    * focus on the control that was pressed.
    */
   protected audioAct(a: AudioAction): void {

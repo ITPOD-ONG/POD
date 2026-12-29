@@ -77,7 +77,7 @@ describe('AudioOverlayComponent', () => {
     expect(element.querySelector('.w-audiosheet')).toBeNull();
   });
 
-  it('groups the settings in boxes: interface language, accessibility, animations, graphics quality, sounds (D-063, D-066, D-069)', async () => {
+  it('groups the settings in boxes: interface language, accessibility, animations, graphics quality, sounds (D-067, D-070, D-073)', async () => {
     const { element } = await render({ lang: 'en' });
     const boxes = [...element.querySelectorAll('.sheet-body > *')];
     expect(boxes.map((box) => box.className)).toEqual([
@@ -176,7 +176,7 @@ describe('AudioOverlayComponent', () => {
     expect(text('.w-motionset .w-motion-now')).toBe('Most: nyugodt mód, a térkép áll.');
   });
 
-  it('shows the accessibility options as three switches and the one-handed mode, and reports each press (D-069)', async () => {
+  it('shows the accessibility options as three switches and the one-handed mode, and reports each press (D-073)', async () => {
     const { element, text, set, acts } = await render({ lang: 'en' });
     const switches = [...element.querySelectorAll('.w-set-access [role="switch"]')];
     expect(switches.map((s) => s.id)).toEqual([
@@ -231,7 +231,7 @@ describe('AudioOverlayComponent', () => {
     expect(text('#sounds-held')).toBe('Sound-free mode is on. Turning the sounds on turns it off.');
   });
 
-  it('shows the graphics quality, what the map shows now, and reports a choice (D-066)', async () => {
+  it('shows the graphics quality, what the map shows now, and reports a choice (D-070)', async () => {
     const { element, text, set, acts } = await render({ lang: 'ro' });
     const pressed = () =>
       [...element.querySelectorAll('.w-set-quality .w-motionseg button')].map(

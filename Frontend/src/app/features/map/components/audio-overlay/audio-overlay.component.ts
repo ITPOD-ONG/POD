@@ -28,7 +28,7 @@ import type { OverlayState } from '../../services/map-store.service';
 export type AudioAction =
   | Readonly<{ action: 'close' | 'soundtoggle' | 'voicetest' }>
   | Readonly<{ action: 'motionmode' | 'quality'; v: string }>
-  /** An accessibility option (D-069): a switch by its name, or 'hand' with the hand chosen. */
+  /** An accessibility option (D-073): a switch by its name, or 'hand' with the hand chosen. */
   | Readonly<{ action: 'access'; k: string; v?: string }>
   | Readonly<{ action: 'vol'; k: string; v: number }>;
 
@@ -48,10 +48,10 @@ type VolumeRow = Readonly<{
 }>;
 
 /**
- * The settings (features/audio-settings.js audioHTML() and motionSetting()), each group in a box of its own (D-063):
+ * The settings (features/audio-settings.js audioHTML() and motionSetting()), each group in a box of its own (D-067):
  * the interface's language, in the same menu as the sign-in pages (D-043; here since D-047); the animation choice
- * (Automatic, Rich, Calm) and what it does now; the graphics quality (Automatic, High, Low; D-066) and what the map
- * shows now; the accessibility options (D-069: larger text, high contrast, the sound-free mode, the one-handed mode),
+ * (Automatic, Rich, Calm) and what it does now; the graphics quality (Automatic, High, Low; D-070) and what the map
+ * shows now; the accessibility options (D-073: larger text, high contrast, the sound-free mode, the one-handed mode),
  * second, so that who needs them finds them; and the sounds: one switch, "Sounds", and while it is on the four
  * channel volumes with the ducking test and what plays now. The prototype's "Turn sound on" button, its mute switch
  * and its "Turn sound off" button are gone: the one switch does what they did. The prototype drew the sheet again
@@ -76,7 +76,7 @@ export class AudioOverlayComponent {
   /** The graphics quality chosen on this device, and the map's detail it comes to. */
   readonly quality = input.required<MapQuality>();
   readonly detail = input.required<MapDetail>();
-  /** The accessibility options chosen on this device (D-069). */
+  /** The accessibility options chosen on this device (D-073). */
   readonly access = input.required<AccessSettings>();
   readonly act = output<AudioAction>();
   /** The interface's language, chosen in the sheet's menu. */
@@ -143,7 +143,7 @@ export class AudioOverlayComponent {
     return {
       badge: sounding ? this.icons.speaker : this.icons.speakerOff,
       kicker: t(on ? (muted ? 'audioMutedLbl' : 'audioOn') : 'audioOff'),
-      /** The switch is on while sound is heard: turned on and not muted (a mute saved before D-063). */
+      /** The switch is on while sound is heard: turned on and not muted (a mute saved before D-067). */
       checked: String(sounding),
       sounding,
       vols,

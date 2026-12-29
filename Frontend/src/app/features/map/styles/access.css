@@ -1,5 +1,5 @@
 /*
- * D-069: the accessibility options of the settings. Not the prototype's; loaded after its stylesheets, on its tokens.
+ * D-073: the accessibility options of the settings. Not the prototype's; loaded after its stylesheets, on its tokens.
  * The page (pod-map-page) carries an attribute for each option that is on, and nothing here applies while all are
  * off: data-text="large", data-contrast="high", data-hand="left" | "right". The sound-free mode has no look of its
  * own besides its caption.

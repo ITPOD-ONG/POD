@@ -1,5 +1,5 @@
 /*
- * The map's frame rate, measured so that the automatic graphics quality (D-066) can lower the map's detail on a
+ * The map's frame rate, measured so that the automatic graphics quality (D-070) can lower the map's detail on a
  * device that does not keep 30 frames a second. Pure: the page feeds it the time of each frame it draws.
  *
  * Frames are counted in windows of a second. A long gap between two frames is a pause (the tab was hidden, the page

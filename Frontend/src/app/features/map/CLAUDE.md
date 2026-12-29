@@ -12,13 +12,13 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | Podi's greeting on the day's first entry (D-054)           | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                  |
 | The Learn tab: the map in its own frame, no page scroll    | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`     |
 | The header's meters: the bridge's planks, XP (D-055)       | `components/hud-meters/`                                                                 |
-| The Profile tab's character card (D-047, D-064)            | `components/profile-tab/`; `styles/profile.css`                                          |
-| The Social tab: its sections, the four previews (D-068)    | `components/social-tab/`, `styles/social.css`; Profile is its first section              |
-| The settings sheet: three boxes, one sound switch (D-063)  | `components/audio-overlay/`, `styles/settings.css`                                       |
-| Accessibility: text, contrast, sound, one hand (D-069)     | `styles/access.css`, `access.i18n.ts`; rules in core `accessibility.ts`                  |
-| Graphics quality, the frame meter, Low's still map (D-066) | `services/map-frame-rate.service.ts`, `styles/quality.css`; rule in core `frame-rate.ts` |
-| Podi's tab, the preview of Podi's story (D-061)            | `components/podi-tab/`, `styles/story.css`                                               |
-| The dock and the header's spacing (D-062)                  | `components/dock/`, `styles/bars.css`                                                    |
+| The Profile tab's character card (D-047, D-068)            | `components/profile-tab/`; `styles/profile.css`                                          |
+| The Social tab: its sections, the four previews (D-072)    | `components/social-tab/`, `styles/social.css`; Profile is its first section              |
+| The settings sheet: three boxes, one sound switch (D-067)  | `components/audio-overlay/`, `styles/settings.css`                                       |
+| Accessibility: text, contrast, sound, one hand (D-073)     | `styles/access.css`, `access.i18n.ts`; rules in core `accessibility.ts`                  |
+| Graphics quality, the frame meter, Low's still map (D-070) | `services/map-frame-rate.service.ts`, `styles/quality.css`; rule in core `frame-rate.ts` |
+| Podi's tab, the preview of Podi's story (D-065)            | `components/podi-tab/`, `styles/story.css`                                               |
+| The dock and the header's spacing (D-066)                  | `components/dock/`, `styles/bars.css`                                                    |
 | Profile's progress panel: daily time goal, suggestions     | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
 | Checkpoints, stones and the marker                         | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
 | Walking, scrolling, redrawing                              | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |

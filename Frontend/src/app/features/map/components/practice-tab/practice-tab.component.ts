@@ -12,7 +12,7 @@ import { roleplayText } from '../../roleplay/roleplay.i18n';
 
 /**
  * The Practice tab: the hub of the nine mini games (Phase 9, D-049), each playable at once; below them the card that
- * opens the roleplay scenes, whose door was the dock's Podi button until Podi got a tab of its own (D-061); and the
+ * opens the roleplay scenes, whose door was the dock's Podi button until Podi got a tab of its own (D-065); and the
  * talk card, kept as the prototype drew it (shared/core.js tabBody()). Each game's card shows the place it is played
  * in (D-051); Podi waits beside the title.
  */

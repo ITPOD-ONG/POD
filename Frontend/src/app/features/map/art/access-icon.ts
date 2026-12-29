@@ -1,5 +1,5 @@
 /*
- * The icon of the settings' Accessibility box (D-069), which the prototype's library does not have: a person with
+ * The icon of the settings' Accessibility box (D-073), which the prototype's library does not have: a person with
  * open arms on a teal disc. Drawn with that library's helpers and materials (game-icons.ts), in its visual language.
  * Original artwork for POD, unapproved like the rest (D-018).
  */

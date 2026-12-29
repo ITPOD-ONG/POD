@@ -1,6 +1,6 @@
 import type { AccountLocale } from '../../../../core/domain/locale';
 
-/** The Social tab's sections (D-068), in the order of its bar. */
+/** The Social tab's sections (D-072), in the order of its bar. */
 export const SOCIAL_SECTIONS = ['profile', 'chat', 'ranking', 'teams', 'class'] as const;
 export type SocialSection = (typeof SOCIAL_SECTIONS)[number];
 
@@ -9,7 +9,7 @@ export const RANKING_PERIODS = ['week', 'total'] as const;
 export type RankingPeriod = (typeof RANKING_PERIODS)[number];
 
 /**
- * The Social tab's text (D-068), not the prototype's: the tab's name, its five sections, and the previews of the
+ * The Social tab's text (D-072), not the prototype's: the tab's name, its five sections, and the previews of the
  * four that are not built yet. Every preview says that it is one; the leaderboard's names and numbers are examples
  * and say so.
  */
@@ -268,7 +268,7 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
 };
 
 /**
- * The leaderboard's example (D-068): XP for the ten places and for the learner's own, in each period. Invented
+ * The leaderboard's example (D-072): XP for the ten places and for the learner's own, in each period. Invented
  * numbers: no leaderboard exists yet, and the learner's own XP is not shown beside them.
  */
 export const RANKING_EXAMPLE: Readonly<

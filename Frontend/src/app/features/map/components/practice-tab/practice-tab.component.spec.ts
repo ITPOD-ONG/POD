@@ -68,7 +68,7 @@ describe('PracticeTabComponent', () => {
     expect(element.querySelector('[data-action="talk"]')).toBeNull();
   });
 
-  it('opens the roleplay scenes from their card, below the games (D-061)', async () => {
+  it('opens the roleplay scenes from their card, below the games (D-065)', async () => {
     const { fixture, element } = await render();
     let asked = 0;
     fixture.componentInstance.roleplay.subscribe(() => asked++);

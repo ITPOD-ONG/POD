@@ -7,7 +7,7 @@ import { mapCopy } from '../../map.i18n';
 import { podiTabCopy } from './podi-tab.i18n';
 
 /**
- * Podi's tab (D-061): the section where Podi's story will be told, shown as "coming soon". A preview only: the
+ * Podi's tab (D-065): the section where Podi's story will be told, shown as "coming soon". A preview only: the
  * current story's title, the central "Start the story" button and "Podi's stories" under it are drawn as they will
  * be, both unavailable, and the page says that nothing opens yet. Podi stands on the stage at its current stage.
  */

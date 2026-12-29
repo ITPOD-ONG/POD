@@ -21,7 +21,7 @@ const formerMapAddress: RedirectFunction = ({ queryParams }) => {
   return inject(Router).createUrlTree([addressOf(place)], { queryParams: rest });
 };
 
-/** The Profile tab became the Social tab (D-068): its former address leads to the new one. */
+/** The Profile tab became the Social tab (D-072): its former address leads to the new one. */
 const socialTab: RedirectFunction = ({ queryParams }) =>
   inject(Router).createUrlTree([addressOf({ world: 'ro0', tab: 'social' })], { queryParams });
 

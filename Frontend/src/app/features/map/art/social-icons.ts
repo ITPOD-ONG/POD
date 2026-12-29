@@ -1,5 +1,5 @@
 /*
- * The Social tab's three icons that the prototype's library does not have (D-068): a team, a classroom and a
+ * The Social tab's three icons that the prototype's library does not have (D-072): a team, a classroom and a
  * microphone. Drawn
  * with that library's own helpers and materials (game-icons.ts), in its visual language: rounded silhouettes on a
  * 32-unit grid, flat fills, a darker lower edge, a contour in the object's deep tone. Original artwork for POD,

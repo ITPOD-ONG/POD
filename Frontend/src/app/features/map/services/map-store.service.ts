@@ -216,7 +216,7 @@ export const JOBS = [
   'police',
 ] as const;
 export type LearnerJob = (typeof JOBS)[number];
-/** The avatar studio's tabs: look, clothes and extras ("about me" was removed, D-065). */
+/** The avatar studio's tabs: look, clothes and extras ("about me" was removed, D-069). */
 export const STUDIO_TABS = ['look', 'clothes', 'extras'] as const;
 export type StudioTab = (typeof STUDIO_TABS)[number];
 /** The learner's name when the account gives none (W.name), and a name's longest form. */
@@ -407,7 +407,7 @@ export class MapStore {
   readonly #langChoice = signal<AccountLocale | null>(null);
   /**
    * The learner's age group and job or goal, as the account's saved document holds them. Nothing in the interface
-   * sets them since the studio's "about me" was removed (D-065): they are read, kept and saved on unchanged, so the
+   * sets them since the studio's "about me" was removed (D-069): they are read, kept and saved on unchanged, so the
    * document's format stays what it was. The age group still sets the style of Talk with Podi (an internal tool).
    */
   readonly #age = signal<LearnerAge>('teen');
@@ -418,9 +418,9 @@ export class MapStore {
    *  draws the page again. */
   #dirty = false;
   readonly #detail = signal<MapDetail>(readDetail());
-  /** The graphics quality the learner chose on this device (D-066); the detail above is what it comes to. */
+  /** The graphics quality the learner chose on this device (D-070); the detail above is what it comes to. */
   readonly #quality = signal<MapQuality>(readQuality());
-  /** The accessibility options chosen on this device (D-069). */
+  /** The accessibility options chosen on this device (D-073). */
   readonly #access = signal<AccessSettings>(readAccess());
   readonly #toast = signal<Toast | null>(null);
   /** The device's clock as the weather and the time of day last read it (tick(), and every weather action). */
@@ -1427,7 +1427,7 @@ export class MapStore {
   }
 
   /**
-   * Podi's accessory. Nothing in the interface chooses it since "Edit Podi" and its sheet were removed (D-064): the
+   * Podi's accessory. Nothing in the interface chooses it since "Edit Podi" and its sheet were removed (D-068): the
    * account's saved choice is kept and saved on, as the document's format requires, until Podi's accessories follow
    * the learner's context by themselves (AGENTS.md, "Mandatory design direction").
    */
@@ -1536,7 +1536,7 @@ export class MapStore {
   }
 
   /**
-   * The settings' graphics quality (D-066): Automatic (the full detail until the device proves slow), High (always
+   * The settings' graphics quality (D-070): Automatic (the full detail until the device proves slow), High (always
    * the full detail) or Low (always the lighter one). Kept on this device; the page and the sheet are drawn again.
    * Returns whether `quality` is one of the three.
    */
@@ -1552,7 +1552,7 @@ export class MapStore {
   }
 
   /**
-   * The settings' accessibility options (D-069): 'largeText', 'highContrast' and 'soundFree' are switched by their
+   * The settings' accessibility options (D-073): 'largeText', 'highContrast' and 'soundFree' are switched by their
    * name (the value is ignored), 'hand' takes 'both', 'left' or 'right'. Kept on this device; the sheet is drawn
    * again and the change is said in the toast. Returns the options after the change, or null when `option` or its
    * value is not one of them.
@@ -2034,7 +2034,7 @@ export class MapStore {
       this.#calm.set(this.#query.has('calm') || settings.motion === 'calm');
       this.#motionOn.set(settings.motion === 'on');
     }
-    // The map's detail is not taken from the account (D-066): it follows this device's graphics quality, since what
+    // The map's detail is not taken from the account (D-070): it follows this device's graphics quality, since what
     // one device needs says nothing about another. The document still carries the field, in the same format.
     if (settings?.sound) {
       this.#sound.set(settings.sound);

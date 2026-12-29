@@ -40,7 +40,7 @@ describe('map preferences', () => {
     expect(readMotion()).toBe('auto');
   });
 
-  it('keeps the graphics quality under its own key, and reads Automatic where nothing is saved (D-066)', () => {
+  it('keeps the graphics quality under its own key, and reads Automatic where nothing is saved (D-070)', () => {
     expect(MAP_QUALITY_KEY).toBe('pod.map.quality.v1');
     expect(readQuality()).toBe('auto');
     saveQuality('high');
@@ -50,7 +50,7 @@ describe('map preferences', () => {
     expect(readQuality()).toBe('auto');
   });
 
-  it('keeps the accessibility options under their own key, and reads the defaults where nothing is saved (D-069)', () => {
+  it('keeps the accessibility options under their own key, and reads the defaults where nothing is saved (D-073)', () => {
     expect(MAP_ACCESS_KEY).toBe('pod.map.access.v1');
     expect(readAccess()).toEqual(DEFAULT_ACCESS);
     saveAccess({ largeText: true, highContrast: false, soundFree: true, hand: 'left' });

@@ -1,5 +1,5 @@
 /*
- * The low graphics quality (D-066): the map as a device that cannot keep 30 frames a second can draw it.
+ * The low graphics quality (D-070): the map as a device that cannot keep 30 frames a second can draw it.
  *
  * The map's picture is one large drawing, and the browser paints it again for every frame in which any part of it
  * moves; measured on a processor slowed down four times, the prototype's lighter detail alone gave 25 frames a

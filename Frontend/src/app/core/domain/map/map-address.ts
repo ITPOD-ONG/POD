@@ -19,7 +19,7 @@ const TAB_SEGMENTS: Readonly<Record<MapTab, string>> = {
   opps: 'opportunities',
   social: 'social',
 };
-/** The Social tab's address while it was the Profile tab (before D-068): the app leads it to the new one. */
+/** The Social tab's address while it was the Profile tab (before D-072): the app leads it to the new one. */
 export const FORMER_PROFILE_SEGMENT = 'profile';
 
 /** The world selection's address: the app's home page. */

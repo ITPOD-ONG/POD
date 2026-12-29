@@ -24,7 +24,7 @@ describe('map addresses', () => {
     ['map'],
     ['ro-zero'],
     ['ro-zero', 'opps'],
-    // The Social tab's former address is not a place: the routes lead it to the new one (D-068).
+    // The Social tab's former address is not a place: the routes lead it to the new one (D-072).
     ['ro-zero', 'profile'],
     ['ro-zero', 'Learn'],
     ['ro-zero', 'learn', 'l4'],

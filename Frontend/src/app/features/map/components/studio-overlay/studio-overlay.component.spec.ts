@@ -107,7 +107,7 @@ describe('StudioOverlayComponent', () => {
     expect(element.querySelectorAll('.w-sw[data-k="topC"]')).toHaveLength(7);
   });
 
-  it('has three tabs and no "about me": no age group, job or outfit rules (D-065)', async () => {
+  it('has three tabs and no "about me": no age group, job or outfit rules (D-069)', async () => {
     expect(
       [...element.querySelectorAll('[data-action="stab"]')].map((b) => b.getAttribute('data-v')),
     ).toEqual(['look', 'clothes', 'extras']);

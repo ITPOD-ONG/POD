@@ -64,8 +64,8 @@ export type PendingProgress = Readonly<{
  * their names and formats and are the device's working copy: filled from the account when the map opens, and
  * removed at sign-out, so the next account on the device starts with its own.
  *
- * The graphics quality (D-066: 'auto' | 'high' | 'low') is the device's own choice, since devices differ: it is not
- * saved with the account, and it is removed at sign-out with the others. So are the accessibility options (D-069: a
+ * The graphics quality (D-070: 'auto' | 'high' | 'low') is the device's own choice, since devices differ: it is not
+ * saved with the account, and it is removed at sign-out with the others. So are the accessibility options (D-073: a
  * JSON object, see domain/map/accessibility.ts).
  */
 export const MAP_QUALITY_KEY = 'pod.map.quality.v1';

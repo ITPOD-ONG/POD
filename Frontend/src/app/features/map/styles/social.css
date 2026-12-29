@@ -1,5 +1,5 @@
 /*
- * D-068: the Social tab. Not the prototype's; on its tokens (core.css, game-ui.css), loaded after its stylesheets.
+ * D-072: the Social tab. Not the prototype's; on its tokens (core.css, game-ui.css), loaded after its stylesheets.
  *
  * A bar of five sections under the header (icons only, like the dock: each item's name is its accessible name, and
  * the one frame is the honey tile of the chosen section), then the section. Profile is the former Profile tab,

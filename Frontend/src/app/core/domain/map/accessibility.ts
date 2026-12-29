@@ -1,5 +1,5 @@
 /*
- * The accessibility options of the settings (D-069), kept on the device: larger text, high contrast, a sound-free
+ * The accessibility options of the settings (D-073), kept on the device: larger text, high contrast, a sound-free
  * mode that shows what would be heard, and a one-handed mode for the left or the right hand. Pure rules: what is
  * stored and how it is read back, and which sounds have a caption.
  */

@@ -1,7 +1,7 @@
 import type { AccountLocale } from '../../core/domain/locale';
 import type { SuggestionWhy } from '../../core/domain/map/learning-goal';
 
-// The text of D-047 and D-048 (the Profile tab's "Edit Podi" button left with D-064): the names of the settings gear, which opens
+// The text of D-047 and D-048 (the Profile tab's "Edit Podi" button left with D-068): the names of the settings gear, which opens
 // every setting now (the interface's language with the sound and the animations), and the progress panel with the
 // daily learning-time goal and the suggestions. Kept apart from map.i18n.ts, whose text is the prototype's, string for
 // string. {0} and {1} are filled in by fill().
@@ -12,10 +12,10 @@ export type ProfileCopy = Readonly<
     gearOn: string;
     gearOff: string;
     gearMuted: string;
-    /** The settings' box of the sounds, and the name of its one switch (D-063). */
+    /** The settings' box of the sounds, and the name of its one switch (D-067). */
     sounds: string;
     /**
-     * The settings' box of the graphics quality (D-066): its name, the three choices, what the map shows now (the
+     * The settings' box of the graphics quality (D-070): its name, the three choices, what the map shows now (the
      * full or the lighter detail, and whether Automatic chose it), what the choices do, and the toast when Automatic
      * lowers the detail.
      */

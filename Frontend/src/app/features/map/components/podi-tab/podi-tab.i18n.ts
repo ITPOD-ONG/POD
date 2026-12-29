@@ -1,6 +1,6 @@
 import type { AccountLocale } from '../../../../core/domain/locale';
 
-// The text of Podi's tab (D-061): a preview of the section where Podi's story will be told. Nothing here opens yet,
+// The text of Podi's tab (D-065): a preview of the section where Podi's story will be told. Nothing here opens yet,
 // and the page says so. Kept apart from map.i18n.ts, whose text is the prototype's, string for string.
 
 export type PodiTabCopy = Readonly<{

@@ -587,7 +587,7 @@ describe('MapStore', () => {
       expect(store.detail()).toBe('rich');
     });
 
-    describe('the graphics quality (D-066)', () => {
+    describe('the graphics quality (D-070)', () => {
       it('is Automatic with the full detail on a device that saved nothing', () => {
         const { store } = visit({ world: 'ro0' });
         expect([store.quality(), store.detail()]).toEqual(['auto', 'rich']);
@@ -619,7 +619,7 @@ describe('MapStore', () => {
         expect(store.overlayRedraws()).toBe(true);
       });
 
-      it('switches the accessibility options, keeps them on the device and says each change (D-069)', () => {
+      it('switches the accessibility options, keeps them on the device and says each change (D-073)', () => {
         const { store } = visit({ world: 'ro0', lang: 'ro' });
         expect(store.access()).toEqual(DEFAULT_ACCESS);
         store.openAudio('sound-btn');

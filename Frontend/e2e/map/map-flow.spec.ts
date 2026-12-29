@@ -185,7 +185,7 @@ test('shows the learner in one character card, with one button to the avatar stu
   await page.locator('.a-bottom [data-v="social"]').click();
   const card = page.locator('.w-profile-char');
   await expect(card.getByRole('heading', { level: 1, name: 'Bence' })).toBeVisible();
-  // No age group, no job or goal on the card (D-065).
+  // No age group, no job or goal on the card (D-069).
   await expect(card.locator('.w-profile-facts')).toHaveCount(0);
   // The figures are in the progress panel below the card (D-048).
   await expect(card.locator('.stat-grid')).toHaveCount(0);
@@ -197,7 +197,7 @@ test('shows the learner in one character card, with one button to the avatar stu
   await expect(page.locator('.a-main .panel')).toHaveCount(1);
   await expectAccessible(page, '.w-profile-char');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
-  // One button, to the avatar studio: "Edit Podi" and its sheet are gone (D-064).
+  // One button, to the avatar studio: "Edit Podi" and its sheet are gone (D-068).
   await expect(card.locator('.w-profile-actions .btn')).toHaveCount(1);
   await expect(page.locator('#podi-open')).toHaveCount(0);
   expect((await page.locator('#studio-open-2').boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -224,7 +224,7 @@ for (const [lang, editChar] of [
     ).toBe(true);
   });
 
-test('opens the Social tab on Profile, and shows each other section as a preview (D-068)', async ({
+test('opens the Social tab on Profile, and shows each other section as a preview (D-072)', async ({
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
@@ -322,7 +322,7 @@ for (const [width, lang] of [
   [360, 'en'],
   [480, 'hu'],
 ] as const)
-  test(`fits every section of the Social tab at ${String(width)} px (${lang}) (D-068)`, async ({
+  test(`fits every section of the Social tab at ${String(width)} px (${lang}) (D-072)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 700 });
@@ -759,7 +759,7 @@ test('dresses the character in the studio from the keyboard and returns to its b
   await expect(page.locator('.w-profile-char h1')).toHaveText('Ana');
 });
 
-test('sets the graphics quality in the settings, kept on the device (D-066)', async ({ page }) => {
+test('sets the graphics quality in the settings, kept on the device (D-070)', async ({ page }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   const card = page.locator('.w-mapcard');
   await expect(card).toHaveAttribute('data-detail', 'rich');
@@ -792,13 +792,13 @@ test('sets the graphics quality in the settings, kept on the device (D-066)', as
   await expect(card).toHaveAttribute('data-detail', 'rich');
 });
 
-/** The page's marks for the accessibility options that are on (D-069). */
+/** The page's marks for the accessibility options that are on (D-073). */
 const accessMarks = (page: Page) =>
   page
     .locator('pod-map-page')
     .evaluate((el) => ['data-text', 'data-contrast', 'data-hand'].map((a) => el.getAttribute(a)));
 
-test('sets the accessibility options in the settings, kept on the device (D-069)', async ({
+test('sets the accessibility options in the settings, kept on the device (D-073)', async ({
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
@@ -909,7 +909,7 @@ test('sets the accessibility options in the settings, kept on the device (D-069)
   expect((await page.locator('.a-top').boundingBox())?.y).toBeLessThan(10);
 });
 
-test('high contrast leaves no text below the contrast of WCAG AA on the main screens (D-069)', async ({
+test('high contrast leaves no text below the contrast of WCAG AA on the main screens (D-073)', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -955,7 +955,7 @@ test('high contrast leaves no text below the contrast of WCAG AA on the main scr
   await contrast('feedback');
 });
 
-test('the sound-free mode turns the sound off and shows what would be heard as a caption (D-069)', async ({
+test('the sound-free mode turns the sound off and shows what would be heard as a caption (D-073)', async ({
   page,
   browserName,
 }) => {
@@ -1008,7 +1008,7 @@ for (const [width, lang] of [
   [360, 'ro'],
   [480, 'en'],
 ] as const)
-  test(`fits the tabs and the settings with larger text, high contrast and one hand at ${String(width)} px (${lang}) (D-069)`, async ({
+  test(`fits the tabs and the settings with larger text, high contrast and one hand at ${String(width)} px (${lang}) (D-073)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 700 });
@@ -1048,7 +1048,7 @@ for (const [width, lang] of [
     expect(cut).toEqual([]);
   });
 
-test('Automatic makes the map simpler on a device that does not keep 30 frames a second (D-066)', async ({
+test('Automatic makes the map simpler on a device that does not keep 30 frames a second (D-070)', async ({
   page,
 }) => {
   // The tests' browser says that it is automated, and the map does not measure one: this visit says that it is a
@@ -1106,7 +1106,7 @@ test('sets sound and animations in the settings from the keyboard, kept for the 
   await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.pod-toast')).toHaveText('Animációk: Nyugodt');
   await expect(page.locator('body')).toHaveClass(/is-calm/);
-  // One switch for the sounds (D-063), and no volumes while sound is off.
+  // One switch for the sounds (D-067), and no volumes while sound is off.
   const toggle = page.getByRole('switch', { name: 'Hangok' });
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await expect(page.locator('#pod-overlay .w-vols')).toHaveCount(0);
@@ -1181,7 +1181,7 @@ test('plays the roleplay from the keyboard, asks before leaving, and returns to 
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic');
-  // The scenes' card is in the Practice tab (D-061).
+  // The scenes' card is in the Practice tab (D-065).
   await page.locator('.a-bottom [data-v="practice"]').click();
   const dock = page.locator('.a-main [data-action="rphub"]');
   await dock.focus();

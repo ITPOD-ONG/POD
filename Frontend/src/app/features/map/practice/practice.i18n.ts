@@ -16,7 +16,7 @@ export type PracticeCopy = Readonly<{
   intro: string;
   /** Shown wherever the supplied rounds are played (CNT-002). */
   draft: string;
-  /** The button of the card that opens the roleplay scenes, under the games (D-061). */
+  /** The button of the card that opens the roleplay scenes, under the games (D-065). */
   scenes: string;
   games: Readonly<Record<PracticeGameId, Readonly<{ name: string; skill: string; ask: string }>>>;
   /** A language as an adverbial: "write it {0}". */

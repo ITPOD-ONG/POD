@@ -35,7 +35,7 @@ test('opens the learning map at /, dropping the query string, without overflow',
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('shows Podi on a loading screen while the application starts, and nothing between it and the map (D-067)', async ({
+test('shows Podi on a loading screen while the application starts, and nothing between it and the map (D-071)', async ({
   page,
 }) => {
   // The server is slow to say who is signed in, and slower still with the map's lessons.
@@ -118,7 +118,7 @@ test('shows Podi on a loading screen while the application starts, and nothing b
   ).toEqual(['loading', 'map']);
 });
 
-test('the loading screen stands still for a learner who asked for less motion (D-067)', async ({
+test('the loading screen stands still for a learner who asked for less motion (D-071)', async ({
   page,
 }) => {
   let answer = (): void => undefined;

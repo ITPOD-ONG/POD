@@ -52,7 +52,7 @@ for (const [key, address] of TABS)
     await expect(tab(page, key)).toHaveAttribute('aria-current', 'page');
   });
 
-test('leads the address the Social tab had as the Profile tab to the new one (D-068)', async ({
+test('leads the address the Social tab had as the Profile tab to the new one (D-072)', async ({
   page,
 }) => {
   await page.goto('/ro-zero/profile?done=3');

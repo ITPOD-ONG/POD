@@ -24,7 +24,7 @@
     max-width: var(--pod-column);
     margin-inline: auto;
   }
-  /* The dock spans the column from edge to edge, as it spans a phone's screen (D-062). */
+  /* The dock spans the column from edge to edge, as it spans a phone's screen (D-066). */
   .w-world .a-bottom {
     max-width: var(--pod-column);
     margin-inline: auto;
@@ -40,7 +40,7 @@
   .pod-caption {
     max-width: calc(var(--pod-column) - 32px);
   }
-  /* The one-handed mode's header (D-069, access.css) is fixed above the dock: it spans the column, as the dock does. */
+  /* The one-handed mode's header (D-073, access.css) is fixed above the dock: it spans the column, as the dock does. */
   pod-map-page[data-hand] .w-world .a-top {
     max-width: var(--pod-column);
     margin-inline: auto;

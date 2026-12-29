@@ -7,7 +7,7 @@ import {
   soundCaption,
 } from './accessibility';
 
-describe('the accessibility options (D-069)', () => {
+describe('the accessibility options (D-073)', () => {
   it('reads back what it wrote', () => {
     const access = { largeText: true, highContrast: false, soundFree: true, hand: 'left' } as const;
     expect(parseAccess(serializeAccess(access))).toEqual(access);

@@ -19,9 +19,9 @@ import { ProgressPanelComponent } from '../progress-panel/progress-panel.compone
 
 /**
  * The Profile tab (D-047, D-048): the card "Your character", with the learner's character and Podi side by side, who
- * the learner is (name and level; the age group and the job left with the studio's "about me", D-065) and the button
+ * the learner is (name and level; the age group and the job left with the studio's "about me", D-069) and the button
  * "Edit your character", which opens the avatar studio ("Edit Podi" and the sheet of Podi's accessories it opened
- * are gone, D-064); the progress panel (the figures, the daily learning-time goal and what to learn
+ * are gone, D-068); the progress panel (the figures, the daily learning-time goal and what to learn
  * now); and the account section (D-039): signing out and deleting the account. The settings are in the settings
  * sheet (the gear), not here.
  */
