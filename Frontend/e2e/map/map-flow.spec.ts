@@ -458,6 +458,7 @@ test('fills the screen with the map, which scrolls inside its frame while the pa
 
   // The other tabs are pages that scroll, with the same header; back on the map, the page is one screen again.
   await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('pod-profile-tab').waitFor({ state: 'attached' });
   await expect(bridge).toBeVisible();
   expect((await pageScroll(page)).room).toBeGreaterThan(0);
   await page.locator('.a-bottom [data-v="learn"]').click();
@@ -514,6 +515,8 @@ test('centres the map’s frame on a desktop screen, with the bridge beside the 
   // Today's lesson was brought to the middle of the frame by scrolling the map, not the page.
   await expect(page.locator('#node-l4')).toBeInViewport({ ratio: 1 });
   expect(await page.locator('.w-mapcard').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  // The frame scrolls without showing a scrollbar, as on a phone.
+  await expect(page.locator('.w-mapcard')).toHaveCSS('scrollbar-width', 'none');
   await expect(page.locator('.a-side-foot .chip-bridge + .chip-xp')).toBeVisible();
   await expect(page.locator('.a-side-foot .chip-bridge .g-meter-txt')).toHaveText('7/12');
   // The other tabs keep the same place, and scroll as pages.
