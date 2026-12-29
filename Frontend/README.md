@@ -70,8 +70,8 @@ against the API. It makes 18 registrations and sign-ins per run of both engines,
 Windows). They were captured from the prototype the map was ported from, and the port matched all of them before the
 prototype was removed (D-037). Since the learning path (D-038) these classic scenarios run with `path=classic`, against
 the same references. Since the map shows the real weather (D-044) every scenario runs with `live=off`, the weather
-the references were captured with, and `e2e/map/map-weather.spec.ts` covers the real weather with answers of its own; the `path-*` scenarios have references captured from the Phase 8 prototype and re-recorded in Chromium where the path changed since
-(D-061, D-063; those WebKit references are still owed), and
+the references were captured with, and `e2e/map/map-weather.spec.ts` covers the real weather with answers of its own; the `path-*` scenarios have references captured from the Phase 8 prototype and re-recorded in both engines where the path changed since
+(D-061, D-063), and
 `e2e/map/map-path-flow.spec.ts` covers the path's behaviour. After an intended change, update the affected references with
 `$env:UPDATE_MAP_SNAPSHOTS = '1'; npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` and review their diff.
 The update writes the state the page settles on: two captures alike, half a second apart.

@@ -323,7 +323,6 @@ vocabulary is used):
   needs authored letters.
 - A sentence inserts a term as written; forms such as "un măr" or "almát" need a field the contract does not have.
 - No Hungarian-target course.
-- The WebKit references of the learning path are not updated (34 files; see D-061 and D-063).
 
 ## Tests
 
