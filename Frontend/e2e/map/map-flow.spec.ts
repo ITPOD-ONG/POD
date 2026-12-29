@@ -150,9 +150,12 @@ test('keeps the list of languages open under Escape without closing the settings
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(sheet).toBeVisible();
   await expect(page.locator('#language-button')).toBeFocused();
-  // Chosen from the keyboard: the sheet is in Romanian at once, and the focus stays on the language.
+  // Chosen from the keyboard: the sheet is in Romanian at once, and the focus stays on the language. The list is
+  // drawn just after the key that opens it: each key waits for what the one before it did, as a learner's does.
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'Magyar' })).toBeFocused();
   await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitemradio', { name: 'Română' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Setări' })).toBeVisible();
   await expect(page.locator('#language-button')).toBeFocused();
