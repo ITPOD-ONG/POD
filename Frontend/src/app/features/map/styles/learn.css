@@ -29,7 +29,7 @@
   }
 }
 
-/* The frame: as tall as the space it is given; the map moves inside it. */
+/* The frame: as tall as the space it is given; the map moves inside it, with no visible scrollbar at any width. */
 .w-world[data-tab='learn'] .w-mapcard {
   flex: 1 1 0;
   min-height: 0;
@@ -72,12 +72,5 @@
     align-self: stretch;
     min-height: 0;
     padding-bottom: 40px;
-  }
-  .w-world[data-tab='learn'] .w-mapcard {
-    scrollbar-width: thin;
-  }
-  .w-world[data-tab='learn'] .w-mapcard::-webkit-scrollbar {
-    display: block;
-    width: 8px;
   }
 }

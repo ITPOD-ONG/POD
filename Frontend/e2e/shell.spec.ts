@@ -15,7 +15,7 @@ test('opens the learning map at /, dropping the query string, without overflow',
   page,
 }) => {
   await page.goto('/?lang=ro');
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/worlds$/);
   await expect(page).toHaveTitle(
     'POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction',
   );
@@ -78,7 +78,13 @@ test('applies the tokens and base styles on a page outside the map', async ({ pa
 test('serves the web manifest', async ({ request }) => {
   const response = await request.get('/manifest.webmanifest');
   expect(response.ok()).toBe(true);
-  expect(await response.json()).toMatchObject({ short_name: 'POD', start_url: '/map', lang: 'hu' });
+  // The id is the former start address: an app installed before D-059 stays the same app.
+  expect(await response.json()).toMatchObject({
+    short_name: 'POD',
+    id: '/map',
+    start_url: '/worlds',
+    lang: 'hu',
+  });
 });
 
 test('shows the 404 page for unknown paths, the former lesson pages included', async ({ page }) => {

@@ -74,7 +74,7 @@ test('the hub shows nine games and nothing else, in the interface language', asy
     await expect(card(page, game)).toContainText(en.games[game].name);
   await expect(page.locator('.pg-note')).toHaveText(en.draft);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  // The choice is kept for the next visit (which opens on the Learn tab).
+  // The choice is kept for the next visit (a reload stays on the tab, D-059).
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(errors).toEqual([]);

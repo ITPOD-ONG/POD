@@ -7,7 +7,7 @@ import { ArtDirective } from '../../directives/art.directive';
 import { DOCK } from '../../dock-order';
 import { mapCopy } from '../../map.i18n';
 import { roleplayText } from '../../roleplay/roleplay.i18n';
-import type { MapTab } from '../../services/map-store.service';
+import type { MapTab } from '../../../../core/domain/map/map-address';
 
 const ICON = { learn: 'map', practice: 'book', opps: 'signpost' } as const;
 
