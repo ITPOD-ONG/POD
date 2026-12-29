@@ -7,6 +7,7 @@ import {
 } from '../../../core/services/interface-locale.service';
 import { MapStore } from './map-store.service';
 import { MAP_GREETED_KEY } from '../../../core/domain/saved-progress';
+import { MAP_QUALITY_KEY } from '../../../core/domain/saved-progress';
 import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
 import { LIVE_READING, mapVisit, settled, type MapVisitOptions, type TestWeather } from './testing';
 
@@ -583,6 +584,64 @@ describe('MapStore', () => {
       expect(localStorage.getItem(DETAIL_KEY)).toBe('lite');
       store.setDetail('ultra');
       expect(store.detail()).toBe('rich');
+    });
+
+    describe('the graphics quality (D-066)', () => {
+      it('is Automatic with the full detail on a device that saved nothing', () => {
+        const { store } = visit({ world: 'ro0' });
+        expect([store.quality(), store.detail()]).toEqual(['auto', 'rich']);
+      });
+
+      it('is Low on a device that had saved the lighter detail before the setting existed', () => {
+        localStorage.setItem(DETAIL_KEY, 'lite');
+        const { store } = visit({ world: 'ro0' });
+        expect([store.quality(), store.detail()]).toEqual(['low', 'lite']);
+      });
+
+      it('sets the detail with a choice, keeps both on the device and says so', () => {
+        const { store } = visit({ world: 'ro0', lang: 'ro' });
+        store.openAudio('sound-btn');
+        const draw = store.overlay()?.draw;
+        expect(store.setQuality('low')).toBe(true);
+        expect([store.quality(), store.detail()]).toEqual(['low', 'lite']);
+        expect(localStorage.getItem(MAP_QUALITY_KEY)).toBe('low');
+        expect(localStorage.getItem(DETAIL_KEY)).toBe('lite');
+        expect(store.toast()?.text).toBe('Calitate grafică: Scăzută');
+        // The sheet is drawn again, and the page once more when it closes.
+        expect(store.overlay()?.draw).not.toBe(draw);
+        expect(store.setQuality('high')).toBe(true);
+        expect([store.quality(), store.detail()]).toEqual(['high', 'rich']);
+        expect(store.setQuality('auto')).toBe(true);
+        expect([store.quality(), store.detail()]).toEqual(['auto', 'rich']);
+        expect(store.setQuality('ultra')).toBe(false);
+        expect(store.quality()).toBe('auto');
+        expect(store.overlayRedraws()).toBe(true);
+      });
+
+      it('lowers the detail once under Automatic, keeps it on the device and says so', () => {
+        const { store } = visit({ world: 'ro0' });
+        expect(store.lowerDetail()).toBe(true);
+        expect([store.quality(), store.detail()]).toEqual(['auto', 'lite']);
+        expect(localStorage.getItem(DETAIL_KEY)).toBe('lite');
+        expect(localStorage.getItem(MAP_QUALITY_KEY)).toBeNull();
+        expect(store.toast()?.text).toBe('A térkép most egyszerűbb, hogy simán fusson.');
+        expect(store.lowerDetail()).toBe(false);
+      });
+
+      it('never lowers the detail the learner set to High', () => {
+        const { store } = visit({ world: 'ro0' });
+        store.setQuality('high');
+        expect(store.lowerDetail()).toBe(false);
+        expect(store.detail()).toBe('rich');
+      });
+
+      it('follows the detail set directly: the Design Lab, and Rich animations', () => {
+        const { store } = visit({ world: 'ro0' });
+        store.setDetail('lite');
+        expect(store.quality()).toBe('low');
+        store.setMotionMode('rich');
+        expect([store.quality(), store.detail()]).toEqual(['high', 'rich']);
+      });
     });
 
     it('previews a point of progress, with Podi at its form and no milestone cinematic', () => {

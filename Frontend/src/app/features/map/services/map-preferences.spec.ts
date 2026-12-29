@@ -1,10 +1,13 @@
+import { MAP_QUALITY_KEY } from '../../../core/domain/saved-progress';
 import {
   DETAIL_KEY,
   MOTION_KEY,
   readDetail,
   readMotion,
+  readQuality,
   saveDetail,
   saveMotion,
+  saveQuality,
 } from './map-preferences';
 
 describe('map preferences', () => {
@@ -34,6 +37,24 @@ describe('map preferences', () => {
     expect(readMotion()).toBe('auto');
   });
 
+  it('keeps the graphics quality under its own key, and reads Automatic where nothing is saved (D-066)', () => {
+    expect(MAP_QUALITY_KEY).toBe('pod.map.quality.v1');
+    expect(readQuality()).toBe('auto');
+    saveQuality('high');
+    expect(localStorage.getItem(MAP_QUALITY_KEY)).toBe('high');
+    expect(readQuality()).toBe('high');
+    localStorage.setItem(MAP_QUALITY_KEY, 'ultra');
+    expect(readQuality()).toBe('auto');
+  });
+
+  it('reads Low on a device that had saved the lighter detail before the quality existed', () => {
+    localStorage.setItem(DETAIL_KEY, 'lite');
+    expect(readQuality()).toBe('low');
+    // A choice made since wins over it.
+    saveQuality('auto');
+    expect(readQuality()).toBe('auto');
+  });
+
   it('works without storage (private mode)', () => {
     const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('denied');
@@ -43,8 +64,10 @@ describe('map preferences', () => {
     });
     expect(readMotion()).toBe('auto');
     expect(readDetail()).toBe('rich');
+    expect(readQuality()).toBe('auto');
     expect(() => {
       saveMotion('on');
+      saveQuality('low');
     }).not.toThrow();
     get.mockRestore();
     set.mockRestore();

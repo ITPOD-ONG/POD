@@ -124,6 +124,7 @@ import {
 import { accountCopy } from '../components/account-panel/account.i18n';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
+import { profileCopy, type ProfileCopy } from '../profile.i18n';
 import { DeviceLocationService } from './device-location.service';
 import { MapLessonsApiService } from './map-lessons-api.service';
 import { MapWeatherApiService } from './map-weather-api.service';
@@ -140,13 +141,17 @@ import {
 import { MAP_WORLD } from './map-world';
 import { placeOnArrival } from './map-address.service';
 import {
+  QUALITIES,
   readDetail,
   readGreeted,
   readMotion,
+  readQuality,
   saveDetail,
+  saveQuality,
   saveGreeted,
   saveMotion,
   type MapDetail,
+  type MapQuality,
   type SavedMotion,
 } from './map-preferences';
 import { environment } from '../../../../environments/environment';
@@ -405,6 +410,8 @@ export class MapStore {
    *  draws the page again. */
   #dirty = false;
   readonly #detail = signal<MapDetail>(readDetail());
+  /** The graphics quality the learner chose on this device (D-066); the detail above is what it comes to. */
+  readonly #quality = signal<MapQuality>(readQuality());
   readonly #toast = signal<Toast | null>(null);
   /** The device's clock as the weather and the time of day last read it (tick(), and every weather action). */
   readonly #now = signal(new Date());
@@ -525,6 +532,7 @@ export class MapStore {
   readonly age = this.#age.asReadonly();
   readonly studioTab = this.#studioTab.asReadonly();
   readonly detail = this.#detail.asReadonly();
+  readonly quality = this.#quality.asReadonly();
   readonly toast = this.#toast.asReadonly();
   readonly weather = this.#weather.asReadonly();
   readonly festive = this.#festive.asReadonly();
@@ -993,6 +1001,11 @@ export class MapStore {
   /** The interface text in the current language. */
   t(key: MapCopyKey, ...args: readonly (string | number)[]): string {
     return translate(this.#lang(), key, ...args);
+  }
+
+  /** The map's own text (not the prototype's) in the current language. */
+  own(): ProfileCopy {
+    return profileCopy[this.#lang()];
   }
 
   retry(): void {
@@ -1501,11 +1514,51 @@ export class MapStore {
     if (festive === 'auto' || festive === 'on' || festive === 'off') this.#festive.set(festive);
   }
 
-  /** The map's detail level; saved. */
+  /**
+   * The map's detail level, set directly (the Design Lab's control, and the Rich animations, which restore the full
+   * detail); saved. The graphics quality follows it, High or Low, so that the two never disagree.
+   */
   setDetail(detail: string): void {
     const d: MapDetail = detail === 'lite' ? 'lite' : 'rich';
-    this.#detail.set(d);
-    saveDetail(d);
+    this.#keepDetail(d);
+    this.#keepQuality(d === 'lite' ? 'low' : 'high');
+  }
+
+  /**
+   * The settings' graphics quality (D-066): Automatic (the full detail until the device proves slow), High (always
+   * the full detail) or Low (always the lighter one). Kept on this device; the page and the sheet are drawn again.
+   * Returns whether `quality` is one of the three.
+   */
+  setQuality(quality: string): boolean {
+    const q = QUALITIES.find((k) => k === quality);
+    if (!q) return false;
+    this.#keepQuality(q);
+    this.#keepDetail(q === 'low' ? 'lite' : 'rich');
+    this.#dirty = true;
+    this.#redrawOverlay();
+    this.showToast(`${this.own().quality}: ${this.own()[`q_${q}`]}`);
+    return true;
+  }
+
+  /**
+   * The device did not keep 30 frames a second on the full detail (the page's frame meter): under Automatic the map
+   * goes to the lighter detail, stays there on this device, and says so once. Returns whether it changed.
+   */
+  lowerDetail(): boolean {
+    if (this.#quality() !== 'auto' || this.#detail() === 'lite') return false;
+    this.#keepDetail('lite');
+    this.showToast(this.own().qualityLowered);
+    return true;
+  }
+
+  #keepDetail(detail: MapDetail): void {
+    this.#detail.set(detail);
+    saveDetail(detail);
+  }
+
+  #keepQuality(quality: MapQuality): void {
+    this.#quality.set(quality);
+    saveQuality(quality);
   }
 
   /** The Design Lab's progress preview (book.js applyStage): the progress of that point, Podi at its form. */
@@ -1943,10 +1996,8 @@ export class MapStore {
       this.#calm.set(this.#query.has('calm') || settings.motion === 'calm');
       this.#motionOn.set(settings.motion === 'on');
     }
-    if (settings?.detail) {
-      this.#detail.set(settings.detail);
-      saveDetail(settings.detail);
-    }
+    // The map's detail is not taken from the account (D-066): it follows this device's graphics quality, since what
+    // one device needs says nothing about another. The document still carries the field, in the same format.
     if (settings?.sound) {
       this.#sound.set(settings.sound);
       this.#accountSound.set(settings.sound);

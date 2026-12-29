@@ -14,6 +14,20 @@ export type ProfileCopy = Readonly<
     gearMuted: string;
     /** The settings' box of the sounds, and the name of its one switch (D-063). */
     sounds: string;
+    /**
+     * The settings' box of the graphics quality (D-066): its name, the three choices, what the map shows now (the
+     * full or the lighter detail, and whether Automatic chose it), what the choices do, and the toast when Automatic
+     * lowers the detail.
+     */
+    quality: string;
+    q_auto: string;
+    q_high: string;
+    q_low: string;
+    qualityNowFull: string;
+    qualityNowLight: string;
+    qualityNowSlow: string;
+    qualityDesc: string;
+    qualityLowered: string;
     /** The progress panel's title. */
     progressTitle: string;
     /** The daily goal: its label, "minutes learned / goal", and what counts. */
@@ -45,6 +59,16 @@ export const profileCopy = {
     gearOff: 'Settings · sound off',
     gearMuted: 'Settings · muted',
     sounds: 'Sounds',
+    quality: 'Graphics quality',
+    q_auto: 'Automatic',
+    q_high: 'High',
+    q_low: 'Low',
+    qualityNowFull: 'Now: the map with every detail.',
+    qualityNowLight: 'Now: a simpler map.',
+    qualityNowSlow: 'Now: a simpler map, because this device was running slowly.',
+    qualityDesc:
+      'Automatic watches how smoothly the map runs and makes it simpler if this device cannot keep 30 frames a second. High always shows every detail. Low always shows the simpler map.',
+    qualityLowered: 'The map is simpler now, so that it runs smoothly.',
     progressTitle: 'Progress',
     timeGoal: 'Learning time today',
     timeVal: '{0} / {1} min',
@@ -72,6 +96,16 @@ export const profileCopy = {
     gearOff: 'Beállítások · hang kikapcsolva',
     gearMuted: 'Beállítások · némítva',
     sounds: 'Hangok',
+    quality: 'Grafikai minőség',
+    q_auto: 'Automatikus',
+    q_high: 'Magas',
+    q_low: 'Alacsony',
+    qualityNowFull: 'Most: a térkép minden részlettel.',
+    qualityNowLight: 'Most: egyszerűbb térkép.',
+    qualityNowSlow: 'Most: egyszerűbb térkép, mert ez az eszköz lassan futott.',
+    qualityDesc:
+      'Az Automatikus figyeli, mennyire simán fut a térkép, és egyszerűbbre vált, ha ez az eszköz nem tart másodpercenként 30 képkockát. A Magas mindig minden részletet megmutat. Az Alacsony mindig az egyszerűbb térképet mutatja.',
+    qualityLowered: 'A térkép most egyszerűbb, hogy simán fusson.',
     progressTitle: 'Haladás',
     timeGoal: 'Mai tanulási idő',
     timeVal: '{0} / {1} perc',
@@ -99,6 +133,16 @@ export const profileCopy = {
     gearOff: 'Setări · sunet oprit',
     gearMuted: 'Setări · fără sunet',
     sounds: 'Sunete',
+    quality: 'Calitate grafică',
+    q_auto: 'Automat',
+    q_high: 'Înaltă',
+    q_low: 'Scăzută',
+    qualityNowFull: 'Acum: harta cu toate detaliile.',
+    qualityNowLight: 'Acum: o hartă mai simplă.',
+    qualityNowSlow: 'Acum: o hartă mai simplă, pentru că dispozitivul rula încet.',
+    qualityDesc:
+      'Automat urmărește cât de fluent rulează harta și o simplifică dacă dispozitivul nu ține 30 de cadre pe secundă. Înaltă arată mereu toate detaliile. Scăzută arată mereu harta mai simplă.',
+    qualityLowered: 'Harta este mai simplă acum, ca să ruleze fluent.',
     progressTitle: 'Progres',
     timeGoal: 'Timpul de învățare de azi',
     timeVal: '{0} / {1} min',

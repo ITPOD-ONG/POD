@@ -36,6 +36,18 @@
   min-width: 0;
 }
 /*
+ * A box's three choices: each is as wide as its word and they share what is left, and the letters are a little
+ * smaller on a narrow phone, so that the longest ("Automatikus") keeps its margins at 320 px.
+ */
+.pod-sheet .w-setbox .w-motionseg button {
+  flex: 1 1 auto;
+  font-size: clamp(13px, 4vw, 15px);
+}
+/* What a box's choice gives now: the prototype's teal reads 4.26:1 on the box's white, this one 6.3:1 (AA is 4.5:1). */
+.pod-sheet .w-setbox .w-motion-now {
+  color: var(--g-teal-ed);
+}
+/*
  * The language's box holds its heading and menu only. Where the two do not fit side by side (a narrow phone, a long
  * name), the menu goes under the name, at the right, instead of the name breaking under it.
  */

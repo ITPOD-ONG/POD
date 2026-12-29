@@ -15,11 +15,12 @@ import { ArtDirective } from '../../directives/art.directive';
 import { translate, translateAny } from '../../map.i18n';
 import { profileCopy } from '../../profile.i18n';
 import type { AudioSheet } from '../../services/map-audio.service';
+import { QUALITIES, type MapDetail, type MapQuality } from '../../services/map-preferences';
 import type { OverlayState } from '../../services/map-store.service';
 
 export type AudioAction =
   | Readonly<{ action: 'close' | 'soundtoggle' | 'voicetest' }>
-  | Readonly<{ action: 'motionmode'; v: string }>
+  | Readonly<{ action: 'motionmode' | 'quality'; v: string }>
   | Readonly<{ action: 'vol'; k: string; v: number }>;
 
 export type MotionMode = 'auto' | 'rich' | 'calm';
@@ -40,7 +41,8 @@ type VolumeRow = Readonly<{
 /**
  * The settings (features/audio-settings.js audioHTML() and motionSetting()), each group in a box of its own (D-063):
  * the interface's language, in the same menu as the sign-in pages (D-043; here since D-047); the animation choice
- * (Automatic, Rich, Calm) and what it does now; and the sounds: one switch, "Sounds", and while it is on the four
+ * (Automatic, Rich, Calm) and what it does now; the graphics quality (Automatic, High, Low; D-066) and what the map
+ * shows now; and the sounds: one switch, "Sounds", and while it is on the four
  * channel volumes with the ducking test and what plays now. The prototype's "Turn sound on" button, its mute switch
  * and its "Turn sound off" button are gone: the one switch does what they did. The prototype drew the sheet again
  * after each change, so each drawing builds it afresh from the sound settings of that moment; a volume slider only
@@ -61,6 +63,9 @@ export class AudioOverlayComponent {
   readonly motion = input.required<MotionMode>();
   /** The device asks for less motion. */
   readonly deviceReduce = input.required<boolean>();
+  /** The graphics quality chosen on this device, and the map's detail it comes to. */
+  readonly quality = input.required<MapQuality>();
+  readonly detail = input.required<MapDetail>();
   readonly act = output<AudioAction>();
   /** The interface's language, chosen in the sheet's menu. */
   readonly chooseLang = output<AccountLocale>();
@@ -76,8 +81,9 @@ export class AudioOverlayComponent {
     sparkle: icon('sparkle'),
     globe: icon('globe'),
     sound: icon('speaker'),
+    leaf: icon('leaf'),
   };
-  /** The map's own text (not the prototype's): the name of the sounds' switch. */
+  /** The map's own text (not the prototype's): the name of the sounds' switch, the graphics quality's box. */
   protected readonly own = computed(() => profileCopy[this.lang()]);
 
   /** The sheet's drawing, as a one-item list keyed by its count: each drawing builds it afresh. */
@@ -142,6 +148,22 @@ export class AudioOverlayComponent {
         label: t(`mo_${v}`),
       })),
       motionNow: t(now),
+    };
+  });
+
+  /** The graphics quality: the three choices, and what the map shows now (Automatic says when it chose the lighter). */
+  protected readonly graphics = computed(() => {
+    const own = this.own(),
+      q = this.quality(),
+      light = this.detail() === 'lite';
+    return {
+      choices: QUALITIES.map((v) => ({
+        v,
+        id: `q-${v}`,
+        pressed: String(q === v),
+        label: own[`q_${v}`],
+      })),
+      now: !light ? own.qualityNowFull : q === 'auto' ? own.qualityNowSlow : own.qualityNowLight,
     };
   });
 

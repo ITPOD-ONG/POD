@@ -638,6 +638,75 @@ test('dresses the character in the studio from the keyboard and returns to its b
   await expect(page.locator('.w-profile-char h1')).toHaveText('Ana');
 });
 
+test('sets the graphics quality in the settings, kept on the device (D-066)', async ({ page }) => {
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
+  const card = page.locator('.w-mapcard');
+  await expect(card).toHaveAttribute('data-detail', 'rich');
+  await openMapSettings(page);
+  const choices = page.getByRole('group', { name: 'Grafikai minőség' }).getByRole('button');
+  await expect(choices).toHaveText(['Automatikus', 'Magas', 'Alacsony']);
+  await expect(page.locator('#q-auto')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.w-set-quality .w-motion-now')).toHaveText(
+    'Most: a térkép minden részlettel.',
+  );
+  for (const choice of await choices.all())
+    expect((await choice.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await expectAccessible(page, '.w-set-quality');
+  await expectAccessible(page, '.w-motionset');
+  // Low, from the keyboard: the choice keeps the focus, says so, and the map behind is the simpler one.
+  await page.locator('#q-low').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#q-low')).toBeFocused();
+  await expect(page.locator('#q-low')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pod-toast')).toHaveText('Grafikai minőség: Alacsony');
+  await expect(page.locator('.w-set-quality .w-motion-now')).toHaveText('Most: egyszerűbb térkép.');
+  await expect(card).toHaveAttribute('data-detail', 'lite');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  // The next visit keeps it; High brings every detail back.
+  await page.reload();
+  await expect(card).toHaveAttribute('data-detail', 'lite');
+  await openMapSettings(page);
+  await expect(page.locator('#q-low')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#q-high').click();
+  await expect(card).toHaveAttribute('data-detail', 'rich');
+});
+
+test('Automatic makes the map simpler on a device that does not keep 30 frames a second (D-066)', async ({
+  page,
+}) => {
+  // The tests' browser says that it is automated, and the map does not measure one: this visit says that it is a
+  // learner's. Its frames come every 60 ms, as on a device too slow for the full detail.
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => {
+        callback(performance.now());
+      }, 60);
+    window.cancelAnimationFrame = (id) => {
+      window.clearTimeout(id);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
+  const card = page.locator('.w-mapcard');
+  await expect(card).toHaveAttribute('data-detail', 'rich');
+  await expect(card).toHaveAttribute('data-detail', 'lite', { timeout: 15_000 });
+  await expect(page.locator('.pod-toast')).toHaveText(
+    'A térkép most egyszerűbb, hogy simán fusson.',
+  );
+  // The settings say why, and High takes the full detail back for good: nothing lowers it again.
+  await openMapSettings(page);
+  await expect(page.locator('#q-auto')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.w-set-quality .w-motion-now')).toHaveText(
+    'Most: egyszerűbb térkép, mert ez az eszköz lassan futott.',
+  );
+  await page.locator('#q-high').click();
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveAttribute('data-detail', 'rich');
+  await page.waitForTimeout(8000);
+  await expect(card).toHaveAttribute('data-detail', 'rich');
+});
+
 test('sets sound and animations in the settings from the keyboard, kept for the next visit, and returns to the gear', async ({
   page,
   browserName,

@@ -65,6 +65,7 @@ import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.
 import { mapCopy } from './map.i18n';
 import { MapAddressService } from './services/map-address.service';
 import { MapDocumentService } from './services/map-document.service';
+import { MapFrameRateService } from './services/map-frame-rate.service';
 import { MapJumpService } from './services/map-jump.service';
 import { TODAY_NODE } from './services/today-node';
 import { MapPlatesService } from './services/map-plates.service';
@@ -167,6 +168,7 @@ const EVO_AFTER_LESSON_MS = 450,
     MapMotionService,
     MapSceneService,
     MapJumpService,
+    MapFrameRateService,
     MapPlatesService,
     MapWalkService,
     MapAudioService,
@@ -232,6 +234,8 @@ export class MapPageComponent {
   });
 
   constructor() {
+    // The automatic graphics quality watches the map's frame rate from the visit's start (D-066).
+    inject(MapFrameRateService);
     this.#address.places.pipe(takeUntilDestroyed()).subscribe((place) => {
       this.#follow(place);
     });
@@ -679,7 +683,7 @@ export class MapPageComponent {
 
   /**
    * The settings' actions (audio-settings.js voicetest, motionmode and the volume sliders; the one "Sounds" switch
-   * of D-063 for its audioon, audiooff and audiomute): each change draws the page and the sheet again and keeps
+   * of D-063 for its audioon, audiooff and audiomute; the graphics quality of D-066): each change draws the page and the sheet again and keeps
    * focus on the control that was pressed.
    */
   protected audioAct(a: AudioAction): void {
@@ -706,6 +710,12 @@ export class MapPageComponent {
           store.setMotionMode(a.v);
         });
         this.#document.refocus(`#pod-overlay #mo-${a.v}`);
+        return;
+      case 'quality':
+        this.motion.change(() => {
+          store.setQuality(a.v);
+        });
+        this.#document.refocus(`#pod-overlay #q-${a.v}`);
         return;
     }
   }

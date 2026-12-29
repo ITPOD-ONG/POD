@@ -2,6 +2,7 @@ import {
   MAP_DETAIL_KEY,
   MAP_GREETED_KEY,
   MAP_MOTION_KEY,
+  MAP_QUALITY_KEY,
 } from '../../../core/domain/saved-progress';
 
 /*
@@ -17,6 +18,12 @@ export const MOTION_KEY = MAP_MOTION_KEY;
 
 export type MapDetail = 'rich' | 'lite';
 export type SavedMotion = 'auto' | 'on' | 'calm';
+/**
+ * The graphics quality (D-066), this device's own: Automatic lowers the map's detail when the device does not keep
+ * 30 frames a second, High always draws the full detail, Low always the lighter one.
+ */
+export const QUALITIES = ['auto', 'high', 'low'] as const;
+export type MapQuality = (typeof QUALITIES)[number];
 
 function read(key: string): string | null {
   try {
@@ -37,6 +44,18 @@ function write(key: string, value: string): void {
 export const readDetail = (): MapDetail => (read(DETAIL_KEY) === 'lite' ? 'lite' : 'rich');
 export const saveDetail = (detail: MapDetail): void => {
   write(DETAIL_KEY, detail);
+};
+
+/**
+ * The saved graphics quality. A device that has none yet (it was added in D-066) keeps what it showed: the lighter
+ * detail where that was saved, and Automatic everywhere else.
+ */
+export function readQuality(): MapQuality {
+  const saved = read(MAP_QUALITY_KEY);
+  return QUALITIES.find((q) => q === saved) ?? (readDetail() === 'lite' ? 'low' : 'auto');
+}
+export const saveQuality = (quality: MapQuality): void => {
+  write(MAP_QUALITY_KEY, quality);
 };
 
 /** The saved motion choice; anything else counts as 'auto'. */

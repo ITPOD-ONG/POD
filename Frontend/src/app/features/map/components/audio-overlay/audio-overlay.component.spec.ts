@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { soundscape, audibleSounds } from '../../../../core/domain/map/audio';
 import type { AudioSheet } from '../../services/map-audio.service';
+import type { MapDetail, MapQuality } from '../../services/map-preferences';
 import type { OverlayState } from '../../services/map-store.service';
 import {
   AudioOverlayComponent,
@@ -31,6 +32,8 @@ async function render(
     sheet: AudioSheet;
     motion: MotionMode;
     deviceReduce: boolean;
+    quality: MapQuality;
+    detail: MapDetail;
   }> = {},
 ) {
   let sheet = inputs.sheet ?? OFF;
@@ -44,7 +47,15 @@ async function render(
     await fixture.whenStable();
   };
   fixture.componentRef.setInput('sheet', () => sheet);
-  await set({ lang: 'hu', state: audio(1, true), motion: 'auto', deviceReduce: false, ...inputs });
+  await set({
+    lang: 'hu',
+    state: audio(1, true),
+    motion: 'auto',
+    deviceReduce: false,
+    quality: 'auto',
+    detail: 'rich',
+    ...inputs,
+  });
   const element = fixture.nativeElement as HTMLElement;
   const text = (sel: string) => element.querySelector(sel)?.textContent;
   return { element, acts, set, text, fixture };
@@ -63,17 +74,19 @@ describe('AudioOverlayComponent', () => {
     expect(element.querySelector('.w-audiosheet')).toBeNull();
   });
 
-  it('groups the settings in three boxes: interface language, animations, sounds (D-063)', async () => {
+  it('groups the settings in boxes: interface language, animations, graphics quality, sounds (D-063, D-066)', async () => {
     const { element } = await render({ lang: 'en' });
     const boxes = [...element.querySelectorAll('.sheet-body > *')];
     expect(boxes.map((box) => box.className)).toEqual([
       'w-setbox w-set-lang',
       'w-setbox w-motionset',
+      'w-setbox w-set-quality',
       'w-setbox w-set-sound',
     ]);
     expect(boxes.map((box) => box.querySelector('.w-sethead b')?.textContent)).toEqual([
       'Interface language',
       'Animations',
+      'Graphics quality',
       'Sounds',
     ]);
     // Each box is named by its heading.
@@ -144,16 +157,44 @@ describe('AudioOverlayComponent', () => {
   it('shows the animation choice and what it does now', async () => {
     const { element, text, set } = await render();
     const pressed = () =>
-      [...element.querySelectorAll('.w-motionseg button')].map(
+      [...element.querySelectorAll('.w-motionset .w-motionseg button')].map(
         (b) => `${b.id}:${String(b.getAttribute('aria-pressed'))}`,
       );
     expect(pressed()).toEqual(['mo-auto:true', 'mo-rich:false', 'mo-calm:false']);
-    expect(text('.w-motion-now')).toBe('Most: a térkép él és mozog.');
+    expect(text('.w-motionset .w-motion-now')).toBe('Most: a térkép él és mozog.');
     await set({ deviceReduce: true });
-    expect(text('.w-motion-now')).toBe('Most: a térkép áll, mert a készülék kevesebb mozgást kér.');
+    expect(text('.w-motionset .w-motion-now')).toBe(
+      'Most: a térkép áll, mert a készülék kevesebb mozgást kér.',
+    );
     await set({ motion: 'calm' });
     expect(pressed()).toEqual(['mo-auto:false', 'mo-rich:false', 'mo-calm:true']);
-    expect(text('.w-motion-now')).toBe('Most: nyugodt mód, a térkép áll.');
+    expect(text('.w-motionset .w-motion-now')).toBe('Most: nyugodt mód, a térkép áll.');
+  });
+
+  it('shows the graphics quality, what the map shows now, and reports a choice (D-066)', async () => {
+    const { element, text, set, acts } = await render({ lang: 'ro' });
+    const pressed = () =>
+      [...element.querySelectorAll('.w-set-quality .w-motionseg button')].map(
+        (b) => `${b.id}:${String(b.getAttribute('aria-pressed'))}`,
+      );
+    expect(
+      [...element.querySelectorAll('.w-set-quality .w-motionseg button')].map((b) => b.textContent),
+    ).toEqual(['Automat', 'Înaltă', 'Scăzută']);
+    expect(pressed()).toEqual(['q-auto:true', 'q-high:false', 'q-low:false']);
+    expect(text('.w-set-quality .w-motion-now')).toBe('Acum: harta cu toate detaliile.');
+    // Automatic lowered the detail on this device: the sheet says why the map is simpler.
+    await set({ detail: 'lite' });
+    expect(text('.w-set-quality .w-motion-now')).toBe(
+      'Acum: o hartă mai simplă, pentru că dispozitivul rula încet.',
+    );
+    await set({ quality: 'low' });
+    expect(pressed()).toEqual(['q-auto:false', 'q-high:false', 'q-low:true']);
+    expect(text('.w-set-quality .w-motion-now')).toBe('Acum: o hartă mai simplă.');
+    expect(
+      element.querySelector('.w-set-quality .w-motionseg')?.getAttribute('aria-labelledby'),
+    ).toBe('quality-lbl');
+    element.querySelector<HTMLElement>('#q-high')?.click();
+    expect(acts).toEqual([{ action: 'quality', v: 'high' }]);
   });
 
   it('reports the presses, the backdrop and the sliders; a slider updates its own readout', async () => {

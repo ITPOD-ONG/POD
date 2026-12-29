@@ -1,0 +1,32 @@
+/*
+ * The low graphics quality (D-066): the map as a device that cannot keep 30 frames a second can draw it.
+ *
+ * The map's picture is one large drawing, and the browser paints it again for every frame in which any part of it
+ * moves; measured on a processor slowed down four times, the prototype's lighter detail alone gave 25 frames a
+ * second, and a picture that stands still gives 60. So at the low quality the picture and its lights stand still,
+ * as they do in calm mode. What is not part of the picture keeps moving: the learner and Podi, the checkpoints and
+ * the chest, the clouds and the weather. So do the picture's short answers: what a press wakes (is-poked), and what
+ * a finished lesson or the evening brings (a tree that grows, a flower that blooms, a plank, the fog that clears, who
+ * arrives, who goes indoors, the windows that light up).
+ */
+.w-mapcard[data-detail='lite']
+  :is(.map-art, .w-lights)
+  *:not(
+    .is-poked,
+    .is-poked *,
+    .is-growing,
+    .is-blooming,
+    .is-new,
+    .is-clearing,
+    .is-arriving,
+    .l-move,
+    .l-move *,
+    .is-switching .l-win
+  ) {
+  animation: none !important;
+}
+
+/* The sparks start invisible and only their animation shows them: without it they are not drawn at all. */
+.w-mapcard[data-detail='lite'] .w-lights .l-sparks {
+  display: none;
+}

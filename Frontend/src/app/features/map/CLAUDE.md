@@ -14,6 +14,7 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | The header's meters: the bridge's planks, XP (D-055)         | `components/hud-meters/`                                                                 |
 | The Profile tab's character card (D-047, D-064)              | `components/profile-tab/`; `styles/profile.css`                                          |
 | The settings sheet: three boxes, one sound switch (D-063)    | `components/audio-overlay/`, `styles/settings.css`                                       |
+| Graphics quality, the frame meter, Low's still map (D-066)   | `services/map-frame-rate.service.ts`, `styles/quality.css`; rule in core `frame-rate.ts` |
 | Podi's tab, the preview of Podi's story (D-061)              | `components/podi-tab/`, `styles/story.css`                                               |
 | The dock and the header's spacing (D-062)                    | `components/dock/`, `styles/bars.css`                                                    |
 | Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
