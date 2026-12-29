@@ -49,8 +49,8 @@ const DRAGON_STAGES = [0, 1, 2, 3, 4, 5] as const;
 const STAGE_NAMES = ['ds_0', 'ds_1', 'ds_2', 'ds_3', 'ds_4', 'ds_5'] as const;
 
 /**
- * The Design Lab card (book.js labCard(), weatherControls() and lifePanel()), in the desktop rail and below the map on
- * mobile (`suffix` keeps their ids apart): the time of day, the weather, the readout of the villagers, the detail
+ * The Design Lab card (book.js labCard(), weatherControls() and lifePanel()), below the map (`suffix` is
+ * the ending of its ids, "-m" as in the prototype; the desktop rail's card went with the rail, D-060): the time of day, the weather, the readout of the villagers, the detail
  * level and the progress previews. The prototype's links to its former art styles are not ported (their pages are
  * gone). The sound row opens the sound and animation settings, its icon showing the sound state of the card's drawing.
  */

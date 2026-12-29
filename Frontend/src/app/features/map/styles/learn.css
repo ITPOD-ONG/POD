@@ -7,26 +7,24 @@
  * scrolls inside the main area to reach it, and the page still does not.
  */
 
-/* Mobile and tablet: one screen, from the header to the dock's clearance at the bottom of the main area. */
-@media not all and (min-width: 960px) {
-  .w-world[data-tab='learn'] {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-  }
-  .w-world[data-tab='learn'] .a-top {
-    flex: none;
-  }
-  .w-world[data-tab='learn'] .a-main {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    width: 100%;
-    min-height: 0;
-    padding-top: 8px;
-  }
+/* One screen, from the header to the dock's clearance at the bottom of the main area, at every width (D-060). */
+.w-world[data-tab='learn'] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+.w-world[data-tab='learn'] .a-top {
+  flex: none;
+}
+.w-world[data-tab='learn'] .a-main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding-top: 8px;
 }
 
 /* The frame: as tall as the space it is given; the map moves inside it, with no visible scrollbar at any width. */
@@ -53,24 +51,4 @@
 }
 .w-world.has-lab[data-tab='learn'] .w-mapcard {
   flex: 0 0 100%;
-}
-
-@media (min-width: 960px) {
-  /* The right-hand rail holds the Design Lab alone: without it the page is the side navigation and the content. */
-  .w-world:not(.has-lab) {
-    grid-template-columns: 236px minmax(0, 1fr);
-  }
-  .w-world[data-tab='learn'] {
-    grid-template-rows: minmax(0, 1fr);
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-  }
-  .w-world[data-tab='learn'] .a-main {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    min-height: 0;
-    padding-bottom: 40px;
-  }
 }

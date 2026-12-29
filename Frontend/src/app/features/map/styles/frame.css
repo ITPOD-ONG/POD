@@ -1,0 +1,42 @@
+/*
+ * D-060: one layout at every size, the phone's. On a window wider than the widest phone (480 px) the page is a
+ * column of that width in the middle (src/styles.css), and this file keeps inside it what stays fixed on the
+ * screen: the dock, the "jump to today's lesson" button, the sheets and their backdrops, the lesson, the talks, the
+ * cinematic, the practice games and the toast. Not the prototype's.
+ *
+ * Each of them spans the window from edge to edge; with a greatest width and automatic side margins it stands in the
+ * middle instead, over the column. They are measured against the window without its scrollbar, as the column is, so
+ * the two never part. Nothing here applies on a phone.
+ */
+@media (min-width: 481px) {
+  .pod-backdrop,
+  .pod-sheet,
+  .pod-lesson,
+  .pod-talk,
+  .t-start,
+  .w-cine,
+  .rp-backdrop,
+  .rp-hub,
+  .rp-scene,
+  .rp-done,
+  .rp-confirm,
+  .w-world .a-jump {
+    max-width: var(--pod-column);
+    margin-inline: auto;
+  }
+  /* The dock keeps its 8 px from each edge of the column (opus.css, game-ui.css: left and right 8 px). */
+  .w-world .a-bottom {
+    max-width: calc(var(--pod-column) - 16px);
+    margin-inline: auto;
+  }
+  /* A practice game is a lesson that lets go of the right edge (practice-layer.component.css, loaded after this
+     file, so the selector here is the stronger one): on a wide window it holds both edges, as a lesson does. */
+  .pod-lesson.pg-layer {
+    right: 0;
+    width: auto;
+  }
+  /* The toast is centred on the window, so on the column; it is never wider than the column allows. */
+  .pod-toast {
+    max-width: calc(var(--pod-column) - 32px);
+  }
+}

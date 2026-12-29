@@ -38,78 +38,7 @@ theme=#0B4F4A
       <span aria-hidden="true" class="g-gear-st">
         <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
           svg 37a04826 832
-### .a-side (1)
-<aside class="a-side">
-  <button aria-label="POD – Válassz világot" class="a-brand" type="button">
-    <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="60" lang="ro" src="assets/brand/pod_logo.png" style="height:60px">
-  <nav aria-label="Fő navigáció" class="a-sidenav">
-    <span aria-hidden="true" class="nav-sockets">
-      <i>
-      <i>
-      <i>
-      <i>
-      <i>
-    <span aria-hidden="true" class="nav-slime" style="--i:0">
-    <button aria-current="page" class="is-on nav-item" data-action="tab" data-v="learn" type="button">
-      <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
-        svg 628daf7c 1662
-      <span>
-        "Tanulás"
-    <button class="nav-item" data-action="tab" data-v="practice" type="button">
-      <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
-        svg c0936d44 2413
-      <span>
-        "Gyakorlás"
-    <button aria-haspopup="dialog" aria-label="Beszélgetés Podival" class="nav-item nav-talk" data-action="rphub" type="button">
-      <span aria-hidden="true" class="ds-3 nav-podi">
-        <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-          svg 5369f614 5655
-      <span>
-        "Podi"
-    <button class="nav-item" data-action="tab" data-v="opps" type="button">
-      <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
-        svg 9092ea82 3096
-      <span>
-        "Lehetőségek"
-    <button class="nav-item" data-action="tab" data-v="profile" type="button">
-      <span aria-hidden="true" class="nav-face">
-        <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
-          svg 57712a23 2892
-      <span>
-        "Profil"
-  <div class="a-side-foot">
-    <div class="a-chips">
-      <span class="chip chip-bridge chip-streak g-meter g-planks" title="A híd épül · 7/12 palló">
-        <span class="g-meter-ic">
-          <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
-            svg a477c6d0 2463
-        <span aria-hidden="true" class="g-meter-bar">
-          <i class="g-meter-fill" style="width:58.3%">
-          <span class="g-meter-txt">
-            <b>
-              "7"
-            <i class="chip-of">
-              "/12"
-        <span class="sr-only">
-          "A híd épül · 7/12 palló"
-      <span class="chip chip-xp g-honey g-meter" title="340 XP összesen · Napi cél: 0 / 30 XP">
-        <span class="g-meter-ic">
-          <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
-            svg 4130bf10 777
-        <span aria-hidden="true" class="g-meter-bar">
-          <i class="g-meter-fill" style="width:0%">
-          <span class="g-meter-txt">
-            <b>
-              "340"
-        <span class="sr-only">
-          "340 XP összesen · Napi cél: 0 / 30 XP"
-    <div class="g-side-row">
-      <button aria-label="Hang és animációk · hang kikapcsolva" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn-d" type="button">
-        <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
-          svg 49cac84e 1628
-        <span aria-hidden="true" class="g-gear-st">
-          <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
-            svg 37a04826 832
+### .a-side (0)
 ### .a-main (1)
 <main class="a-main" id="main">
   <h1 class="sr-only">
@@ -316,13 +245,13 @@ theme=#0B4F4A
         <span class="ds-3 mv-hop w-duo">
           <span class="pc-sunny w-podi">
             <svg aria-hidden="true" class="d-anim-idle dragon ds-3 podi podi-anim-idle" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-              svg 8a6c07ab 5592
+              svg d5b5e6ff 5578
             <i aria-hidden="true" class="is-sunny w-pcue">
               <svg aria-hidden="true" class="gi gi-sun ic" focusable="false" viewBox="0 0 32 32">
                 svg dd8445a1 1128
           <span class="w-av">
             <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="51" viewBox="0 0 64 96" width="34">
-              svg 99603b4b 2988
+              svg 283a90a5 2988
       <div class="w-spots">
         <button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="bakery" id="spot-bakery" style="--d:-4.4s;left:90.5%;top:87.6%" type="button">
           <span class="w-spot-core">
@@ -380,7 +309,7 @@ theme=#0B4F4A
   <button aria-haspopup="dialog" aria-label="Beszélgetés Podival" class="nav-item nav-talk" data-action="rphub" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
-        svg bda22e06 5671
+        svg 63051394 5669
     <span>
       "Podi"
   <button class="nav-item" data-action="tab" data-v="opps" type="button">
@@ -391,7 +320,7 @@ theme=#0B4F4A
   <button class="nav-item" data-action="tab" data-v="profile" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
-        svg 6de27a5f 2892
+        svg d059bd2d 2892
     <span>
       "Profil"
 ### #pod-overlay (1)

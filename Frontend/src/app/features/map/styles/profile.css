@@ -118,28 +118,6 @@
   color: var(--forest-deep);
 }
 
-@media (min-width: 560px) {
-  /* The stage on the left; the name and the details beside it; the buttons across the card. */
-  .w-profile-char {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    column-gap: 20px;
-    padding: 20px 20px 28px;
-  }
-  .w-profile-art {
-    grid-row: span 2;
-    align-self: stretch;
-    align-items: flex-end;
-  }
-  .w-profile-id {
-    align-self: end;
-    text-align: start;
-  }
-  .w-profile-actions {
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 /*
  * The progress panel (D-048): the three figures, the daily learning-time goal with its ring, and what to learn now.
  * Mobile first: a suggestion's text, then its button as wide as the panel.
@@ -281,22 +259,6 @@
   color: var(--ink);
 }
 
-@media (min-width: 560px) {
-  .w-progress {
-    padding: 20px 20px 28px;
-  }
-  /* A suggestion's button beside its text. */
-  .w-suggest-item {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding: 14px 16px 18px;
-  }
-  .w-suggest .btn {
-    width: auto;
-    min-width: 12rem;
-  }
-}
-
 /*
  * Podi's sheet: what was the Profile tab's wardrobe panel (core.css .wardrobe-stage, .acc-grid, .acc-btn), in a
  * sheet. Three choices in a row at every width, as the sheet is never wider than 480 px.
@@ -363,12 +325,6 @@
   padding: 12px var(--sheet-side) var(--sheet-end);
   border-top: 2px dashed var(--g-cream-sh);
   background: var(--g-cream);
-}
-@media (min-width: 900px) {
-  .w-podisheet {
-    --sheet-side: 24px;
-    --sheet-end: 24px;
-  }
 }
 
 /* The settings sheet's first row, the interface's language: no rule above it, as nothing stands before it. */

@@ -20,7 +20,7 @@ This document separates binding foundation requirements from proposed demo/produ
 | UX-005 | Lessons use an immersive full-screen shell that handles dynamic viewport changes, browser chrome, portrait/landscape, and the virtual keyboard. | Must |
 | UX-006 | The demo learning map is illustrated top-down and vertically scrolling on mobile, with no free pan/zoom; it provides non-trapping smooth scroll (instant under reduced motion), touch/keyboard/pointer selection, jump-to-current, and a non-spatial list alternative. | Must |
 | UX-007 | No action or information may depend on hover. | Must |
-| UX-008 | Tablet and desktop use intentional layouts; desktop has sidebar navigation, expanded map, progress/statistics panels, keyboard, and mouse support. | Must |
+| UX-008 | Tablet and desktop show the phone's layout as a 480 px column in the middle of the window (D-060, which replaced sidebar navigation and expanded panels); desktop has keyboard and mouse support. | Must |
 | UX-009 | Mobile and desktop share tokens, routes, business logic, localization, and reusable components. | Must |
 | UX-010 | Transitions are lightweight, do not block input, and respect `prefers-reduced-motion`. | Must |
 

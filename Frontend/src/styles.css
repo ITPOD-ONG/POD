@@ -343,3 +343,37 @@ html:where(:not(.pod-map)) {
     animation-iteration-count: 1 !important;
   }
 }
+
+/*
+ * One layout at every size (D-060): the app is the phone's screen. On a window wider than the widest phone the page
+ * is a column of that width in the middle, with the desk it lies on to both sides; every page is inside it, the map
+ * as well as sign-in. What stays fixed on the screen is kept over the column by the map's own stylesheet
+ * (features/map/styles/frame.css). A phone is not touched by any of this.
+ *
+ * The room for a scrollbar is kept whether the page scrolls or not, so the column does not step sideways between a
+ * page that fits the window and one that does not.
+ */
+:root {
+  --pod-column: 480px;
+  --pod-desk: #e9e3d6;
+}
+@media (min-width: 481px) {
+  html:root {
+    background: var(--pod-desk);
+    scrollbar-gutter: stable;
+  }
+  html:root > body {
+    max-width: var(--pod-column);
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin-inline: auto;
+    box-shadow:
+      0 0 0 1px rgb(30 42 59 / 6%),
+      0 0 48px rgb(30 42 59 / 10%);
+  }
+  /* A page other than the map draws its ground on the page itself: inside the column it is the column's, unless
+     the page has a ground of its own (the "not found" page), which a selector this weak leaves alone. */
+  :where(html:not(.pod-map)) > body {
+    background: var(--color-background);
+  }
+}

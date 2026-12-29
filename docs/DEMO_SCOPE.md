@@ -11,7 +11,7 @@ In an 8–12 minute resettable demonstration, the presenter starts on a real or 
 
 ## Included
 
-- Responsive app shell: mobile bottom navigation with safe areas; desktop sidebar; tablet adaptation.
+- App shell: bottom navigation with safe areas at every size; on tablet and desktop the phone's screen is a 480 px column in the middle of the window (D-060, which withdrew the desktop sidebar).
 - RO/HU localization and language switching.
 - Short onboarding with purpose/daily-goal copy limited to what the demo actually uses.
 - One illustrated top-down map region with 5–7 lesson stops plus a level podium; locked, current, and complete/replayable states; first 1–2 stops playable as approved.
@@ -57,8 +57,7 @@ Excluded features may be represented in 2–3 clearly labelled future-concept sc
 
 ### Tablet and desktop
 
-- Tablet portrait and landscape remain usable at 768 and 1024 px.
-- At 1280–1920 px, a sidebar, expanded map, and additional progress/statistics panel form an intentional composition rather than stretched mobile cards.
+- At 768 px and wider (tablet portrait and landscape, desktop to 1920 px) the phone's screen stands as a 480 px column in the middle of the window, with nothing beside it (D-060, which replaced the sidebar, expanded map and statistics panel planned here).
 - Chrome/Chromium, Firefox, and Edge desktop journeys pass with keyboard, mouse, and visible focus.
 
 ### Localization and content

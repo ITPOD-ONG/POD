@@ -10,14 +10,10 @@
 /* =============================================================== the sheet */
 .ch-sheet { display: flex; flex-direction: column; height: 94dvh; max-height: 94dvh; padding-bottom: 0; }
 .ch-sheet > .sheet-head { flex: none; }
-@media (min-width: 720px) {
-  .ch-sheet { width: min(560px, 92vw); height: 88vh; max-height: 88vh; padding-bottom: 0; border-radius: 30px; }
-}
 
 /* the tabs: a cream rail that stays at the top while the page scrolls */
 .ch-tabs { position: sticky; top: -8px; z-index: 3; display: flex; gap: 6px; margin: 12px -20px 0; padding: 8px 20px 10px; background: var(--g-cream);
   box-shadow: 0 10px 12px -12px rgba(70, 45, 10, .35); }
-@media (min-width: 720px) { .ch-tabs { top: -24px; margin: 14px -24px 0; padding: 10px 24px 10px; } }
 .ch-tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 50px; padding: 0 10px; border: 0; border-radius: 16px;
   background: #EFE3CA; box-shadow: inset 0 2px 3px rgba(90, 60, 20, .18); color: #6F5230; font: 800 16px/1.1 var(--g-display); cursor: pointer;
   transition: background-color .18s ease-out, transform .12s ease-out; }
@@ -35,7 +31,6 @@
 /* the call to action: a cream shelf at the bottom */
 .ch-foot { position: sticky; bottom: 0; z-index: 3; margin: auto -20px 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--g-cream);
   box-shadow: 0 -10px 12px -12px rgba(70, 45, 10, .35); }
-@media (min-width: 720px) { .ch-foot { margin: auto -24px 0; padding: 14px 24px 20px; border-radius: 0 0 30px 30px; } }
 .ch-foot .btn { width: 100%; }
 .ch-foot .st-proto { margin-top: 8px; }
 

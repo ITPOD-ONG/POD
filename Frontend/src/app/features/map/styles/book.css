@@ -294,24 +294,7 @@ body.is-worlds { background: var(--bg); }
 .w-wcard .btn .ic { width: 18px; height: 18px; }
 .w-wcard.is-soon .btn { background: var(--surface-2); color: var(--muted); }
 .w-wcard-ro0 .w-flow { stroke-dasharray: 12 18; }
-@media (min-width: 900px) {
-  .w-worlds-main { padding-top: 24px; }
-  .w-worlds-h { font-size: 36px; }
-  .w-wlist { grid-template-columns: 1.25fr 1fr 1fr; align-items: stretch; }
-  .w-wcard-art { height: 170px; }
-}
 
-/* ---------- desktop composition ---------- */
-@media (min-width: 960px) {
-  .w-world .a-rail { max-height: 100vh; overflow: auto; padding-bottom: 28px; scrollbar-width: thin; }
-  .w-studio-body { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 24px; align-items: start; max-width: 1040px; width: 100%; margin: 0 auto; }
-  .w-studio-stage { position: sticky; top: 0; padding-top: 28px; }
-  .w-studio-chars { height: 176px; transform: scale(1.15); transform-origin: bottom center; margin-bottom: 18px; }
-  .w-studio-ground { top: 170px; }
-  .w-studio-panel { margin-top: 0; }
-  .w-opts { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
-  .w-studio-top { max-width: 1040px; width: 100%; margin: 0 auto; box-sizing: border-box; }
-}
 @media (max-width: 380px) {
   .w-found { grid-template-columns: 1fr; }
   .w-rules ul { grid-template-columns: 1fr; }
@@ -522,7 +505,8 @@ body.is-worlds { background: var(--bg); }
 
 .c-world { position: absolute; left: 50%; bottom: 0; width: max(100%, 900px); aspect-ratio: 900 / 600; transform: translateX(-50%); }
 /* portrait phones: a closer framing, so the duo and the town carry the frame instead of empty sky */
-@media (max-aspect-ratio: 3/4) { .w-cine .c-world { width: max(100%, 900px, 122vh); } .cl-chars :is(.c-av, .c-podi), .cl-hero :is(.c-av, .c-podi) { bottom: 8%; } }
+/* D-060: the app's column is asked, not the window: a wider window shows the cinematic 480 px wide. */
+@media (max-width: 480px) and (max-aspect-ratio: 3/4), (min-width: 481px) and (min-height: 640px) { .w-cine .c-world { width: max(100%, 900px, 122vh); } .cl-chars :is(.c-av, .c-podi), .cl-hero :is(.c-av, .c-podi) { bottom: 8%; } }
 .c-cam { position: absolute; inset: 0; transform-origin: 50% 92%; transform: scale(1.06) translateY(1%); animation: b-cam 8.6s cubic-bezier(.45, 0, .25, 1) both; }
 @keyframes b-cam { 0% { transform: scale(1.3); } 25.5% { transform: scale(1.27); } 62% { transform: scale(1.01); } }
 .cl { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 56%; }
@@ -639,7 +623,6 @@ body.is-worlds { background: var(--bg); }
 .w-cine-skip { position: absolute; z-index: 2; right: 14px; bottom: calc(7vh + 14px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(251, 248, 243, .92); color: var(--ink); font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
 .w-cine-skip .ic { width: 16px; height: 16px; }
 .w-cine.is-end .w-cine-skip { display: none; }
-@media (min-width: 900px) { .w-cine-title { left: 48px; top: 12%; width: 380px; text-align: left; transform: translateY(14px); } .w-cine[data-shot="b"] .w-cine-title { transform: none; } .w-cine-chips { justify-content: flex-start; } .w-cine-title h2 { font-size: 42px; } }
 .w-cine.is-static, .w-cine.is-static * { animation: none !important; transition: none !important; }
 .w-cine.is-static .c-confetti { display: none; }
 

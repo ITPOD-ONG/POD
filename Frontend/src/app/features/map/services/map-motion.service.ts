@@ -5,7 +5,7 @@ import { DOCK } from '../dock-order';
 import { MapStore } from './map-store.service';
 
 /*
- * The world's interface motion (book.js uiMotion()): the yellow "slime" selection of the dock and the side rail
+ * The world's interface motion (book.js uiMotion()): the yellow "slime" selection of the dock
  * travels from where it was to its new slot, and a newly selected tab's icon pops in (is-arrive,
  * which lasts until the next change, as a re-render ended it in the prototype). Calm mode and reduced motion skip it.
  *
@@ -13,12 +13,10 @@ import { MapStore } from './map-store.service';
  * one from there. Angular keeps the elements, so change() measures, applies the change, then animates after render.
  */
 
-/** The selections that travel, with their axis. */
-const SLIME = [
-  ['.a-bottom .nav-slime', 'X'],
-  ['.a-sidenav .nav-slime', 'Y'],
-] as const;
-type Extents = Partial<Record<(typeof SLIME)[number][0], readonly [number, number]>>;
+/** The selection that travels, along the dock (the side rail's travelled downwards; it went with the rail, D-060). */
+const SLIME = '.a-bottom .nav-slime';
+/** Its left and right edges inside the dock. */
+type Extents = readonly [number, number] | null;
 
 const rd3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -48,7 +46,7 @@ export class MapMotionService {
   /** Applies a change that redraws the world, with its interface motion. */
   change(apply: () => void): void {
     const world = this.#store.screen() === 'world';
-    const from = world ? this.#measure() : {};
+    const from = world ? this.#measure() : null;
     this.#store.settleMarker();
     // The prototype rebuilt the page content, so the focus target a tab change made of it lasted until the next drawing.
     this.#document.querySelector('main')?.removeAttribute('tabindex');
@@ -63,11 +61,8 @@ export class MapMotionService {
     if (still) return;
     afterNextRender(
       () => {
-        for (const [sel, axis] of SLIME) {
-          const el = this.#find(sel),
-            start = from[sel];
-          if (el && start) this.#travel(el, start, axis);
-        }
+        const el = this.#find(SLIME);
+        if (el && from) this.#travel(el, from);
       },
       { injector: this.#injector },
     );
@@ -82,34 +77,28 @@ export class MapMotionService {
     return el?.getClientRects().length ? el : null;
   }
 
-  /** Where each visible selection is now, mid-flight included. */
+  /** Where the selection is now, mid-flight included (null while it is not shown). */
   #measure(): Extents {
-    const out: Extents = {};
-    for (const [sel, axis] of SLIME) {
-      const el = this.#find(sel),
-        host = el?.parentElement;
-      if (!el || !host) continue;
-      const r = el.getBoundingClientRect(),
-        h = host.getBoundingClientRect();
-      out[sel] =
-        axis === 'Y' ? [r.top - h.top, r.bottom - h.top] : [r.left - h.left, r.right - h.left];
-      if (typeof el.getAnimations === 'function') for (const a of el.getAnimations()) a.cancel();
-    }
-    return out;
+    const el = this.#find(SLIME),
+      host = el?.parentElement;
+    if (!el || !host) return null;
+    const r = el.getBoundingClientRect(),
+      h = host.getBoundingClientRect();
+    if (typeof el.getAnimations === 'function') for (const a of el.getAnimations()) a.cancel();
+    return [r.left - h.left, r.right - h.left];
   }
 
   /**
    * Two edges on separate springs: the leading edge leaves first, the trailing edge follows ~70 ms later and
    * overshoots a touch, so the body stretches while travelling and squashes softly on arrival (book.js slime()).
    */
-  #travel(el: HTMLElement, from: readonly [number, number], axis: 'X' | 'Y'): void {
+  #travel(el: HTMLElement, from: readonly [number, number]): void {
     const host = el.parentElement;
     if (!host || typeof el.animate !== 'function') return;
-    const Y = axis === 'Y',
-      r = el.getBoundingClientRect(),
+    const r = el.getBoundingClientRect(),
       h = host.getBoundingClientRect();
-    const A = Y ? r.top - h.top : r.left - h.left,
-      B = A + (Y ? r.height : r.width),
+    const A = r.left - h.left,
+      B = A + r.width,
       size = B - A;
     let [a, b] = from,
       va = 0,
@@ -142,9 +131,7 @@ export class MapMotionService {
           s = Math.max(Math.abs(b - a), size * 0.8) / size;
         const th = Math.min(1.12, Math.max(0.72, 1 / Math.sqrt(s)));
         frames.push({
-          transform: Y
-            ? `translateY(${String(rd(lo - A))}px) scale(${String(rd3(th))}, ${String(rd3(s))})`
-            : `translateX(${String(rd(lo - A))}px) scale(${String(rd3(s))}, ${String(rd3(th))})`,
+          transform: `translateX(${String(rd(lo - A))}px) scale(${String(rd3(s))}, ${String(rd3(th))})`,
         });
       }
       if (

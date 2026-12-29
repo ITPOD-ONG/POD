@@ -207,14 +207,3 @@ pod-register {
   column-gap: 0.4rem;
   margin: 0;
 }
-
-/* Tablet and desktop: the same column, centred in the height, with more air. */
-@media (min-width: 48rem) {
-  .auth-page {
-    align-content: center;
-    padding-block: 3rem;
-  }
-  .auth-card {
-    padding: 2rem 2rem 2.25rem;
-  }
-}

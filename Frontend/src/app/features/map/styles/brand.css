@@ -1,6 +1,6 @@
 /*
- * The logo as a button (D-057), not the prototype's: in the header and in the desktop side rail it leads to the
- * world selection. It keeps the look the stylesheets above give .a-brand; only the browser's own button look is
+ * The logo as a button (D-057), not the prototype's: in the header it leads to the world
+ * selection. It keeps the look the stylesheets above give .a-brand; only the browser's own button look is
  * taken off.
  */
 button.a-brand {

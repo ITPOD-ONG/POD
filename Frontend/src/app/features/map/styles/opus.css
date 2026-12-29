@@ -301,7 +301,7 @@ body:has(.w-world) { background: linear-gradient(180deg, #E4EFE8 0, #F4EEDF 260p
 
 /* =============================================================== HUD (Phase 4.4): a soft floating cream–mint glass bar
  * Translucent so the scenery stays alive behind it; a delicate top reflection, a gentle contact shadow, no metal. The
- * same glass, chips, selection jelly and picture-book icons are shared by the dock and the desktop rail. */
+ * same glass, chips, selection jelly and picture-book icons are shared by the header and the dock. */
 .w-world .a-top {
   top: calc(6px + env(safe-area-inset-top)); margin: 6px 8px 0; padding: 5px 6px 5px 5px; gap: 6px;
   border-radius: 24px 26px 28px 26px / 22px 24px 30px 28px;
@@ -455,21 +455,6 @@ body:has(.w-world) { background: linear-gradient(180deg, #E4EFE8 0, #F4EEDF 260p
 .w-world:has(.w-mapcard[data-detail="lite"]) .a-jump .jump::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, #4EC6B4, #147C76 58%, #0E625E); }
 .w-world:has(.w-mapcard[data-detail="lite"]) .a-jump .jump::after { animation: none; opacity: .5; }
 
-/* desktop: the side rail in the same family (same information architecture; light glass, icons, vertical slime) */
-@media (min-width: 960px) {
-  .w-world .a-side { background: linear-gradient(180deg, rgba(255, 253, 247, .88), rgba(228, 246, 239, .84)); border-right: 0;
-    box-shadow: inset -1px 0 0 rgba(18, 115, 112, .14), 8px 0 26px -20px rgba(14, 72, 66, .45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .w-world .a-side .a-brand { padding: 8px 10px; border-radius: 20px; background: rgba(255, 255, 255, .62); box-shadow: inset 0 0 0 1px rgba(18, 115, 112, .1), 0 6px 14px -10px rgba(14, 72, 66, .4); }
-  .w-world .a-sidenav { position: relative; }
-  .w-world .a-sidenav .nav-item { position: relative; z-index: 1; color: #2B6A64; background: none; font-family: var(--font-cozy); font-size: 16px; font-weight: 700; }
-  .w-world .a-sidenav .nav-item.is-on { color: #173840; background: none; box-shadow: none; }
-  .w-world .a-sidenav .nav-item .uic { width: 30px; height: 30px; }
-  .w-world .a-sidenav .nav-slime { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 48px; translate: 0 calc(var(--i) * 52px); transform-origin: 50% 0; pointer-events: none; }
-  .w-world .a-sidenav .nav-slime::before { inset: 0; border-radius: 18px 20px 20px 18px / 18px 18px 22px 22px; }
-  .w-world .a-sidenav .nav-podi { width: 30px; height: 28px; }
-  .w-world .a-side .a-sub { color: #4F6B66; }
-  .w-world .a-side-foot .w-lang { justify-self: start; }   /* content width, so the 50% knob covers one label */
-}
 /* restrained adaptive tints: warmer glass at sunset, a cool moonlit glass at night (never simply darker) */
 .w-world:has(.w-mapcard[data-time="dusk"]) :is(.a-top, .a-bottom) { background: linear-gradient(180deg, rgba(255, 250, 243, .84), rgba(252, 233, 222, .78)); }
 .w-world:has(.w-mapcard[data-time="night"]) :is(.a-top, .a-bottom) { background: linear-gradient(180deg, rgba(242, 246, 252, .86), rgba(214, 233, 236, .8));

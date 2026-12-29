@@ -1,13 +1,4 @@
 /* The game layer, last of four stylesheets (see practice-layer.component.css): these rules override the others. */
-/* Wider screens: the game keeps a reading width, with a little more air. */
-@media (min-width: 700px) {
-  .pg-layer :is(.lesson-top, .lesson-body, .lesson-foot) {
-    max-width: 640px;
-  }
-  .pg-layer::before {
-    height: 210px;
-  }
-}
 /* A short window (a phone on its side): less of the hill, a lower banner. */
 @media (max-height: 520px) {
   .pg-layer::before {

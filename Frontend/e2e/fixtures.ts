@@ -97,9 +97,9 @@ export async function greetedOn(page: Page, at: Date): Promise<void> {
   );
 }
 
-/** Opens the map's settings sheet from the gear: the header's on mobile, the side rail's on desktop (D-047). */
+/** Opens the map's settings sheet from the header's gear (D-047), the only one at every width (D-060). */
 export async function openMapSettings(page: Page): Promise<void> {
-  await page.locator('#sound-btn:visible, #sound-btn-d:visible').first().click();
+  await page.locator('#sound-btn').click();
   await page.locator('#audio-title').waitFor();
 }
 

@@ -30,7 +30,7 @@ type TalkItem = Readonly<{
 }>;
 
 /**
- * The navigation items of the bottom dock and the desktop side rail (shared/core.js nav() as ui/hud.js dresses it):
+ * The navigation items of the bottom dock (shared/core.js nav() as ui/hud.js dresses it):
  * illustrated icons, Podi's portrait at its current stage for the talk item, which opens the roleplay hub, and the
  * learner's own face for the profile.
  */

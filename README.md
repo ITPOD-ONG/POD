@@ -48,7 +48,7 @@ docs/                project documentation; docs/adr/ holds the architecture dec
 
 Deliver an approved, polished sponsor demonstration by **2027-03-31**, representing roughly 15% of the envisioned product. The proposed demo scope is documented in `docs/DEMO_SCOPE.md` and requires sponsor/product approval before implementation.
 
-Mobile is the primary product surface. Every future UI feature must pass mobile usability acceptance before its tablet and desktop variants can be accepted.
+Mobile is the primary product surface. It is also the only layout: a tablet or desktop window shows the phone's screen as a 480 px column in its middle (D-060).
 
 ## MCP configuration and reproducibility
 

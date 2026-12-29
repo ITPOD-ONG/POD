@@ -155,27 +155,20 @@
   outline-offset: 3px;
 }
 /* Two columns leave the ninth card alone: it lies across both, its picture beside its name. */
-@media (max-width: 559.98px) {
-  .pg-cards li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .pg-cards li:last-child:nth-child(odd) .pg-card {
-    flex-direction: row;
-    align-items: stretch;
-  }
-  .pg-cards li:last-child:nth-child(odd) .pg-card-art {
-    width: 46%;
-    aspect-ratio: auto;
-    min-height: 84px;
-  }
-  .pg-cards li:last-child:nth-child(odd) .pg-card-text {
-    justify-content: center;
-  }
+.pg-cards li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
-@media (min-width: 560px) {
-  .pg-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.pg-cards li:last-child:nth-child(odd) .pg-card {
+  flex-direction: row;
+  align-items: stretch;
+}
+.pg-cards li:last-child:nth-child(odd) .pg-card-art {
+  width: 46%;
+  aspect-ratio: auto;
+  min-height: 84px;
+}
+.pg-cards li:last-child:nth-child(odd) .pg-card-text {
+  justify-content: center;
 }
 .pg-note {
   margin: 16px 0 0;

@@ -107,7 +107,7 @@ Exit: a new synthetic demo user can select a language, enter the path, finish th
 
 Add the opportunity/camp story, demo-only progress summary, sponsor impact panel with clearly labelled synthetic aggregate data, desktop sidebar, expanded map/statistics layout, tablet adaptation, and keyboard/mouse interactions. Apply final approved POD branding and optimized illustration assets.
 
-Mobile gate: sponsor additions do not regress the M2 journey or performance. Desktop gate follows with sidebar, expanded panels, and keyboard operation.
+Mobile gate: sponsor additions do not regress the M2 journey or performance. Desktop gate follows with keyboard operation. (D-060, 2026-12-29: the desktop sidebar and the expanded map/statistics layout of this milestone are withdrawn; desktop and tablet show the phone's screen as a 480 px column.)
 
 Exit: the approved 8–12 minute sponsor script runs end to end using deterministic resettable data, opening on a real/mirrored phone before the desktop composition. Clearly labelled future-concept screens may be included only if approved.
 

@@ -92,10 +92,9 @@ Domain modules expose typed functions/use cases. UI and storage adapters depend 
 ### Shared composition
 
 - Small/standard/large mobile (320–375, 375–430, and 430–480 px): safe-area bottom navigation, compact header, single-column prioritized content, immersive lessons, and controls with at least 44 × 44 CSS px interaction areas.
-- Tablet (768–1024 px): responsive split compositions where they improve the task, with portrait/landscape handling.
-- Desktop (1280–1920 px): sidebar, expanded map, progress/statistics panels, bounded content columns.
+- Tablet and desktop (481 px and wider): the same screen as a 480 px column in the middle of the window (D-060). The page (`body`) is the column (`Frontend/src/styles.css`); what stays fixed on the screen is kept over it (`Frontend/src/app/features/map/styles/frame.css`).
 
-Routes and domain use cases remain the same. Layout variants are composed from shared primitives and design tokens, not separate mobile/desktop applications.
+Routes and domain use cases remain the same. There is one layout, not a mobile and a desktop application.
 
 ### State
 
@@ -346,7 +345,7 @@ The Playwright configuration (`Frontend/playwright.config.ts`) runs `mobile-chro
 - `desktop-chromium`, `desktop-firefox`, `desktop-edge`: 1280+; Edge uses its channel where available.
 - A reduced-motion variant and locale projects/data for RO and HU.
 
-Core journeys: onboarding, language switch, bottom/sidebar navigation, map vertical scroll/selection/jump/list fallback, full lesson, typing with keyboard-visible layout, deterministic completion/resume/reset, storage-unavailable recovery, focus order, reduced motion, and no horizontal overflow. If a conversation enters approved demo scope, add all choice/typed branches, Hungarian assistance, age/profession variants included in the script, and static reduced-motion character cues. Apply the per-change, milestone, and release tiers in `AGENTS.md`.
+Core journeys: onboarding, language switch, bottom navigation, map vertical scroll/selection/jump/list fallback, full lesson, typing with keyboard-visible layout, deterministic completion/resume/reset, storage-unavailable recovery, focus order, reduced motion, and no horizontal overflow. If a conversation enters approved demo scope, add all choice/typed branches, Hungarian assistance, age/profession variants included in the script, and static reduced-motion character cues. Apply the per-change, milestone, and release tiers in `AGENTS.md`.
 
 ## Deployment evolution
 

@@ -228,7 +228,8 @@ const SHELL = [
 ];
 /** The map card: its own tag, the time button and weather pill, the picture with its layers, the checkpoints with
  * their nameplates, the learner's marker, the treasure chests, the tappable reactions and their signs; the jump
- * button; the journey, Surprises and Design Lab cards (in the rail, and below the map on mobile); the bridge's
+ * button; the journey, Surprises and Design Lab cards (below the map; the desktop rail is a region still, and the
+ * references record that nothing is there, D-060); the bridge's
  * planks, a meter in the header since its card left the Learn tab (D-055). Podi's greeting is no longer a card
  * above the map (D-054): the hello-* scenarios show its pop-up. */
 const MAP_CARD = [
@@ -336,30 +337,26 @@ const L7_RIGHT: readonly Step[] = [
 const EVO_CLOSE = '#pod-overlay .w-evo .sheet-foot .btn';
 const OVERLAY = ['#pod-overlay', '.a-top', '.pod-toast'];
 const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
-/** A Design Lab control: in the rail on desktop, below the map on mobile. */
-const lab = (action: string, v: string, desk = false) =>
-  `${desk ? '.a-rail' : '.a-main .w-below'} [data-action="${action}"][data-v="${v}"]`;
+/** A Design Lab control, below the map at every width (the desktop rail went with the side rail, D-060). */
+const lab = (action: string, v: string) =>
+  `.a-main .w-below [data-action="${action}"][data-v="${v}"]`;
 /** A click whose passing effect the scenario captures (a toast, Podi's cheer, an emote, a region arriving, the camera's
  * return): the page's timers are paused before it, see Step. */
 const held = (selector: string): readonly Step[] => [{ pause: selector }, selector];
 
 /** The avatar studio: the overlay, the header behind it, the toast and the Profile tab's card (the character behind). */
 const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-profile-char'];
-/** The studio's door is the Profile tab's "Edit your character" (the greeting's button went with its card, D-054);
- * on desktop the tab is chosen in the side rail. */
+/** The studio's door is the Profile tab's "Edit your character" (the greeting's button went with its card, D-054). */
 const STUDIO_BTN = '#studio-open-2';
 const OPEN_STUDIO: readonly Step[] = [tab('profile'), STUDIO_BTN];
-const OPEN_STUDIO_DESK: readonly Step[] = [
-  '.a-sidenav [data-action="tab"][data-v="profile"]',
-  STUDIO_BTN,
-];
 const studioBtn = (action: string, v: string) =>
   `#pod-overlay [data-action="${action}"][data-v="${v}"]`;
 const av = (k: string, v: string) =>
   `#pod-overlay [data-action="av"][data-k="${k}"][data-v="${v}"]`;
 
-/** The sound and animation settings: the overlay, the header and side rail with their gears, the toast and the
- * Design Lab cards (their sound row). */
+/** The sound and animation settings: the overlay, the header with its gear, the toast and the Design Lab card (its
+ * sound row). The side rail and the desktop rail are regions still: the references record that nothing is there
+ * (D-060). */
 const AUDIO = [
   '#pod-overlay',
   '.a-top',
@@ -447,7 +444,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'tab-profile-1280',
     query: WORLD,
     width: 1280,
-    clicks: ['.a-sidenav [data-action="tab"][data-v="profile"]'],
+    clicks: [tab('profile')],
     regions: SHELL,
   },
   {
@@ -475,7 +472,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     regions: SHELL,
   },
   // D-047: the Profile tab is one character card, and "Edit Podi" opens Podi's accessories in a sheet: opened, a
-  // choice made in Romanian, at 1280 px from the side rail, and closed with Done after a choice.
+  // choice made in Romanian, at 1280 px (from the dock, as on a phone, D-060), and closed with Done after a choice.
   { name: 'podi-open', query: WORLD, clicks: [tab('profile'), '#podi-open'], regions: SHELL },
   {
     name: 'podi-outfit-ro',
@@ -487,7 +484,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'podi-1280',
     query: 'world=ro0&done=9&calm&noscroll',
     width: 1280,
-    clicks: ['.a-sidenav [data-action="tab"][data-v="profile"]', '#podi-open'],
+    clicks: [tab('profile'), '#podi-open'],
     regions: SHELL,
   },
   {
@@ -553,10 +550,10 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('lab-weather', 'done=3&time=day', {
     width: 1280,
     clicks: [
-      lab('wxmode', 'manual', true),
-      lab('wxcond', 'snow', true),
-      lab('season', 'winter', true),
-      lab('festive', 'on', true),
+      lab('wxmode', 'manual'),
+      lab('wxcond', 'snow'),
+      lab('season', 'winter'),
+      lab('festive', 'on'),
     ],
   }),
   map('lab-weather-auto', 'done=3&time=day&wx=storm&season=summer', {
@@ -567,7 +564,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('lab-detail-lite', 'done=3&time=day&wx=sunny', { clicks: [lab('detail', 'lite')] }),
   map('lab-stage-town', 'done=3&time=day&wx=sunny', {
     width: 1280,
-    clicks: held(lab('stage', 'town', true)),
+    clicks: held(lab('stage', 'town')),
   }),
   map('lab-stage-steps', 'stage=start&time=dusk&wx=cloudy', {
     clicks: [...held(lab('stage', 'today')), lab('stage', 'bridge')],
@@ -762,7 +759,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   map('lab-dstage-winged', 'done=3&time=day&wx=sunny', { clicks: held(lab('dstage', '5')) }),
   map('lab-dstage-egg-1280', 'done=3&time=day&wx=sunny', {
     width: 1280,
-    clicks: [lab('dstage', '0', true)],
+    clicks: [lab('dstage', '0')],
   }),
   map('lab-evoplay-hatch', 'done=3&time=day&wx=sunny', {
     clicks: [lab('evoplay', '3')],
@@ -834,7 +831,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   }),
   map('cine-night-snow-ro-1280', 'stage=end&time=night&wx=snow&season=winter&lang=ro&calm', {
     width: 1280,
-    clicks: ['#cine-play'],
+    clicks: ['#cine-play-m'],
     regions: [...MAP_CARD, '#pod-overlay'],
   }),
   // After the test's reward screen closes the walk ends and the cinematic opens (4.5 s later) on its first shot, which
@@ -988,7 +985,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'studio-1280',
     query: `${WORLD}&time=night`,
     width: 1280,
-    clicks: [...OPEN_STUDIO_DESK, studioBtn('stab', 'clothes'), av('bottom', 'shorts')],
+    clicks: [...OPEN_STUDIO, studioBtn('stab', 'clothes'), av('bottom', 'shorts')],
     regions: STUDIO,
   },
   {
@@ -1054,12 +1051,12 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   }),
   audio('lab-1280', 'time=night&wx=sunny', {
     width: 1280,
-    clicks: ['#audio-lab', ...AUDIO_ON.slice(1)],
+    clicks: ['#audio-lab-m', ...AUDIO_ON.slice(1)],
     wait: 300,
   }),
-  audio('side-1280', 'time=day&wx=fog', {
+  audio('gear-1280', 'time=day&wx=fog', {
     width: 1280,
-    clicks: ['#sound-btn-d', '#audio-on'],
+    clicks: AUDIO_ON,
     wait: 300,
   }),
   audio('returning', 'time=day&wx=sunny', {
@@ -1110,7 +1107,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   // Escape and reopening (the conversation is kept), with motion, in Romanian and at 1280 px.
   talk('setup', '', { clicks: TALK }),
   talk('setup-ro-1280', 'lang=ro', {
-    clicks: ['.a-sidenav [data-action="tab"][data-v="practice"]', '[data-action="talk"]'],
+    clicks: [tab('practice'), '[data-action="talk"]'],
     width: 1280,
   }),
   talk('setup-kid', '', {
@@ -1200,7 +1197,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   // first, help and translation, Talk from the hub, and the address that opens the scene.
   rp('hub', '', { clicks: HUB }),
   rp('hub-ro-neutral', 'lang=ro', { clicks: [...HUB, rpBtn('brand', '[data-v="neutral"]')] }),
-  rp('hub-1280', 'calm', { width: 1280, clicks: ['.a-sidenav [data-action="rphub"]'] }),
+  rp('hub-1280', 'calm', { width: 1280, clicks: ['.a-bottom [data-action="rphub"]'] }),
   rp('first-calm', 'calm', { clicks: [...START_RP, RP_ANSWERS], wait: 300 }),
   rp('wrong-calm', 'calm', {
     clicks: [...START_RP, RP_ANSWERS, { press: 'a' }, RP_ANSWERS],
@@ -1505,7 +1502,7 @@ const estimated = (s: MapScenario): MapScenario => ({
  * Every other scenario sees the map as learners do.
  */
 const LAB_CONTROL =
-  /\.w-below \[data-action|\.a-rail \[data-action|#time-btn|#wx-live|#w-city|#audio-lab|#cine-play|#dmove|#evo-play|data-rp=\\"brand/;
+  /\.w-below \[data-action|#time-btn|#wx-live|#w-city|#audio-lab|#cine-play|#dmove|#evo-play|data-rp=\\"brand/;
 const withLab = (s: MapScenario): MapScenario =>
   LAB_CONTROL.test(JSON.stringify([s.clicks ?? [], s.select ?? []]))
     ? { ...s, query: `${s.query}&lab` }

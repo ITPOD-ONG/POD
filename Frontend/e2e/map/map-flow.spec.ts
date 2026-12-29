@@ -71,7 +71,7 @@ test('opens the world selection from the logo, by touch and from the keyboard', 
 }) => {
   await page.goto('/map?world=ro0&noscroll');
   await page.locator('.w-world .cp-plate').first().waitFor();
-  // One logo is shown: the header's on a phone (the side rail's is the desktop's).
+  // One logo: the header's, at every width (D-060).
   const logo = page.getByRole('button', { name: 'POD – Válassz világot' });
   await expect(logo).toHaveCount(1);
   await logo.click();
@@ -493,39 +493,6 @@ for (const lang of ['ro', 'hu', 'en'] as const)
     expect((await page.locator('.w-mapcard').boundingBox())?.height).toBeGreaterThan(320);
     await expectAccessible(page, '.a-top');
   });
-
-test('centres the map’s frame on a desktop screen, with the bridge beside the XP in the side bar (D-055)', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/map?world=ro0&done=3&path=classic');
-  await page.locator('.w-world .cp-plate').first().waitFor();
-  expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
-  const [box, side] = await Promise.all(
-    ['.w-mapcard', '.a-side'].map((s) => page.locator(s).boundingBox()),
-  );
-  if (!box || !side) throw new Error('no layout');
-  // One screen tall, and in the middle of the room beside the navigation: no empty rail on the right.
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height).toBeLessThanOrEqual(800);
-  expect(box.height).toBeGreaterThan(680);
-  const room = side.x + side.width;
-  expect(Math.abs(box.x + box.width / 2 - (room + (1280 - room) / 2))).toBeLessThan(2);
-  await expect(page.locator('.a-rail')).toHaveCount(0);
-  // Today's lesson was brought to the middle of the frame by scrolling the map, not the page.
-  await expect(page.locator('#node-l4')).toBeInViewport({ ratio: 1 });
-  expect(await page.locator('.w-mapcard').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  // The frame scrolls without showing a scrollbar, as on a phone.
-  await expect(page.locator('.w-mapcard')).toHaveCSS('scrollbar-width', 'none');
-  await expect(page.locator('.a-side-foot .chip-bridge + .chip-xp')).toBeVisible();
-  await expect(page.locator('.a-side-foot .chip-bridge .g-meter-txt')).toHaveText('7/12');
-  // The other tabs keep the same place, and scroll as pages.
-  await page.locator('.a-sidenav [data-v="profile"]').click();
-  const profile = await page.locator('.a-main').boundingBox();
-  expect(
-    Math.abs((profile?.x ?? 0) + (profile?.width ?? 0) / 2 - (room + (1280 - room) / 2)),
-  ).toBeLessThan(2);
-});
 
 test('places every lesson nameplate inside the map, without overlaps', async ({ page }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
