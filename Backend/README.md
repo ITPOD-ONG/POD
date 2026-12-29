@@ -33,8 +33,9 @@ and `PUT { state, baseRevision }` answers `{ revision }`, or 409 when the docume
 because another device saved since (D-040; without `baseRevision` the document is replaced whatever it is). A registration gives a first name, a last name, an email, a password (8 characters or more, with an
 uppercase letter and a special character), an optional phone number and a language (`en`, `ro` or `hu`).
 Passwords are stored as salted scrypt hashes; the database holds only the SHA-256 of a session token.
-`SESSION_TTL_DAYS` (30) is a session's life after its last use. `AUTH_RATE_LIMIT` (20) is the number of registrations
-and sign-ins a client may make in 15 minutes; raise it in your own `.env` when you run the browser tests repeatedly.
+`SESSION_TTL_DAYS` (30) is a session's life after its last use. `API_RATE_LIMIT` (300) is the number of requests of any
+kind a client may make in 15 minutes, and `AUTH_RATE_LIMIT` (20) the number of registrations and sign-ins among
+them; raise them in your own `.env` when you run the browser tests repeatedly (CI does, for its throwaway API).
 The app and the API must share an origin: a request that changes something is refused when its `Origin` is neither
 the request's own host nor listed in `CORS_ORIGINS`.
 

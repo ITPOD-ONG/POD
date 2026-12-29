@@ -402,6 +402,9 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
 test('keeps a chapter’s lessons and the language with the account, and a device left open never loses newer progress', async ({
   browser,
 }) => {
+  // The longest journey here: two devices and some twenty presses on the map, which WebKit answers in about a
+  // second each. It took 28 s of the usual 30 on a fast machine and never fitted on CI's runners.
+  test.slow();
   // Two devices of the same learner: a phone that stays open on the map, and a laptop.
   const phoneContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   await greetedToday(phoneContext);
@@ -426,6 +429,8 @@ test('keeps a chapter’s lessons and the language with the account, and a devic
   await phone.goto(MAP);
   await laptop.goto(MAP);
   for (const page of [phone, laptop]) {
+    // Two maps load at once: each is waited for as a page is, not for the few seconds an assertion waits.
+    await page.locator('.w-world').waitFor();
     await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
     await expect(page.locator('.w-mapcard button.st')).toHaveCount(0);
   }

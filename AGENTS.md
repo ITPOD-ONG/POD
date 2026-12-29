@@ -80,7 +80,7 @@ The map was ported from the Design Lab prototype (Opus · Living Picture-Book Dr
 
 ## Required verification
 
-Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff: in each project `npm run check` (lint, typecheck, tests, build) and `npm run format:check`, and in `Frontend/` the applicable Playwright tier (`npx playwright test`). CI (`.github/workflows/ci.yml`) runs them on every push and pull request.
+Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff: in each project `npm run check` (lint, typecheck, tests, build) and `npm run format:check`, and in `Frontend/` the applicable Playwright tier (`npx playwright test`). CI (`.github/workflows/ci.yml`) runs them on every push to `main` and every pull request that changes more than documents, and the full browser matrix weekly (D-058); CD (`.github/workflows/cd.yml`) deploys staging.
 
 ### Per-change checks
 

@@ -51,10 +51,10 @@ shows it to another container.)
 front of the Cloud Run service `pod-api` (project `pod-app-staging`, Frankfurt). The preview key and the edge secret
 of this machine are in the git-ignored `../.env.staging`; ask the owner for the key.
 
-**Staging deploys itself** (`../.github/workflows/deploy.yml`): every push to `main` applies the migrations, imports
+**Staging deploys itself** (CD, `../.github/workflows/cd.yml`): every push to `main` applies the migrations, imports
 the synthetic content, deploys the API, builds and publishes the app with the edge, and runs the offline test
-against the live address. To try a branch on staging before merging, run the workflow for it (Actions, Deploy
-staging, Run workflow); mind that its migrations are then applied for good. The workflow needs two repository
+against the live address. To try a branch on staging before merging, run the workflow for it (Actions, CD, Run
+workflow); mind that its migrations are then applied for good. The workflow needs two repository
 secrets: `CLOUDFLARE_API_TOKEN` (a Cloudflare API token from the "Edit Cloudflare Workers" template) and
 `POD_PREVIEW_KEY`. It holds no Google password: Google trusts workflows of this repository
 (Workload Identity Federation) to act as the service account `pod-deployer`.

@@ -27,10 +27,19 @@ describe('parseConfig', () => {
       corsOrigins: ['http://localhost:4200', 'http://127.0.0.1:4200'],
       trustProxy: 0,
       sessionTtlDays: 30,
+      apiRateLimit: 300,
       authRateLimit: 20,
       weatherApiUrl: 'https://api.open-meteo.com/v1/forecast',
       originSecret: null,
     });
+  });
+
+  it('takes the sizes of the rate limits, which must be whole numbers of at least one', () => {
+    const config = parseConfig({ ...valid, API_RATE_LIMIT: '5000', AUTH_RATE_LIMIT: '500' });
+    expect(config.apiRateLimit).toBe(5000);
+    expect(config.authRateLimit).toBe(500);
+    expect(problemsOf({ ...valid, API_RATE_LIMIT: '0' })).toHaveLength(1);
+    expect(problemsOf({ ...valid, API_RATE_LIMIT: 'many' })).toHaveLength(1);
   });
 
   it('takes the secret of the edge, which must be long and not a placeholder', () => {

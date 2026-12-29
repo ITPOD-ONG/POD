@@ -35,13 +35,19 @@ npx playwright test                    # browser tests, 390 px Chromium and 375 
 
 Playwright starts the API (port 4000) and `ng serve` (port 4300) itself, or reuses ones already running. The API
 needs its database with the content imported. Its rate limit (300 requests in 15 minutes per client) is lower than one
-full run of both engines needs: run one engine at a time (`--project=mobile-chromium`, then `--project=mobile-webkit`),
-or rerun the timed-out tests with `npx playwright test --last-failed`.
+full run of both engines needs: set `API_RATE_LIMIT` higher in `Backend/.env` for the run (CI does, for its throwaway
+API), or run one engine at a time (`--project=mobile-chromium`, then `--project=mobile-webkit`) and rerun the
+timed-out tests with `npx playwright test --last-failed`.
 
-CI (`.github/workflows/ci.yml`) runs each engine in two parts (`--shard=1/2` and `--shard=2/2`), each in a job with a
-runner, a database and an API of its own, one test at a time: two map pages at once starve each other on its runners
-until actions time out, and a part's page loads stay well within the API's rate limit. A chosen part of the tests can
-be run there on demand (Actions, CI, Run workflow): a pattern for the tests' titles, how many times each runs, and how
+CI (`.github/workflows/ci.yml`, D-058) runs each engine in five parts (`--shard=1/5` to `--shard=5/5`), each in a job
+with a runner, a database and an API of its own, one test at a time: two map pages at once starve each other on its
+runners until actions time out. The jobs do not start
+the dev server: each builds the app once (`npm run build:e2e`, the development build the dev server serves) and
+serves it as files (`e2e/offline/serve-dist.mjs`); `$env:POD_E2E_BUILT = '1'` does the same locally, after that build.
+A push or a pull request runs the "change" scope (`POD_E2E_SCOPE=change`): every test in Chromium, and in WebKit
+every test but `e2e/localization`, which reads the page's text and not its layout. Every Monday, and on demand, CI
+runs every test in both engines, as a local `npx playwright test` does. A chosen part of the tests can be run there
+on demand (Actions, CI, Run workflow): the scope, a pattern for the tests' titles, how many times each runs, and how
 many run at once.
 
 The app is for signed-in learners (D-039). `e2e/auth.setup.ts` runs first and signs one synthetic learner in (it

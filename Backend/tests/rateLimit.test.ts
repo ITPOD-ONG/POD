@@ -23,4 +23,15 @@ describe('general rate limit', () => {
     });
     expect(limited.headers['retry-after']).toBeDefined();
   });
+
+  it('has the size the configuration gives it (API_RATE_LIMIT)', async () => {
+    const db = fakeDb(() => Promise.resolve({ rows: [{ ok: 1 }] }) as never);
+    const app = createApp({
+      config: { ...offlineConfig, apiRateLimit: 1 },
+      db,
+      logger: silentLogger,
+    });
+    expect((await request(app).get('/api/v1/health')).status).toBe(200);
+    expect((await request(app).get('/api/v1/health')).status).toBe(429);
+  });
 });
