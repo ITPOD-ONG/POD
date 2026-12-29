@@ -466,10 +466,16 @@ describe('MapPageComponent', () => {
       expect(element.querySelector(`.w-world ${gone}`)).toBeNull();
     }
     expect(text(element, '.a-main h1')).toBe('Utad a táborig');
-    const talk = element.querySelector('.a-bottom .nav-talk');
-    expect(talk?.getAttribute('data-action')).toBe('rphub');
-    expect(talk?.getAttribute('aria-label')).toBe('Beszélgetés Podival');
-    expect(talk?.querySelector('.nav-podi')?.classList.contains('ds-3')).toBe(true);
+    // Podi's item is a tab like the others (D-061); nothing in the dock opens the roleplay hub any more.
+    const podi = element.querySelector('.a-bottom [data-v="podi"]');
+    expect(podi?.getAttribute('data-action')).toBe('tab');
+    expect(podi?.querySelector('.nav-podi')?.classList.contains('ds-3')).toBe(true);
+    expect(element.querySelector('.a-bottom [data-action="rphub"]')).toBeNull();
+    expect(
+      [...element.querySelectorAll('.a-bottom [data-action="tab"]')].map((b) =>
+        b.getAttribute('data-v'),
+      ),
+    ).toEqual(['learn', 'practice', 'podi', 'opps', 'profile']);
   });
 
   it("keeps the Design Lab and the map's time and weather controls as an internal tool (?lab)", async () => {
@@ -684,15 +690,17 @@ describe('MapPageComponent', () => {
     expect(focused()?.textContent).toBe('Család');
   });
 
-  it('shows the nine mini games on the Practice tab, and nothing else', async () => {
+  it('shows the nine mini games on the Practice tab, and the scenes’ card below them', async () => {
     const { element, click } = await render({ world: 'ro0' });
     await click('.a-bottom [data-v="practice"]');
     expect(element.querySelectorAll('[data-practice-card]')).toHaveLength(9);
     // The former placeholder (a review set that only showed a concept note) is gone, and so is the talk card.
     expect(element.querySelector('[data-action="concept"]')).toBeNull();
-    expect(element.querySelector('.talk-card')).toBeNull();
+    expect(element.querySelector('.talk-card:not(.pg-scenes)')).toBeNull();
     expect(element.querySelector('.a-main [data-action="talk"]')).toBeNull();
-    expect(element.querySelector('.a-main .pg-hub ~ section')).toBeNull();
+    // The roleplay scenes' card, whose door was the dock's Podi button (D-061), is the one section after the games.
+    expect(element.querySelectorAll('.a-main .pg-hub ~ section')).toHaveLength(1);
+    expect(element.querySelector('.a-main .pg-hub ~ section [data-action="rphub"]')).not.toBeNull();
     // No game is open, so nothing of Practice lies over the map.
     expect(element.querySelector('.pg-layer')).toBeNull();
     expect(element.querySelector('.a-app')?.hasAttribute('inert')).toBe(false);
@@ -802,13 +810,14 @@ describe('MapPageComponent', () => {
     expect(element.ownerDocument.activeElement?.getAttribute('data-action')).toBe('talk');
   });
 
-  it('opens the roleplay hub from the dock, starts the scene, and closes', async () => {
+  it('opens the roleplay hub from its card in the Practice tab, starts the scene, and closes', async () => {
     const { element, click, stable } = await render({ world: 'ro0', calm: '' });
     const settle = async () => {
       await new Promise((resolve) => setTimeout(resolve, 80));
       await stable();
     };
-    await click('.a-bottom [data-action="rphub"]');
+    await click('.a-bottom [data-v="practice"]');
+    await click('.a-main [data-action="rphub"]');
     await settle();
     expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('rp');
     expect(text(element, '#pod-overlay #rp-hub-title')).toBe('Beszélgetés Podival');

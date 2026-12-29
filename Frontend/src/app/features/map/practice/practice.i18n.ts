@@ -16,6 +16,8 @@ export type PracticeCopy = Readonly<{
   intro: string;
   /** Shown wherever the supplied rounds are played (CNT-002). */
   draft: string;
+  /** The button of the card that opens the roleplay scenes, under the games (D-061). */
+  scenes: string;
   games: Readonly<Record<PracticeGameId, Readonly<{ name: string; skill: string; ask: string }>>>;
   /** A language as an adverbial: "write it {0}". */
   inLang: Readonly<Record<PracticeLang, string>>;
@@ -84,6 +86,7 @@ export const practiceCopy = {
     title: 'Gyakorlás',
     intro: 'Kilenc játék, szabadon. Válassz egyet: a szint magától igazodik hozzád.',
     draft: 'Vázlatos gyakorlóanyag: a csapat még nem ellenőrizte.',
+    scenes: 'Jelenetek megnyitása',
     games: {
       pisica: {
         name: 'Hol a macska?',
@@ -230,6 +233,7 @@ export const practiceCopy = {
     title: 'Exersare',
     intro: 'Nouă jocuri, la liber. Alege unul: nivelul se adaptează singur.',
     draft: 'Material de exersare în lucru: încă neverificat de echipă.',
+    scenes: 'Deschide scenele',
     games: {
       pisica: {
         name: 'Unde e pisica?',
@@ -375,6 +379,7 @@ export const practiceCopy = {
     title: 'Practice',
     intro: 'Nine games, freely. Pick one: the level adjusts to you by itself.',
     draft: 'Draft practice material: the team has not reviewed it yet.',
+    scenes: 'Open the scenes',
     games: {
       pisica: {
         name: 'Where is the cat?',

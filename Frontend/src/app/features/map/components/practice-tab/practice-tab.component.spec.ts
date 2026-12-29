@@ -60,12 +60,26 @@ describe('PracticeTabComponent', () => {
     );
   });
 
-  it('holds the nine games only: learners get no talk card', async () => {
+  it('holds the nine games and the scenes’ card: learners get no talk card', async () => {
     const { element } = await render();
-    expect(element.querySelectorAll('section')).toHaveLength(1);
+    expect(element.querySelectorAll('section')).toHaveLength(2);
     expect(element.querySelectorAll('[data-practice-card]')).toHaveLength(9);
-    expect(element.querySelector('.talk-card')).toBeNull();
+    expect(element.querySelector('.talk-card:not(.pg-scenes)')).toBeNull();
     expect(element.querySelector('[data-action="talk"]')).toBeNull();
+  });
+
+  it('opens the roleplay scenes from their card, below the games (D-061)', async () => {
+    const { fixture, element } = await render();
+    let asked = 0;
+    fixture.componentInstance.roleplay.subscribe(() => asked++);
+    const card = element.querySelectorAll('section')[1];
+    expect(card?.className).toBe('panel talk-card pg-scenes');
+    expect(card?.querySelector('.panel-h2')?.textContent).toBe('Beszélgetés Podival');
+    const button = card?.querySelector<HTMLButtonElement>('[data-action="rphub"]');
+    expect(button?.textContent).toBe(practiceCopy.hu.scenes);
+    expect(button?.getAttribute('aria-haspopup')).toBe('dialog');
+    button?.click();
+    expect(asked).toBe(1);
   });
 
   it('keeps the talk card as an internal tool, below the games, as it was', async () => {
@@ -73,9 +87,9 @@ describe('PracticeTabComponent', () => {
     fixture.componentRef.setInput('talkCard', true);
     await fixture.whenStable();
     const sections = [...element.querySelectorAll('section')];
-    expect(sections).toHaveLength(2);
-    expect(sections[1]?.className).toBe('panel talk-card');
-    expect(sections[1]?.querySelector('.panel-h2')?.textContent).toBe('Beszélgess Podival');
+    expect(sections).toHaveLength(3);
+    expect(sections[2]?.className).toBe('panel talk-card');
+    expect(sections[2]?.querySelector('.panel-h2')?.textContent).toBe('Beszélgess Podival');
     element.querySelector<HTMLElement>('[data-action="talk"]')?.click();
     expect(talks()).toBe(1);
     // The former placeholders are gone: no concept note, no "soon" panel.

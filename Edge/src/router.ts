@@ -24,6 +24,7 @@ export const PAGES: ReadonlySet<string> = new Set([
   '/ro-zero',
   '/ro-zero/learn',
   '/ro-zero/practice',
+  '/ro-zero/podi',
   '/ro-zero/opportunities',
   '/ro-zero/profile',
   // The map's address before D-059: the app leads it to the new one.

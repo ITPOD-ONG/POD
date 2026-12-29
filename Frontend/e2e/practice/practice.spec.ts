@@ -58,9 +58,11 @@ test('the hub shows nine games and nothing else, in the interface language', asy
     await expect(card(page, game)).toContainText(hu.games[game].name);
   }
   await expect(page.locator('.pg-note')).toHaveText(hu.draft);
-  // Practice holds the nine games only: the conversation's card is not offered here.
+  // Practice holds the nine games and, below them, the roleplay scenes' card (D-061); the scripted conversation's
+  // card is not offered here.
   await expect(page.locator('[data-action="talk"]')).toHaveCount(0);
-  await expect(page.locator('.a-main .talk-card')).toHaveCount(0);
+  await expect(page.locator('.a-main .talk-card:not(.pg-scenes)')).toHaveCount(0);
+  await expect(page.locator('.a-main .pg-scenes [data-action="rphub"]')).toBeVisible();
   // The interface language is chosen in Settings (D-043), and the hub follows it.
   await chooseMapLanguage(page, 'ro');
   await page.locator('.a-bottom [data-action="tab"][data-v="practice"]').click();

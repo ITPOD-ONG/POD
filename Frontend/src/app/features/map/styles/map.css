@@ -17,8 +17,8 @@
  * Last, and not the prototype's: profile.css, the Profile tab's character card and progress panel, Podi's sheet and the
  * language row of the settings sheet (D-047, D-048); hello.css, Podi's greeting, a pop-up on the day's first entry
  * (D-054); learn.css, the Learn tab's layout: the map fills the screen and scrolls inside its own frame (D-055);
- * brand.css, the logo as a button to the world selection (D-057); frame.css, what stays fixed on the screen, kept inside
- * the app's column on a wide window (D-060).
+ * brand.css, the logo as a button to the world selection (D-057); story.css, Podi's tab, the preview of Podi's story
+ * (D-061); frame.css, what stays fixed on the screen, kept inside the app's column on a wide window (D-060).
  */
 @import './core.css';
 @import './talk.css';
@@ -36,4 +36,5 @@
 @import './hello.css';
 @import './learn.css';
 @import './brand.css';
+@import './story.css';
 @import './frame.css';

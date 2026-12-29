@@ -11,7 +11,10 @@
             <pod-learn-tab [lang]="store.lang()" [lab]="store.lab" [motionNote]="store.motionNote()" (motionOn)="allowMotion()" [scene]="scene.view()" (cycleTime)="cycleTime()" [arrivals]="arrivals()" [lessons]="store.lessons()" [progress]="progress()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [still]="store.reduced()" [redraws]="motion.redraws()" [markerFrom]="store.markerFrom()" [holdWalk]="store.walkHeld()" [evolved]="store.evolved()" (jump)="jump()" (openLesson)="openLesson($event)" [found]="store.found()" [opening]="store.opening()" [camera]="store.camera()" (openSpot)="openSpot($event)" [path]="pathView()" (openStep)="openStep($event)">@if (store.lab) {<pod-lab-card [lang]="store.lang()" suffix="-m" [time]="store.time()" [timeNow]="store.timeNow()" [weather]="store.weather()" [weatherNow]="store.weatherNow()" [festive]="store.festive()" [detail]="store.detail()" [stage]="store.labStage()" [podiStage]="store.podiStage()" [sound]="labSound()" [life]="scene.view().life" (act)="labAct($event)" />}</pod-learn-tab>
           }
           @case ('practice') {
-            <pod-practice-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [talkCard]="store.lab" (openGame)="practice.open($event)" (talk)="store.openTalk()" />
+            <pod-practice-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [talkCard]="store.lab" (openGame)="practice.open($event)" (talk)="store.openTalk()" (roleplay)="openRoleplay()" />
+          }
+          @case ('podi') {
+            <pod-podi-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [still]="store.reduced()" />
           }
           @case ('opps') {
             <pod-opps-tab [lang]="store.lang()" [podiStage]="store.podiStage()" />
@@ -21,7 +24,7 @@
           }
         }
       </main>
-      <nav class="a-bottom" [attr.aria-label]="copy().navLabel"><pod-dock [lang]="store.lang()" [tab]="store.tab()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [arrive]="motion.arrive()" [still]="store.reduced()" (selectTab)="selectTab($event)" (talk)="openRoleplay()" /></nav>
+      <nav class="a-bottom" [attr.aria-label]="copy().navLabel"><pod-dock [lang]="store.lang()" [tab]="store.tab()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [arrive]="motion.arrive()" [still]="store.reduced()" (selectTab)="selectTab($event)" /></nav>
     </div>
   }
   @case ('failed') {

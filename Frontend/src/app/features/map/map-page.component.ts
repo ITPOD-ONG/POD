@@ -53,6 +53,7 @@ import {
   PodiOverlayComponent,
   type PodiAction,
 } from './components/podi-overlay/podi-overlay.component';
+import { PodiTabComponent } from './components/podi-tab/podi-tab.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { practiceLangs } from './practice/practice-content';
 import {
@@ -146,6 +147,7 @@ const EVO_AFTER_LESSON_MS = 450,
     OppsTabComponent,
     PathOverlayComponent,
     PodiOverlayComponent,
+    PodiTabComponent,
     PracticeLayerComponent,
     PracticeTabComponent,
     ProfileTabComponent,
@@ -681,7 +683,7 @@ export class MapPageComponent {
     });
   }
 
-  /** The dock's Podi button opens the roleplay hub (PODRP.open()). */
+  /** The scenes' card in the Practice tab opens the roleplay hub (PODRP.open()); the dock's Podi button did (D-061). */
   protected openRoleplay(): void {
     this.#roleplay.open();
   }

@@ -65,6 +65,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-057 | Accepted; how it was carried out waits for confirmation | The logo is a button that opens the world selection, on every tab |
 | D-059 | Accepted; how it was carried out waits for confirmation | The world selection (`/worlds`) and each tab of a world (`/ro-zero/learn`, …) have their own address; `/map` leads to them |
 | D-060 | Accepted; how it was carried out waits for confirmation | One layout at every size: the phone's screen, as a 480 px column in the middle of a wider window; no side bar, no tablet or desktop arrangement |
+| D-061 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | Podi has a tab of its own (`/ro-zero/podi`), a "coming soon" preview of Podi's story with two unavailable buttons; the roleplay scenes open from a card in the Practice tab |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

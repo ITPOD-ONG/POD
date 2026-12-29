@@ -13,6 +13,7 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | The Learn tab: the map in its own frame, no page scroll      | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`     |
 | The header's meters: the bridge's planks, XP (D-055)         | `components/hud-meters/`                                                                 |
 | The Profile tab's card, Podi's sheet, settings (D-047)       | `components/profile-tab/`, `podi-overlay/`, `audio-overlay/`; `styles/profile.css`       |
+| Podi's tab, the preview of Podi's story (D-061)              | `components/podi-tab/`, `styles/story.css`                                               |
 | Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
 | Checkpoints, stones and the marker                           | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
 | Walking, scrolling, redrawing                                | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |

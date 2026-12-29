@@ -761,11 +761,13 @@ test('talks with Podi from the keyboard and returns to its card', async ({ page,
   await expect(card).toBeFocused();
 });
 
-test('plays the roleplay from the keyboard, asks before leaving, and returns to the dock', async ({
+test('plays the roleplay from the keyboard, asks before leaving, and returns to its card', async ({
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&calm&path=classic');
-  const dock = page.locator('.a-bottom [data-action="rphub"]');
+  // The scenes' card is in the Practice tab (D-061).
+  await page.locator('.a-bottom [data-v="practice"]').click();
+  const dock = page.locator('.a-main [data-action="rphub"]');
   await dock.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Beszélgetés Podival' })).toBeVisible();
@@ -789,7 +791,7 @@ test('plays the roleplay from the keyboard, asks before leaving, and returns to 
   await page.keyboard.press('Escape');
   await page.locator('#pod-overlay [data-rp="exit"]').click();
   await expect(page.locator('#rp-hub-title')).toBeFocused();
-  // Escape on the hub closes it, back to the dock's Podi
+  // Escape on the hub closes it, back to the card that opened it
   await page.keyboard.press('Escape');
   await expect(page.locator('#pod-overlay')).toBeHidden();
   await expect(dock).toBeFocused();

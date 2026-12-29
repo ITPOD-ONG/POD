@@ -480,7 +480,8 @@ test('keeps the treasures, the studio and the bridge cinematic working along the
 
 test('keeps the roleplay and the sound settings working along the path', async ({ page }) => {
   await page.goto('/map?world=ro0&done=3&steps=2&calm&noscroll');
-  const dock = page.locator('.a-bottom [data-action="rphub"]');
+  await page.locator('.a-bottom [data-v="practice"]').click();
+  const dock = page.locator('.a-main [data-action="rphub"]');
   await dock.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#rp-hub-title')).toBeFocused();
@@ -499,6 +500,7 @@ test('keeps the roleplay and the sound settings working along the path', async (
   await expect(page.locator('#pod-overlay')).toBeHidden();
   await expect(dock).toBeFocused();
   // The map is as it was left: the same lesson is next.
+  await page.locator('.a-bottom [data-v="learn"]').click();
   await expect(page.locator('#step-l4-3')).toHaveAttribute('aria-current', 'step');
   const gear = page.locator('#sound-btn');
   await gear.click();

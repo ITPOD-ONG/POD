@@ -50,6 +50,7 @@ const SCREENS = [
   'map-day',
   'map-done1',
   'tab-practice',
+  'tab-podi',
   'tab-opps',
   'tab-profile',
   'profile-done9-calm',

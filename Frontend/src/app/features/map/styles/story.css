@@ -1,0 +1,144 @@
+/*
+ * D-061: Podi's tab, the preview of the section where Podi's story will be told. The map's own addition, not the
+ * prototype's, on its tokens (core.css, game-ui.css): a picture-book stage with Podi, the current story's title,
+ * and the two buttons drawn as unavailable (game-ui.css .btn[aria-disabled]).
+ *
+ * Mobile first: one centred column that fits a 320 px screen; the buttons are as wide as the card allows.
+ */
+.w-story {
+  text-align: center;
+}
+/* The stage: a calm sky over two hills, Podi in front of an open book. */
+.w-story-stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 196px;
+  margin: -4px -4px 16px;
+  border-radius: 22px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--g-teal-li) 34%, var(--g-cream)),
+    color-mix(in srgb, var(--g-gold-li) 38%, var(--g-cream))
+  );
+  overflow: hidden;
+}
+.w-story-stage::before,
+.w-story-stage::after {
+  content: '';
+  position: absolute;
+  bottom: -58px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.w-story-stage::before {
+  left: -40px;
+  width: 260px;
+  height: 120px;
+  background: color-mix(in srgb, var(--g-leaf-li) 70%, var(--g-cream));
+}
+.w-story-stage::after {
+  right: -50px;
+  width: 280px;
+  height: 132px;
+  background: color-mix(in srgb, var(--g-leaf) 46%, var(--g-cream));
+}
+.w-story-podi {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: end center;
+  margin-bottom: 14px;
+}
+.w-story-podi svg {
+  display: block;
+  filter: drop-shadow(0 6px 5px rgba(30, 42, 59, 0.18));
+}
+.w-story-book {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + 46px);
+  bottom: 18px;
+  rotate: 8deg;
+}
+.w-story-book svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.w-story-spark {
+  position: absolute;
+  z-index: 1;
+}
+.w-story-spark svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+.w-story-spark.is-a {
+  top: 22px;
+  left: 14%;
+  animation: story-twinkle 3.2s ease-in-out infinite;
+}
+.w-story-spark.is-b {
+  top: 44px;
+  right: 13%;
+  scale: 0.72;
+  animation: story-twinkle 3.2s 1.3s ease-in-out infinite;
+}
+@keyframes story-twinkle {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+.w-story-soon {
+  margin-bottom: 12px;
+}
+.w-story .panel-text {
+  max-width: 34ch;
+  margin-inline: auto;
+}
+/* The central button, and the smaller one under it. */
+.w-story-actions {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 18px 0 16px;
+}
+.w-story-start {
+  width: min(100%, 300px);
+  min-height: 60px;
+  font-size: 19px;
+}
+.w-story-list {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+/* Unavailable, and it looks it: a press is not answered (the keyboard still reaches the button, which says it is
+   unavailable). The label is darker than the theme's disabled grey, so it stays easy to read on the stone face. */
+.w-story-actions .btn[aria-disabled='true'] {
+  pointer-events: none;
+  color: #5f594e;
+}
+.w-story-actions .btn .gi {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.w-story-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+/* Calm mode, and a device that asks for less movement (until the learner turns the animations on). */
+.is-calm .w-story-spark {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion) .w-story-spark {
+    animation: none;
+  }
+}

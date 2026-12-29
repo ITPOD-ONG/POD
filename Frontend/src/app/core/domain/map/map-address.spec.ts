@@ -5,6 +5,7 @@ describe('map addresses', () => {
     ['/worlds', { world: null }],
     ['/ro-zero/learn', { world: 'ro0', tab: 'learn' }],
     ['/ro-zero/practice', { world: 'ro0', tab: 'practice' }],
+    ['/ro-zero/podi', { world: 'ro0', tab: 'podi' }],
     ['/ro-zero/opportunities', { world: 'ro0', tab: 'opps' }],
     ['/ro-zero/profile', { world: 'ro0', tab: 'profile' }],
   ] as const satisfies readonly (readonly [string, MapPlace])[])('%s', (address, place) => {

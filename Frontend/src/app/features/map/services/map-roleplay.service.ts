@@ -59,7 +59,7 @@ export class MapRoleplayService {
           store.openRoleplay();
         },
         focusDock: () => {
-          [...doc.querySelectorAll<HTMLElement>('.w-world .nav-talk')]
+          [...doc.querySelectorAll<HTMLElement>('.w-world [data-action="rphub"]')]
             .find((b) => b.getClientRects().length)
             ?.focus({ preventScroll: true });
         },

@@ -3,7 +3,7 @@
  * /ro-zero/learn. Everything that opens over the map (lessons, sheets, settings, the roleplay) has none.
  */
 
-export const MAP_TABS = ['learn', 'practice', 'opps', 'profile'] as const;
+export const MAP_TABS = ['learn', 'practice', 'podi', 'opps', 'profile'] as const;
 export type MapTab = (typeof MAP_TABS)[number];
 
 /** Where the learner is: on the world selection (no world), or on a tab of a world. */
@@ -15,6 +15,7 @@ export const RO_ZERO_SEGMENT = 'ro-zero';
 const TAB_SEGMENTS: Readonly<Record<MapTab, string>> = {
   learn: 'learn',
   practice: 'practice',
+  podi: 'podi',
   opps: 'opportunities',
   profile: 'profile',
 };

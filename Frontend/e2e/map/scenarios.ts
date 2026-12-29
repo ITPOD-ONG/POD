@@ -398,8 +398,9 @@ const ANSWERS: Step = { focus: '#talk-root .t-opt[data-v="0"]' };
 /** The shop dialog in calm mode up to its typed answer (the first choice right at once). */
 const SHOP_TO_TYPE: readonly Step[] = [...TALK, tk('start'), tk('pick', '0')];
 
-/** The roleplay: the dock's Podi button opens the hub, its card starts the Mama Manu scene. */
-const HUB = ['.a-bottom [data-action="rphub"]'];
+/** The roleplay: its card in the Practice tab opens the hub (the dock's Podi button did, until D-061), and the hub's
+ * card starts the Mama Manu scene. */
+const HUB = [tab('practice'), '.a-main [data-action="rphub"]'];
 const rpBtn = (a: string, extra = '') => `#pod-overlay [data-rp="${a}"]${extra}`;
 const START_RP = [...HUB, rpBtn('start')];
 /** Waits for the answers of the step to be offered (in calm mode the scene lands at once). */
@@ -437,6 +438,9 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   },
   { name: 'tab-practice', query: WORLD, clicks: [tab('practice')], regions: SHELL },
   { name: 'tab-practice-ro', query: `${WORLD}&lang=ro`, clicks: [tab('practice')], regions: SHELL },
+  // Podi's tab (D-061): the preview of Podi's story, its two buttons unavailable.
+  { name: 'tab-podi', query: WORLD, clicks: [tab('podi')], regions: SHELL },
+  { name: 'tab-podi-ro', query: `${WORLD}&lang=ro`, clicks: [tab('podi')], regions: SHELL },
   { name: 'tab-opps', query: WORLD, clicks: [tab('opps')], regions: SHELL },
   { name: 'tab-profile', query: WORLD, clicks: [tab('profile')], regions: SHELL },
   { name: 'tab-profile-ro', query: `${WORLD}&lang=ro`, clicks: [tab('profile')], regions: SHELL },
@@ -1197,7 +1201,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   // first, help and translation, Talk from the hub, and the address that opens the scene.
   rp('hub', '', { clicks: HUB }),
   rp('hub-ro-neutral', 'lang=ro', { clicks: [...HUB, rpBtn('brand', '[data-v="neutral"]')] }),
-  rp('hub-1280', 'calm', { width: 1280, clicks: ['.a-bottom [data-action="rphub"]'] }),
+  rp('hub-1280', 'calm', { width: 1280, clicks: HUB }),
   rp('first-calm', 'calm', { clicks: [...START_RP, RP_ANSWERS], wait: 300 }),
   rp('wrong-calm', 'calm', {
     clicks: [...START_RP, RP_ANSWERS, { press: 'a' }, RP_ANSWERS],
