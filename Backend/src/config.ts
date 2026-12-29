@@ -26,6 +26,7 @@ const EnvSchema = z
       ),
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    API_RATE_LIMIT: z.coerce.number().int().min(1).max(100_000).default(300),
     AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(100_000).default(20),
     WEATHER_API_URL: z.url({ protocol: /^https?$/ }).default(DEFAULT_WEATHER_API_URL),
     // Set only where the API runs behind the edge (Edge/): an empty value means the API is reached directly.
@@ -88,6 +89,8 @@ export type AppConfig = Readonly<{
   trustProxy: number;
   /** How long a session lasts after its last use. */
   sessionTtlDays: number;
+  /** Requests of any kind allowed per client IP in 15 minutes. */
+  apiRateLimit: number;
   /** Registrations and sign-ins allowed per client IP in 15 minutes. */
   authRateLimit: number;
   /** Where the real weather is read from (the forecast endpoint of the weather source). */
@@ -129,6 +132,7 @@ export function parseConfig(env: Readonly<Record<string, string | undefined>>): 
     corsOrigins: Object.freeze([...value.CORS_ORIGINS]),
     trustProxy: value.TRUST_PROXY,
     sessionTtlDays: value.SESSION_TTL_DAYS,
+    apiRateLimit: value.API_RATE_LIMIT,
     authRateLimit: value.AUTH_RATE_LIMIT,
     weatherApiUrl: value.WEATHER_API_URL,
     originSecret: value.ORIGIN_SECRET,

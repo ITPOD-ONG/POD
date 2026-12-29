@@ -1,18 +1,36 @@
 # Continuous integration for the Angular frontend (Frontend/), the Express API (Backend/), D-037, and the edge
 # (Edge/) with the API's container image, D-053.
-# The former Next.js application and the prototype keep their own local checks until the cleanup removes them.
-# Nothing here deploys anything. The database is an empty, throwaway instance for each run; the content it holds is
-# the repository's own synthetic content, and no secret is needed.
+# Nothing here deploys anything (that is CD, cd.yml). The database is an empty, throwaway instance for each run; the
+# content it holds is the repository's own synthetic content, and no secret is needed.
+#
+# What runs when (D-058):
+# - a push to main or a pull request that changes more than documents: the projects' checks, and the browser tests in
+#   the "change" scope (every test in Chromium; in WebKit every test but the check of the interface's languages);
+# - every Monday, and on demand (Actions, CI, Run workflow): the same with every browser test in both engines.
 name: CI
 
 on:
   push:
-    branches: [main, restructure]
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   pull_request:
-  # A chosen part of the browser tests on demand (Actions, CI, Run workflow), for example to check a change to the
-  # tests' setup on the runner before a complete run.
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  schedule:
+    # Mondays at 03:00 UTC.
+    - cron: "0 3 * * 1"
+  # On demand, also a chosen part of the browser tests, for example to check a change to the tests' setup on the
+  # runner before a complete run.
   workflow_dispatch:
     inputs:
+      scope:
+        description: Browser tests in WebKit — full runs them all, change leaves out the check of the languages
+        type: choice
+        options: [full, change]
+        default: full
       tests:
         description: Browser tests to run, as a pattern for their titles (--grep); empty runs them all
         default: ""
@@ -26,9 +44,10 @@ on:
 permissions:
   contents: read
 
-# A new push cancels the run before it on the same branch or pull request; runs started on demand stay apart.
+# A new push cancels the run before it on the same branch or pull request; the weekly run and runs started on demand
+# stay apart.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  group: ci-${{ github.ref }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'push' || github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -170,29 +189,34 @@ jobs:
         run: docker logs pod-api
 
   e2e:
-    name: Browser tests (${{ matrix.engine }}, part ${{ matrix.part }} of 2)
-    needs: [backend, frontend]
+    name: Browser tests (${{ matrix.engine }}, part ${{ matrix.part }} of 5)
     # The map's parity references were captured on Windows (layout-dependent markup such as the nameplates is
     # compared per engine), so the browser tests run on Windows. Its runner image has PostgreSQL installed but stopped.
+    # They start with the other jobs and do not wait for them: a push is answered as soon as its slowest part is.
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     # Each job has a runner, a database and an API of its own, and runs its tests one at a time (the Playwright
-    # config): two map pages at once, with the dev server, the API and the database beside them, starve each other on
-    # the runner until actions time out. The engines run side by side, and each engine's tests are split in two parts,
-    # so that a part's page loads (one API request each) stay well within the API's rate limit (300 requests in 15
-    # minutes per client) however fast the part runs, retries included.
+    # config): two map pages at once, with the API and the database beside them, starve each other on the runner until
+    # actions time out. So the time a run takes is the time of its longest part: the engines run side by side and each
+    # engine's tests are split in five parts.
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        part: [1, 2]
+        part: [1, 2, 3, 4, 5]
     env:
       NODE_ENV: test
       DATABASE_URL: postgres://pod:ci-throwaway-database-password@127.0.0.1:5432/pod
       CORS_ORIGINS: http://localhost:4300
-      # The browser tests register and sign in on every run and retry; the default budget (20 in 15 minutes) is for
-      # real clients, not for this throwaway API.
+      # The API's budgets (300 requests, 20 of them registrations and sign-ins, in 15 minutes per client) are for real
+      # clients, not for this throwaway API: a part of the tests, with its retries, asks for more, and then the map no
+      # longer loads until the 15 minutes are over (the cause of the failures in a row in the runs of 2026-12-23).
+      API_RATE_LIMIT: 100000
       AUTH_RATE_LIMIT: 500
+      # The tests run against a build made in this job (npm run build:e2e), served as files: no dev server works
+      # beside the browser.
+      POD_E2E_BUILT: "1"
+      POD_E2E_SCOPE: ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'change' || inputs.scope || 'full' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -217,17 +241,26 @@ jobs:
           Start-Service -Name $service.Name
           & "$env:PGBIN\psql.exe" -U postgres -c "CREATE ROLE pod LOGIN PASSWORD '$env:CI_DB_PASSWORD';"
           & "$env:PGBIN\psql.exe" -U postgres -c "CREATE DATABASE pod OWNER pod;"
-      - name: Install the API and load the content
+      # One command a step: a step fails with its command, whatever the shell.
+      - name: Install the API
         working-directory: Backend
-        run: |
-          npm ci
-          npm run migrate
-          npm run content:import
-      - name: Install the frontend and the test browser
+        run: npm ci
+      - name: Apply the migrations
+        working-directory: Backend
+        run: npm run migrate
+      - name: Load the content
+        working-directory: Backend
+        run: npm run content:import
+      - name: Install the frontend
         working-directory: Frontend
-        run: |
-          npm ci
-          npx playwright install ${{ matrix.engine }}
+        run: npm ci
+      # Chromium's tests run headless, so its headless shell is enough: the full browser is not downloaded.
+      - name: Install the test browser
+        working-directory: Frontend
+        run: npx playwright install ${{ matrix.engine == 'chromium' && '--only-shell' || '' }} ${{ matrix.engine }}
+      - name: Build the app for the tests
+        working-directory: Frontend
+        run: npm run build:e2e
       # The chosen tests reach Playwright as arguments of node itself: a pattern never passes through a command shell.
       - name: Browser tests
         working-directory: Frontend
@@ -241,7 +274,7 @@ jobs:
           if ($env:TESTS) { $chosen += '--grep', $env:TESTS }
           if ($env:REPEAT -match '^[0-9]+$') { $chosen += "--repeat-each=$env:REPEAT" }
           if ($env:WORKERS -match '^[0-9]+$') { $chosen += "--workers=$env:WORKERS" }
-          node node_modules/@playwright/test/cli.js test --project=mobile-${{ matrix.engine }} --shard=${{ matrix.part }}/2 @chosen
+          node node_modules/@playwright/test/cli.js test --project=mobile-${{ matrix.engine }} --shard=${{ matrix.part }}/5 @chosen
       - name: Keep the report of failed tests
         if: failure()
         uses: actions/upload-artifact@v4

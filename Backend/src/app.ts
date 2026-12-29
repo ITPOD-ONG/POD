@@ -48,6 +48,7 @@ export type AppDependencies = Readonly<{
   config: AppConfig;
   db: Queryable;
   logger: Logger;
+  /** The budget of all requests; by default the general window with the configured size. */
   generalLimit?: RateLimitOptions;
   /** The budget of registration and sign-in; by default the strict window with the configured size. */
   authLimit?: RateLimitOptions;
@@ -62,7 +63,7 @@ export function createApp({
   config,
   db,
   logger,
-  generalLimit = GENERAL_LIMIT,
+  generalLimit = { ...GENERAL_LIMIT, limit: config.apiRateLimit },
   authLimit = { ...STRICT_LIMIT, limit: config.authRateLimit },
   passwordCost = DEFAULT_PASSWORD_COST,
   fetch: fetcher = globalThis.fetch,

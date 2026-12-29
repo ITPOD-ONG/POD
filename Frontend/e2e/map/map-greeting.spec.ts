@@ -13,6 +13,12 @@ const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const greeting = (page: Page) => page.locator('#pod-overlay .w-hellopop');
 const greetedDay = (page: Page) => page.evaluate((key) => localStorage.getItem(key), GREETED_KEY);
+/** The greeting has arrived: it grows into place for a quarter of a second (hello.css, hello-in), and a size or a
+ * place read on the way is a little short of the one it settles on. */
+const arrived = (page: Page) =>
+  greeting(page).evaluate((card) =>
+    Promise.all(card.getAnimations().map((animation) => animation.finished)),
+  );
 
 test('greets on the day’s first entry, from the keyboard, and not again that day', async ({
   page,
@@ -155,6 +161,7 @@ for (const [lang, hello, start] of [
     const card = greeting(page);
     await expect(card.getByRole('heading', { level: 2, name: hello })).toBeVisible();
     await expect(card.getByRole('button', { name: start })).toBeVisible();
+    await arrived(page);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     // The card is inside the screen and nothing in it is wider than it.
     const box = await card.boundingBox();
@@ -188,6 +195,7 @@ test('scrolls inside itself on a screen shorter than its content', async ({ page
   await page.goto(`${MAP}&lang=ro`);
   const card = greeting(page);
   await expect(card).toBeVisible();
+  await arrived(page);
   const box = await card.boundingBox();
   if (!box) throw new Error('no greeting');
   expect(box.y).toBeGreaterThanOrEqual(0);
