@@ -121,7 +121,7 @@ theme=#0B4F4A
         "Minden hang eredeti, a böngészőben generált helyőrző. Román kiejtést kizárólag emberi felvételek adnak majd – mesterséges hang nincs."
 ### .a-top (1)
 <header class="a-top">
-  <div class="a-brand">
+  <button aria-label="POD – Válassz világot" class="a-brand" type="button">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
     <span class="chip chip-bridge chip-streak g-meter g-planks" title="A híd épül · 7/12 palló">
@@ -156,7 +156,7 @@ theme=#0B4F4A
           svg 37a04826 832
 ### .a-side (1)
 <aside class="a-side">
-  <div class="a-brand">
+  <button aria-label="POD – Válassz világot" class="a-brand" type="button">
     <img alt="POD — Program pentru Oportunități și Dezvoltare" class="brand-logo" data-fallback="POD" height="60" lang="ro" src="assets/brand/pod_logo.png" style="height:60px">
   <nav aria-label="Fő navigáció" class="a-sidenav">
     <span aria-hidden="true" class="nav-sockets">

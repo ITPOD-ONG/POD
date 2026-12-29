@@ -10,13 +10,23 @@ import { AuthService } from './core/services/auth.service';
 import { ProgressSyncService } from './core/services/progress-sync.service';
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
-import { DevelopmentComponent } from './features/development/development.component';
 import { InterfaceLocaleService } from './core/services/interface-locale.service';
 import { NOT_FOUND_MESSAGE, NotFoundComponent } from './features/not-found/not-found.component';
-import { APP_TITLE, routes } from './app.routes';
+import { routes } from './app.routes';
 
-// The former Next.js routes: / redirects to /hu; /hu and /ro show the lesson; everything else is the 404 page.
-// Since accounts (D-039) every page except signing in, registering and the 404 page needs a session.
+// The home page is the learning map (D-056): / leads to /map, and everything else is the 404 page, the former
+// lesson pages /hu and /ro included. Since accounts (D-039) every page except signing in, registering and the 404
+// page needs a session.
+
+@Component({ template: '' })
+class PageComponent {}
+
+/** The app's routes, with a blank page where the map is: its guard, title and address are the app's own. */
+const appRoutes = routes.map((route) =>
+  route.path === 'map'
+    ? { ...route, loadChildren: () => [{ path: '', component: PageComponent }] }
+    : route,
+);
 
 const learner: User = {
   id: 'user-1',
@@ -31,7 +41,7 @@ async function open(user: User | null) {
   const hydrated: string[] = [];
   TestBed.configureTestingModule({
     providers: [
-      provideRouter(routes, withComponentInputBinding()),
+      provideRouter(appRoutes, withComponentInputBinding()),
       {
         provide: AuthService,
         useValue: {
@@ -66,43 +76,39 @@ describe('app routes, signed in', () => {
     ({ harness, hydrated } = await open(learner));
   });
 
-  it('redirects / to /hu and drops the query string', async () => {
-    await harness.navigateByUrl('/?lang=ro');
-    expect(path()).toBe('/hu');
+  it('opens the learning map at / and drops the query string', async () => {
+    await harness.navigateByUrl('/', PageComponent);
+    expect(path()).toBe('/map');
+    await harness.navigateByUrl('/?lang=ro', PageComponent);
+    expect(path()).toBe('/map');
   });
 
-  it.each(['hu', 'ro'] as const)(
-    'shows the development page at /%s with its locale',
-    async (locale) => {
-      const page = await harness.navigateByUrl(`/${locale}`, DevelopmentComponent);
-      expect(page.locale()).toBe(locale);
-      expect(TestBed.inject(Title).getTitle()).toBe(APP_TITLE);
-    },
-  );
-
   it('brings the saved progress of the account to the device before a page opens', async () => {
-    await harness.navigateByUrl('/hu', DevelopmentComponent);
+    await harness.navigateByUrl('/map', PageComponent);
     expect(hydrated).toEqual(['user-1']);
   });
 
-  it.each(['/en', '/HU', '/hu/extra', '/manifest'])('shows the 404 page for %s', async (url) => {
-    await harness.navigateByUrl(url, NotFoundComponent);
-    expect(harness.routeNativeElement?.textContent).toContain('404');
-    // The message and the document title are in the interface's language (D-043, D-052).
-    expect(harness.routeNativeElement?.textContent).toContain(
-      NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
-    );
-    expect(TestBed.inject(Title).getTitle()).toBe(
-      `404: ${NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()]}`,
-    );
-    expect(TestBed.inject(Router).url).toBe(url);
-  });
+  it.each(['/en', '/hu', '/ro', '/HU', '/hu/extra', '/manifest'])(
+    'shows the 404 page for %s',
+    async (url) => {
+      await harness.navigateByUrl(url, NotFoundComponent);
+      expect(harness.routeNativeElement?.textContent).toContain('404');
+      // The message and the document title are in the interface's language (D-043, D-052).
+      expect(harness.routeNativeElement?.textContent).toContain(
+        NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
+      );
+      expect(TestBed.inject(Title).getTitle()).toBe(
+        `404: ${NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()]}`,
+      );
+      expect(TestBed.inject(Router).url).toBe(url);
+    },
+  );
 
   it('sends a signed-in learner on from the sign-in pages to the page asked for', async () => {
-    await harness.navigateByUrl('/login?returnUrl=%2Fro', DevelopmentComponent);
-    expect(path()).toBe('/ro');
-    await harness.navigateByUrl('/register?returnUrl=%2Fhu', DevelopmentComponent);
-    expect(path()).toBe('/hu');
+    await harness.navigateByUrl('/login?returnUrl=%2Fmap%3Fworld%3Dro0', PageComponent);
+    expect(path()).toBe('/map?world=ro0');
+    await harness.navigateByUrl('/register', PageComponent);
+    expect(path()).toBe('/map');
   });
 });
 
@@ -115,8 +121,8 @@ describe('app routes, signed out', () => {
   });
 
   it('shows the sign-in page instead of a page of the app, and remembers the page', async () => {
-    await harness.navigateByUrl('/ro', LoginComponent);
-    expect(path()).toBe('/login?returnUrl=%2Fro');
+    await harness.navigateByUrl('/map', LoginComponent);
+    expect(path()).toBe('/login?returnUrl=%2Fmap');
     await harness.navigateByUrl('/map?lang=ro', LoginComponent);
     expect(path()).toBe('/login?returnUrl=%2Fmap%3Flang%3Dro');
     expect(hydrated).toEqual([]);
@@ -130,8 +136,8 @@ describe('app routes, signed out', () => {
   });
 
   it('opens the sign-in and registration pages', async () => {
-    const login = await harness.navigateByUrl('/login?returnUrl=%2Fhu', LoginComponent);
-    expect(login.returnUrl()).toBe('/hu');
+    const login = await harness.navigateByUrl('/login?returnUrl=%2Fmap', LoginComponent);
+    expect(login.returnUrl()).toBe('/map');
     await harness.navigateByUrl('/register', RegisterComponent);
     expect(path()).toBe('/register');
   });
@@ -139,11 +145,10 @@ describe('app routes, signed out', () => {
   it('still shows the 404 page for an address that is no page', async () => {
     await harness.navigateByUrl('/en', NotFoundComponent);
     expect(harness.routeNativeElement?.textContent).toContain('404');
+    await harness.navigateByUrl('/hu', NotFoundComponent);
+    expect(path()).toBe('/hu');
   });
 });
-
-@Component({ template: '' })
-class PageComponent {}
 
 describe('guestGuard', () => {
   async function visit(user: User | null, url: string): Promise<string> {
@@ -152,7 +157,7 @@ describe('guestGuard', () => {
         provideRouter([
           { path: 'login', canMatch: [guestGuard], component: PageComponent },
           { path: 'map', component: PageComponent },
-          { path: 'hu', component: PageComponent },
+          { path: 'elsewhere', component: PageComponent },
         ]),
         { provide: AuthService, useValue: { restore: () => Promise.resolve(user !== null) } },
       ],
@@ -163,7 +168,9 @@ describe('guestGuard', () => {
   }
 
   it('lets a visitor see the sign-in page', async () => {
-    expect(await visit(null, '/login?returnUrl=%2Fhu')).toBe('/login?returnUrl=%2Fhu');
+    expect(await visit(null, '/login?returnUrl=%2Felsewhere')).toBe(
+      '/login?returnUrl=%2Felsewhere',
+    );
   });
 
   it('sends a signed-in learner to the learning map when no page was asked for', async () => {
@@ -171,7 +178,7 @@ describe('guestGuard', () => {
   });
 
   it('sends a signed-in learner to the page asked for', async () => {
-    expect(await visit(learner, '/login?returnUrl=%2Fhu')).toBe('/hu');
+    expect(await visit(learner, '/login?returnUrl=%2Felsewhere')).toBe('/elsewhere');
   });
 
   it('does not follow an address that would leave the app', async () => {

@@ -21,7 +21,7 @@
   "dataGroups": [
     {
       "name": "lessons",
-      "urls": ["/api/v1/map/lessons", "/api/v1/development-lesson"],
+      "urls": ["/api/v1/map/lessons"],
       "cacheConfig": {
         "strategy": "freshness",
         "timeout": "5s",

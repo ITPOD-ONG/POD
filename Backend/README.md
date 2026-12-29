@@ -83,8 +83,8 @@ scripts/             migrate.ts and import-content.ts (the import refuses to run
 tests/               Vitest unit and integration tests
 ```
 
-Endpoints (all `GET`): `/api/v1/health`, `/api/v1/development-lesson` (the lesson page) and `/api/v1/map/lessons`
-(the map's lessons). Unknown paths answer 404 in the same envelope.
+Endpoints (all `GET`): `/api/v1/health`, `/api/v1/development-lesson` (the former lesson page; no page reads it
+since D-056) and `/api/v1/map/lessons` (the map's lessons). Unknown paths answer 404 in the same envelope.
 
 ## Weather (D-044)
 

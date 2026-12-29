@@ -38,9 +38,9 @@ test('opens on the world selection with the prototype page metadata', async ({ p
 test('leaves no trace on the other pages', async ({ page }) => {
   await page.goto('/map?world=ro0');
   await page.locator('.w-world').waitFor();
-  await page.goto('/hu');
-  await page.getByRole('button', { name: 'Mintalecke indítása' }).waitFor();
-  await expect(page).toHaveTitle('POD development foundation');
+  await page.goto('/no/such/page');
+  await page.getByRole('heading', { level: 1, name: '404' }).waitFor();
+  await expect(page).toHaveTitle('404: Ez az oldal nem található.');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#127370');
   await expect(page.locator('link[href="map.css"]')).toHaveCount(0);
 });
@@ -57,13 +57,62 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await expect(practice).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main')).toBeFocused();
   await expect(page.getByRole('heading', { level: 1, name: 'Gyakorlás' })).toBeVisible();
-  // The world selection is offered in the Profile tab only (D-045).
+  // The bar of the current world is in the Profile tab only (D-045); the logo leads there from every tab (D-057).
   await expect(page.locator('#worlds-open')).toHaveCount(0);
   await page.locator('.a-bottom [data-v="profile"]').focus();
   await page.keyboard.press('Enter');
   await page.locator('#worlds-open').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.w-worlds-h')).toBeFocused();
+});
+
+test('opens the world selection from the logo, by touch and from the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&noscroll');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  // One logo is shown: the header's on a phone (the side rail's is the desktop's).
+  const logo = page.getByRole('button', { name: 'POD – Válassz világot' });
+  await expect(logo).toHaveCount(1);
+  await logo.click();
+  await expect(page.locator('body')).toHaveClass(/is-worlds/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeFocused();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // Back in the world, from another tab and from the keyboard, in the language of the interface.
+  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await chooseMapLanguage(page, 'ro');
+  await page.locator('.a-bottom [data-v="practice"]').click();
+  const logoRo = page.getByRole('button', { name: 'POD – Alege o lume' });
+  await logoRo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Alege o lume' })).toBeFocused();
+});
+
+test('gives the logo a touch target of 44 px on a narrow phone, where it is drawn smaller', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/map?world=ro0&noscroll');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  const hits = await page.evaluate(() => {
+    const logo = document.querySelector('.a-top .a-brand');
+    if (!logo) return null;
+    const r = logo.getBoundingClientRect();
+    const reach = (44 - Math.min(r.width, r.height)) / 2;
+    const at = (x: number, y: number) =>
+      document.elementFromPoint(x, y)?.closest('.a-brand') === logo;
+    const cx = r.left + r.width / 2,
+      cy = r.top + r.height / 2;
+    return {
+      size: Math.min(r.width, r.height) + 2 * reach,
+      left: at(r.left - reach + 0.5, cy),
+      right: at(r.right + reach - 0.5, cy),
+      top: at(cx, r.top - reach + 0.5),
+      bottom: at(cx, r.bottom + reach - 0.5),
+    };
+  });
+  expect(hits).toEqual({ size: 44, left: true, right: true, top: true, bottom: true });
 });
 
 test('switches the language in the settings, English included', async ({ page }) => {

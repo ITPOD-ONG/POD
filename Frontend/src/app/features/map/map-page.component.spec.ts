@@ -269,7 +269,20 @@ describe('MapPageComponent', () => {
     expect(element.querySelector('.w-worlds')).not.toBeNull();
   });
 
-  it('offers the world selection in the Profile tab only', async () => {
+  it.each([
+    ['the header', '.a-top button.a-brand'],
+    ['the side rail', '.a-side button.a-brand'],
+  ])('opens the world selection from the logo in %s, on any tab (D-057)', async (_place, logo) => {
+    const { element, click } = await render({ world: 'ro0' });
+    // It says where it leads, after the name it shows.
+    expect(element.querySelector(logo)?.getAttribute('aria-label')).toBe('POD – Válassz világot');
+    await click('.a-bottom [data-action="tab"][data-v="practice"]');
+    await click(logo);
+    expect(element.querySelector('.w-world')).toBeNull();
+    expect(text(element, 'h1.w-worlds-h')).toBe('Válassz világot');
+  });
+
+  it('shows the bar of the current world in the Profile tab only', async () => {
     const { element, click } = await render({ world: 'ro0' });
     const selectors = () => element.querySelectorAll('[data-action="worlds"]').length;
     expect(selectors()).toBe(0);

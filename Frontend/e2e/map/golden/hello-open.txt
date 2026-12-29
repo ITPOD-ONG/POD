@@ -43,7 +43,7 @@ theme=#0B4F4A
 <h2 class="w-hellopop-title" id="hello-title" tabindex="-1">
 ### .a-top (1)
 <header class="a-top">
-  <div class="a-brand">
+  <button aria-label="POD – Válassz világot" class="a-brand" type="button">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
     <span class="chip chip-bridge chip-streak g-meter g-planks" title="A híd épül · 7/12 palló">

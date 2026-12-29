@@ -8,7 +8,7 @@ The product is an Angular application (`Frontend/`) and an Express API with Post
 
 |                     | What it is                                                                           | Where                                  | Open it                                                                |
 | ------------------- | ------------------------------------------------------------------------------------ | -------------------------------------- | ---------------------------------------------------------------------- |
-| **The application** | Angular 22: the development lesson page (`/hu`, `/ro`) and the learning map (`/map`) | `Frontend/` (see `Frontend/README.md`) | `npm start` in `Frontend/`, then <http://localhost:4200/map?world=ro0> |
+| **The application** | Angular 22: the learning map (`/map`, which `/` opens), and the pages for signing in | `Frontend/` (see `Frontend/README.md`) | `npm start` in `Frontend/`, then <http://localhost:4200/map?world=ro0> |
 | **The API**         | Express 5 and PostgreSQL 18: versioned, synthetic content                            | `Backend/` (see `Backend/README.md`)   | `docker compose up -d`, then `npm start` in `Backend/`                 |
 
 To start on a new computer, install Git, Node.js `26.14.0` (`.node-version`) with npm, and Docker Desktop, and ask the owner for access to the private GitHub repository. Then, in PowerShell (use `npm.cmd` and `npx.cmd` where PowerShell blocks the `npm` and `npx` scripts):

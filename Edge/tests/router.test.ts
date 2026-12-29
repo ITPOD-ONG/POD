@@ -38,7 +38,7 @@ function api(answer: () => Response = () => Response.json({ success: true, paylo
 }
 
 describe('pages', () => {
-  it.each(['/', '/login', '/register', '/map', '/hu', '/ro', '/map/'])(
+  it.each(['/', '/login', '/register', '/map', '/map/'])(
     'answers %s with the app',
     async (path) => {
       const e = env();
@@ -50,7 +50,7 @@ describe('pages', () => {
   );
 
   it('answers any other address with the app and 404, so the app shows its own 404 page', async () => {
-    for (const path of ['/nowhere', '/map/extra', '/hu/lesson', '/en', '/LOGIN']) {
+    for (const path of ['/nowhere', '/map/extra', '/hu', '/ro', '/hu/lesson', '/en', '/LOGIN']) {
       const response = await handle(new Request(`${APP}${path}`), env());
       expect(response.status, path).toBe(404);
       expect(await response.text(), path).toBe(INDEX);

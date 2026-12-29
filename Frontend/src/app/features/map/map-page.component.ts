@@ -208,6 +208,8 @@ export class MapPageComponent {
   });
   protected readonly status = computed(() => STATUS[this.store.lang()]);
   protected readonly copy = computed(() => mapCopy[this.store.lang()]);
+  /** The logo is a button to the world selection (D-057): it says where it leads, after the name it shows. */
+  protected readonly brandLabel = computed(() => `POD – ${this.copy().worldsTitle}`);
   protected readonly progress = this.store.progress;
   protected readonly toastOn = computed(() => this.store.toast()?.on ?? false);
   protected readonly toastText = computed(() => this.store.toast()?.text ?? '');

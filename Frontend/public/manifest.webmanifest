@@ -3,7 +3,7 @@
   "short_name": "POD",
   "description": "Bilingual Romanian–Hungarian learning",
   "lang": "hu",
-  "start_url": "/hu",
+  "start_url": "/map",
   "display": "standalone",
   "background_color": "#FBF8F3",
   "theme_color": "#127370"

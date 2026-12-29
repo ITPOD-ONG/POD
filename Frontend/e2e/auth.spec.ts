@@ -362,21 +362,21 @@ test('rejects a wrong password, then signs in and returns to the page that was a
   page,
 }) => {
   await greetedToday(page.context());
-  await page.goto('/ro');
-  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fro$/);
+  await page.goto('/map?world=ro0');
+  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmap%3Fworld%3Dro0$/);
   await signIn(page, 'not the password');
   const error = page.locator('.auth-form-error');
   await expect(error).toHaveText('Wrong email address or password.');
   await expect(error).toHaveAttribute('role', 'alert');
   await expect(error).toHaveCSS('color', 'rgb(165, 42, 42)');
-  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fro$/);
+  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmap%3Fworld%3Dro0$/);
   // What was typed is still there to be corrected.
   await expect(page.getByLabel('Email address')).toHaveValue(account.email);
 
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/ro$/);
-  await expect(page.getByRole('heading', { name: 'Fundația aplicației POD' })).toBeVisible();
+  await expect(page).toHaveURL(/\/map\?world=ro0$/);
+  await page.locator('.w-world').waitFor();
 });
 
 test('finds the lesson, the XP, Podi and the name again on another device', async ({ browser }) => {
