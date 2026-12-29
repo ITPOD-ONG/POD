@@ -258,6 +258,21 @@ theme=#0B4F4A
               "Scriere din memorie"
     <p class="pg-note">
       "Material de exersare în lucru: încă neverificat de echipă."
+  <section aria-labelledby="pg-scenes-title" class="panel pg-scenes talk-card">
+    <div class="talk-card-art">
+      <svg aria-hidden="true" class="d-anim-talk dragon ds-3 podi podi-anim-talk" data-stage="3" focusable="false" height="88" viewBox="0 0 120 120" width="88">
+        svg bda22e06 5671
+    <div>
+      <p class="panel-kicker">
+        "Podi"
+      <h2 class="panel-h2" id="pg-scenes-title">
+        "Conversații cu Podi"
+      <p class="panel-text">
+        "Situații reale, în limba română. Intră în scenă și vorbește cu Podi!"
+      <button aria-haspopup="dialog" class="btn btn-primary" data-action="rphub" type="button">
+        <svg aria-hidden="true" class="gi gi-voice ic" focusable="false" viewBox="0 0 32 32">
+          svg 4f63b13f 672
+        "Deschide scenele"
   <section class="panel talk-card">
     <div class="talk-card-art">
       <svg aria-hidden="true" class="d-anim-talk dragon ds-3 podi podi-anim-talk" data-stage="3" focusable="false" height="88" viewBox="0 0 120 120" width="88">

@@ -135,6 +135,21 @@ theme=#0B4F4A
               "Írás emlékezetből"
     <p class="pg-note">
       "Vázlatos gyakorlóanyag: a csapat még nem ellenőrizte."
+  <section aria-labelledby="pg-scenes-title" class="panel pg-scenes talk-card">
+    <div class="talk-card-art">
+      <svg aria-hidden="true" class="d-anim-talk dragon ds-3 podi podi-anim-talk" data-stage="3" focusable="false" height="88" viewBox="0 0 120 120" width="88">
+        svg 63051394 5669
+    <div>
+      <p class="panel-kicker">
+        "Podi"
+      <h2 class="panel-h2" id="pg-scenes-title">
+        "Beszélgetés Podival"
+      <p class="panel-text">
+        "Valódi helyzetek, románul. Lépj be a jelenetbe, és beszélj Podival!"
+      <button aria-haspopup="dialog" class="btn btn-primary" data-action="rphub" type="button">
+        <svg aria-hidden="true" class="gi gi-voice ic" focusable="false" viewBox="0 0 32 32">
+          svg 4f63b13f 672
+        "Jelenetek megnyitása"
   <section class="panel talk-card">
     <div class="talk-card-art">
       <svg aria-hidden="true" class="d-anim-talk dragon ds-3 podi podi-anim-talk" data-stage="3" focusable="false" height="88" viewBox="0 0 120 120" width="88">
@@ -153,40 +168,24 @@ theme=#0B4F4A
 ### .a-rail .a-goal (0)
 ### .a-bottom (1)
 <nav aria-label="Fő navigáció" class="a-bottom">
-  <span aria-hidden="true" class="nav-sockets">
-    <i>
-    <i>
-    <i>
-    <i>
-    <i>
   <span aria-hidden="true" class="nav-slime" style="--i:1">
-  <button class="nav-item" data-action="tab" data-v="learn" type="button">
+  <button aria-label="Tanulás" class="nav-item" data-action="tab" data-v="learn" type="button">
     <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
       svg 628daf7c 1662
-    <span>
-      "Tanulás"
-  <button aria-current="page" class="is-on nav-item" data-action="tab" data-v="practice" type="button">
+  <button aria-current="page" aria-label="Gyakorlás" class="is-on nav-item" data-action="tab" data-v="practice" type="button">
     <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
       svg c0936d44 2413
-    <span>
-      "Gyakorlás"
-  <button aria-haspopup="dialog" aria-label="Beszélgetés Podival" class="nav-item nav-talk" data-action="rphub" type="button">
+  <button aria-label="Podi" class="nav-item" data-action="tab" data-v="podi" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
         svg bda22e06 5671
-    <span>
-      "Podi"
-  <button class="nav-item" data-action="tab" data-v="opps" type="button">
+  <button aria-label="Lehetőségek" class="nav-item" data-action="tab" data-v="opps" type="button">
     <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
       svg 9092ea82 3096
-    <span>
-      "Lehetőségek"
-  <button class="nav-item" data-action="tab" data-v="profile" type="button">
+  <button aria-label="Profil" class="nav-item" data-action="tab" data-v="profile" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
         svg 57712a23 2892
-    <span>
-      "Profil"
 ### #pod-overlay (1)
 <div data-kind="talk" hidden="" id="pod-overlay">
 ### .pod-toast (1)

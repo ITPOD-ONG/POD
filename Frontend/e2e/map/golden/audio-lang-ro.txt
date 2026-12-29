@@ -161,37 +161,21 @@ theme=#0B4F4A
 ### .a-rail .w-lab (0)
 ### .a-bottom (1)
 <nav aria-label="Navigare principală" class="a-bottom">
-  <span aria-hidden="true" class="nav-sockets">
-    <i>
-    <i>
-    <i>
-    <i>
-    <i>
   <span aria-hidden="true" class="nav-slime" style="--i:0">
-  <button aria-current="page" class="is-on nav-item" data-action="tab" data-v="learn" type="button">
+  <button aria-current="page" aria-label="Învățare" class="is-on nav-item" data-action="tab" data-v="learn" type="button">
     <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
       svg 628daf7c 1662
-    <span>
-      "Învățare"
-  <button class="nav-item" data-action="tab" data-v="practice" type="button">
+  <button aria-label="Exersare" class="nav-item" data-action="tab" data-v="practice" type="button">
     <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
       svg c0936d44 2413
-    <span>
-      "Exersare"
-  <button aria-haspopup="dialog" aria-label="Conversații cu Podi" class="nav-item nav-talk" data-action="rphub" type="button">
+  <button aria-label="Podi" class="nav-item" data-action="tab" data-v="podi" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
         svg 5369f614 5655
-    <span>
-      "Podi"
-  <button class="nav-item" data-action="tab" data-v="opps" type="button">
+  <button aria-label="Oportunități" class="nav-item" data-action="tab" data-v="opps" type="button">
     <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
       svg 9092ea82 3096
-    <span>
-      "Oportunități"
-  <button class="nav-item" data-action="tab" data-v="profile" type="button">
+  <button aria-label="Profil" class="nav-item" data-action="tab" data-v="profile" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
         svg 57712a23 2892
-    <span>
-      "Profil"
