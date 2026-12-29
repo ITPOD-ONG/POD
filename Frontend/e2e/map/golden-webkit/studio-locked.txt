@@ -40,8 +40,6 @@ theme=#0B4F4A
             "Ruha"
           <button aria-pressed="true" data-action="stab" data-v="extras" type="button">
             "Extrák"
-          <button aria-pressed="false" data-action="stab" data-v="about" type="button">
-            "Rólam"
         <div class="w-studio-opts">
           <fieldset class="w-group">
             <legend>
@@ -203,23 +201,8 @@ theme=#0B4F4A
       "Bence"
     <p class="w-profile-level">
       "1. szint · Kezdő"
-  <dl class="w-profile-facts">
-    <div>
-      <dt>
-        "Korosztály"
-      <dd>
-        "Tinédzser"
-    <div>
-      <dt>
-        "Szakma vagy cél"
-      <dd>
-        "Nincs megadva"
   <div class="w-profile-actions">
     <button class="btn btn-primary" data-action="studio" id="studio-open-2" type="button">
       <svg aria-hidden="true" class="gi gi-shirt ic" focusable="false" viewBox="0 0 32 32">
         svg be862dba 650
       "Karakter szerkesztése"
-    <button class="btn" data-action="podi" id="podi-open" type="button">
-      <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
-        svg c6d5cadc 1005
-      "Podi szerkesztése"

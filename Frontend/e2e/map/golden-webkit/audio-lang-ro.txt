@@ -21,19 +21,21 @@ theme=#0B4F4A
         <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
           svg 1c7500df 1006
     <div class="sheet-body">
-      <div class="setting-row w-langrow">
-        <span>
-          <b>
+      <section aria-labelledby="lang-lbl" class="w-set-lang w-setbox">
+        <div class="w-langrow w-sethead">
+          <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
+            svg 722dc1d5 758
+          <b id="lang-lbl">
             "Limba interfeței"
-        <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Limba interfeței: Română" class="lang-menu-button" id="language-button" type="button">
-          <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
-            svg 4aa38afe 167
-          <span class="lang-menu-name">
-            "Română"
-          <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
-            svg eaa85326 30
-      <section aria-labelledby="motion-lbl" class="w-motionset">
-        <p class="w-motionhead">
+          <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Limba interfeței: Română" class="lang-menu-button" id="language-button" type="button">
+            <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
+              svg 4aa38afe 167
+            <span class="lang-menu-name">
+              "Română"
+            <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
+              svg eaa85326 30
+      <section aria-labelledby="motion-lbl" class="w-motionset w-setbox">
+        <p class="w-motionhead w-sethead">
           <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
             svg c6d5cadc 1005
           <b id="motion-lbl">
@@ -49,76 +51,19 @@ theme=#0B4F4A
           "Acum: harta este vie și se mișcă."
         <small class="w-motion-desc">
           "Automat urmează setarea dispozitivului. Bogat animă harta chiar dacă dispozitivul cere mai puțină mișcare. Calm oprește totul."
-      <p class="sheet-text">
-        "Sunetul pornește doar după ce îl activezi tu. Setările sunt memorate pe acest dispozitiv."
-      <button class="btn btn-block btn-primary" data-action="audioon" id="audio-on" type="button">
-        <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
-          svg 26a2147c 1226
-        "Pornește sunetul"
-      <div class="setting-row">
-        <span>
-          <b>
-            "Fără sunet"
-          <small>
-            "Volumele rămân salvate."
-        <button aria-checked="false" class="switch" data-action="audiomute" id="audio-mute" role="switch" type="button">
-          <span class="sr-only">
-            "Fără sunet"
-      <ul class="w-vols">
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-music" focusable="false" viewBox="0 0 32 32">
-            svg 8dccdf76 1140
-          <label for="vol-music">
-            <b>
-              "Muzică"
-            <small>
-              "Fundal muzical discret și liniștit."
-          <span class="w-volrow">
-            <input aria-valuetext="45%" data-vol="music" id="vol-music" max="100" min="0" step="5" style="--v:45%" type="range" value="45">
-            <output for="vol-music">
-              "45%"
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-ambience" focusable="false" viewBox="0 0 32 32">
-            svg 1bd89483 1371
-          <label for="vol-ambience">
-            <b>
-              "Ambianță"
-            <small>
-              "Păsări, apă, vânt, ploaie – după momentul zilei și vreme."
-          <span class="w-volrow">
-            <input aria-valuetext="55%" data-vol="ambience" id="vol-ambience" max="100" min="0" step="5" style="--v:55%" type="range" value="55">
-            <output for="vol-ambience">
-              "55%"
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-effects" focusable="false" viewBox="0 0 32 32">
-            svg 0b38d9ef 829
-          <label for="vol-effects">
-            <b>
-              "Efecte sonore"
-            <small>
-              "Butoane, pași, descoperiri, recompense."
-          <span class="w-volrow">
-            <input aria-valuetext="65%" data-vol="effects" id="vol-effects" max="100" min="0" step="5" style="--v:65%" type="range" value="65">
-            <output for="vol-effects">
-              "65%"
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-voice" focusable="false" viewBox="0 0 32 32">
-            svg 4f63b13f 672
-          <label for="vol-voice">
-            <b>
-              "Voce educațională"
-            <small>
-              "Înregistrări de pronunție cu vorbitori reali (mai târziu). Restul sunetelor se reduc în timpul redării."
-          <span class="w-volrow">
-            <input aria-valuetext="100%" data-vol="voice" id="vol-voice" max="100" min="0" step="5" style="--v:100%" type="range" value="100">
-            <output for="vol-voice">
-              "100%"
-          <button class="w-chipbtn" data-action="voicetest" disabled="" title="În locul vocii educaționale se aude un ton discret, iar fundalul se reduce." type="button">
-            <svg aria-hidden="true" class="gi gi-music ic" focusable="false" viewBox="0 0 32 32">
-              svg 8dccdf76 1140
-            "Test de atenuare (fără vorbire)"
-      <p class="w-audio-note">
-        "Toate sunetele sunt originale, generate în browser, ca înlocuitori temporari. Pronunția românească va veni doar din înregistrări umane – fără voce artificială."
+      <section aria-labelledby="sound-lbl" class="w-set-sound w-setbox">
+        <div class="w-set-switch w-sethead">
+          <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+            svg 26a2147c 1226
+          <b id="sound-lbl">
+            "Sunete"
+          <button aria-checked="false" class="switch" data-action="soundtoggle" id="audio-toggle" role="switch" type="button">
+            <span class="sr-only">
+              "Sunete"
+        <p class="sheet-text">
+          "Sunetul pornește doar după ce îl activezi tu. Setările sunt memorate pe acest dispozitiv."
+        <p class="w-audio-note">
+          "Toate sunetele sunt originale, generate în browser, ca înlocuitori temporari. Pronunția românească va veni doar din înregistrări umane – fără voce artificială."
 ### .a-top (1)
 <header class="a-top">
   <button aria-label="POD – Alege o lume" class="a-brand" type="button">

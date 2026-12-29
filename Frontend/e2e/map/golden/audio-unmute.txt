@@ -21,19 +21,21 @@ theme=#0B4F4A
         <svg aria-hidden="true" class="gi gi-close ic" focusable="false" viewBox="0 0 32 32">
           svg 1c7500df 1006
     <div class="sheet-body">
-      <div class="setting-row w-langrow">
-        <span>
-          <b>
+      <section aria-labelledby="lang-lbl" class="w-set-lang w-setbox">
+        <div class="w-langrow w-sethead">
+          <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
+            svg 722dc1d5 758
+          <b id="lang-lbl">
             "A felület nyelve"
-        <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="A felület nyelve: Magyar" class="lang-menu-button" id="language-button" type="button">
-          <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
-            svg 96018257 175
-          <span class="lang-menu-name">
-            "Magyar"
-          <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
-            svg eaa85326 30
-      <section aria-labelledby="motion-lbl" class="w-motionset">
-        <p class="w-motionhead">
+          <button aria-controls="language-menu" aria-expanded="false" aria-haspopup="menu" aria-label="A felület nyelve: Magyar" class="lang-menu-button" id="language-button" type="button">
+            <svg aria-hidden="true" class="lang-menu-flag" focusable="false" viewBox="0 0 30 20">
+              svg 96018257 175
+            <span class="lang-menu-name">
+              "Magyar"
+            <svg aria-hidden="true" class="lang-menu-chevron" focusable="false" viewBox="0 0 24 24">
+              svg eaa85326 30
+      <section aria-labelledby="motion-lbl" class="w-motionset w-setbox">
+        <p class="w-motionhead w-sethead">
           <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
             svg c6d5cadc 1005
           <b id="motion-lbl">
@@ -49,82 +51,75 @@ theme=#0B4F4A
           "Most: a térkép él és mozog."
         <small class="w-motion-desc">
           "Az Automatikus a készülék beállítását követi. A Gazdag akkor is mozgatja a térképet, ha a készülék kevesebb mozgást kér. A Nyugodt mindent megállít."
-      <p class="sheet-text">
-        "A hang csak akkor indul el, ha bekapcsolod. A beállításokat ez az eszköz megjegyzi."
-      <div class="setting-row">
-        <span>
-          <b>
-            "Minden hang némítása"
-          <small>
-            "A hangerők megmaradnak."
-        <button aria-checked="false" class="switch" data-action="audiomute" id="audio-mute" role="switch" type="button">
-          <span class="sr-only">
-            "Minden hang némítása"
-      <ul class="w-vols">
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-music" focusable="false" viewBox="0 0 32 32">
-            svg 8dccdf76 1140
-          <label for="vol-music">
-            <b>
-              "Zene"
-            <small>
-              "Halk, nyugodt aláfestés."
-          <span class="w-volrow">
-            <input aria-valuetext="45%" data-vol="music" id="vol-music" max="100" min="0" step="5" style="--v:45%" type="range" value="45">
-            <output for="vol-music">
-              "45%"
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-ambience" focusable="false" viewBox="0 0 32 32">
-            svg 1bd89483 1371
-          <label for="vol-ambience">
-            <b>
-              "Környezet"
-            <small>
-              "Madarak, víz, szél, eső – napszak és időjárás szerint."
-          <span class="w-volrow">
-            <input aria-valuetext="55%" data-vol="ambience" id="vol-ambience" max="100" min="0" step="5" style="--v:55%" type="range" value="55">
-            <output for="vol-ambience">
-              "55%"
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-effects" focusable="false" viewBox="0 0 32 32">
-            svg 0b38d9ef 829
-          <label for="vol-effects">
-            <b>
-              "Hangeffektek"
-            <small>
-              "Gombok, lépések, felfedezések, jutalmak."
-          <span class="w-volrow">
-            <input aria-valuetext="65%" data-vol="effects" id="vol-effects" max="100" min="0" step="5" style="--v:65%" type="range" value="65">
-            <output for="vol-effects">
-              "65%"
-        <li class="g-has-ic w-vol">
-          <svg aria-hidden="true" class="g-vol-ic gi gi-voice" focusable="false" viewBox="0 0 32 32">
-            svg 4f63b13f 672
-          <label for="vol-voice">
-            <b>
-              "Oktatási hang"
-            <small>
-              "Emberi kiejtési felvételek (később). Lejátszáskor a többi hang elhalkul."
-          <span class="w-volrow">
-            <input aria-valuetext="100%" data-vol="voice" id="vol-voice" max="100" min="0" step="5" style="--v:100%" type="range" value="100">
-            <output for="vol-voice">
-              "100%"
-          <button class="w-chipbtn" data-action="voicetest" title="Az oktatási hang helyén egy halk helyőrző szól, közben a háttér elhalkul." type="button">
-            <svg aria-hidden="true" class="gi gi-music ic" focusable="false" viewBox="0 0 32 32">
+      <section aria-labelledby="sound-lbl" class="w-set-sound w-setbox">
+        <div class="w-set-switch w-sethead">
+          <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
+            svg 26a2147c 1226
+          <b id="sound-lbl">
+            "Hangok"
+          <button aria-checked="true" class="switch" data-action="soundtoggle" id="audio-toggle" role="switch" type="button">
+            <span class="sr-only">
+              "Hangok"
+        <ul class="w-vols">
+          <li class="g-has-ic w-vol">
+            <svg aria-hidden="true" class="g-vol-ic gi gi-music" focusable="false" viewBox="0 0 32 32">
               svg 8dccdf76 1140
-            "Elhalkítás próbája (nem beszéd)"
-      <p class="w-audio-now" role="status">
-        <svg aria-hidden="true" class="gi gi-wind ic" focusable="false" viewBox="0 0 32 32">
-          svg 6bf8e8f1 384
-        <span>
-          "Most szól: tavaszi nappal · folyó, távoli falu, madarak, harang"
-      <p class="w-audio-note">
-        "Minden hang eredeti, a böngészőben generált helyőrző. Román kiejtést kizárólag emberi felvételek adnak majd – mesterséges hang nincs."
-    <footer class="sheet-foot">
-      <button class="btn btn-block w-audio-off" data-action="audiooff" id="audio-off" type="button">
-        <svg aria-hidden="true" class="gi gi-soundOff ic" focusable="false" viewBox="0 0 32 32">
-          svg 37a04826 832
-        "Hang kikapcsolása"
+            <label for="vol-music">
+              <b>
+                "Zene"
+              <small>
+                "Halk, nyugodt aláfestés."
+            <span class="w-volrow">
+              <input aria-valuetext="20%" data-vol="music" id="vol-music" max="100" min="0" step="5" style="--v:20%" type="range" value="20">
+              <output for="vol-music">
+                "20%"
+          <li class="g-has-ic w-vol">
+            <svg aria-hidden="true" class="g-vol-ic gi gi-ambience" focusable="false" viewBox="0 0 32 32">
+              svg 1bd89483 1371
+            <label for="vol-ambience">
+              <b>
+                "Környezet"
+              <small>
+                "Madarak, víz, szél, eső – napszak és időjárás szerint."
+            <span class="w-volrow">
+              <input aria-valuetext="55%" data-vol="ambience" id="vol-ambience" max="100" min="0" step="5" style="--v:55%" type="range" value="55">
+              <output for="vol-ambience">
+                "55%"
+          <li class="g-has-ic w-vol">
+            <svg aria-hidden="true" class="g-vol-ic gi gi-effects" focusable="false" viewBox="0 0 32 32">
+              svg 0b38d9ef 829
+            <label for="vol-effects">
+              <b>
+                "Hangeffektek"
+              <small>
+                "Gombok, lépések, felfedezések, jutalmak."
+            <span class="w-volrow">
+              <input aria-valuetext="65%" data-vol="effects" id="vol-effects" max="100" min="0" step="5" style="--v:65%" type="range" value="65">
+              <output for="vol-effects">
+                "65%"
+          <li class="g-has-ic w-vol">
+            <svg aria-hidden="true" class="g-vol-ic gi gi-voice" focusable="false" viewBox="0 0 32 32">
+              svg 4f63b13f 672
+            <label for="vol-voice">
+              <b>
+                "Oktatási hang"
+              <small>
+                "Emberi kiejtési felvételek (később). Lejátszáskor a többi hang elhalkul."
+            <span class="w-volrow">
+              <input aria-valuetext="0%" data-vol="voice" id="vol-voice" max="100" min="0" step="5" style="--v:0%" type="range" value="0">
+              <output for="vol-voice">
+                "0%"
+            <button class="w-chipbtn" data-action="voicetest" title="Az oktatási hang helyén egy halk helyőrző szól, közben a háttér elhalkul." type="button">
+              <svg aria-hidden="true" class="gi gi-music ic" focusable="false" viewBox="0 0 32 32">
+                svg 8dccdf76 1140
+              "Elhalkítás próbája (nem beszéd)"
+        <p class="w-audio-now" role="status">
+          <svg aria-hidden="true" class="gi gi-wind ic" focusable="false" viewBox="0 0 32 32">
+            svg 6bf8e8f1 384
+          <span>
+            "Most szól: tavaszi nappal · folyó, távoli falu, madarak, harang"
+        <p class="w-audio-note">
+          "Minden hang eredeti, a böngészőben generált helyőrző. Román kiejtést kizárólag emberi felvételek adnak majd – mesterséges hang nincs."
 ### .a-top (1)
 <header class="a-top">
   <button aria-label="POD – Válassz világot" class="a-brand" type="button">

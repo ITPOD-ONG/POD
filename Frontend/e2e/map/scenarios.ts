@@ -440,8 +440,15 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   { name: 'tab-practice', query: WORLD, clicks: [tab('practice')], regions: SHELL },
   { name: 'tab-practice-ro', query: `${WORLD}&lang=ro`, clicks: [tab('practice')], regions: SHELL },
   // Podi's tab (D-061): the preview of Podi's story, its two buttons unavailable.
-  { name: 'tab-podi', query: WORLD, clicks: [tab('podi')], regions: SHELL },
-  { name: 'tab-podi-ro', query: `${WORLD}&lang=ro`, clicks: [tab('podi')], regions: SHELL },
+  // Podi's item answers the press with a wiggle that lasts 900 ms: the state is captured once it is over.
+  { name: 'tab-podi', query: WORLD, clicks: [tab('podi')], regions: SHELL, wait: 1000 },
+  {
+    name: 'tab-podi-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [tab('podi')],
+    regions: SHELL,
+    wait: 1000,
+  },
   { name: 'tab-opps', query: WORLD, clicks: [tab('opps')], regions: SHELL },
   { name: 'tab-profile', query: WORLD, clicks: [tab('profile')], regions: SHELL },
   { name: 'tab-profile-ro', query: `${WORLD}&lang=ro`, clicks: [tab('profile')], regions: SHELL },
