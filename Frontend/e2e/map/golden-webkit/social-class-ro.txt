@@ -1,0 +1,136 @@
+lang=ro
+html=
+body=
+title=POD Design Lab · Concept A · Living Picture-Book Dragon · Opus art direction
+theme=#0B4F4A
+### .a-top (1)
+<header class="a-top">
+  <button aria-label="POD – Alege o lume" class="a-brand" type="button">
+    <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
+  <div class="a-chips">
+    <span class="chip chip-bridge chip-streak g-meter g-planks" title="Podul se construiește · 7/12 scânduri">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-bridge uic uic-bridge" focusable="false" viewBox="0 0 32 32">
+          svg a477c6d0 2463
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:58.3%">
+        <span class="g-meter-txt">
+          <b>
+            "7"
+          <i class="chip-of">
+            "/12"
+      <span class="sr-only">
+        "Podul se construiește · 7/12 scânduri"
+    <span class="chip chip-xp g-honey g-meter" title="340 XP în total · Obiectivul zilei: 0 / 30 XP">
+      <span class="g-meter-ic">
+        <svg aria-hidden="true" class="gi gi-star uic uic-xp" focusable="false" viewBox="0 0 32 32">
+          svg 4130bf10 777
+      <span aria-hidden="true" class="g-meter-bar">
+        <i class="g-meter-fill" style="width:0%">
+        <span class="g-meter-txt">
+          <b>
+            "340"
+      <span class="sr-only">
+        "340 XP în total · Obiectivul zilei: 0 / 30 XP"
+    <button aria-label="Setări · sunet oprit" class="g-gear is-off w-soundbtn" data-action="audio" id="sound-btn" type="button">
+      <svg aria-hidden="true" class="g-gear-ic gi gi-gear" focusable="false" viewBox="0 0 32 32">
+        svg 49cac84e 1628
+      <span aria-hidden="true" class="g-gear-st">
+        <svg aria-hidden="true" class="gi gi-soundOff" focusable="false" viewBox="0 0 32 32">
+          svg 37a04826 832
+### .a-side (0)
+### .a-main (1)
+<main class="a-main" id="main" tabindex="-1">
+  <nav aria-label="Secțiunile din Social" class="w-social-bar">
+    <button aria-label="Profil" class="w-social-item" data-action="social" data-v="profile" id="social-profile" type="button">
+      <span aria-hidden="true" class="w-social-art w-social-face">
+        <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="34" viewBox="8 4 48 48" width="34">
+          svg 57712a23 2892
+    <button aria-label="Chat cu Podi" class="w-social-item" data-action="social" data-v="chat" id="social-chat" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-dialog" focusable="false" viewBox="0 0 32 32">
+          svg 07606cde 1205
+    <button aria-label="Clasament" class="w-social-item" data-action="social" data-v="ranking" id="social-ranking" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-trophy" focusable="false" viewBox="0 0 32 32">
+          svg c9348592 1990
+    <button aria-label="Echipe" class="w-social-item" data-action="social" data-v="teams" id="social-teams" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-team" focusable="false" viewBox="0 0 32 32">
+          svg 33ba7020 2353
+    <button aria-current="true" aria-label="Clasă" class="is-on w-social-item" data-action="social" data-v="class" id="social-class" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
+          svg ce96ae9c 1455
+  <section aria-labelledby="soc-title" class="panel w-soc w-soc-class">
+    <span aria-hidden="true" class="w-soc-hero">
+      <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
+        svg ce96ae9c 1455
+    <span class="badge w-soc-soon">
+      "În curând"
+    <p class="panel-kicker">
+      "Clasă"
+    <h1 class="panel-title" id="soc-title">
+      "Clasa ta, cu profesorul tău"
+    <p class="panel-text">
+      "Profesorul creează clasa și îți dă un cod. Acolo primești teme, iar profesorul îți vede progresul."
+    <div class="w-soc-preview">
+      <div class="w-class-join">
+        <h2 class="w-soc-h">
+          "Codul clasei"
+        <span aria-hidden="true" class="w-class-code">
+          <i>
+          <i>
+          <i>
+          <i>
+          <i>
+          <i>
+      <div class="w-soc-actions">
+        <button aria-describedby="soc-note" aria-disabled="true" class="btn btn-primary" data-action="class-join" type="button">
+          <svg aria-hidden="true" class="gi gi-lock" focusable="false" viewBox="0 0 32 32">
+            svg 2bb5b25b 1294
+          "Intră în clasă"
+      <ul class="w-soc-cards">
+        <li class="w-soc-card">
+          <span aria-hidden="true" class="w-soc-card-ic">
+            <svg aria-hidden="true" class="gi gi-book" focusable="false" viewBox="0 0 32 32">
+              svg c0936d44 2413
+          <h2 class="w-soc-h">
+            "Teme"
+          <p>
+            "Lecții alese de profesor, fiecare cu un termen."
+        <li class="w-soc-card">
+          <span aria-hidden="true" class="w-soc-card-ic">
+            <svg aria-hidden="true" class="gi gi-goal" focusable="false" viewBox="0 0 32 32">
+              svg d79359da 1026
+          <h2 class="w-soc-h">
+            "Progres"
+          <p>
+            "Profesorul vede ce lecții ai terminat."
+    <p class="w-soc-note" id="soc-note">
+      "Aceasta este o previzualizare. Aici încă nu funcționează nimic."
+### .a-rail .a-goal (0)
+### .a-bottom (1)
+<nav aria-label="Navigare principală" class="a-bottom">
+  <span aria-hidden="true" class="nav-slime" style="--i:4">
+  <button aria-label="Învățare" class="nav-item" data-action="tab" data-v="learn" type="button">
+    <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
+      svg 628daf7c 1662
+  <button aria-label="Exersare" class="nav-item" data-action="tab" data-v="practice" type="button">
+    <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
+      svg c0936d44 2413
+  <button aria-label="Podi" class="nav-item" data-action="tab" data-v="podi" type="button">
+    <span aria-hidden="true" class="ds-3 nav-podi">
+      <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
+        svg 5369f614 5655
+  <button aria-label="Oportunități" class="nav-item" data-action="tab" data-v="opps" type="button">
+    <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
+      svg 9092ea82 3096
+  <button aria-current="page" aria-label="Social" class="is-arrive is-on nav-item" data-action="tab" data-v="social" type="button">
+    <span aria-hidden="true" class="nav-face">
+      <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
+        svg d059bd2d 2892
+### #pod-overlay (1)
+<div hidden="" id="pod-overlay">
+### .pod-toast (1)
+<div class="pod-toast" role="status">

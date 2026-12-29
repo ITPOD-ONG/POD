@@ -41,6 +41,27 @@ theme=#0B4F4A
 ### .a-side (0)
 ### .a-main (1)
 <main class="a-main" id="main">
+  <nav aria-label="A Közösség részei" class="w-social-bar">
+    <button aria-current="true" aria-label="Profil" class="is-on w-social-item" data-action="social" data-v="profile" id="social-profile" type="button">
+      <span aria-hidden="true" class="w-social-art w-social-face">
+        <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="34" viewBox="8 4 48 48" width="34">
+          svg e63d331c 2880
+    <button aria-label="Csevegés Podival" class="w-social-item" data-action="social" data-v="chat" id="social-chat" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-dialog" focusable="false" viewBox="0 0 32 32">
+          svg 07606cde 1205
+    <button aria-label="Ranglista" class="w-social-item" data-action="social" data-v="ranking" id="social-ranking" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-trophy" focusable="false" viewBox="0 0 32 32">
+          svg c9348592 1990
+    <button aria-label="Csapatok" class="w-social-item" data-action="social" data-v="teams" id="social-teams" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-team" focusable="false" viewBox="0 0 32 32">
+          svg 33ba7020 2353
+    <button aria-label="Osztály" class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
+      <span aria-hidden="true" class="w-social-art">
+        <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
+          svg ce96ae9c 1455
   <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
     <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
       svg 722dc1d5 758
@@ -54,7 +75,7 @@ theme=#0B4F4A
   <section aria-labelledby="profile-name" class="a-card w-profile-char">
     <div class="w-profile-art">
       <svg aria-label="Bence" class="avatar avatar-anim-idle" focusable="false" height="156" role="img" viewBox="0 0 64 96" width="104">
-        svg 03c96546 2976
+        svg cf6aa1c4 2976
       <svg aria-label="Podi, a POD kabalája" class="d-anim-wave dragon ds-3 podi podi-anim-wave" data-stage="3" focusable="false" height="108" role="img" viewBox="0 0 120 120" width="108">
         svg 5369f614 5655
     <div class="w-profile-id">
@@ -159,10 +180,10 @@ theme=#0B4F4A
   <button aria-label="Lehetőségek" class="nav-item" data-action="tab" data-v="opps" type="button">
     <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
       svg 9092ea82 3096
-  <button aria-current="page" aria-label="Profil" class="is-on nav-item" data-action="tab" data-v="profile" type="button">
+  <button aria-current="page" aria-label="Közösség" class="is-on nav-item" data-action="tab" data-v="social" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
-        svg 13cd9bfe 2880
+        svg 8fcdfec4 2880
 ### #pod-overlay (1)
 <div data-kind="studio" hidden="" id="pod-overlay">
 ### .pod-toast (1)

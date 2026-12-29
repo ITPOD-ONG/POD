@@ -91,7 +91,7 @@ theme=#0B4F4A
   <button aria-label="Oportunități" class="nav-item" data-action="tab" data-v="opps" type="button">
     <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
       svg 9092ea82 3096
-  <button aria-label="Profil" class="nav-item" data-action="tab" data-v="profile" type="button">
+  <button aria-label="Social" class="nav-item" data-action="tab" data-v="social" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
         svg 57712a23 2892
