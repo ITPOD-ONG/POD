@@ -7,7 +7,8 @@ import {
 } from '../../../core/services/interface-locale.service';
 import { MapStore } from './map-store.service';
 import { MAP_GREETED_KEY } from '../../../core/domain/saved-progress';
-import { MAP_QUALITY_KEY } from '../../../core/domain/saved-progress';
+import { DEFAULT_ACCESS } from '../../../core/domain/map/accessibility';
+import { MAP_ACCESS_KEY, MAP_QUALITY_KEY } from '../../../core/domain/saved-progress';
 import { DETAIL_KEY, MOTION_KEY } from './map-preferences';
 import { LIVE_READING, mapVisit, settled, type MapVisitOptions, type TestWeather } from './testing';
 
@@ -616,6 +617,43 @@ describe('MapStore', () => {
         expect(store.setQuality('ultra')).toBe(false);
         expect(store.quality()).toBe('auto');
         expect(store.overlayRedraws()).toBe(true);
+      });
+
+      it('switches the accessibility options, keeps them on the device and says each change (D-069)', () => {
+        const { store } = visit({ world: 'ro0', lang: 'ro' });
+        expect(store.access()).toEqual(DEFAULT_ACCESS);
+        store.openAudio('sound-btn');
+        const draw = store.overlay()?.draw;
+        expect(store.setAccess('largeText')?.largeText).toBe(true);
+        expect(store.toast()?.text).toBe('Text mai mare: pornit');
+        // The sheet is drawn again with the switch on.
+        expect(store.overlay()?.draw).not.toBe(draw);
+        expect(store.setAccess('highContrast')?.highContrast).toBe(true);
+        expect(store.setAccess('soundFree')?.soundFree).toBe(true);
+        expect(store.toast()?.text).toBe('Mod fără sunet: pornit');
+        expect(store.setAccess('hand', 'left')?.hand).toBe('left');
+        expect(store.toast()?.text).toBe('Mod cu o singură mână: Mâna stângă');
+        expect(store.access()).toEqual({
+          largeText: true,
+          highContrast: true,
+          soundFree: true,
+          hand: 'left',
+        });
+        expect(JSON.parse(localStorage.getItem(MAP_ACCESS_KEY) ?? 'null')).toEqual(store.access());
+        // A switch again turns it off; what is not an option changes nothing.
+        expect(store.setAccess('largeText')?.largeText).toBe(false);
+        expect(store.toast()?.text).toBe('Text mai mare: oprit');
+        expect(store.setAccess('hand', 'both')?.hand).toBe('both');
+        expect(store.setAccess('hand', 'up')).toBeNull();
+        expect(store.setAccess('hand')).toBeNull();
+        expect(store.setAccess('dyslexia')).toBeNull();
+        expect(store.access()).toEqual({ ...DEFAULT_ACCESS, highContrast: true, soundFree: true });
+      });
+
+      it('opens with the accessibility options saved on the device', () => {
+        localStorage.setItem(MAP_ACCESS_KEY, '{"highContrast":true,"hand":"right"}');
+        const { store } = visit({ world: 'ro0' });
+        expect(store.access()).toEqual({ ...DEFAULT_ACCESS, highContrast: true, hand: 'right' });
       });
 
       it('lowers the detail once under Automatic, keeps it on the device and says so', () => {

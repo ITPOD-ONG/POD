@@ -1,0 +1,317 @@
+/*
+ * D-069: the accessibility options of the settings. Not the prototype's; loaded after its stylesheets, on its tokens.
+ * The page (pod-map-page) carries an attribute for each option that is on, and nothing here applies while all are
+ * off: data-text="large", data-contrast="high", data-hand="left" | "right". The sound-free mode has no look of its
+ * own besides its caption.
+ */
+
+/* --- the settings' box ------------------------------------------------------------------------------------------ */
+.pod-sheet .w-access {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pod-sheet .w-access-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  border-top: 2px solid #f4e9d2;
+}
+.pod-sheet .w-access-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.pod-sheet .w-access-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pod-sheet .w-access-txt b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--g-navy);
+}
+.pod-sheet .w-access-txt small {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #4f5b6d;
+}
+/* The one-handed mode: its name and note above, its three choices under them, as wide as the box. */
+.pod-sheet .w-access-hand {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: 0;
+}
+.pod-sheet .w-access-hand .seg {
+  display: flex;
+}
+
+/* --- the sound-free mode's caption ------------------------------------------------------------------------------ */
+/* What would be heard, in words: at the very top of the screen (over the bar of a page or a lesson, not over what
+   is asked), above every layer, and never in the way of a press. */
+.pod-caption {
+  position: fixed;
+  left: 50%;
+  top: calc(10px + env(safe-area-inset-top));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 16px 8px 12px;
+  border-radius: 16px;
+  transform: translateX(-50%);
+  font-family: var(--g-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fffdf4;
+  background: var(--g-navy);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 6px 14px -6px rgba(30, 42, 59, 0.6);
+  pointer-events: none;
+}
+.pod-caption > :is(.ic, .gi) {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* --- larger text ------------------------------------------------------------------------------------------------ */
+/*
+ * The prototype's sizes are in pixels, so the text is made larger by drawing what holds it a fifth larger: the pages
+ * of the tabs, the sheets, the lesson, the messages. The words wrap as on a narrower phone. The map's picture and the
+ * two bars keep their size: the map is a drawing, and the bars hold icons.
+ */
+pod-map-page[data-text='large']
+  :is(
+    .w-world:not([data-tab='learn']) .a-main,
+    .w-worlds,
+    .pod-sheet,
+    .lesson-body,
+    .lesson-foot,
+    .done-body,
+    .pod-toast,
+    .pod-caption
+  ) {
+  zoom: 1.2;
+}
+/* A row of three choices goes onto two rows where its enlarged words do not fit side by side (a narrow phone). */
+pod-map-page[data-text='large'] .pod-sheet .w-setbox .seg {
+  flex-wrap: wrap;
+  border-radius: 22px;
+}
+/* A picture of a fixed size keeps it: enlarged, the Opportunities tab's row of people is wider than a narrow phone. */
+pod-map-page[data-text='large'] .people-row {
+  zoom: calc(1 / 1.2);
+}
+/* A sheet's greatest height is a share of the screen, which the enlargement would take past the screen's top. */
+pod-map-page[data-text='large'] .pod-sheet {
+  max-height: 75vh;
+  max-height: 75dvh;
+}
+
+/* --- high contrast ---------------------------------------------------------------------------------------------- */
+/*
+ * Darker text and clear outlines on the interface. The grey and teal texts become ink; boxes, buttons and choices
+ * get an ink outline; the focus ring is thicker. The map's picture is a drawing and is not changed.
+ */
+pod-map-page[data-contrast='high'] {
+  --muted: #1e2a3b;
+  --line: #1e2a3b;
+  --line-strong: #1e2a3b;
+}
+pod-map-page[data-contrast='high']
+  :is(
+    .panel-text,
+    .panel-kicker,
+    .sheet-text,
+    .sheet-meta,
+    .w-motion-now,
+    .w-motion-desc,
+    .w-audio-note,
+    .w-access-txt small,
+    .w-vol small,
+    .w-soc-note,
+    .w-soc-card p,
+    .w-team-slot.is-free .w-team-name,
+    .w-chat-field,
+    .w-suggest-why,
+    .w-goal-lead,
+    .stat-grid dt,
+    .lesson-count
+  ) {
+  color: #1e2a3b;
+}
+pod-map-page[data-contrast='high'] .seg button:not([aria-pressed='true']) {
+  color: #1e2a3b;
+}
+pod-map-page[data-contrast='high']
+  :is(
+    .panel,
+    .a-card,
+    .w-worldbtn,
+    .w-goal,
+    .w-suggest-item,
+    .pod-sheet .w-setbox,
+    .w-soc-preview,
+    .w-soc-card,
+    .w-rank-row,
+    .btn,
+    .opt,
+    .icon-btn,
+    .w-chipbtn,
+    .seg,
+    .switch,
+    .w-social-bar,
+    .w-chat-field,
+    .w-chat-line p
+  ):not(:focus-visible) {
+  outline: 2px solid #1e2a3b;
+  outline-offset: -2px;
+}
+/* The chosen one of a row of choices: ink, not only a lighter tile. */
+pod-map-page[data-contrast='high'] .pod-sheet .seg button[aria-pressed='true'],
+pod-map-page[data-contrast='high'] .seg button[aria-pressed='true'] {
+  color: #fffdf4;
+  background: #1e2a3b;
+  box-shadow: none;
+}
+pod-map-page[data-contrast='high'] .switch[aria-checked='true'] {
+  background: #1e2a3b;
+}
+pod-map-page[data-contrast='high'] :focus-visible {
+  outline: 4px solid #1e2a3b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffc83d;
+}
+/*
+ * Light letters on a colour: the colour is made darker under them. A sheet's heading and the main buttons are deep
+ * teal (cream on it reads 8.6:1; on the prototype's teal 3.2:1), and the button of a right answer deep green.
+ */
+pod-map-page[data-contrast='high'] .pod-sheet .sheet-head {
+  background: var(--g-teal-dk);
+}
+pod-map-page[data-contrast='high'] .pod-sheet .sheet-head :is(.sheet-kicker, .sheet-other) {
+  color: #fffdf4;
+}
+pod-map-page[data-contrast='high'] :is(.btn-primary, .g-btn-teal) {
+  --b: var(--g-teal-dk);
+  --sh: #0a4441;
+  --li: var(--g-teal-sh);
+  --ed: #06302e;
+  color: #fffdf4;
+  text-shadow: none;
+}
+pod-map-page[data-contrast='high'] .pod-lesson:has(.q-feedback.fb-ok) .lesson-foot .btn-primary {
+  --b: #2c6a22;
+  --sh: #235a1a;
+  --li: var(--g-leaf-ed);
+  --ed: #17400f;
+}
+/* What cannot be used yet stays readable: darker letters on its grey. */
+pod-map-page[data-contrast='high'] .btn[aria-disabled='true'] {
+  color: #1e2a3b;
+}
+
+/* --- one-handed mode -------------------------------------------------------------------------------------------- */
+/*
+ * The controls come within reach of the thumb of the hand that holds the phone. The header's pieces (the logo, the
+ * meters, the settings gear) go to the bottom of the screen, above the dock, with the gear on the side of the hand.
+ * A page that scrolls begins lower, so that what stands at its top can be reached; a sheet is lower, and its close
+ * button is on the side of the hand; a lesson's bar with its close button is at the bottom.
+ */
+pod-map-page[data-hand] .w-world .a-top,
+pod-map-page[data-hand] .w-world:has(.w-mapcard[data-time]) .a-top,
+pod-map-page[data-hand] .w-world:has(.w-mapcard[data-detail='lite']) .a-top {
+  position: fixed;
+  top: auto;
+  right: 0;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 0;
+  padding-top: 18px;
+  padding-bottom: 10px;
+  background: linear-gradient(
+    0deg,
+    rgba(251, 248, 243, 0.97) 0,
+    rgba(251, 248, 243, 0.9) 58%,
+    rgba(251, 248, 243, 0) 100%
+  );
+}
+pod-map-page[data-hand='left'] .w-world .a-top,
+pod-map-page[data-hand='left'] .w-world .a-top .a-chips {
+  flex-direction: row-reverse;
+}
+pod-map-page[data-hand] .w-world .a-main {
+  padding-top: calc(12px + env(safe-area-inset-top));
+  padding-bottom: calc(170px + env(safe-area-inset-bottom));
+}
+/* A page that scrolls starts a third of the screen lower: its first controls stand where the thumb reaches. */
+pod-map-page[data-hand] .w-world:not([data-tab='learn']) .a-main {
+  padding-top: calc(30vh + env(safe-area-inset-top));
+  padding-top: calc(30dvh + env(safe-area-inset-top));
+}
+pod-map-page[data-hand] .w-world .a-jump {
+  bottom: calc(142px + env(safe-area-inset-bottom));
+}
+pod-map-page[data-hand] .pod-toast {
+  bottom: calc(168px + env(safe-area-inset-bottom));
+}
+/* A sheet covers the lower part of the screen only, and its heading with the close button stays in sight. */
+pod-map-page[data-hand] .pod-sheet {
+  max-height: 64vh;
+  max-height: 64dvh;
+}
+pod-map-page[data-hand][data-text='large'] .pod-sheet {
+  max-height: 53vh;
+  max-height: 53dvh;
+}
+pod-map-page[data-hand] .pod-sheet > .sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+/* The sheet is lower, so more of it scrolls: its main button stays at the bottom, under the thumb. */
+pod-map-page[data-hand] .pod-sheet > .sheet-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-inline: -20px;
+  padding: 12px 20px calc(4px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--g-cream) 12px);
+  /* The sheet's own padding is under it: nothing shows through there. */
+  box-shadow: 0 40px 0 var(--g-cream);
+}
+pod-map-page[data-hand='left'] .pod-sheet > .sheet-head {
+  grid-template-columns: auto auto 1fr;
+}
+pod-map-page[data-hand='left'] .pod-sheet > .sheet-head > .icon-btn {
+  order: -1;
+}
+/* A lesson: its bar (close, progress) under the answer's buttons, and what is asked at the bottom of its space. */
+pod-map-page[data-hand] .pod-lesson > .lesson-top {
+  order: 3;
+  padding-top: 4px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+/* The close button stands first, at the left: for the right hand the bar is turned around. */
+pod-map-page[data-hand='right'] .pod-lesson > .lesson-top {
+  flex-direction: row-reverse;
+}
+pod-map-page[data-hand] .pod-lesson > .lesson-foot {
+  padding-bottom: 8px;
+}
+pod-map-page[data-hand] .pod-lesson > .lesson-body {
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(18px + env(safe-area-inset-top));
+}
+pod-map-page[data-hand] .pod-lesson > .lesson-body > :first-child {
+  margin-top: auto;
+}

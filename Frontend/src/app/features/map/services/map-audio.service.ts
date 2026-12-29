@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { soundCaption, type SoundCaption } from '../../../core/domain/map/accessibility';
 import {
   AUDIO_OPTIN_KEY,
   audibleSounds,
@@ -37,6 +38,9 @@ export type AudioSheet = Readonly<{
   sounds: readonly string[];
 }>;
 
+/** How long a caption of the sound-free mode stays on the screen. */
+export const CAPTION_MS = 2600;
+
 /** How often a playing recording is checked for its end. */
 const SAY_POLL_MS = 250;
 
@@ -54,6 +58,9 @@ const NO_TAP = new Set(['spot', 'react', 'soundtoggle', 'voicetest', 'cineplay']
  * The sound settings (on or off, mute, the volumes) are the learner's and are saved with the account (D-041): the
  * engine keeps them under its own browser keys, as before, this service reports every change of them to the store,
  * and it takes over the account's when the map continues from the account.
+ *
+ * In the sound-free mode (D-069) nothing is played and the sound stays off, whatever the account holds: a sound
+ * effect that says something is shown as a caption instead (core's soundCaption()).
  */
 @Injectable()
 export class MapAudioService {
@@ -73,6 +80,13 @@ export class MapAudioService {
   readonly saying = this.#saying.asReadonly();
   #sayTok = 0;
   #sayTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The caption on the screen in the sound-free mode: what would be heard now; `seq` counts them. */
+  readonly #caption = signal<Readonly<{ key: SoundCaption; seq: number }> | null>(null);
+  readonly caption = this.#caption.asReadonly();
+  #captionTimer: ReturnType<typeof setTimeout> | undefined;
+  readonly #captionWaits = new Set<ReturnType<typeof setTimeout>>();
+  /** No sound is played: the learner chose the sound-free mode. */
+  readonly #soundFree = computed(() => this.#store.access().soundFree);
 
   /** On, muted, or off. */
   readonly state = computed((): SoundState => {
@@ -92,6 +106,7 @@ export class MapAudioService {
     engine.subscribe(() => {
       this.#rev.update((n) => n + 1);
       this.#reportSound();
+      this.#hush();
     });
     // The map continues from the account (at its start, or after another device saved): so does the sound.
     effect(() => {
@@ -100,6 +115,14 @@ export class MapAudioService {
         untracked(() => {
           this.#takeSound(sound);
         });
+    });
+    // The sound-free mode: sound that is on is turned off, and the captions leave with the mode.
+    effect(() => {
+      const free = this.#soundFree();
+      untracked(() => {
+        if (free) this.#hush();
+        else this.#clearCaptions();
+      });
     });
     const doc = this.#document;
     const onClick = (e: Event): void => {
@@ -114,6 +137,7 @@ export class MapAudioService {
       doc.removeEventListener('click', onClick, true);
       doc.removeEventListener('keydown', onKey, true);
       clearTimeout(this.#sayTimer);
+      this.#clearCaptions();
       engine.dispose();
     });
   }
@@ -148,6 +172,42 @@ export class MapAudioService {
     }
     this.#rev.update((n) => n + 1);
     this.#reportSound();
+    this.#hush();
+  }
+
+  /** In the sound-free mode, sound that is on, or marked to resume at the first click, is turned off. */
+  #hush(): void {
+    const e = this.#engine;
+    if (e && this.#soundFree() && (e.active || e.optedIn)) e.deactivate();
+  }
+
+  /** Shows what a sound says, `at` seconds from now, for CAPTION_MS; a sound with no caption shows nothing. */
+  #showCaption(id: string, at = 0): void {
+    const key = soundCaption(id);
+    if (!key) return;
+    const show = (): void => {
+      clearTimeout(this.#captionTimer);
+      this.#caption.update((c) => ({ key, seq: (c?.seq ?? 0) + 1 }));
+      this.#captionTimer = setTimeout(() => {
+        this.#caption.set(null);
+      }, CAPTION_MS);
+    };
+    if (at <= 0) {
+      show();
+      return;
+    }
+    const wait = setTimeout(() => {
+      this.#captionWaits.delete(wait);
+      show();
+    }, at * 1000);
+    this.#captionWaits.add(wait);
+  }
+
+  #clearCaptions(): void {
+    clearTimeout(this.#captionTimer);
+    for (const wait of this.#captionWaits) clearTimeout(wait);
+    this.#captionWaits.clear();
+    this.#caption.set(null);
   }
 
   /** Whether this click or key press resumed a returning learner's sound (it was turned on in an earlier visit). */
@@ -160,24 +220,30 @@ export class MapAudioService {
     const e = this.#engine;
     if (!e) return null;
     return {
-      active: () => e.active,
+      // In the sound-free mode the scene still reports its sounds, which are shown as captions.
+      active: () => e.active || this.#soundFree(),
       sfx: (asset, o) => {
-        if (e.active) e.play('effects', asset, o);
+        if (this.#soundFree()) this.#showCaption(asset);
+        else if (e.active) e.play('effects', asset, o);
       },
       enterScene: (id, interior, o) => {
-        e.enterScene(id, interior, o);
+        if (!this.#soundFree()) e.enterScene(id, interior, o);
       },
       exitScene: (id) => {
-        e.exitScene(id);
+        if (!this.#soundFree()) e.exitScene(id);
       },
       playVoice: (src) => {
-        void e.playVoice(src, { scene: true });
+        if (!this.#soundFree()) void e.playVoice(src, { scene: true });
       },
     };
   }
 
-  /** Plays a sound effect when sound is on (book.js sfx()). */
+  /** Plays a sound effect when sound is on (book.js sfx()); in the sound-free mode, shows its caption instead. */
   sfx(id: string, options?: PlayOptions): void {
+    if (this.#soundFree()) {
+      this.#showCaption(id, options?.at);
+      return;
+    }
     const e = this.#engine;
     if (e?.active) e.play('effects', id, options);
   }
@@ -185,6 +251,12 @@ export class MapAudioService {
   /** The cinematic's sounds (bridge-cinematic.js cineAudio()): one group, cut at once when it ends. */
   cinematic(end: boolean): boolean {
     const e = this.#engine;
+    if (this.#soundFree()) {
+      // What the cinematic's sounds say, at their moments: the planks, then the reward.
+      if (!end) this.#showCaption('sfx.plank', 0.35);
+      this.#showCaption('sfx.achievement', end ? 0 : 8.7);
+      return false;
+    }
     if (!e?.active) return false;
     e.cineStart();
     const C = { cine: true },
@@ -251,6 +323,8 @@ export class MapAudioService {
     const e = this.#engine;
     if (!e) return;
     if (!e.active) {
+      // Turning the sounds on ends the sound-free mode, which would turn them off again.
+      if (this.#soundFree()) this.#store.setAccess('soundFree');
       void e.activate().then(() => {
         if (e.getSettings().muted) e.setMuted(false);
         this.#applyScape();
@@ -333,12 +407,13 @@ export class MapAudioService {
   #observe(e: Event): void {
     const engine = this.#engine;
     if (!engine) return;
-    if (engine.optedIn && !engine.active && !this.#document.hidden) {
+    const free = this.#soundFree();
+    if (!free && engine.optedIn && !engine.active && !this.#document.hidden) {
       // a returning learner
       this.#resumedBy = e;
       void engine.activate();
     }
-    if (!engine.active) return;
+    if (!engine.active && !free) return;
     const before = this.#lessonSnap(),
       el = e.target instanceof Element ? e.target.closest('button, a, [role="switch"]') : null,
       action = el?.getAttribute('data-action') ?? '';

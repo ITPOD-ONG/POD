@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DEFAULT_ACCESS, type AccessSettings } from '../../../../core/domain/map/accessibility';
 import { soundscape, audibleSounds } from '../../../../core/domain/map/audio';
 import type { AudioSheet } from '../../services/map-audio.service';
 import type { MapDetail, MapQuality } from '../../services/map-preferences';
@@ -34,6 +35,7 @@ async function render(
     deviceReduce: boolean;
     quality: MapQuality;
     detail: MapDetail;
+    access: AccessSettings;
   }> = {},
 ) {
   let sheet = inputs.sheet ?? OFF;
@@ -54,6 +56,7 @@ async function render(
     deviceReduce: false,
     quality: 'auto',
     detail: 'rich',
+    access: DEFAULT_ACCESS,
     ...inputs,
   });
   const element = fixture.nativeElement as HTMLElement;
@@ -74,17 +77,19 @@ describe('AudioOverlayComponent', () => {
     expect(element.querySelector('.w-audiosheet')).toBeNull();
   });
 
-  it('groups the settings in boxes: interface language, animations, graphics quality, sounds (D-063, D-066)', async () => {
+  it('groups the settings in boxes: interface language, accessibility, animations, graphics quality, sounds (D-063, D-066, D-069)', async () => {
     const { element } = await render({ lang: 'en' });
     const boxes = [...element.querySelectorAll('.sheet-body > *')];
     expect(boxes.map((box) => box.className)).toEqual([
       'w-setbox w-set-lang',
+      'w-setbox w-set-access',
       'w-setbox w-motionset',
       'w-setbox w-set-quality',
       'w-setbox w-set-sound',
     ]);
     expect(boxes.map((box) => box.querySelector('.w-sethead b')?.textContent)).toEqual([
       'Interface language',
+      'Accessibility',
       'Animations',
       'Graphics quality',
       'Sounds',
@@ -105,7 +110,7 @@ describe('AudioOverlayComponent', () => {
     expect(text('#sound-lbl')).toBe('Hangok');
     // The former controls are gone: the "Turn sound on" button, the mute switch, the "Turn sound off" button.
     expect(element.querySelector('#audio-on, #audio-mute, #audio-off, .sheet-foot')).toBeNull();
-    expect(element.querySelectorAll('[role="switch"]')).toHaveLength(1);
+    expect(element.querySelectorAll('.w-set-sound [role="switch"]')).toHaveLength(1);
     expect(element.querySelector('.w-vols')).toBeNull();
     expect(element.querySelector('.w-audio-now')).toBeNull();
     expect(text('.w-set-sound .sheet-text')).toContain('bekapcsolod');
@@ -169,6 +174,61 @@ describe('AudioOverlayComponent', () => {
     await set({ motion: 'calm' });
     expect(pressed()).toEqual(['mo-auto:false', 'mo-rich:false', 'mo-calm:true']);
     expect(text('.w-motionset .w-motion-now')).toBe('Most: nyugodt mód, a térkép áll.');
+  });
+
+  it('shows the accessibility options as three switches and the one-handed mode, and reports each press (D-069)', async () => {
+    const { element, text, set, acts } = await render({ lang: 'en' });
+    const switches = [...element.querySelectorAll('.w-set-access [role="switch"]')];
+    expect(switches.map((s) => s.id)).toEqual([
+      'access-largeText',
+      'access-highContrast',
+      'access-soundFree',
+    ]);
+    // Each switch is named by its option and described by the note under it.
+    expect(switches.map((s) => s.textContent)).toEqual([
+      'Larger text',
+      'High contrast',
+      'Sound-free mode',
+    ]);
+    for (const s of switches) {
+      expect(s.getAttribute('aria-checked')).toBe('false');
+      expect(text(`#${s.getAttribute('aria-describedby') ?? ''}`)).toBeTruthy();
+    }
+    expect(text('#access-soundFree-desc')).toBe(
+      'No sound is played. What you would hear appears as a caption on the screen.',
+    );
+    const hands = () =>
+      [...element.querySelectorAll('.w-access-hand .seg button')].map(
+        (b) => `${b.id}:${b.textContent}:${String(b.getAttribute('aria-pressed'))}`,
+      );
+    expect(hands()).toEqual([
+      'hand-both:Off:true',
+      'hand-left:Left hand:false',
+      'hand-right:Right hand:false',
+    ]);
+    expect(element.querySelector('.w-access-hand .seg')?.getAttribute('aria-labelledby')).toBe(
+      'hand-lbl',
+    );
+    expect(text('#hand-lbl')).toBe('One-handed mode');
+    element.querySelector<HTMLElement>('#access-highContrast')?.click();
+    element.querySelector<HTMLElement>('#hand-left')?.click();
+    expect(acts).toEqual([
+      { action: 'access', k: 'highContrast' },
+      { action: 'access', k: 'hand', v: 'left' },
+    ]);
+    // The options as the device keeps them.
+    await set({
+      access: { largeText: false, highContrast: true, soundFree: true, hand: 'left' },
+      state: audio(2),
+    });
+    expect(
+      [...element.querySelectorAll('.w-set-access [role="switch"]')].map((s) =>
+        s.getAttribute('aria-checked'),
+      ),
+    ).toEqual(['false', 'true', 'true']);
+    expect(hands().map((h) => h.split(':')[2])).toEqual(['false', 'true', 'false']);
+    // While the sound-free mode is on, the sounds' box says why they are off.
+    expect(text('#sounds-held')).toBe('Sound-free mode is on. Turning the sounds on turns it off.');
   });
 
   it('shows the graphics quality, what the map shows now, and reports a choice (D-066)', async () => {

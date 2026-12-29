@@ -1052,6 +1052,16 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['#sound-btn', ...held('#mo-calm'), { press: 'Escape' }],
     regions: [...AUDIO, ...MAP_CARD],
   }),
+  // The accessibility options (D-069), each switched on: the box's switches and the one-handed choice.
+  audio('access', 'time=day&wx=sunny', {
+    clicks: [
+      '#sound-btn',
+      '#access-largeText',
+      '#access-highContrast',
+      '#access-soundFree',
+      '#hand-left',
+    ],
+  }),
   audio('lab', 'time=day&wx=sunny', { clicks: ['#audio-lab-m'] }),
   audio('lab-escape', 'time=day&wx=sunny', {
     clicks: ['#audio-lab-m', '#audio-toggle', { press: 'Escape' }],

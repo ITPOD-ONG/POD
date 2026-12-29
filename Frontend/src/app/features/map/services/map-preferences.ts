@@ -1,4 +1,10 @@
 import {
+  parseAccess,
+  serializeAccess,
+  type AccessSettings,
+} from '../../../core/domain/map/accessibility';
+import {
+  MAP_ACCESS_KEY,
   MAP_DETAIL_KEY,
   MAP_GREETED_KEY,
   MAP_MOTION_KEY,
@@ -56,6 +62,12 @@ export function readQuality(): MapQuality {
 }
 export const saveQuality = (quality: MapQuality): void => {
   write(MAP_QUALITY_KEY, quality);
+};
+
+/** The accessibility options chosen on this device (D-069); the defaults where none are saved. */
+export const readAccess = (): AccessSettings => parseAccess(read(MAP_ACCESS_KEY));
+export const saveAccess = (access: AccessSettings): void => {
+  write(MAP_ACCESS_KEY, serializeAccess(access));
 };
 
 /** The saved motion choice; anything else counts as 'auto'. */

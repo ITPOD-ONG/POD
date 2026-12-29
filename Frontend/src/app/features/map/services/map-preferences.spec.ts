@@ -1,10 +1,13 @@
-import { MAP_QUALITY_KEY } from '../../../core/domain/saved-progress';
+import { DEFAULT_ACCESS } from '../../../core/domain/map/accessibility';
+import { MAP_ACCESS_KEY, MAP_QUALITY_KEY } from '../../../core/domain/saved-progress';
 import {
   DETAIL_KEY,
   MOTION_KEY,
+  readAccess,
   readDetail,
   readMotion,
   readQuality,
+  saveAccess,
   saveDetail,
   saveMotion,
   saveQuality,
@@ -45,6 +48,23 @@ describe('map preferences', () => {
     expect(readQuality()).toBe('high');
     localStorage.setItem(MAP_QUALITY_KEY, 'ultra');
     expect(readQuality()).toBe('auto');
+  });
+
+  it('keeps the accessibility options under their own key, and reads the defaults where nothing is saved (D-069)', () => {
+    expect(MAP_ACCESS_KEY).toBe('pod.map.access.v1');
+    expect(readAccess()).toEqual(DEFAULT_ACCESS);
+    saveAccess({ largeText: true, highContrast: false, soundFree: true, hand: 'left' });
+    expect(localStorage.getItem(MAP_ACCESS_KEY)).toBe(
+      '{"largeText":true,"highContrast":false,"soundFree":true,"hand":"left"}',
+    );
+    expect(readAccess()).toEqual({
+      largeText: true,
+      highContrast: false,
+      soundFree: true,
+      hand: 'left',
+    });
+    localStorage.setItem(MAP_ACCESS_KEY, 'large');
+    expect(readAccess()).toEqual(DEFAULT_ACCESS);
   });
 
   it('reads Low on a device that had saved the lighter detail before the quality existed', () => {

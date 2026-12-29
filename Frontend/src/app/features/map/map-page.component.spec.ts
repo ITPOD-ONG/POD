@@ -735,6 +735,54 @@ describe('MapPageComponent', () => {
       await stable();
     };
 
+    it('switch the accessibility options, which mark the page and stay on the device (D-069)', async () => {
+      installFakeAudio(window);
+      const { element, click, stable } = await render({ world: 'ro0', lang: 'en' });
+      const page = () =>
+        ['data-text', 'data-contrast', 'data-hand'].map((a) => element.getAttribute(a));
+      const focused = () => element.ownerDocument.activeElement;
+      expect(page()).toEqual([null, null, null]);
+      await click('#sound-btn');
+      const checked = (id: string) =>
+        element.querySelector(`#pod-overlay #${id}`)?.getAttribute('aria-checked');
+      await click('#access-largeText');
+      expect(page()).toEqual(['large', null, null]);
+      expect(checked('access-largeText')).toBe('true');
+      // The sheet is drawn again: the focus returns to the switch that was pressed.
+      expect(focused()?.id).toBe('access-largeText');
+      expect(text(element, '.pod-toast')).toBe('Larger text: on');
+      await click('#access-highContrast');
+      await click('#hand-left');
+      expect(page()).toEqual(['large', 'high', 'left']);
+      expect(focused()?.id).toBe('hand-left');
+      expect(element.querySelector('#hand-left')?.getAttribute('aria-pressed')).toBe('true');
+      await click('#hand-right');
+      expect(page()).toEqual(['large', 'high', 'right']);
+      await click('#hand-both');
+      await click('#access-largeText');
+      expect(page()).toEqual([null, 'high', null]);
+
+      // The sound-free mode: the sound that was on is turned off, and a sound's caption is shown instead.
+      await click('#audio-toggle');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await stable();
+      expect(checked('audio-toggle')).toBe('true');
+      await click('#access-soundFree');
+      await stable();
+      expect(checked('access-soundFree')).toBe('true');
+      expect(checked('audio-toggle')).toBe('false');
+      expect(text(element, '#sounds-held')).toBe(
+        'Sound-free mode is on. Turning the sounds on turns it off.',
+      );
+      expect(element.querySelector('.pod-caption')).toBeNull();
+      // Turning the sounds on ends the mode.
+      await click('#audio-toggle');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await stable();
+      expect(checked('access-soundFree')).toBe('false');
+      expect(checked('audio-toggle')).toBe('true');
+    });
+
     it('open from the gear, turn sound on inside the click, and close back to the gear', async () => {
       installFakeAudio(window);
       const { element, click, stable } = await render({

@@ -21,7 +21,10 @@ import { addressOf, type MapPlace, type MapTab } from '../../core/domain/map/map
 import { AuthService } from '../../core/services/auth.service';
 import { StartScreenService } from '../../core/services/start-screen.service';
 import type { AccountAction } from './components/account-panel/account-panel.component';
+import { accessCopy } from './access.i18n';
+import { icon } from './art/icons';
 import type { WorldId } from './art/world-art';
+import { ArtDirective } from './directives/art.directive';
 import { BrandLogoComponent } from './components/brand-logo/brand-logo.component';
 import { DockComponent } from './components/dock/dock.component';
 import {
@@ -148,6 +151,7 @@ const EVO_AFTER_LESSON_MS = 450,
     PodiTabComponent,
     PracticeLayerComponent,
     PracticeTabComponent,
+    ArtDirective,
     ProfileTabComponent,
     SocialTabComponent,
     SoundButtonComponent,
@@ -179,7 +183,13 @@ const EVO_AFTER_LESSON_MS = 450,
     MapRoleplayService,
     PracticeRouteService,
   ],
-  host: { style: 'display: contents' },
+  host: {
+    style: 'display: contents',
+    // The accessibility options (D-069), for the map's stylesheets (styles/access.css); absent while off.
+    '[attr.data-text]': "store.access().largeText ? 'large' : null",
+    '[attr.data-contrast]': "store.access().highContrast ? 'high' : null",
+    '[attr.data-hand]': "store.access().hand === 'both' ? null : store.access().hand",
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapPageComponent {
@@ -220,6 +230,12 @@ export class MapPageComponent {
   protected readonly progress = this.store.progress;
   protected readonly toastOn = computed(() => this.store.toast()?.on ?? false);
   protected readonly toastText = computed(() => this.store.toast()?.text ?? '');
+  /** The sound-free mode's caption (D-069): what the sound that would play now says. */
+  protected readonly caption = computed(() => {
+    const caption = this.audio.caption();
+    return caption ? accessCopy[this.store.lang()].captions[caption.key] : null;
+  });
+  protected readonly captionIcon = icon('speakerOff');
   /** Counts the drawings that opened a region, for the map's arrival animation. */
   readonly #arrivals = signal(0);
   protected readonly arrivals = this.#arrivals.asReadonly();
@@ -734,6 +750,15 @@ export class MapPageComponent {
           store.setQuality(a.v);
         });
         this.#document.refocus(`#pod-overlay #q-${a.v}`);
+        return;
+      case 'access':
+        // The page's look changes with the option: its positions are measured again, as after any other change.
+        this.motion.change(() => {
+          store.setAccess(a.k, a.v);
+        });
+        this.#document.refocus(
+          a.k === 'hand' ? `#pod-overlay #hand-${a.v ?? 'both'}` : `#pod-overlay #access-${a.k}`,
+        );
         return;
     }
   }

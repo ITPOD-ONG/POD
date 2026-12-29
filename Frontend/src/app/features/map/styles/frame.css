@@ -36,7 +36,13 @@
     width: auto;
   }
   /* The toast is centred on the window, so on the column; it is never wider than the column allows. */
-  .pod-toast {
+  .pod-toast,
+  .pod-caption {
     max-width: calc(var(--pod-column) - 32px);
+  }
+  /* The one-handed mode's header (D-069, access.css) is fixed above the dock: it spans the column, as the dock does. */
+  pod-map-page[data-hand] .w-world .a-top {
+    max-width: var(--pod-column);
+    margin-inline: auto;
   }
 }

@@ -18,6 +18,7 @@ Rules and app-wide services. Core imports nothing from `features/` (ESLint enfor
 | Playing a lesson on the map, its reward       | `domain/map/lesson-session.ts`, `domain/map/map-progress.ts`                                                                     |
 | Podi's growth, treasures                      | `domain/map/podi-growth.ts`, `domain/map/treasures.ts`                                                                           |
 | Weather, who is outdoors                      | `domain/map/weather.ts`, `domain/map/life.ts`                                                                                    |
+| Accessibility options, sound captions (D-069) | `domain/map/accessibility.ts`                                                                                                    |
 | Positions on the map                          | `domain/map/world-map.ts` (classic), `domain/map/world-space.ts` (learning path)                                                 |
 | The lesson progress and rewards (no page now) | `domain/educational-progress.ts`, `domain/progression.ts`, `domain/progress-state.ts`                                            |
 | Talking to the API (services only)            | `services/api.service.ts`                                                                                                        |

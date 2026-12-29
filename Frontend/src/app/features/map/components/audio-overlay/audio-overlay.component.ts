@@ -7,7 +7,14 @@ import {
   untracked,
 } from '@angular/core';
 import type { AccountLocale } from '../../../../core/domain/locale';
+import {
+  ACCESS_SWITCHES,
+  HANDS,
+  type AccessSettings,
+} from '../../../../core/domain/map/accessibility';
 import { LanguageMenuComponent } from '../../../../shared/components/language-menu/language-menu.component';
+import { accessCopy } from '../../access.i18n';
+import { ACCESS_ICON } from '../../art/access-icon';
 import { gameCoreIcon } from '../../art/core-icons';
 import { gameIcon, hasGameIcon } from '../../art/game-icons';
 import { icon } from '../../art/icons';
@@ -21,6 +28,8 @@ import type { OverlayState } from '../../services/map-store.service';
 export type AudioAction =
   | Readonly<{ action: 'close' | 'soundtoggle' | 'voicetest' }>
   | Readonly<{ action: 'motionmode' | 'quality'; v: string }>
+  /** An accessibility option (D-069): a switch by its name, or 'hand' with the hand chosen. */
+  | Readonly<{ action: 'access'; k: string; v?: string }>
   | Readonly<{ action: 'vol'; k: string; v: number }>;
 
 export type MotionMode = 'auto' | 'rich' | 'calm';
@@ -42,7 +51,8 @@ type VolumeRow = Readonly<{
  * The settings (features/audio-settings.js audioHTML() and motionSetting()), each group in a box of its own (D-063):
  * the interface's language, in the same menu as the sign-in pages (D-043; here since D-047); the animation choice
  * (Automatic, Rich, Calm) and what it does now; the graphics quality (Automatic, High, Low; D-066) and what the map
- * shows now; and the sounds: one switch, "Sounds", and while it is on the four
+ * shows now; the accessibility options (D-069: larger text, high contrast, the sound-free mode, the one-handed mode),
+ * second, so that who needs them finds them; and the sounds: one switch, "Sounds", and while it is on the four
  * channel volumes with the ducking test and what plays now. The prototype's "Turn sound on" button, its mute switch
  * and its "Turn sound off" button are gone: the one switch does what they did. The prototype drew the sheet again
  * after each change, so each drawing builds it afresh from the sound settings of that moment; a volume slider only
@@ -66,6 +76,8 @@ export class AudioOverlayComponent {
   /** The graphics quality chosen on this device, and the map's detail it comes to. */
   readonly quality = input.required<MapQuality>();
   readonly detail = input.required<MapDetail>();
+  /** The accessibility options chosen on this device (D-069). */
+  readonly access = input.required<AccessSettings>();
   readonly act = output<AudioAction>();
   /** The interface's language, chosen in the sheet's menu. */
   readonly chooseLang = output<AccountLocale>();
@@ -82,6 +94,7 @@ export class AudioOverlayComponent {
     globe: icon('globe'),
     sound: icon('speaker'),
     leaf: icon('leaf'),
+    access: ACCESS_ICON,
   };
   /** The map's own text (not the prototype's): the name of the sounds' switch, the graphics quality's box. */
   protected readonly own = computed(() => profileCopy[this.lang()]);
@@ -164,6 +177,28 @@ export class AudioOverlayComponent {
         label: own[`q_${v}`],
       })),
       now: !light ? own.qualityNowFull : q === 'auto' ? own.qualityNowSlow : own.qualityNowLight,
+    };
+  });
+
+  /** The accessibility box: its three switches and the one-handed mode's three choices. */
+  protected readonly accessBox = computed(() => {
+    const copy = accessCopy[this.lang()],
+      access = this.access();
+    return {
+      copy,
+      switches: ACCESS_SWITCHES.map((k) => ({
+        k,
+        id: `access-${k}`,
+        name: copy[k],
+        desc: copy[`${k}Desc`],
+        checked: String(access[k]),
+      })),
+      hands: HANDS.map((v) => ({
+        v,
+        id: `hand-${v}`,
+        pressed: String(access.hand === v),
+        label: copy.hands[v],
+      })),
     };
   });
 

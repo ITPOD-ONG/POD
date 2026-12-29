@@ -3,7 +3,7 @@ import { AUDIO_OPTIN_KEY } from '../../../core/domain/map/audio';
 import { question } from '../../../core/domain/map/lesson-session';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from '../audio/testing';
-import { MapAudioService } from './map-audio.service';
+import { CAPTION_MS, MapAudioService } from './map-audio.service';
 import { MapStore } from './map-store.service';
 import type { ProgressDocument } from '../../../core/domain/saved-progress';
 import { DEMO_MAP_SAVE, mapVisit } from './testing';
@@ -155,6 +155,100 @@ describe('MapAudioService', () => {
     button.click();
     await flush();
     expect(counts.oscillators).toBe(before + 1);
+  });
+
+  describe('the sound-free mode (D-069)', () => {
+    it('plays nothing and shows what a sound says as a caption, for a while', () => {
+      vi.useFakeTimers();
+      try {
+        const { audio, store, counts } = make();
+        store.setAccess('soundFree');
+        audio.sfx('sfx.answer.correct');
+        expect(audio.caption()?.key).toBe('correct');
+        expect(counts.contexts).toBe(0);
+        // A sound of a movement that is seen has no caption, and leaves the one on the screen.
+        audio.sfx('sfx.ui.tap');
+        expect(audio.caption()?.key).toBe('correct');
+        // A later sound replaces it, at its moment.
+        audio.sfx('sfx.achievement', { at: 1.15 });
+        vi.advanceTimersByTime(1100);
+        expect(audio.caption()?.key).toBe('correct');
+        vi.advanceTimersByTime(100);
+        expect(audio.caption()?.key).toBe('reward');
+        vi.advanceTimersByTime(CAPTION_MS);
+        expect(audio.caption()).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('shows no caption while the mode is off, and clears them when it is turned off', () => {
+      const { audio, store } = make();
+      audio.sfx('sfx.answer.correct');
+      expect(audio.caption()).toBeNull();
+      store.setAccess('soundFree');
+      audio.sfx('sfx.plank');
+      expect(audio.caption()?.key).toBe('plank');
+      store.setAccess('soundFree');
+      TestBed.tick();
+      expect(audio.caption()).toBeNull();
+    });
+
+    it('turns off the sound that is on, and does not resume a returning learner’s sound', async () => {
+      const { audio, store } = make();
+      audio.switchSound(() => undefined);
+      await flush();
+      expect(audio.state()).toBe('on');
+      store.setAccess('soundFree');
+      TestBed.tick();
+      expect(audio.state()).toBe('off');
+      expect(localStorage.getItem(AUDIO_OPTIN_KEY)).toBeNull();
+      // A mark left by another tab or the account does not bring the sound back at the next click.
+      localStorage.setItem(AUDIO_OPTIN_KEY, '1');
+      button.click();
+      expect(audio.state()).toBe('off');
+      expect(audio.resumedBy(new Event('click'))).toBe(false);
+    });
+
+    it('ends when the learner turns the sounds on', async () => {
+      const { audio, store } = make();
+      store.setAccess('soundFree');
+      TestBed.tick();
+      audio.switchSound(() => undefined);
+      await flush();
+      expect(store.access().soundFree).toBe(false);
+      expect(audio.state()).toBe('on');
+    });
+
+    it('captions the lesson’s answer when a click checks it, and the scene’s sounds', async () => {
+      const { audio, store, lessons } = make();
+      store.setAccess('soundFree');
+      lessons.next(MAP_LESSONS);
+      expect(store.startLesson('l4')).toBe(true);
+      const s = store.session();
+      if (!s) throw new Error('no lesson');
+      const q = question(s);
+      const wrong = q.type === 'choice' ? (q.options.find((o) => o !== q.answer) ?? '') : 'x';
+      button.addEventListener(
+        'click',
+        () => {
+          if (q.type === 'choice') store.pickOption(wrong);
+          else store.typeAnswer(wrong);
+          store.checkAnswer();
+        },
+        { once: true },
+      );
+      button.click();
+      await flush();
+      expect(audio.caption()?.key).toBe('retry');
+      // The roleplay's scene reports its sounds as if sound were on, and each is shown.
+      const scene = audio.roleplayAudio();
+      expect(scene?.active()).toBe(true);
+      scene?.sfx('sfx.rp.door.open', {});
+      expect(audio.caption()?.key).toBe('doorOpen');
+      scene?.sfx('sfx.rp.pick', {});
+      expect(audio.caption()?.key).toBe('doorOpen');
+    });
   });
 
   it("resumes a returning learner's sound on the first click, and says which click it was", () => {

@@ -14,6 +14,11 @@ import {
   throwError,
   type Observable,
 } from 'rxjs';
+import {
+  ACCESS_SWITCHES,
+  HANDS,
+  type AccessSettings,
+} from '../../../core/domain/map/accessibility';
 import { MAP_TABS, type MapPlace, type MapTab } from '../../../core/domain/map/map-address';
 import { labelText } from '../../../core/domain/content-label';
 import { isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
@@ -124,6 +129,7 @@ import {
 import { accountCopy } from '../components/account-panel/account.i18n';
 import { pathText } from '../lesson-path.i18n';
 import { translate, type MapCopyKey } from '../map.i18n';
+import { accessCopy } from '../access.i18n';
 import { profileCopy, type ProfileCopy } from '../profile.i18n';
 import { DeviceLocationService } from './device-location.service';
 import { MapLessonsApiService } from './map-lessons-api.service';
@@ -145,8 +151,10 @@ import {
   readDetail,
   readGreeted,
   readMotion,
+  readAccess,
   readQuality,
   saveDetail,
+  saveAccess,
   saveQuality,
   saveGreeted,
   saveMotion,
@@ -412,6 +420,8 @@ export class MapStore {
   readonly #detail = signal<MapDetail>(readDetail());
   /** The graphics quality the learner chose on this device (D-066); the detail above is what it comes to. */
   readonly #quality = signal<MapQuality>(readQuality());
+  /** The accessibility options chosen on this device (D-069). */
+  readonly #access = signal<AccessSettings>(readAccess());
   readonly #toast = signal<Toast | null>(null);
   /** The device's clock as the weather and the time of day last read it (tick(), and every weather action). */
   readonly #now = signal(new Date());
@@ -533,6 +543,7 @@ export class MapStore {
   readonly studioTab = this.#studioTab.asReadonly();
   readonly detail = this.#detail.asReadonly();
   readonly quality = this.#quality.asReadonly();
+  readonly access = this.#access.asReadonly();
   readonly toast = this.#toast.asReadonly();
   readonly weather = this.#weather.asReadonly();
   readonly festive = this.#festive.asReadonly();
@@ -1538,6 +1549,33 @@ export class MapStore {
     this.#redrawOverlay();
     this.showToast(`${this.own().quality}: ${this.own()[`q_${q}`]}`);
     return true;
+  }
+
+  /**
+   * The settings' accessibility options (D-069): 'largeText', 'highContrast' and 'soundFree' are switched by their
+   * name (the value is ignored), 'hand' takes 'both', 'left' or 'right'. Kept on this device; the sheet is drawn
+   * again and the change is said in the toast. Returns the options after the change, or null when `option` or its
+   * value is not one of them.
+   */
+  setAccess(option: string, value?: string): AccessSettings | null {
+    const now = this.#access(),
+      copy = accessCopy[this.#lang()];
+    let next: AccessSettings, said: string;
+    const toggle = ACCESS_SWITCHES.find((k) => k === option);
+    if (toggle) {
+      next = { ...now, [toggle]: !now[toggle] };
+      said = `${copy[toggle]}: ${next[toggle] ? copy.on : copy.off}`;
+    } else if (option === 'hand') {
+      const hand = HANDS.find((h) => h === value);
+      if (!hand) return null;
+      next = { ...now, hand };
+      said = `${copy.hand}: ${copy.hands[hand]}`;
+    } else return null;
+    this.#access.set(next);
+    saveAccess(next);
+    this.#redrawOverlay();
+    this.showToast(said);
+    return next;
   }
 
   /**

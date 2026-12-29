@@ -76,6 +76,7 @@ const SCREENS = [
   'studio-name',
   'audio-open',
   'audio-on',
+  'audio-access',
   'rp-hub',
   'rp-first-calm',
   'rp-wrong-calm',

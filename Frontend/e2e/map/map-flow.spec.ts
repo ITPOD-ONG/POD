@@ -792,6 +792,262 @@ test('sets the graphics quality in the settings, kept on the device (D-066)', as
   await expect(card).toHaveAttribute('data-detail', 'rich');
 });
 
+/** The page's marks for the accessibility options that are on (D-069). */
+const accessMarks = (page: Page) =>
+  page
+    .locator('pod-map-page')
+    .evaluate((el) => ['data-text', 'data-contrast', 'data-hand'].map((a) => el.getAttribute(a)));
+
+test('sets the accessibility options in the settings, kept on the device (D-069)', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
+  expect(await accessMarks(page)).toEqual([null, null, null]);
+  await openMapSettings(page);
+  const box = page.getByRole('region', { name: 'Accessibility' });
+  const switches = box.getByRole('switch');
+  await expect(switches).toHaveCount(3);
+  for (const [i, name] of ['Larger text', 'High contrast', 'Sound-free mode'].entries()) {
+    await expect(switches.nth(i)).toHaveAccessibleName(name);
+    await expect(switches.nth(i)).toHaveAttribute('aria-checked', 'false');
+  }
+  await expect(switches.nth(0)).toHaveAccessibleDescription(
+    'Text and buttons are drawn a fifth larger on the pages and in the sheets.',
+  );
+  const hands = box.getByRole('group', { name: 'One-handed mode' }).getByRole('button');
+  await expect(hands).toHaveText(['Off', 'Left hand', 'Right hand']);
+  for (const hand of await hands.all())
+    expect((await hand.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await expectAccessible(page, '.w-set-access');
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // Larger text, from the keyboard: the switch keeps the focus and says so; the sheet is a fifth larger and whole.
+  const title = page.locator('#audio-title');
+  const before = (await title.boundingBox())?.height ?? 0;
+  await switches.nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(switches.nth(0)).toBeFocused();
+  await expect(switches.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.pod-toast')).toHaveText('Larger text: on');
+  expect(await accessMarks(page)).toEqual(['large', null, null]);
+  expect(((await title.boundingBox())?.height ?? 0) / before).toBeCloseTo(1.2, 1);
+  expect((await page.locator('.pod-sheet').boundingBox())?.y).toBeGreaterThan(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // High contrast: the notes under the options are ink on white.
+  await switches.nth(1).click();
+  expect(await accessMarks(page)).toEqual(['large', 'high', null]);
+  await expect(page.locator('#access-largeText-desc')).toHaveCSS('color', 'rgb(30, 42, 59)');
+  await expectAccessible(page, '.w-set-access');
+  await expectAccessible(page, '.w-set-quality');
+
+  // One-handed, left: the sheet is lower and its close button is at the left.
+  const screen = page.viewportSize() ?? { width: 0, height: 0 };
+  await page.locator('#hand-left').click();
+  await expect(page.locator('#hand-left')).toBeFocused();
+  await expect(page.locator('#hand-left')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pod-toast')).toHaveText('One-handed mode: Left hand');
+  expect(await accessMarks(page)).toEqual(['large', 'high', 'left']);
+  const sheet = await page.locator('.pod-sheet').boundingBox();
+  expect(sheet?.y).toBeGreaterThanOrEqual(screen.height * 0.35);
+  const close = page.locator('.pod-sheet .sheet-head [data-action="close"]');
+  expect((await close.boundingBox())?.x).toBeLessThan(screen.width / 2);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await close.click();
+
+  // A lesson's sheet is lower too, and its main button stays in sight, under the thumb.
+  await page.locator('#node-l4').click();
+  await expect(page.locator('#pod-overlay .sheet-foot .btn-primary')).toBeInViewport({ ratio: 1 });
+  await page.locator('#pod-overlay .sheet-head [data-action="close"]').click();
+  await expect(page.locator('#pod-overlay .pod-sheet')).toHaveCount(0);
+
+  // The header is above the dock, with the settings gear at the left; the map's frame ends above it.
+  const reach = async () => {
+    const top = await page.locator('.a-top').boundingBox();
+    const gear = await page.locator('#sound-btn').boundingBox();
+    const dock = await page.locator('.a-bottom').boundingBox();
+    return { top, gear, dock };
+  };
+  let at = await reach();
+  expect(at.top?.y).toBeGreaterThan(screen.height / 2);
+  expect((at.top?.y ?? 0) + (at.top?.height ?? 0)).toBeLessThanOrEqual((at.dock?.y ?? 0) + 1);
+  expect((at.gear?.x ?? 0) + (at.gear?.width ?? 0) / 2).toBeLessThan(screen.width / 2);
+  // A page that scrolls starts lower, so that its first controls are within reach.
+  await page.locator('.a-bottom [data-v="social"]').click();
+  expect((await page.locator('#social-profile').boundingBox())?.y).toBeGreaterThanOrEqual(
+    screen.height * 0.28,
+  );
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // The next visit keeps the options; the right hand has the gear and the close button at the right.
+  await page.reload();
+  await page.locator('.w-world').waitFor();
+  expect(await accessMarks(page)).toEqual(['large', 'high', 'left']);
+  await openMapSettings(page);
+  await expect(switches.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(switches.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await page.locator('#hand-right').click();
+  await expect(page.locator('#hand-right')).toBeFocused();
+  await expect(page.locator('#hand-right')).toHaveAttribute('aria-pressed', 'true');
+  await expect(close).toBeVisible();
+  expect(await close.evaluate((el) => el.getBoundingClientRect().x)).toBeGreaterThan(
+    screen.width / 2,
+  );
+  await close.click();
+  at = await reach();
+  expect((at.gear?.x ?? 0) + (at.gear?.width ?? 0) / 2).toBeGreaterThan(screen.width / 2);
+  // Off again: the page is as it was.
+  await openMapSettings(page);
+  await page.locator('#hand-both').click();
+  await expect(page.locator('#hand-both')).toHaveAttribute('aria-pressed', 'true');
+  await switches.nth(0).click();
+  await expect(switches.nth(0)).toHaveAttribute('aria-checked', 'false');
+  await switches.nth(1).click();
+  await expect(switches.nth(1)).toHaveAttribute('aria-checked', 'false');
+  expect(await accessMarks(page)).toEqual([null, null, null]);
+  await close.click();
+  expect((await page.locator('.a-top').boundingBox())?.y).toBeLessThan(10);
+});
+
+test('high contrast leaves no text below the contrast of WCAG AA on the main screens (D-069)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'pod.map.access.v1',
+      JSON.stringify({ largeText: false, highContrast: true, soundFree: false, hand: 'both' }),
+    );
+  });
+  const contrast = async (screen: string) => {
+    const scan = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(
+      scan.violations.flatMap((v) => v.nodes.map((n) => n.html.slice(0, 80))),
+      screen,
+    ).toEqual([]);
+  };
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
+  await page.locator('.w-world').waitFor();
+  await contrast('learn');
+  for (const tab of ['practice', 'podi', 'opps', 'social']) {
+    await page.locator(`.a-bottom [data-v="${tab}"]`).click();
+    await expect(page.locator('.w-world')).toHaveAttribute('data-tab', tab);
+    await contrast(tab);
+  }
+  for (const section of ['chat', 'ranking', 'teams', 'class']) {
+    await page.locator(`#social-${section}`).click();
+    await page.locator('.w-soc').waitFor();
+    await contrast(section);
+  }
+  await openMapSettings(page);
+  await contrast('settings');
+  await page.locator('.pod-sheet .sheet-head [data-action="close"]').click();
+  // A lesson: its sheet, a question, and the answer's feedback with the button that follows it.
+  await page.locator('.a-bottom [data-v="learn"]').click();
+  await page.locator('#node-l4').click();
+  await expect(page.locator('#pod-overlay .sheet-foot .btn-primary')).toBeVisible();
+  await contrast('lesson sheet');
+  await page.locator('#pod-overlay .sheet-foot .btn-primary').click();
+  await expect(page.locator('#pod-overlay')).toHaveAttribute('data-kind', 'lesson');
+  await contrast('question');
+  await page.locator('#pod-overlay .opt').first().click();
+  await page.locator('#pod-overlay .lesson-foot .btn').click();
+  await expect(page.locator('#pod-overlay .q-feedback')).toBeVisible();
+  await contrast('feedback');
+});
+
+test('the sound-free mode turns the sound off and shows what would be heard as a caption (D-069)', async ({
+  page,
+  browserName,
+}) => {
+  // Sound can be on only where the browser has Web Audio (Playwright's WebKit on Windows has none).
+  const audible = browserName === 'chromium';
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
+  await openMapSettings(page);
+  const sounds = page.locator('#audio-toggle');
+  const mode = page.getByRole('switch', { name: 'Sound-free mode' });
+  if (audible) {
+    await sounds.click();
+    await expect(sounds).toHaveAttribute('aria-checked', 'true');
+  }
+  await mode.click();
+  await expect(mode).toHaveAttribute('aria-checked', 'true');
+  await expect(sounds).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#sounds-held')).toHaveText(
+    'Sound-free mode is on. Turning the sounds on turns it off.',
+  );
+  await expect(page.locator('#sound-btn')).toHaveAccessibleName(/sound off/);
+  await page.locator('.pod-sheet .sheet-head [data-action="close"]').click();
+
+  // A lesson's answer: what the sound would say is written at the top of the screen, for a moment.
+  await page.locator('#node-l4').click();
+  await page.locator('#pod-overlay .sheet-foot .btn-primary').click();
+  await expect(page.locator('#pod-overlay')).toHaveAttribute('data-kind', 'lesson');
+  await expect(page.locator('.pod-caption')).toHaveCount(0);
+  await page.locator('#pod-overlay .opt').first().click();
+  await page.locator('#pod-overlay .lesson-foot .btn').click();
+  const caption = page.locator('.pod-caption');
+  await expect(caption).toHaveText(/^(Correct answer|Try again)$/);
+  // It is over the lesson's bar, not over the question, and a press goes through it.
+  expect((await caption.boundingBox())?.y).toBeLessThan(60);
+  await expect(caption).toHaveCSS('pointer-events', 'none');
+  await expect(caption).toHaveCount(0, { timeout: 6000 });
+  await page.locator('#pod-overlay [data-action="close"]').first().click();
+
+  // The next visit keeps the mode; turning the sounds on ends it.
+  await page.reload();
+  await openMapSettings(page);
+  await expect(mode).toHaveAttribute('aria-checked', 'true');
+  if (!audible) return;
+  await sounds.click();
+  await expect(sounds).toHaveAttribute('aria-checked', 'true');
+  await expect(mode).toHaveAttribute('aria-checked', 'false');
+});
+
+for (const [width, lang] of [
+  [320, 'hu'],
+  [360, 'ro'],
+  [480, 'en'],
+] as const)
+  test(`fits the tabs and the settings with larger text, high contrast and one hand at ${String(width)} px (${lang}) (D-069)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'pod.map.access.v1',
+        JSON.stringify({ largeText: true, highContrast: true, soundFree: false, hand: 'right' }),
+      );
+    });
+    await page.goto(`/map?world=ro0&done=3&noscroll&path=classic&lang=${lang}`);
+    expect(await accessMarks(page)).toEqual(['large', 'high', 'right']);
+    expect(await overflow(page), 'learn').toBeLessThanOrEqual(0);
+    for (const tab of ['practice', 'podi', 'opps', 'social']) {
+      await page.locator(`.a-bottom [data-v="${tab}"]`).click();
+      await expect(page.locator('.w-world')).toHaveAttribute('data-tab', tab);
+      expect(await overflow(page), tab).toBeLessThanOrEqual(0);
+    }
+    for (const section of ['chat', 'ranking', 'teams', 'class']) {
+      await page.locator(`#social-${section}`).click();
+      await page.locator('.w-soc').waitFor();
+      expect(await overflow(page), section).toBeLessThanOrEqual(0);
+    }
+    await openMapSettings(page);
+    expect(await overflow(page), 'settings').toBeLessThanOrEqual(0);
+    // Nothing in the settings is wider than the sheet.
+    const cut = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.pod-sheet .sheet-body *')]
+        // A switch's touch area is larger than the switch (an 8 px margin around it), which is not text cut off.
+        .filter(
+          (el) =>
+            el.scrollWidth > el.clientWidth + 1 &&
+            !el.closest('.sr-only, svg, .switch') &&
+            !el.querySelector('.switch'),
+        )
+        .map((el) => `${el.tagName.toLowerCase()}.${el.className}: ${el.textContent}`),
+    );
+    expect(cut).toEqual([]);
+  });
+
 test('Automatic makes the map simpler on a device that does not keep 30 frames a second (D-066)', async ({
   page,
 }) => {
