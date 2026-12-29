@@ -209,7 +209,9 @@ test('keeps a phone as it was: no column, edge to edge (D-060)', async ({ page }
     await page.locator('.w-world .cp-plate').first().waitFor();
     const body = await page.locator('body').boundingBox();
     expect([body?.x, body?.width], `${String(width)} px`).toEqual([0, width]);
+    // The dock is a bar from edge to edge, flush with the bottom of the screen (D-062).
     const dock = await page.locator('.a-bottom').boundingBox();
-    expect([dock?.x, dock?.width], `${String(width)} px`).toEqual([8, width - 16]);
+    expect([dock?.x, dock?.width], `${String(width)} px`).toEqual([0, width]);
+    expect((dock?.y ?? 0) + (dock?.height ?? 0), `${String(width)} px`).toBe(800);
   }
 });

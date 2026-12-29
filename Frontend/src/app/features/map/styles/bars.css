@@ -1,0 +1,129 @@
+/*
+ * D-062: the two bars of a world. Not the prototype's; loaded after its stylesheets (opus.css, game-ui.css), whose
+ * rules for the header and the dock these replace.
+ *
+ * The dock is a bar from one edge of the screen to the other, flush with its bottom: no gap at the left, at the right
+ * or underneath. It holds icons only (each item's name is its accessible name) and no recessed socket around them:
+ * the one frame is the raised honey tile under the selected item. The header's pieces (the logo, the bridge's planks,
+ * the XP star, the settings gear) stand further apart.
+ */
+
+/* --- the dock ---------------------------------------------------------------------------------------------------- */
+.w-world .a-bottom,
+.w-world:has(.w-mapcard[data-time]) .a-bottom,
+.w-world:has(.w-mapcard[data-detail='lite']) .a-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* The bar reaches the screen's bottom edge; its content stays above the home indicator. */
+  padding: 9px 10px calc(7px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  box-shadow:
+    inset 0 3px 0 var(--g-teal-li),
+    0 -10px 22px -12px rgba(5, 40, 38, 0.55);
+}
+/* The selected item's tile, one fifth of the bar's inner width, travelling between the items as before. */
+.w-world .a-bottom .nav-slime {
+  top: 9px;
+  bottom: calc(7px + env(safe-area-inset-bottom));
+  left: 10px;
+  width: calc((100% - 20px) / 5);
+}
+/* Icons only: a little larger than they were above a label, in the middle of a 56 px touch target. */
+.w-world .a-bottom .nav-item {
+  min-height: 56px;
+  padding: 0;
+}
+.w-world .a-bottom .nav-item .uic {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+}
+.w-world .a-bottom .nav-face {
+  width: 36px;
+  height: 36px;
+}
+.w-world .a-bottom .nav-face svg {
+  width: 41px;
+  height: 41px;
+  margin-bottom: -5px;
+}
+.w-world .a-bottom .nav-podi {
+  scale: 1.8;
+  transform-origin: 50% 62%;
+  margin-bottom: 0;
+}
+/* Podi is teal on a teal bar: a cream contour keeps the portrait apart from it. */
+.w-world .a-bottom .nav-podi svg {
+  filter: drop-shadow(0 0 0.7px rgba(255, 248, 234, 0.95)) drop-shadow(0 1.5px 0 rgba(4, 50, 46, 0.35));
+}
+/* The selected icon rises with its tile (game-ui.css lifted it further, to make room for the label under it). */
+.w-world .nav-item.is-on :is(.uic, .nav-face, .nav-podi) {
+  transform: translateY(-5px) scale(1.08);
+}
+.w-world .nav-item.is-arrive :is(.uic, .nav-face) {
+  animation-name: bar-arrive;
+}
+@keyframes bar-arrive {
+  0% {
+    transform: translateY(0) scale(0.84, 0.78);
+  }
+  45% {
+    transform: translateY(-8px) scale(1.16, 1.12);
+  }
+  100% {
+    transform: translateY(-5px) scale(1.08);
+  }
+}
+@media (max-width: 370px) {
+  .w-world .a-bottom .nav-item .uic {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* What stands above the dock keeps its distance from the dock's top edge, which is 10 px lower than it was (the
+   8 px under the dock are gone, and the dock is 2 px shorter): the pages' clearance and the jump button follow. */
+.w-world .a-main {
+  padding-bottom: calc(102px + env(safe-area-inset-bottom));
+}
+.w-world .a-jump {
+  bottom: calc(74px + env(safe-area-inset-bottom));
+}
+
+/* --- the header -------------------------------------------------------------------------------------------------- */
+.w-world .a-top,
+.w-world:has(.w-mapcard[data-time]) .a-top,
+.w-world:has(.w-mapcard[data-detail='lite']) .a-top {
+  padding-left: 12px;
+  padding-right: 12px;
+  gap: 18px;
+}
+.w-world .a-top .a-chips {
+  gap: 18px;
+}
+/* A narrow phone: as far apart as its width allows. */
+@media (max-width: 380px) {
+  .w-world .a-top,
+  .w-world:has(.w-mapcard[data-time]) .a-top,
+  .w-world:has(.w-mapcard[data-detail='lite']) .a-top {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 14px;
+  }
+  .w-world .a-top .a-chips {
+    gap: 14px;
+  }
+}
+@media (max-width: 340px) {
+  .w-world .a-top,
+  .w-world:has(.w-mapcard[data-time]) .a-top,
+  .w-world:has(.w-mapcard[data-detail='lite']) .a-top {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 10px;
+  }
+  .w-world .a-top .a-chips {
+    gap: 10px;
+  }
+}

@@ -476,6 +476,18 @@ describe('MapPageComponent', () => {
         b.getAttribute('data-v'),
       ),
     ).toEqual(['learn', 'practice', 'podi', 'opps', 'profile']);
+    // Icons only (D-062): an item shows no text and is named for a screen reader; no socket is drawn around it.
+    const items = [...element.querySelectorAll('.a-bottom [data-action="tab"]')];
+    expect(items.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Tanulás',
+      'Gyakorlás',
+      'Podi',
+      'Lehetőségek',
+      'Profil',
+    ]);
+    expect(items.map((b) => b.textContent.trim())).toEqual(['', '', '', '', '']);
+    expect(element.querySelector('.a-bottom .nav-sockets')).toBeNull();
+    expect(element.querySelector('.a-bottom .nav-slime')).not.toBeNull();
   });
 
   it("keeps the Design Lab and the map's time and weather controls as an internal tool (?lab)", async () => {

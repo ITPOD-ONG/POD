@@ -22,7 +22,7 @@ type TabItem = Readonly<{
 /**
  * The navigation items of the bottom dock (shared/core.js nav() as ui/hud.js dresses it): illustrated icons, Podi's
  * portrait at its current stage for Podi's own tab (D-061: a tab like the others, no longer the door of the roleplay
- * hub), and the learner's own face for the profile.
+ * hub), and the learner's own face for the profile. Icons only (D-062): each item's name is its accessible name.
  */
 @Component({
   selector: 'pod-dock',
@@ -42,7 +42,6 @@ export class DockComponent {
   readonly still = input(false);
   readonly selectTab = output<MapTab>();
 
-  protected readonly sockets = DOCK;
   protected readonly slimeStyle = computed(
     () => `--i:${String(Math.max(0, DOCK.indexOf(this.tab())))}`,
   );

@@ -24,9 +24,9 @@
     max-width: var(--pod-column);
     margin-inline: auto;
   }
-  /* The dock keeps its 8 px from each edge of the column (opus.css, game-ui.css: left and right 8 px). */
+  /* The dock spans the column from edge to edge, as it spans a phone's screen (D-062). */
   .w-world .a-bottom {
-    max-width: calc(var(--pod-column) - 16px);
+    max-width: var(--pod-column);
     margin-inline: auto;
   }
   /* A practice game is a lesson that lets go of the right edge (practice-layer.component.css, loaded after this
