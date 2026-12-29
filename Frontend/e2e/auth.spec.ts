@@ -60,7 +60,7 @@ async function signIn(page: Page, password = PASSWORD) {
 async function openProfile(page: Page) {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.locator('.w-world').waitFor();
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await expect(page.locator('#account-logout')).toBeVisible();
 }
 
@@ -332,7 +332,7 @@ test('registers an account, which starts the map from nothing, saves its first l
   await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
 
   // The Profile tab calls the learner by the account's first name and ends with the account section.
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await expect(page.locator('.w-profile-name')).toHaveText(account.firstName);
   await expect(page.locator('main > *').last()).toContainText('Delete account');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -395,7 +395,7 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
   // Podi's cracked egg, as it was left; its evolution does not play a second time.
   await expect(page.locator('.pod-marker .w-duo')).toHaveClass(/ds-1/);
   await expect(page.locator('#evo-title')).toBeHidden();
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await expect(page.locator('.w-profile-name')).toHaveText(account.firstName);
   await context.close();
 });
@@ -573,7 +573,7 @@ test('has one language for signing in and for the app, chosen in either', async 
   await expectAccessible(page, '.lang-menu');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await closeMapSheet(page);
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await expect(page.locator('.a-main .lang-menu')).toHaveCount(0);
   await page.locator('#account-logout').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Kijelentkezés' }).click();

@@ -1,0 +1,105 @@
+<nav class="w-social-bar" [attr.aria-label]="copy().sections">
+  @for (item of items(); track item.key) {
+    <button type="button" class="w-social-item" [class.is-on]="item.on" data-action="social" [attr.data-v]="item.key" [attr.id]="'social-' + item.key" [attr.aria-label]="item.label" [attr.aria-current]="item.on ? 'true' : null" (click)="section.set(item.key)"><span class="w-social-art" [class.w-social-face]="item.key === 'profile'" aria-hidden="true" [podArt]="item.art"></span></button>
+  }
+</nav>
+@switch (section()) {
+  @case ('profile') {
+    <ng-content />
+  }
+  @case ('chat') {
+    <section class="panel w-soc w-soc-chat" aria-labelledby="soc-title">
+      <span class="w-soc-hero" aria-hidden="true" [podArt]="hero()"></span>
+      <span class="badge w-soc-soon">{{ soon() }}</span>
+      <p class="panel-kicker">{{ copy().section.chat }}</p>
+      <h1 class="panel-title" id="soc-title">{{ copy().chatTitle }}</h1>
+      <p class="panel-text">{{ copy().chatLede }}</p>
+      <div class="w-soc-preview">
+        <p class="w-soc-example"><span class="badge">{{ copy().example }}</span></p>
+        <ol class="w-chat-lines">
+          <li class="w-chat-line is-podi"><span class="w-chat-who" aria-hidden="true" [podArt]="podi()"></span><p><span class="sr-only">Podi: </span>{{ copy().chatLines[0] }}</p></li>
+          <li class="w-chat-line is-you"><p><span class="sr-only">{{ copy().chatYou }}: </span>{{ copy().chatLines[1] }}</p><span class="w-chat-who w-chat-face" aria-hidden="true" [podArt]="face()"></span></li>
+          <li class="w-chat-line is-podi"><span class="w-chat-who" aria-hidden="true" [podArt]="podi()"></span><p><span class="sr-only">Podi: </span><span lang="ro">{{ copy().chatWord }}</span> {{ copy().chatTip }}</p></li>
+        </ol>
+        <div class="w-chat-entry">
+          <button type="button" class="w-chat-btn" data-action="chat-speak" aria-disabled="true" aria-describedby="soc-note" [attr.aria-label]="copy().chatSpeak"><ng-container [podArt]="voice" /></button>
+          <span class="w-chat-field" aria-hidden="true">{{ copy().chatField }}</span>
+          <button type="button" class="w-chat-btn" data-action="chat-send" aria-disabled="true" aria-describedby="soc-note" [attr.aria-label]="copy().chatSend"><ng-container [podArt]="send" /></button>
+        </div>
+      </div>
+      <p class="w-soc-note" id="soc-note">{{ copy().previewNote }}</p>
+    </section>
+  }
+  @case ('ranking') {
+    <section class="panel w-soc w-soc-ranking" aria-labelledby="soc-title">
+      <span class="w-soc-hero" aria-hidden="true" [podArt]="hero()"></span>
+      <span class="badge w-soc-soon">{{ soon() }}</span>
+      <p class="panel-kicker">{{ copy().section.ranking }}</p>
+      <h1 class="panel-title" id="soc-title">{{ copy().rankTitle }}</h1>
+      <p class="panel-text">{{ copy().rankLede }}</p>
+      <div class="w-soc-preview">
+        <div class="w-soc-seg" role="group" [attr.aria-label]="copy().rankPeriod">
+          @for (p of periods; track p) {
+            <button type="button" data-action="rank-period" [attr.data-v]="p" [attr.id]="'rank-' + p" [attr.aria-pressed]="period() === p" (click)="period.set(p)">{{ copy().period[p] }}</button>
+          }
+        </div>
+        <p class="w-soc-example"><span class="badge">{{ copy().example }}</span></p>
+        <ol class="w-rank">
+          @for (row of ranking().top; track row.place) {
+            <li class="w-rank-row" [class.is-top]="row.place <= 3"><span class="w-rank-place">{{ row.place }}</span><span class="w-rank-name">{{ row.name }}</span><span class="w-rank-xp">{{ row.xp }} XP</span></li>
+          }
+        </ol>
+        <h2 class="w-soc-h">{{ copy().rankYourPlace }}</h2>
+        <p class="w-rank-row is-own"><span class="w-rank-place">{{ ranking().place }}</span><span class="w-rank-face" aria-hidden="true" [podArt]="face()"></span><span class="w-rank-name">{{ name() }} ({{ copy().rankYou }})</span><span class="w-rank-xp">{{ ranking().xp }} XP</span></p>
+      </div>
+      <p class="w-soc-note" id="soc-note">{{ copy().previewNote }}</p>
+    </section>
+  }
+  @case ('teams') {
+    <section class="panel w-soc w-soc-teams" aria-labelledby="soc-title">
+      <span class="w-soc-hero" aria-hidden="true" [podArt]="hero()"></span>
+      <span class="badge w-soc-soon">{{ soon() }}</span>
+      <p class="panel-kicker">{{ copy().section.teams }}</p>
+      <h1 class="panel-title" id="soc-title">{{ copy().teamsTitle }}</h1>
+      <p class="panel-text">{{ copy().teamsLede }}</p>
+      <div class="w-soc-preview">
+        <div class="w-team-head"><h2 class="w-soc-h">{{ copy().teamYours }}</h2><span class="w-team-cups"><ng-container [podArt]="trophy" />{{ copy().teamCups }}</span></div>
+        <ul class="w-team-slots">
+          <li class="w-team-slot is-you"><span class="w-team-face" aria-hidden="true" [podArt]="face()"></span><span class="w-team-name">{{ name() }}</span></li>
+          @for (place of freePlaces; track place) {
+            <li class="w-team-slot is-free"><span class="w-team-face" aria-hidden="true"></span><span class="w-team-name">{{ copy().teamFree }}</span></li>
+          }
+        </ul>
+        <ul class="w-soc-cards">
+          <li class="w-soc-card"><span class="w-soc-card-ic" aria-hidden="true" [podArt]="dialog"></span><h2 class="w-soc-h">{{ copy().teamChat }}</h2><p>{{ copy().teamChatText }}</p></li>
+          <li class="w-soc-card"><span class="w-soc-card-ic" aria-hidden="true" [podArt]="trophy"></span><h2 class="w-soc-h">{{ copy().teamContests }}</h2><p>{{ copy().teamContestsText }}</p></li>
+        </ul>
+        <div class="w-soc-actions">
+          <button type="button" class="btn btn-primary" data-action="team-create" aria-disabled="true" aria-describedby="soc-note"><ng-container [podArt]="lock" />{{ copy().teamCreate }}</button>
+          <button type="button" class="btn" data-action="team-join" aria-disabled="true" aria-describedby="soc-note"><ng-container [podArt]="lock" />{{ copy().teamJoin }}</button>
+        </div>
+      </div>
+      <p class="w-soc-note" id="soc-note">{{ copy().previewNote }}</p>
+    </section>
+  }
+  @case ('class') {
+    <section class="panel w-soc w-soc-class" aria-labelledby="soc-title">
+      <span class="w-soc-hero" aria-hidden="true" [podArt]="hero()"></span>
+      <span class="badge w-soc-soon">{{ soon() }}</span>
+      <p class="panel-kicker">{{ copy().section.class }}</p>
+      <h1 class="panel-title" id="soc-title">{{ copy().classTitle }}</h1>
+      <p class="panel-text">{{ copy().classLede }}</p>
+      <div class="w-soc-preview">
+        <div class="w-class-join"><h2 class="w-soc-h">{{ copy().classCode }}</h2><span class="w-class-code" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="w-soc-actions">
+          <button type="button" class="btn btn-primary" data-action="class-join" aria-disabled="true" aria-describedby="soc-note"><ng-container [podArt]="lock" />{{ copy().classJoin }}</button>
+        </div>
+        <ul class="w-soc-cards">
+          <li class="w-soc-card"><span class="w-soc-card-ic" aria-hidden="true" [podArt]="book"></span><h2 class="w-soc-h">{{ copy().classHomework }}</h2><p>{{ copy().classHomeworkText }}</p></li>
+          <li class="w-soc-card"><span class="w-soc-card-ic" aria-hidden="true" [podArt]="goal"></span><h2 class="w-soc-h">{{ copy().classProgress }}</h2><p>{{ copy().classProgressText }}</p></li>
+        </ul>
+      </div>
+      <p class="w-soc-note" id="soc-note">{{ copy().previewNote }}</p>
+    </section>
+  }
+}

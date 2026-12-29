@@ -105,7 +105,7 @@ describe('MapPageComponent', () => {
     expect(card()?.getAttribute('data-time')).toBe('dusk');
     expect(text(element, '#time-btn span')).toBe('Alkony');
     expect(element.ownerDocument.activeElement?.id).toBe('time-btn');
-    await click('.a-bottom [data-action="tab"][data-v="profile"]');
+    await click('.a-bottom [data-action="tab"][data-v="social"]');
     expect(card()).toBeNull();
   });
 
@@ -138,19 +138,19 @@ describe('MapPageComponent', () => {
       expect(router.url).toBe('/ro-zero/practice?path=classic');
       await click(press('opps'));
       expect(router.url).toBe('/ro-zero/opportunities?path=classic');
-      await click(press('profile'));
-      expect(router.url).toBe('/ro-zero/profile?path=classic');
+      await click(press('social'));
+      expect(router.url).toBe('/ro-zero/social?path=classic');
       await click('.a-top .a-brand');
       expect(router.url).toBe('/worlds?path=classic');
     });
 
     it('opens on the tab the address names', async () => {
       const { element, tab } = await visit(
-        '/ro-zero/profile',
+        '/ro-zero/social',
         { world: 'ro0' },
-        { tab: 'profile', greeted: false },
+        { tab: 'social', greeted: false },
       );
-      expect(tab()).toBe('profile');
+      expect(tab()).toBe('social');
       expect(element.querySelector('pod-profile-tab')).not.toBeNull();
       // Podi greets on the map only: the day's greeting is left for the next entry (D-054).
       expect(element.querySelector('.w-hellopop')).toBeNull();
@@ -161,7 +161,7 @@ describe('MapPageComponent', () => {
       const { element, click, history, tab } = await visit('/worlds');
       const focused = () => element.ownerDocument.activeElement;
       await click('.w-wcard [data-action="enter"]');
-      await click(press('profile'));
+      await click(press('social'));
       await history('back', '/ro-zero/learn');
       expect(tab()).toBe('learn');
       expect(focused()?.tagName).toBe('MAIN');
@@ -170,8 +170,8 @@ describe('MapPageComponent', () => {
       expect(focused()?.classList.contains('w-worlds-h')).toBe(true);
       await history('forward', '/ro-zero/learn');
       expect(tab()).toBe('learn');
-      await history('forward', '/ro-zero/profile');
-      expect(tab()).toBe('profile');
+      await history('forward', '/ro-zero/social');
+      expect(tab()).toBe('social');
       expect(focused()?.tagName).toBe('MAIN');
     });
 
@@ -313,7 +313,7 @@ describe('MapPageComponent', () => {
       await click('.w-hellopop-x');
       // back to the worlds from the Profile tab, and in again, on another day: the visit has greeted
       localStorage.setItem('pod.map.greeted.v1', '2026-01-01');
-      await click('.a-bottom [data-v="profile"]');
+      await click('.a-bottom [data-v="social"]');
       await click('[data-action="worlds"]');
       await click('.w-wcard [data-action="enter"]');
       expect(hidden(element)).toBe(true);
@@ -420,7 +420,7 @@ describe('MapPageComponent', () => {
     await click('.a-bottom [data-action="tab"][data-v="opps"]');
     expect(text(element, '.a-main .panel-kicker')).toBe('2027');
 
-    await click('.a-bottom [data-action="tab"][data-v="profile"]');
+    await click('.a-bottom [data-action="tab"][data-v="social"]');
     await click('[data-action="worlds"]');
     expect(element.querySelector('.w-worlds')).not.toBeNull();
   });
@@ -456,7 +456,7 @@ describe('MapPageComponent', () => {
     for (const [tab, count] of [
       ['practice', 0],
       ['opps', 0],
-      ['profile', 1],
+      ['social', 1],
       ['learn', 0],
     ] as const) {
       await click(`.a-bottom [data-action="tab"][data-v="${tab}"]`);
@@ -508,7 +508,7 @@ describe('MapPageComponent', () => {
       [...element.querySelectorAll('.a-bottom [data-action="tab"]')].map((b) =>
         b.getAttribute('data-v'),
       ),
-    ).toEqual(['learn', 'practice', 'podi', 'opps', 'profile']);
+    ).toEqual(['learn', 'practice', 'podi', 'opps', 'social']);
     // Icons only (D-062): an item shows no text and is named for a screen reader; no socket is drawn around it.
     const items = [...element.querySelectorAll('.a-bottom [data-action="tab"]')];
     expect(items.map((b) => b.getAttribute('aria-label'))).toEqual([
@@ -516,7 +516,7 @@ describe('MapPageComponent', () => {
       'Gyakorlás',
       'Podi',
       'Lehetőségek',
-      'Profil',
+      'Közösség',
     ]);
     expect(items.map((b) => b.textContent.trim())).toEqual(['', '', '', '', '']);
     expect(element.querySelector('.a-bottom .nav-sockets')).toBeNull();
@@ -598,7 +598,7 @@ describe('MapPageComponent', () => {
     expect(element.querySelector('.lang-menu')).toBeNull();
     expect(element.querySelector('[data-action="lang"]')).toBeNull();
     // Not in the Profile tab any more (D-047).
-    await click('.a-bottom [data-v="profile"]');
+    await click('.a-bottom [data-v="social"]');
     expect(element.querySelector('.lang-menu')).toBeNull();
     expect(element.querySelector('.a-main .setting-row')).toBeNull();
 
@@ -644,13 +644,13 @@ describe('MapPageComponent', () => {
     expect(text(element, '#node-l4 .cp-name')).toBe('Colors');
     expect(element.querySelector('#node-l4 .cp-name')?.hasAttribute('lang')).toBe(false);
     // The world bar is in the Profile tab (D-045).
-    await click('.a-bottom [data-v="profile"]');
+    await click('.a-bottom [data-v="social"]');
     expect(text(element, '#worlds-open b')).toBe('Romanian from zero');
   });
 
   it('shows the learner in the character card, with one button, to the avatar studio (D-064)', async () => {
     const { element, click } = await render({ world: 'ro0' });
-    await click('.a-bottom [data-v="profile"]');
+    await click('.a-bottom [data-v="social"]');
     expect(text(element, '.w-profile-char .a-kicker')).toBe('Karaktered');
     expect(text(element, '.w-profile-char h1')).toBe('Bence');
     expect(text(element, '.w-profile-level')).toBe('1. szint · Kezdő');
@@ -673,7 +673,7 @@ describe('MapPageComponent', () => {
     const focused = () => element.ownerDocument.activeElement;
     const current = (tab: string) =>
       element.querySelector(`.a-bottom [data-v="${tab}"]`)?.getAttribute('aria-current');
-    await click('.a-bottom [data-v="profile"]');
+    await click('.a-bottom [data-v="social"]');
     // After the character card, before the account section.
     expect(
       [...element.querySelectorAll('.a-main :is(.w-profile-char, .w-progress, .panel)')].map((s) =>
@@ -691,7 +691,7 @@ describe('MapPageComponent', () => {
 
     await click('.w-suggest [data-action="suggest"][data-id="l4"]');
     expect(current('learn')).toBe('page');
-    expect(current('profile')).toBeNull();
+    expect(current('social')).toBeNull();
     expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('chapter');
     expect(focused()?.closest('#pod-overlay')).not.toBeNull();
     expect(focused()?.getAttribute('tabindex')).toBe('-1');
@@ -702,7 +702,7 @@ describe('MapPageComponent', () => {
     expect(focused()?.id).toBe('node-l4');
 
     // The lesson finished last, to repeat it: the third chapter's fifth.
-    await click('.a-bottom [data-v="profile"]');
+    await click('.a-bottom [data-v="social"]');
     await click('.w-suggest [data-action="suggest"][data-id="l3.5"]');
     expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('step');
     expect(focused()?.textContent).toBe('Család');
@@ -867,7 +867,7 @@ describe('MapPageComponent', () => {
     const cardAvatar = () => element.querySelector('.w-profile-art')?.innerHTML;
     // the greeting's "Character" button is gone with the card (D-054): the Profile tab's is the studio's door
     expect(element.querySelector('#studio-open')).toBeNull();
-    await click('.a-bottom [data-v="profile"]');
+    await click('.a-bottom [data-v="social"]');
     const escape = async () => {
       element.ownerDocument.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),

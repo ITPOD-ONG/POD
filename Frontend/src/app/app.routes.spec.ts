@@ -89,7 +89,7 @@ describe('app routes, signed in', () => {
       '/ro-zero/learn',
       '/ro-zero/practice?practice=fire',
       '/ro-zero/opportunities',
-      '/ro-zero/profile?lang=ro',
+      '/ro-zero/social?lang=ro',
       '/worlds',
     ]) {
       expect(await harness.navigateByUrl(url, PageComponent), url).toBe(page);
@@ -105,6 +105,9 @@ describe('app routes, signed in', () => {
     ['/map?world=ro0&path=classic&calm', '/ro-zero/learn?path=classic&calm='],
     ['/ro-zero', '/ro-zero/learn'],
     ['/ro-zero?lang=ro', '/ro-zero/learn?lang=ro'],
+    // The Social tab was the Profile tab (D-068).
+    ['/ro-zero/profile', '/ro-zero/social'],
+    ['/ro-zero/profile?lang=ro', '/ro-zero/social?lang=ro'],
   ])('leads %s to %s', async (from, to) => {
     await harness.navigateByUrl(from, PageComponent);
     expect(path()).toBe(to);
@@ -144,7 +147,9 @@ describe('app routes, signed in', () => {
     await harness.navigateByUrl('/login?returnUrl=%2Fmap%3Fworld%3Dro0', PageComponent);
     expect(path()).toBe('/ro-zero/learn');
     await harness.navigateByUrl('/login?returnUrl=%2Fro-zero%2Fprofile%3Flang%3Dro', PageComponent);
-    expect(path()).toBe('/ro-zero/profile?lang=ro');
+    expect(path()).toBe('/ro-zero/social?lang=ro');
+    await harness.navigateByUrl('/login?returnUrl=%2Fro-zero%2Fsocial', PageComponent);
+    expect(path()).toBe('/ro-zero/social');
     await harness.navigateByUrl('/register', PageComponent);
     expect(path()).toBe('/worlds');
   });
@@ -161,8 +166,8 @@ describe('app routes, signed out', () => {
   it('shows the sign-in page instead of a page of the app, and remembers the page', async () => {
     await harness.navigateByUrl('/worlds', LoginComponent);
     expect(path()).toBe('/login?returnUrl=%2Fworlds');
-    await harness.navigateByUrl('/ro-zero/profile?lang=ro', LoginComponent);
-    expect(path()).toBe('/login?returnUrl=%2Fro-zero%2Fprofile%3Flang%3Dro');
+    await harness.navigateByUrl('/ro-zero/social?lang=ro', LoginComponent);
+    expect(path()).toBe('/login?returnUrl=%2Fro-zero%2Fsocial%3Flang%3Dro');
     // A former address is remembered as it was asked for; it leads to the new one after signing in.
     await harness.navigateByUrl('/map?world=ro0', LoginComponent);
     expect(path()).toBe('/login?returnUrl=%2Fmap%3Fworld%3Dro0');

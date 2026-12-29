@@ -7,7 +7,7 @@ describe('map addresses', () => {
     ['/ro-zero/practice', { world: 'ro0', tab: 'practice' }],
     ['/ro-zero/podi', { world: 'ro0', tab: 'podi' }],
     ['/ro-zero/opportunities', { world: 'ro0', tab: 'opps' }],
-    ['/ro-zero/profile', { world: 'ro0', tab: 'profile' }],
+    ['/ro-zero/social', { world: 'ro0', tab: 'social' }],
   ] as const satisfies readonly (readonly [string, MapPlace])[])('%s', (address, place) => {
     expect(addressOf(place)).toBe(address);
     expect(placeAt(address.slice(1).split('/'))).toEqual(place);
@@ -24,6 +24,8 @@ describe('map addresses', () => {
     ['map'],
     ['ro-zero'],
     ['ro-zero', 'opps'],
+    // The Social tab's former address is not a place: the routes lead it to the new one (D-068).
+    ['ro-zero', 'profile'],
     ['ro-zero', 'Learn'],
     ['ro-zero', 'learn', 'l4'],
     ['worlds', 'learn'],

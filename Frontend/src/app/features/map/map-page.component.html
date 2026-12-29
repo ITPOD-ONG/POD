@@ -19,8 +19,8 @@
           @case ('opps') {
             <pod-opps-tab [lang]="store.lang()" [podiStage]="store.podiStage()" />
           }
-          @case ('profile') {
-            <pod-world-bar [lang]="store.lang()" (worlds)="showWorlds()" /><pod-profile-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [name]="store.name()" [xp]="progress().xp" [streak]="progress().streak" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [study]="store.studyGoal()" [suggestions]="store.suggestions()" [lessons]="store.lessons()" (openSuggestion)="openSuggestion($event)" (openStudio)="openStudio('studio-open-2')" [accountBusy]="accountBusy()" [deleteFailed]="deleteFailed()" (logout)="logout()" (deleteAccount)="deleteAccount()" />
+          @case ('social') {
+            <pod-social-tab [lang]="store.lang()" [avatar]="store.avatar()" [name]="store.name()" [podiStage]="store.podiStage()"><pod-world-bar [lang]="store.lang()" (worlds)="showWorlds()" /><pod-profile-tab [lang]="store.lang()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [name]="store.name()" [xp]="progress().xp" [streak]="progress().streak" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [study]="store.studyGoal()" [suggestions]="store.suggestions()" [lessons]="store.lessons()" (openSuggestion)="openSuggestion($event)" (openStudio)="openStudio('studio-open-2')" [accountBusy]="accountBusy()" [deleteFailed]="deleteFailed()" (logout)="logout()" (deleteAccount)="deleteAccount()" /></pod-social-tab>
           }
         }
       </main>

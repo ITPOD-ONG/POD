@@ -49,6 +49,7 @@ describe('pages', () => {
     '/ro-zero/practice',
     '/ro-zero/podi',
     '/ro-zero/opportunities',
+    '/ro-zero/social',
     '/ro-zero/profile',
     '/map',
     '/map/',

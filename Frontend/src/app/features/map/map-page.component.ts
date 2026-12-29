@@ -60,6 +60,7 @@ import {
 import { PracticeRouteService } from './practice/practice-route.service';
 import type { PracticeGameId } from '../../core/domain/practice/types';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
+import { SocialTabComponent } from './components/social-tab/social-tab.component';
 import { SoundButtonComponent } from './components/sound-button/sound-button.component';
 import { WorldBarComponent } from './components/world-bar/world-bar.component';
 import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.component';
@@ -148,6 +149,7 @@ const EVO_AFTER_LESSON_MS = 450,
     PracticeLayerComponent,
     PracticeTabComponent,
     ProfileTabComponent,
+    SocialTabComponent,
     SoundButtonComponent,
     StudioOverlayComponent,
     TalkOverlayComponent,

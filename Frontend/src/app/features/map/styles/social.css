@@ -1,0 +1,497 @@
+/*
+ * D-068: the Social tab. Not the prototype's; on its tokens (core.css, game-ui.css), loaded after its stylesheets.
+ *
+ * A bar of five sections under the header (icons only, like the dock: each item's name is its accessible name, and
+ * the one frame is the honey tile of the chosen section), then the section. Profile is the former Profile tab,
+ * unchanged. The other four are previews: one centred card each, with what the section will hold drawn inside a
+ * dashed frame, and unavailable buttons (game-ui.css .btn[aria-disabled]).
+ *
+ * Mobile first: everything fits a 320 px screen; every control is at least 44 px.
+ */
+
+/* --- the bar of sections ---------------------------------------------------------------------------------------- */
+.w-social-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 2px 0 14px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--g-teal-ed);
+  box-shadow:
+    inset 0 3px 0 var(--g-teal),
+    0 3px 0 var(--g-teal-dk);
+}
+.w-social-item {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.w-social-item.is-on {
+  background: var(--g-gold);
+  box-shadow:
+    inset 0 -3px 0 var(--g-gold-sh),
+    inset 0 2px 0 var(--g-gold-li),
+    0 2px 0 var(--g-gold-ed);
+}
+.w-social-item:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+.w-social-art {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+.w-social-art svg {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+/* The learner's own face, in a round cream frame as in the dock. */
+.w-social-face {
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--g-cream);
+  box-shadow: 0 0 0 2px var(--g-cream-ed);
+}
+.w-social-face svg {
+  margin-bottom: -6px;
+}
+
+/* --- a preview's card ------------------------------------------------------------------------------------------- */
+.w-soc {
+  text-align: center;
+}
+.w-soc-hero {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--g-gold-li) 46%, var(--g-cream));
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--g-gold-sh) 40%, var(--g-cream));
+}
+.w-soc-hero svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+.w-soc-soon {
+  margin-bottom: 12px;
+}
+.w-soc .panel-text {
+  max-width: 36ch;
+  margin-inline: auto;
+}
+/* What the section will hold, drawn as it will be: a dashed frame says that it is a drawing. */
+.w-soc-preview {
+  margin: 16px 0;
+  padding: 14px 12px;
+  border: 2px dashed var(--g-cream-ed);
+  border-radius: 18px;
+  background: var(--g-cream);
+  text-align: left;
+}
+.w-soc-example {
+  margin: 0 0 10px;
+  text-align: center;
+}
+.w-soc-example .badge {
+  padding: 4px 10px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--g-cream-ed);
+  font-size: 12px;
+  color: var(--g-brown);
+}
+.w-soc-h {
+  margin: 0;
+  font-family: var(--g-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--g-navy);
+}
+.w-soc-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.w-soc-actions {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.w-soc-actions .btn {
+  width: min(100%, 300px);
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+.w-soc-actions .btn[aria-disabled='true'],
+.w-chat-btn[aria-disabled='true'] {
+  pointer-events: none;
+}
+.w-soc-actions .btn[aria-disabled='true'] {
+  color: #5f594e;
+}
+.w-soc-actions .btn .gi {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+/* The button's raised edge keeps its distance from the cards under it. */
+.w-soc-actions + .w-soc-cards {
+  margin-top: 22px;
+}
+/* Two cards that say what a part of the section is for. */
+.w-soc-cards {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.w-soc-card {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--g-cream-sh);
+}
+.w-soc-card-ic {
+  grid-row: span 2;
+}
+.w-soc-card-ic svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.w-soc-card p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #5f594e;
+}
+
+/* --- the chat with Podi ----------------------------------------------------------------------------------------- */
+.w-chat-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.w-chat-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.w-chat-line.is-you {
+  justify-content: flex-end;
+}
+.w-chat-line p {
+  max-width: 78%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--g-cream-sh);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--g-navy);
+}
+.w-chat-line.is-you p {
+  border-radius: 16px 16px 4px 16px;
+  background: var(--g-teal-ed);
+  box-shadow: 0 2px 0 var(--g-teal-dk);
+  color: #ffffff;
+}
+.w-chat-who {
+  display: grid;
+  place-items: end center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.w-chat-who svg {
+  display: block;
+}
+.w-chat-face {
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px var(--g-cream-ed);
+}
+.w-chat-face svg {
+  margin-bottom: -5px;
+}
+.w-chat-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.w-chat-field {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--g-cream-ed);
+  font-size: 15px;
+  line-height: 1.3;
+  color: #5f594e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-chat-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-stone-li);
+  box-shadow:
+    inset 0 -3px 0 var(--g-stone-sh),
+    0 2px 0 var(--g-stone-ed);
+}
+.w-chat-btn .gi {
+  width: 26px;
+  height: 26px;
+  filter: grayscale(0.7);
+  opacity: 0.8;
+}
+.w-chat-btn:focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 2px;
+}
+
+/* --- the leaderboard -------------------------------------------------------------------------------------------- */
+.w-soc-seg {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #efe3ca;
+  box-shadow: inset 0 2px 3px rgba(90, 60, 20, 0.2);
+}
+.w-soc-seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-family: var(--g-display);
+  font-size: clamp(13px, 4vw, 15px);
+  font-weight: 800;
+  color: var(--g-brown);
+  cursor: pointer;
+}
+.w-soc-seg button[aria-pressed='true'] {
+  background: var(--g-gold);
+  box-shadow:
+    inset 0 -3px 0 var(--g-gold-sh),
+    0 2px 0 var(--g-gold-ed);
+}
+.w-soc-seg button:focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 2px;
+}
+.w-rank {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.w-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 12px 4px 6px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--g-cream-sh);
+  font-size: 15px;
+  color: var(--g-navy);
+}
+.w-rank-place {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--g-stone-li);
+  font-family: var(--g-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--g-navy);
+}
+.w-rank-row.is-top .w-rank-place {
+  background: var(--g-gold);
+  box-shadow: inset 0 -2px 0 var(--g-gold-sh);
+  color: var(--g-brown);
+}
+.w-rank-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.w-rank-xp {
+  flex: none;
+  font-family: var(--g-display);
+  font-weight: 800;
+  color: var(--g-teal-ed);
+}
+.w-rank-row.is-own {
+  margin-top: 8px;
+  background: color-mix(in srgb, var(--g-gold-li) 55%, #ffffff);
+  box-shadow:
+    inset 0 0 0 2px var(--g-gold-sh),
+    0 2px 0 var(--g-gold-ed);
+}
+.w-rank-row.is-own .w-rank-xp {
+  color: var(--g-brown);
+}
+.w-rank-face {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.w-rank-face svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+/* --- the teams -------------------------------------------------------------------------------------------------- */
+.w-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.w-team-cups {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--g-cream-ed);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--g-brown);
+}
+.w-team-cups .gi {
+  width: 24px;
+  height: 24px;
+}
+.w-team-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w-team-slot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.w-team-face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px var(--g-gold-sh);
+}
+.w-team-face svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.w-team-slot.is-free .w-team-face {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--g-cream-ed);
+}
+.w-team-name {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--g-navy);
+  overflow-wrap: anywhere;
+}
+.w-team-slot.is-free .w-team-name {
+  font-weight: 600;
+  color: #5f594e;
+}
+
+/* --- the classroom ---------------------------------------------------------------------------------------------- */
+.w-class-join {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.w-class-code {
+  display: flex;
+  gap: 6px;
+}
+.w-class-code i {
+  width: 34px;
+  height: 44px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--g-cream-ed);
+}
+/* A narrow phone: the five places of a team and the six boxes of a code keep a gap between them. */
+@media (max-width: 350px) {
+  .w-class-code i {
+    width: 30px;
+  }
+  .w-team-face,
+  .w-team-face svg {
+    width: 40px;
+    height: 40px;
+  }
+  .w-soc-actions .btn {
+    font-size: 16px;
+  }
+}

@@ -6,6 +6,7 @@ import { gameIcon } from '../../art/game-icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { DOCK } from '../../dock-order';
 import { mapCopy } from '../../map.i18n';
+import { socialCopy } from '../social-tab/social.i18n';
 import type { MapTab } from '../../../../core/domain/map/map-address';
 
 const ICON = { learn: 'map', practice: 'book', opps: 'signpost' } as const;
@@ -22,7 +23,7 @@ type TabItem = Readonly<{
 /**
  * The navigation items of the bottom dock (shared/core.js nav() as ui/hud.js dresses it): illustrated icons, Podi's
  * portrait at its current stage for Podi's own tab (D-061: a tab like the others, no longer the door of the roleplay
- * hub), and the learner's own face for the profile. Icons only (D-062): each item's name is its accessible name.
+ * hub), and the learner's own face for the Social tab, which opens on their profile (D-068). Icons only (D-062): each item's name is its accessible name.
  */
 @Component({
   selector: 'pod-dock',
@@ -63,15 +64,21 @@ export class DockComponent {
           artClass: `nav-podi ds-${String(st)}`,
           label: copy.talk,
         };
+      if (key === 'social')
+        return {
+          key,
+          classes,
+          current,
+          art: renderAvatar(this.avatar(), { size: 30, bust: true, anim: 'still' }),
+          artClass: 'nav-face',
+          label: socialCopy[this.lang()].tab,
+        };
       return {
         key,
         classes,
         current,
-        art:
-          key === 'profile'
-            ? renderAvatar(this.avatar(), { size: 30, bust: true, anim: 'still' })
-            : gameIcon(ICON[key], `uic uic-${key}`),
-        artClass: key === 'profile' ? 'nav-face' : null,
+        art: gameIcon(ICON[key], `uic uic-${key}`),
+        artClass: null,
         label: copy[key],
       };
     });

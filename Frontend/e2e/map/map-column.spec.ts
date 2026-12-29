@@ -113,7 +113,7 @@ const STATES: readonly (readonly [
   ['the Learn tab', async () => undefined, async () => undefined],
   [
     'the Profile tab',
-    (page) => page.locator(tab('profile')).click(),
+    (page) => page.locator(tab('social')).click(),
     (page) => page.locator(tab('learn')).click(),
   ],
   ['the settings sheet', openMapSettings, closeMapSheet],
@@ -182,7 +182,7 @@ test('lays the shell out in a wide window exactly as on a 480 px phone (D-060)',
     await page.goto(MAP);
     await page.locator('.w-world .cp-plate').first().waitFor();
     const learn = await boxes(page, [...SHELL, '.w-mapcard']);
-    await page.locator(tab('profile')).click();
+    await page.locator(tab('social')).click();
     await page.locator('.w-profile-char').waitFor();
     const profile = await boxes(page, [...SHELL, '.w-profile-char']);
     await openMapSettings(page);

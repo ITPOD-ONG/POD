@@ -124,7 +124,7 @@ test('opens with no network, lets the learner play, and saves the progress when 
       'Nincs internetkapcsolat. A haladásodat ezen az eszközön őrizzük, és elmentjük, amint újra lesz.',
     );
     // The character is called by the name in the map's own document: the device holds nothing else of the account.
-    await offline.locator('.a-bottom [data-v="profile"]').click();
+    await offline.locator('.a-bottom [data-v="social"]').click();
     await expect(offline.locator('.w-profile-name')).toHaveText('Zsófi');
     await offline.locator('.a-bottom [data-v="learn"]').click();
 

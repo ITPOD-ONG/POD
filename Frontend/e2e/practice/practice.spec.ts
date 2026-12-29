@@ -314,7 +314,7 @@ test('ten rounds end in a neutral summary; practice gives no XP and saves nothin
   expect(await page.locator(PLANKS).textContent()).toBe(planks);
   expect(saved()).toBe(before);
   // …while the same page does save when the map's own state changes (the counter is not blind).
-  await page.locator('.a-bottom [data-action="tab"][data-v="profile"]').click();
+  await page.locator('.a-bottom [data-action="tab"][data-v="social"]').click();
   // The character's look is chosen in the studio the Profile tab's card opens.
   await page.locator('#studio-open-2').click();
   await page.locator('#pod-overlay [data-action="av"][data-k="hair"][data-v="braids"]').click();

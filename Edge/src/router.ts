@@ -26,6 +26,8 @@ export const PAGES: ReadonlySet<string> = new Set([
   '/ro-zero/practice',
   '/ro-zero/podi',
   '/ro-zero/opportunities',
+  '/ro-zero/social',
+  // The Social tab's address while it was the Profile tab (before D-068): the app leads it to the new one.
   '/ro-zero/profile',
   // The map's address before D-059: the app leads it to the new one.
   '/map',

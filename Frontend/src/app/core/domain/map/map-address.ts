@@ -3,7 +3,7 @@
  * /ro-zero/learn. Everything that opens over the map (lessons, sheets, settings, the roleplay) has none.
  */
 
-export const MAP_TABS = ['learn', 'practice', 'podi', 'opps', 'profile'] as const;
+export const MAP_TABS = ['learn', 'practice', 'podi', 'opps', 'social'] as const;
 export type MapTab = (typeof MAP_TABS)[number];
 
 /** Where the learner is: on the world selection (no world), or on a tab of a world. */
@@ -17,8 +17,10 @@ const TAB_SEGMENTS: Readonly<Record<MapTab, string>> = {
   practice: 'practice',
   podi: 'podi',
   opps: 'opportunities',
-  profile: 'profile',
+  social: 'social',
 };
+/** The Social tab's address while it was the Profile tab (before D-068): the app leads it to the new one. */
+export const FORMER_PROFILE_SEGMENT = 'profile';
 
 /** The world selection's address: the app's home page. */
 export const WORLDS_PATH = `/${WORLDS_SEGMENT}`;

@@ -72,6 +72,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-065 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | "About me" is removed from the avatar studio: no age group, no job or goal, in the studio or on the Profile card; the saved values are kept unchanged |
 | D-066 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The map keeps 30 frames a second: a graphics quality (Automatic, High, Low) in the settings, kept on the device; Automatic measures the frames and makes the map simpler on a slow device; at Low the map's picture stands still |
 | D-067 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The application starts on a loading screen with Podi (bobbing, over three dots, "Loading…"), from its start until the first page can be seen; the skeleton is removed |
+| D-068 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The Profile tab becomes the Social tab (`/ro-zero/social`; the former address leads to it) with a bar of five sections: Profile (as it was), and "coming soon" previews of Chat with Podi, Leaderboard (example data, week and all time), Teams (five places, cups) and Classroom (a class code) |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

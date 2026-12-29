@@ -12,7 +12,7 @@ const TABS = [
   ['learn', '/ro-zero/learn'],
   ['practice', '/ro-zero/practice'],
   ['opps', '/ro-zero/opportunities'],
-  ['profile', '/ro-zero/profile'],
+  ['social', '/ro-zero/social'],
 ] as const;
 
 test('gives the world selection and every tab an address, which Back and Forward follow', async ({
@@ -52,18 +52,27 @@ for (const [key, address] of TABS)
     await expect(tab(page, key)).toHaveAttribute('aria-current', 'page');
   });
 
+test('leads the address the Social tab had as the Profile tab to the new one (D-068)', async ({
+  page,
+}) => {
+  await page.goto('/ro-zero/profile?done=3');
+  await at(page, '/ro-zero/social?done=3');
+  await expect(tab(page, 'social')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.w-profile-char')).toBeVisible();
+});
+
 test('closes an open sheet when Back leads to another tab, and frees the page', async ({
   page,
 }) => {
-  await page.goto('/ro-zero/profile?done=3&path=classic');
+  await page.goto('/ro-zero/social?done=3&path=classic');
   await tab(page, 'learn').click();
   await page.locator('#node-l4').click();
   // The overlay's own box has no size: whether it is open is its "hidden" attribute.
   await expect(page.locator('#pod-overlay')).not.toHaveAttribute('hidden');
   await page.goBack();
-  await at(page, '/ro-zero/profile?done=3&path=classic');
+  await at(page, '/ro-zero/social?done=3&path=classic');
   await expect(page.locator('#pod-overlay')).toHaveAttribute('hidden');
-  await expect(tab(page, 'profile')).toHaveAttribute('aria-current', 'page');
+  await expect(tab(page, 'social')).toHaveAttribute('aria-current', 'page');
   await tab(page, 'practice').click();
   await expect(tab(page, 'practice')).toHaveAttribute('aria-current', 'page');
 });

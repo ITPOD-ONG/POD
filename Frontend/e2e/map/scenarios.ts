@@ -337,6 +337,8 @@ const L7_RIGHT: readonly Step[] = [
 const EVO_CLOSE = '#pod-overlay .w-evo .sheet-foot .btn';
 const OVERLAY = ['#pod-overlay', '.a-top', '.pod-toast'];
 const tab = (v: string) => `.a-bottom [data-action="tab"][data-v="${v}"]`;
+/** A section of the Social tab, in its bar (D-068). */
+const social = (v: string) => `.a-main [data-action="social"][data-v="${v}"]`;
 /** A Design Lab control, below the map at every width (the desktop rail went with the side rail, D-060). */
 const lab = (action: string, v: string) =>
   `.a-main .w-below [data-action="${action}"][data-v="${v}"]`;
@@ -348,7 +350,7 @@ const held = (selector: string): readonly Step[] => [{ pause: selector }, select
 const STUDIO = ['#pod-overlay', '.a-top', '.pod-toast', '.a-main .w-profile-char'];
 /** The studio's door is the Profile tab's "Edit your character" (the greeting's button went with its card, D-054). */
 const STUDIO_BTN = '#studio-open-2';
-const OPEN_STUDIO: readonly Step[] = [tab('profile'), STUDIO_BTN];
+const OPEN_STUDIO: readonly Step[] = [tab('social'), STUDIO_BTN];
 const studioBtn = (action: string, v: string) =>
   `#pod-overlay [data-action="${action}"][data-v="${v}"]`;
 const av = (k: string, v: string) =>
@@ -450,43 +452,70 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     wait: 1000,
   },
   { name: 'tab-opps', query: WORLD, clicks: [tab('opps')], regions: SHELL },
-  { name: 'tab-profile', query: WORLD, clicks: [tab('profile')], regions: SHELL },
-  { name: 'tab-profile-ro', query: `${WORLD}&lang=ro`, clicks: [tab('profile')], regions: SHELL },
+  { name: 'tab-profile', query: WORLD, clicks: [tab('social')], regions: SHELL },
+  { name: 'tab-profile-ro', query: `${WORLD}&lang=ro`, clicks: [tab('social')], regions: SHELL },
   {
     name: 'tab-profile-1280',
     query: WORLD,
     width: 1280,
-    clicks: [tab('profile')],
+    clicks: [tab('social')],
+    regions: SHELL,
+  },
+  // The Social tab's other sections (D-068): each a preview of what is to come.
+  { name: 'social-chat', query: WORLD, clicks: [tab('social'), social('chat')], regions: SHELL },
+  {
+    name: 'social-ranking',
+    query: WORLD,
+    clicks: [tab('social'), social('ranking')],
+    regions: SHELL,
+  },
+  {
+    name: 'social-ranking-total-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [tab('social'), social('ranking'), '#rank-total'],
+    regions: SHELL,
+  },
+  { name: 'social-teams', query: WORLD, clicks: [tab('social'), social('teams')], regions: SHELL },
+  {
+    name: 'social-class-ro',
+    query: `${WORLD}&lang=ro`,
+    clicks: [tab('social'), social('class')],
+    regions: SHELL,
+  },
+  {
+    name: 'social-back',
+    query: WORLD,
+    clicks: [tab('social'), social('teams'), social('profile')],
     regions: SHELL,
   },
   {
     name: 'profile-done0',
     query: 'world=ro0&done=0&noscroll',
-    clicks: [tab('profile')],
+    clicks: [tab('social')],
     regions: SHELL,
   },
   {
     name: 'profile-done9-calm',
     query: 'world=ro0&done=9&calm&noscroll',
-    clicks: [tab('profile')],
+    clicks: [tab('social')],
     regions: SHELL,
   },
   {
     name: 'profile-stage-town',
     query: 'world=ro0&stage=town&noscroll',
-    clicks: [tab('profile')],
+    clicks: [tab('social')],
     regions: SHELL,
   },
   {
     name: 'act-enter',
     query: '',
-    clicks: ['[data-action="enter"]', tab('profile')],
+    clicks: ['[data-action="enter"]', tab('social')],
     regions: SHELL,
   },
   {
     name: 'act-worlds',
     query: WORLD,
-    clicks: [tab('profile'), '[data-action="worlds"]'],
+    clicks: [tab('social'), '[data-action="worlds"]'],
     regions: ['.w-worlds'],
   },
   map('day', 'done=3&time=day&wx=sunny'),
@@ -930,7 +959,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     name: 'studio-profile-escape',
     query: WORLD,
     clicks: [
-      tab('profile'),
+      tab('social'),
       '#studio-open-2',
       studioBtn('stab', 'clothes'),
       av('top', 'tee'),

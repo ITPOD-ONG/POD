@@ -4,30 +4,31 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 
 `map-page.component.ts` is the container: it provides the services below, one set per visit, and passes data to presentational components. Rules live in `core/domain/map/` (see `core/CLAUDE.md`), never here.
 
-| Task                                                         | Start at                                                                                 |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| State of a visit: progress, overlays, studio, saving         | `services/map-store.service.ts`                                                          |
-| The saved document, merging two devices                      | `services/map-save.ts`                                                                   |
-| A sheet or dialog                                            | `components/<name>-overlay/`                                                             |
-| Podi's greeting on the day's first entry (D-054)             | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                  |
-| The Learn tab: the map in its own frame, no page scroll      | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`     |
-| The header's meters: the bridge's planks, XP (D-055)         | `components/hud-meters/`                                                                 |
-| The Profile tab's character card (D-047, D-064)              | `components/profile-tab/`; `styles/profile.css`                                          |
-| The settings sheet: three boxes, one sound switch (D-063)    | `components/audio-overlay/`, `styles/settings.css`                                       |
-| Graphics quality, the frame meter, Low's still map (D-066)   | `services/map-frame-rate.service.ts`, `styles/quality.css`; rule in core `frame-rate.ts` |
-| Podi's tab, the preview of Podi's story (D-061)              | `components/podi-tab/`, `styles/story.css`                                               |
-| The dock and the header's spacing (D-062)                    | `components/dock/`, `styles/bars.css`                                                    |
-| Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
-| Checkpoints, stones and the marker                           | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
-| Walking, scrolling, redrawing                                | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |
-| Lesson name labels                                           | `services/map-plates.service.ts`, `art/nameplates.ts`                                    |
-| The map picture                                              | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts` |
-| Podi, avatar, icons                                          | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                    |
-| Sound                                                        | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                 |
-| The real weather and the device's clock (D-044)              | `services/map-weather-api.service.ts`, `device-location.service.ts`; rules in core       |
-| Talk and roleplay                                            | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/` |
-| Text (HU/RO; English in the `*.i18n.en.ts` beside each)      | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`; `profile.i18n.ts`     |
-| Styles                                                       | `styles/map.css` lists the stylesheets, what each covers, and their order                |
+| Task                                                       | Start at                                                                                 |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| State of a visit: progress, overlays, studio, saving       | `services/map-store.service.ts`                                                          |
+| The saved document, merging two devices                    | `services/map-save.ts`                                                                   |
+| A sheet or dialog                                          | `components/<name>-overlay/`                                                             |
+| Podi's greeting on the day's first entry (D-054)           | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                  |
+| The Learn tab: the map in its own frame, no page scroll    | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`     |
+| The header's meters: the bridge's planks, XP (D-055)       | `components/hud-meters/`                                                                 |
+| The Profile tab's character card (D-047, D-064)            | `components/profile-tab/`; `styles/profile.css`                                          |
+| The Social tab: its sections, the four previews (D-068)    | `components/social-tab/`, `styles/social.css`; Profile is its first section              |
+| The settings sheet: three boxes, one sound switch (D-063)  | `components/audio-overlay/`, `styles/settings.css`                                       |
+| Graphics quality, the frame meter, Low's still map (D-066) | `services/map-frame-rate.service.ts`, `styles/quality.css`; rule in core `frame-rate.ts` |
+| Podi's tab, the preview of Podi's story (D-061)            | `components/podi-tab/`, `styles/story.css`                                               |
+| The dock and the header's spacing (D-062)                  | `components/dock/`, `styles/bars.css`                                                    |
+| Profile's progress panel: daily time goal, suggestions     | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
+| Checkpoints, stones and the marker                         | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
+| Walking, scrolling, redrawing                              | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |
+| Lesson name labels                                         | `services/map-plates.service.ts`, `art/nameplates.ts`                                    |
+| The map picture                                            | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts` |
+| Podi, avatar, icons                                        | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                    |
+| Sound                                                      | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                 |
+| The real weather and the device's clock (D-044)            | `services/map-weather-api.service.ts`, `device-location.service.ts`; rules in core       |
+| Talk and roleplay                                          | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/` |
+| Text (HU/RO; English in the `*.i18n.en.ts` beside each)    | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`; `profile.i18n.ts`     |
+| Styles                                                     | `styles/map.css` lists the stylesheets, what each covers, and their order                |
 
 ## Traps
 

@@ -59,7 +59,7 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Gyakorlás' })).toBeVisible();
   // The bar of the current world is in the Profile tab only (D-045); the logo leads there from every tab (D-057).
   await expect(page.locator('#worlds-open')).toHaveCount(0);
-  await page.locator('.a-bottom [data-v="profile"]').focus();
+  await page.locator('.a-bottom [data-v="social"]').focus();
   await page.keyboard.press('Enter');
   await page.locator('#worlds-open').focus();
   await page.keyboard.press('Enter');
@@ -182,7 +182,7 @@ test('shows the learner in one character card, with one button to the avatar stu
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   const card = page.locator('.w-profile-char');
   await expect(card.getByRole('heading', { level: 1, name: 'Bence' })).toBeVisible();
   // No age group, no job or goal on the card (D-065).
@@ -210,7 +210,7 @@ for (const [lang, editChar] of [
   test(`fits the character card at 320 px (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`/map?world=ro0&done=3&noscroll&lang=${lang}`);
-    await page.locator('.a-bottom [data-v="profile"]').click();
+    await page.locator('.a-bottom [data-v="social"]').click();
     const card = page.locator('.w-profile-char');
     await expect(card.getByRole('button', { name: editChar })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -224,6 +224,127 @@ for (const [lang, editChar] of [
     ).toBe(true);
   });
 
+test('opens the Social tab on Profile, and shows each other section as a preview (D-068)', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
+  const dock = page.locator('.a-bottom [data-v="social"]');
+  await expect(dock).toHaveAccessibleName('Social');
+  await dock.click();
+  await expect(page).toHaveURL(/\/ro-zero\/social\?/);
+  const bar = page.getByRole('navigation', { name: 'Sections of Social' });
+  const sections = bar.getByRole('button');
+  await expect(sections).toHaveCount(5);
+  for (const [i, name] of [
+    'Profile',
+    'Chat with Podi',
+    'Leaderboard',
+    'Teams',
+    'Classroom',
+  ].entries())
+    await expect(sections.nth(i)).toHaveAccessibleName(name);
+  await expect(sections.nth(0)).toHaveAttribute('aria-current', 'true');
+  // Profile is what the Profile tab was.
+  await expect(page.locator('.w-profile-char h1')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Progress' })).toBeVisible();
+  for (const section of await sections.all()) {
+    const box = await section.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+  }
+  await expectAccessible(page, '.w-social-bar');
+
+  // From the keyboard: each section opens under the bar, and the focus stays on its button.
+  for (const [name, title] of [
+    ['Chat with Podi', 'Talk to Podi, by voice or in writing'],
+    ['Leaderboard', 'Who has the most XP?'],
+    ['Teams', 'Learn in a team of five'],
+    ['Classroom', 'Your class, with your teacher'],
+  ] as const) {
+    const section = bar.getByRole('button', { name });
+    await section.focus();
+    await page.keyboard.press('Enter');
+    await expect(section).toBeFocused();
+    await expect(section).toHaveAttribute('aria-current', 'true');
+    await expect(sections.nth(0)).not.toHaveAttribute('aria-current');
+    const preview = page.getByRole('region', { name: title });
+    await expect(preview.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(preview.locator('.w-soc-soon')).toHaveText('Coming soon');
+    await expect(preview.locator('#soc-note')).toHaveText(
+      'This is a preview. Nothing here works yet.',
+    );
+    await expect(page.locator('.w-profile-char')).toHaveCount(0);
+    await expectAccessible(page, '.w-soc');
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    for (const control of await preview.getByRole('button').all()) {
+      const box = await control.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+    // What is not built says so: every button but the leaderboard's period is unavailable.
+    for (const control of await preview.locator('button:not([data-action="rank-period"])').all()) {
+      await expect(control).toHaveAttribute('aria-disabled', 'true');
+      await expect(control).toHaveAccessibleDescription(
+        'This is a preview. Nothing here works yet.',
+      );
+    }
+  }
+
+  // The leaderboard: example data, labelled; ten places and the learner's own; two periods.
+  await bar.getByRole('button', { name: 'Leaderboard' }).click();
+  const board = page.getByRole('region', { name: 'Who has the most XP?' });
+  await expect(board.locator('.w-soc-example')).toHaveText('Example data');
+  await expect(board.locator('ol.w-rank > li')).toHaveCount(10);
+  await expect(board.locator('ol.w-rank > li').first()).toHaveText('1Brave Fox640 XP');
+  await expect(board.locator('.w-rank-row.is-own')).toContainText('(You)');
+  const periods = board.getByRole('group', { name: 'Period' }).getByRole('button');
+  await expect(periods).toHaveText(['This week', 'All time']);
+  await expect(periods.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await periods.nth(1).focus();
+  await page.keyboard.press('Enter');
+  await expect(periods.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(periods.nth(1)).toBeFocused();
+  await expect(board.locator('ol.w-rank > li').first()).toHaveText('1Brave Fox9820 XP');
+
+  // Back on Profile, and the tab is left and entered again: it opens on Profile.
+  await bar.getByRole('button', { name: 'Profile' }).click();
+  await expect(page.locator('.w-profile-char')).toBeVisible();
+  await bar.getByRole('button', { name: 'Teams' }).click();
+  await page.locator('.a-bottom [data-v="learn"]').click();
+  await dock.click();
+  await expect(sections.nth(0)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('.w-profile-char')).toBeVisible();
+});
+
+for (const [width, lang] of [
+  [320, 'ro'],
+  [320, 'hu'],
+  [360, 'en'],
+  [480, 'hu'],
+] as const)
+  test(`fits every section of the Social tab at ${String(width)} px (${lang}) (D-068)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(`/map?world=ro0&done=3&noscroll&path=classic&lang=${lang}`);
+    await page.locator('.a-bottom [data-v="social"]').click();
+    for (const section of ['profile', 'chat', 'ranking', 'teams', 'class']) {
+      await page.locator(`#social-${section}`).click();
+      await page.locator(section === 'profile' ? '.w-profile-char' : '.w-soc').waitFor();
+      expect(await overflow(page), section).toBeLessThanOrEqual(0);
+      // Nothing is cut off inside the preview either.
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.w-soc *, .w-social-bar *')]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 && !el.closest('.w-chat-field, .sr-only, svg'),
+          )
+          .map((el) => el.className),
+      );
+      expect(cut, section).toEqual([]);
+    }
+  });
+
 test('counts the day’s learning time in the progress panel, and changes what it suggests', async ({
   page,
 }) => {
@@ -231,7 +352,7 @@ test('counts the day’s learning time in the progress panel, and changes what i
   await page.clock.setFixedTime(at(0));
   await greetedOn(page, at(0));
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
-  const profile = page.locator('.a-bottom [data-v="profile"]');
+  const profile = page.locator('.a-bottom [data-v="social"]');
   await profile.click();
   const panel = page.getByRole('region', { name: 'Haladás' });
   await expect(panel.locator('.stat-grid dd')).toHaveText(['340', '4', '3/8']);
@@ -284,7 +405,7 @@ test('counts the day’s learning time in the progress panel, and changes what i
 
 test('leads from a suggestion to the chapter’s lesson on the learning path', async ({ page }) => {
   await page.goto('/map?world=ro0&done=3&steps=2&noscroll&lang=ro');
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   const panel = page.getByRole('region', { name: 'Progres' });
   await expect(panel.locator('.w-suggest-meta')).toHaveText([
     'Lecția 3 din 5',
@@ -307,7 +428,7 @@ for (const [lang, title] of [
   test(`fits the progress panel at 320 px (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`/map?world=ro0&done=3&steps=2&noscroll&lang=${lang}`);
-    await page.locator('.a-bottom [data-v="profile"]').click();
+    await page.locator('.a-bottom [data-v="social"]').click();
     const panel = page.getByRole('region', { name: title });
     await expect(panel.getByRole('button')).toHaveCount(2);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -421,7 +542,7 @@ test('fills the screen with the map, which scrolls inside its frame while the pa
   await expect(page.locator('.w-bridgecard, .a-rail, .a-main .w-below')).toHaveCount(0);
 
   // The other tabs are pages that scroll, with the same header; back on the map, the page is one screen again.
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await page.locator('pod-profile-tab').waitFor({ state: 'attached' });
   await expect(bridge).toBeVisible();
   expect((await pageScroll(page)).room).toBeGreaterThan(0);
@@ -608,7 +729,7 @@ test('dresses the character in the studio from the keyboard and returns to its b
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
   // The studio's door is the Profile tab's button: the greeting's went with its card (D-054).
   await expect(page.locator('#studio-open')).toHaveCount(0);
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await page.locator('#studio-open-2').focus();
   await page.keyboard.press('Enter');
   const studio = page.getByRole('dialog', { name: 'Karaktered' });

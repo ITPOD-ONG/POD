@@ -296,7 +296,7 @@ describe('MapStore on the learning path', () => {
       expect(store.pathView()?.held.has('l4')).toBe(false);
       store.setLang('ro');
       expect(store.pathView()?.held.size).toBe(0);
-      store.setTab('profile');
+      store.setTab('social');
       store.setTab('learn');
       expect(store.pathView()?.held.size).toBe(0);
       expect(store.chapterDone('l4')).toBe(true);

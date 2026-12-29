@@ -118,7 +118,7 @@ describe('MapStore', () => {
 
   it('goes back to the worlds on the Learn tab', () => {
     const { store } = visit({ world: 'ro0' });
-    store.setTab('profile');
+    store.setTab('social');
     store.showWorlds();
     expect(store.screen()).toBe('worlds');
     expect(store.tab()).toBe('learn');
@@ -710,7 +710,7 @@ describe('MapStore', () => {
     it('leaves the greeting for the next entry when something else opened the visit', () => {
       // another tab
       const tab = visit({ world: 'ro0' }, true, FIRST).store;
-      tab.setTab('profile');
+      tab.setTab('social');
       expect(tab.greet()).toBe(false);
       // a sheet already open
       TestBed.resetTestingModule();

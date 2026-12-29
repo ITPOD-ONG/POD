@@ -20,8 +20,9 @@
  * brand.css, the logo as a button to the world selection (D-057); story.css, Podi's tab, the preview of Podi's story
  * (D-061); bars.css, the dock as a bar from edge to edge with icons only, and the header's spacing (D-062);
  * settings.css, the settings sheet's boxes and its one switch for the sounds (D-063); quality.css, the map's picture
- * standing still at the low graphics quality (D-066); frame.css, what stays fixed on the screen, kept inside the
- * app's column on a wide window (D-060).
+ * standing still at the low graphics quality (D-066); social.css, the Social tab's bar of sections and the previews
+ * of its sections to come (D-068); frame.css, what stays fixed on the screen, kept inside the app's column on a
+ * wide window (D-060).
  */
 @import './core.css';
 @import './talk.css';
@@ -43,4 +44,5 @@
 @import './bars.css';
 @import './settings.css';
 @import './quality.css';
+@import './social.css';
 @import './frame.css';

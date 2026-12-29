@@ -457,7 +457,7 @@ test('keeps the treasures, the studio and the bridge cinematic working along the
   await expect(page.locator('#spot-hives')).toBeFocused();
   await expect(page.locator('#spot-hives')).toHaveClass(/is-found/);
   // The avatar studio opens from the Profile tab and returns to its button.
-  await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('.a-bottom [data-v="social"]').click();
   await page.locator('#studio-open-2').focus();
   await page.keyboard.press('Enter');
   const studio = page.getByRole('dialog', { name: 'Karaktered' });
