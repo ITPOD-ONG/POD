@@ -64,7 +64,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-056 | Accepted; how it was carried out waits for confirmation | The home page is the learning map (`/` leads to `/map`, since D-059 to `/worlds`); the development lesson's page (`/hu`, `/ro`) is removed |
 | D-057 | Accepted; how it was carried out waits for confirmation | The logo is a button that opens the world selection, on every tab |
 | D-059 | Accepted; how it was carried out waits for confirmation | The world selection (`/worlds`) and each tab of a world (`/ro-zero/learn`, …) have their own address; `/map` leads to them |
-| D-060 | Accepted; not merged; how it was carried out waits for confirmation | One layout at every size: the phone's screen, as a 480 px column in the middle of a wider window; no side bar, no tablet or desktop arrangement |
+| D-060 | Accepted; how it was carried out waits for confirmation | One layout at every size: the phone's screen, as a 480 px column in the middle of a wider window; no side bar, no tablet or desktop arrangement |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |
