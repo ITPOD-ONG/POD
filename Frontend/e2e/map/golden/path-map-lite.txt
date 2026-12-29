@@ -8,16 +8,16 @@ theme=#0B4F4A
 ### .a-main .w-mapcard > .w-timebtn (0)
 ### .a-main .w-mapcard > .w-wxpill (0)
 ### @.a-main .w-mapcard > .map (1)
-<div class="map" style="aspect-ratio:400/1770">
+<div class="map" style="aspect-ratio:400/1768">
 ### .a-main .w-mapcard > .map > :not(.map-nodes, .pod-marker, .w-spots, pod-map-nodes) (8)
-<svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1770">
-  svg 40657387 275840
+<svg aria-hidden="true" class="map-art" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1768">
+  svg c8e4f600 275245
 <div aria-hidden="true" class="w-snowcover">
 <div aria-hidden="true" class="w-wxtint">
 <div aria-hidden="true" class="w-tint">
 <div aria-hidden="true" class="l-wash">
-<svg aria-hidden="true" class="w-lights" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1770">
-  svg 8b438fe9 6552
+<svg aria-hidden="true" class="w-lights" focusable="false" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 1768">
+  svg b92df63b 6494
 <div aria-hidden="true" class="w-fauna">
   <span class="w-cloud-track" style="--d:-10s;--dur:78s;top:6%">
     <span class="w-cloud">
@@ -26,16 +26,16 @@ theme=#0B4F4A
     <span class="w-cloud">
     <span class="w-cloud-shadow">
   <div class="w-day-only">
-    <span class="w-bfly" style="--c:#FFC83D;--d:0s;left:7.5%;top:90.7%">
+    <span class="w-bfly" style="--c:#FFC83D;--d:0s;left:7.5%;top:91%">
       <svg viewBox="0 0 16 12">
         svg b4ca2569 185
     <span class="w-bfly" style="--c:#E2725B;--d:-2.3s;left:62.5%;top:96.6%">
       <svg viewBox="0 0 16 12">
         svg b4ca2569 185
-    <span class="w-bfly" style="--c:#8E7CC3;--d:-4.6s;left:15%;top:53.8%">
+    <span class="w-bfly" style="--c:#8E7CC3;--d:-4.6s;left:15%;top:54.4%">
       <svg viewBox="0 0 16 12">
         svg b4ca2569 185
-    <span class="w-bfly" style="--c:#FBF8F3;--d:-6.8999999999999995s;left:82.5%;top:67.9%">
+    <span class="w-bfly" style="--c:#FBF8F3;--d:-6.8999999999999995s;left:82.5%;top:68.3%">
       <svg viewBox="0 0 16 12">
         svg b4ca2569 185
     <span class="is-vee w-flock" style="--d:-6s;top:18%">
@@ -52,20 +52,20 @@ theme=#0B4F4A
     <span class="w-glide" style="--d:-14s;top:58%">
       <svg viewBox="-14 -12 28 20">
         svg 075819d9 273
-  <span class="w-leaf" style="--d:0s;left:30.4%;top:10.2%">
+  <span class="w-leaf" style="--d:0s;left:30.4%;top:10.3%">
     <svg viewBox="0 0 10 10">
       svg 896d88bf 47
   <span class="w-leaf" style="--d:-1.6s;left:98.2%;top:2.1%">
     <svg viewBox="0 0 10 10">
       svg 896d88bf 47
-  <span class="w-leaf" style="--d:-3.2s;left:99.2%;top:11.4%">
+  <span class="w-leaf" style="--d:-3.2s;left:99.2%;top:11.6%">
     <svg viewBox="0 0 10 10">
       svg 896d88bf 47
 <div aria-hidden="true" class="w-wxfx">
 ### .a-main .w-mapcard .map-nodes (1)
 <ol aria-label="Leckék a térképen" class="map-nodes">
-  <li class="cp-li" style="left:28%;top:93.8%">
-    <button class="cp cp-done cp-tight" data-action="cat" data-id="l1" data-pl="r" id="node-l1" style="--pdx:0px;--pdy:30px" type="button">
+  <li class="cp-li" style="left:37.2%;top:92.4%">
+    <button class="cp cp-done cp-tight" data-action="cat" data-id="l1" data-pl="b" id="node-l1" style="--pdx:18px;--pdy:0px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 0548dc31 4650
@@ -81,33 +81,23 @@ theme=#0B4F4A
             svg e7d566cd 937
           <span class="sr-only">
             "Teljesítve, "
-          "5/5 lecke"
-  <li class="st-li" style="--nx:2px;--ny:-1.4px;left:38%;top:92.2%">
+          "3/3 lecke"
+  <li class="st-li" style="--nx:2.2px;--ny:-1px;left:48.6%;top:91.2%">
     <span aria-label="1. lecke · Teljesítve" class="st st-done st-mark" id="step-l1-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 9b13650e 4468
-  <li class="st-li" style="--nx:1px;--ny:-0.6px;left:43.9%;top:91.5%">
+  <li class="st-li" style="left:54.8%;top:90.5%">
     <span aria-label="2. lecke · Teljesítve" class="st st-done st-mark" id="step-l1-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 4bd278e3 4469
-  <li class="st-li" style="left:49.8%;top:90.8%">
+  <li class="st-li" style="--nx:-1.9px;--ny:1.5px;left:60.8%;top:89.8%">
     <span aria-label="3. lecke · Teljesítve" class="st st-done st-mark" id="step-l1-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 26b1914e 4468
-  <li class="st-li" style="--nx:-1px;--ny:0.7px;left:55.8%;top:90.1%">
-    <span aria-label="4. lecke · Teljesítve" class="st st-done st-mark" id="step-l1-4" role="img">
-      <span aria-hidden="true" class="st-art">
-        <svg viewBox="0 0 44 44">
-          svg fb710623 4469
-  <li class="st-li" style="--nx:-1.8px;--ny:1.6px;left:61.5%;top:89.3%">
-    <span aria-label="5. lecke · Teljesítve" class="st st-done st-mark" id="step-l1-5" role="img">
-      <span aria-hidden="true" class="st-art">
-        <svg viewBox="0 0 44 44">
-          svg db70fc49 4438
-  <li class="cp-li" style="left:70%;top:87.7%">
+  <li class="cp-li" style="left:70%;top:88.2%">
     <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:-20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
@@ -125,32 +115,32 @@ theme=#0B4F4A
           <span class="sr-only">
             "Teljesítve, "
           "5/5 lecke"
-  <li class="st-li" style="--nx:0.9px;--ny:-2.2px;left:74.8%;top:85%">
+  <li class="st-li" style="--nx:0.9px;--ny:-2.2px;left:74.8%;top:85.6%">
     <span aria-label="1. lecke · Teljesítve" class="st st-done st-mark" id="step-l2-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg eec61765 4469
-  <li class="st-li" style="--nx:0.4px;--ny:-1.1px;left:76.4%;top:83.6%">
+  <li class="st-li" style="--nx:0.4px;--ny:-1.1px;left:76.4%;top:84.1%">
     <span aria-label="2. lecke · Teljesítve" class="st st-done st-mark" id="step-l2-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg de2365b8 4468
-  <li class="st-li" style="left:77.5%;top:82%">
+  <li class="st-li" style="left:77.5%;top:82.6%">
     <span aria-label="3. lecke · Teljesítve" class="st st-done st-mark" id="step-l2-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 864198e9 4469
-  <li class="st-li" style="--nx:0.2px;--ny:1.2px;left:77.9%;top:80.5%">
+  <li class="st-li" style="--nx:0.2px;--ny:1.2px;left:77.9%;top:81%">
     <span aria-label="4. lecke · Teljesítve" class="st st-done st-mark" id="step-l2-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 560e219b 4438
-  <li class="st-li" style="--nx:0.5px;--ny:2.3px;left:77.6%;top:78.9%">
+  <li class="st-li" style="--nx:0.5px;--ny:2.3px;left:77.6%;top:79.5%">
     <span aria-label="5. lecke · Teljesítve" class="st st-done st-mark" id="step-l2-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 84555806 4468
-  <li class="cp-li" style="left:75%;top:76.4%">
+  <li class="cp-li" style="left:75%;top:76.9%">
     <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
@@ -168,32 +158,32 @@ theme=#0B4F4A
           <span class="sr-only">
             "Teljesítve, "
           "5/5 lecke"
-  <li class="st-li" style="--nx:-1.4px;--ny:-1.9px;left:67.5%;top:74.1%">
+  <li class="st-li" style="--nx:-1.4px;--ny:-1.9px;left:67.5%;top:74.7%">
     <span aria-label="1. lecke · Teljesítve" class="st st-done st-mark" id="step-l3-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 7f38e0b2 4468
-  <li class="st-li" style="--nx:-0.8px;--ny:-0.9px;left:62.1%;top:73.2%">
+  <li class="st-li" style="--nx:-0.8px;--ny:-0.9px;left:62.2%;top:73.7%">
     <span aria-label="2. lecke · Teljesítve" class="st st-done st-mark" id="step-l3-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 67892e97 4469
-  <li class="st-li" style="left:56.5%;top:72.3%">
+  <li class="st-li" style="left:56.6%;top:72.8%">
     <span aria-label="3. lecke · Teljesítve" class="st st-done st-mark" id="step-l3-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg ac950281 4438
-  <li class="st-li" style="--nx:0.9px;--ny:0.8px;left:50.9%;top:71.4%">
+  <li class="st-li" style="--nx:0.9px;--ny:0.8px;left:50.9%;top:71.9%">
     <span aria-label="4. lecke · Teljesítve" class="st st-done st-mark" id="step-l3-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 7faf296c 4468
-  <li class="st-li" style="--nx:1.6px;--ny:1.7px;left:45.4%;top:70.5%">
+  <li class="st-li" style="--nx:1.6px;--ny:1.8px;left:45.5%;top:71%">
     <span aria-label="5. lecke · Teljesítve" class="st st-done st-mark" id="step-l3-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg dd32439d 4469
-  <li class="cp-li" style="left:37.5%;top:68.6%">
+  <li class="cp-li" style="left:37.5%;top:69.1%">
     <button class="cp cp-current cp-tight" data-action="cat" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:-10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
@@ -209,32 +199,32 @@ theme=#0B4F4A
           <span class="sr-only">
             "Következő, "
           "2/5 lecke"
-  <li class="st-li" style="--nx:-1.2px;--ny:-2.1px;left:31.2%;top:66.1%">
+  <li class="st-li" style="--nx:-1.2px;--ny:-2.1px;left:31.2%;top:66.6%">
     <span aria-label="1. lecke · Teljesítve" class="st st-done st-mark" id="step-l4-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg abb4a043 4469
-  <li class="st-li" style="--nx:-0.6px;--ny:-1.1px;left:28.2%;top:64.7%">
+  <li class="st-li" style="--nx:-0.6px;--ny:-1.1px;left:28.2%;top:65.2%">
     <span aria-label="2. lecke · Teljesítve" class="st st-done st-mark" id="step-l4-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 0ba84d1d 4438
-  <li class="st-li" style="--ox:0px;--oy:0px;left:25.5%;top:63.3%">
+  <li class="st-li" style="--ox:0px;--oy:0px;left:25.5%;top:63.8%">
     <button aria-current="step" aria-label="3. lecke · Következő" class="cp-current st st-current" data-action="step" data-id="l4.3" id="step-l4-3" type="button">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 22277fb1 4627
-  <li class="st-li" style="--nx:0px;--ny:1.2px;left:23.4%;top:61.8%">
+  <li class="st-li" style="--nx:0px;--ny:1.2px;left:23.4%;top:62.3%">
     <span aria-label="4. lecke · Zárolva" class="st st-locked st-mark" id="step-l4-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 1513f70a 4536
-  <li class="st-li" style="--nx:-0.2px;--ny:2.4px;left:22.2%;top:60.3%">
+  <li class="st-li" style="--nx:-0.2px;--ny:2.4px;left:22.2%;top:60.8%">
     <span aria-label="5. lecke · Zárolva" class="st st-locked st-mark" id="step-l4-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 5afa67fc 4521
-  <li class="cp-li" style="left:23%;top:57.7%">
+  <li class="cp-li" style="left:23%;top:58.1%">
     <button class="cp cp-locked cp-tight" data-action="cat" data-id="l5" data-pl="r" id="node-l5" style="--pdx:7px;--pdy:10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
@@ -252,33 +242,33 @@ theme=#0B4F4A
           <span class="sr-only">
             "Zárolva, "
           "0/5 lecke"
-  <li class="st-li" style="--nx:1.7px;--ny:-1.7px;left:32.1%;top:55.7%">
+  <li class="st-li" style="--nx:1.8px;--ny:-1.6px;left:32.1%;top:56.2%">
     <span aria-label="1. lecke · Zárolva" class="st st-locked st-mark" id="step-l5-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg f29cf140 4492
-  <li class="st-li" style="--nx:0.9px;--ny:-0.8px;left:38.1%;top:54.9%">
+  <li class="st-li" style="--nx:0.9px;--ny:-0.7px;left:38.1%;top:55.5%">
     <span aria-label="2. lecke · Zárolva" class="st st-locked st-mark" id="step-l5-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 0bb3c7f5 4491
-  <li class="st-li" style="left:44.3%;top:54.2%">
+  <li class="st-li" style="left:44.2%;top:54.8%">
     <span aria-label="3. lecke · Zárolva" class="st st-locked st-mark" id="step-l5-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 5f30cf34 4558
-  <li class="st-li" style="--nx:-0.9px;--ny:0.8px;left:50.4%;top:53.4%">
+  <li class="st-li" style="--nx:-0.9px;--ny:0.8px;left:50.3%;top:54.1%">
     <span aria-label="4. lecke · Zárolva" class="st st-locked st-mark" id="step-l5-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 5a3f16d0 4590
-  <li class="st-li" style="--nx:-1.6px;--ny:1.8px;left:56.3%;top:52.6%">
+  <li class="st-li" style="--nx:-1.6px;--ny:1.8px;left:56.2%;top:53.3%">
     <span aria-label="5. lecke · Zárolva" class="st st-locked st-mark" id="step-l5-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 2b6acc66 4522
-  <li class="cp-li" style="left:64%;top:50.6%">
-    <button class="cp cp-flip cp-locked cp-tight" data-action="cat" data-id="l6" data-pl="l" id="node-l6" style="--pdx:0px;--pdy:-10px" type="button">
+  <li class="cp-li" style="left:64%;top:51.4%">
+    <button class="cp cp-flip cp-locked cp-tight" data-action="cat" data-id="l6" data-pl="l" id="node-l6" style="--pdx:-7px;--pdy:-20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 65740597 4699
@@ -295,32 +285,32 @@ theme=#0B4F4A
           <span class="sr-only">
             "Zárolva, "
           "0/5 lecke"
-  <li class="st-li" style="--nx:-0.3px;--ny:-2.4px;left:62.4%;top:47.9%">
+  <li class="st-li" style="--nx:-0.3px;--ny:-2.4px;left:62.3%;top:48.6%">
     <span aria-label="1. lecke · Zárolva" class="st st-locked st-mark" id="step-l6-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 671d3230 4509
-  <li class="st-li" style="--nx:-0.3px;--ny:-1.2px;left:59.6%;top:46.5%">
+  <li class="st-li" style="--nx:-0.3px;--ny:-1.2px;left:59.5%;top:47.2%">
     <span aria-label="2. lecke · Zárolva" class="st st-locked st-mark" id="step-l6-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 7741c4a7 4541
-  <li class="st-li" style="left:56.2%;top:45.1%">
+  <li class="st-li" style="left:56.1%;top:45.9%">
     <span aria-label="3. lecke · Zárolva" class="st st-locked st-mark" id="step-l6-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 8a12bf61 4503
-  <li class="st-li" style="--nx:0.6px;--ny:1.1px;left:52.6%;top:43.8%">
+  <li class="st-li" style="--nx:0.6px;--ny:1.1px;left:52.5%;top:44.5%">
     <span aria-label="4. lecke · Zárolva" class="st st-locked st-mark" id="step-l6-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 5479525e 4564
-  <li class="st-li" style="--nx:1.5px;--ny:3px;left:48.9%;top:42.5%">
+  <li class="st-li" style="--nx:1.5px;--ny:3px;left:48.9%;top:43.2%">
     <span aria-label="5. lecke · Zárolva" class="st st-locked st-mark" id="step-l6-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 817cff78 4522
-  <li class="cp-li" style="left:42%;top:39.3%">
+  <li class="cp-li" style="left:42%;top:40.1%">
     <button class="cp cp-locked cp-podium cp-tight" data-action="open" data-id="p1" data-pl="r" id="node-p1" style="--pdx:0px;--pdy:-10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 100 100">
@@ -336,7 +326,7 @@ theme=#0B4F4A
           <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
             svg 4e359737 1177
           "Zárolva"
-  <li class="cp-li" style="left:71.5%;top:25.5%">
+  <li class="cp-li" style="left:71.5%;top:26.3%">
     <button class="cp cp-flip cp-locked cp-tight" data-action="cat" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
@@ -354,32 +344,32 @@ theme=#0B4F4A
           <span class="sr-only">
             "Zárolva, "
           "0/5 lecke"
-  <li class="st-li" style="--nx:-1.7px;--ny:-1.7px;left:62.5%;top:23.5%">
+  <li class="st-li" style="--nx:-1.7px;--ny:-1.6px;left:62.5%;top:24.4%">
     <span aria-label="1. lecke · Zárolva" class="st st-locked st-mark" id="step-l7-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 0eede79b 4486
-  <li class="st-li" style="--nx:-0.9px;--ny:-0.8px;left:56.6%;top:22.7%">
+  <li class="st-li" style="--nx:-0.9px;--ny:-0.8px;left:56.6%;top:23.5%">
     <span aria-label="2. lecke · Zárolva" class="st st-locked st-mark" id="step-l7-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg e99cfe25 4520
-  <li class="st-li" style="left:50.7%;top:21.9%">
+  <li class="st-li" style="left:50.8%;top:22.8%">
     <span aria-label="3. lecke · Zárolva" class="st st-locked st-mark" id="step-l7-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg d7b3a3d0 4547
-  <li class="st-li" style="--nx:0.9px;--ny:0.8px;left:44.8%;top:21%">
+  <li class="st-li" style="--nx:0.9px;--ny:0.8px;left:44.9%;top:22%">
     <span aria-label="4. lecke · Zárolva" class="st st-locked st-mark" id="step-l7-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 68bb29de 4486
-  <li class="st-li" style="--nx:1.6px;--ny:1.8px;left:39.1%;top:20.2%">
+  <li class="st-li" style="--nx:1.6px;--ny:1.8px;left:39.2%;top:21.1%">
     <span aria-label="5. lecke · Zárolva" class="st st-locked st-mark" id="step-l7-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 6b79988a 4539
-  <li class="cp-li" style="left:31.5%;top:18.2%">
+  <li class="cp-li" style="left:31.5%;top:19.2%">
     <button class="cp cp-locked cp-tight" data-action="cat" data-id="l8" data-pl="r" id="node-l8" style="--pdx:0px;--pdy:-10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
@@ -397,33 +387,33 @@ theme=#0B4F4A
           <span class="sr-only">
             "Zárolva, "
           "0/5 lecke"
-  <li class="st-li" style="--nx:0.6px;--ny:-2.3px;left:34.3%;top:15.7%">
+  <li class="st-li" style="--nx:0.5px;--ny:-2.3px;left:34.1%;top:16.4%">
     <span aria-label="1. lecke · Zárolva" class="st st-locked st-mark" id="step-l8-1" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg a2628036 4553
-  <li class="st-li" style="--nx:0.4px;--ny:-1.1px;left:37.7%;top:14.5%">
+  <li class="st-li" style="--nx:0.4px;--ny:-1.1px;left:37.6%;top:15.1%">
     <span aria-label="2. lecke · Zárolva" class="st st-locked st-mark" id="step-l8-2" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg ba30ac95 4493
-  <li class="st-li" style="left:41.8%;top:13.3%">
+  <li class="st-li" style="left:41.6%;top:13.8%">
     <span aria-label="3. lecke · Zárolva" class="st st-locked st-mark" id="step-l8-3" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 787dc8bf 4441
-  <li class="st-li" style="--nx:-0.8px;--ny:0.9px;left:46.1%;top:12.3%">
+  <li class="st-li" style="--nx:-0.8px;--ny:0.9px;left:46%;top:12.6%">
     <span aria-label="4. lecke · Zárolva" class="st st-locked st-mark" id="step-l8-4" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg c58b3554 4507
-  <li class="st-li" style="--nx:-1.6px;--ny:1.7px;left:50.6%;top:11.3%">
+  <li class="st-li" style="--nx:-1.6px;--ny:1.8px;left:50.6%;top:11.5%">
     <span aria-label="5. lecke · Zárolva" class="st st-locked st-mark" id="step-l8-5" role="img">
       <span aria-hidden="true" class="st-art">
         <svg viewBox="0 0 44 44">
           svg 98bfeb6f 4535
 ### .a-main .w-mapcard .pod-marker (1)
-<div aria-hidden="true" class="pod-marker" style="--lift:3px;left:25.5%;top:63.3%" title="Itt tartasz">
+<div aria-hidden="true" class="pod-marker" style="--lift:3px;left:25.5%;top:63.8%" title="Itt tartasz">
   <span class="marker-shadow w-mshadow">
   <span class="ds-3 mv-hop w-duo">
     <span class="pc-sunny w-podi">
@@ -438,32 +428,32 @@ theme=#0B4F4A
 ### @.a-main .w-mapcard .w-spots (1)
 <div class="w-spots">
 ### .a-main .w-mapcard .w-spots > .w-spot (2)
-<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="bakery" id="spot-bakery" style="--d:-4.4s;left:90.5%;top:90%" type="button">
+<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="bakery" id="spot-bakery" style="--d:-4.4s;left:90.5%;top:90.2%" type="button">
   <span class="w-spot-core">
     <svg aria-hidden="true" class="w-chest" focusable="false" viewBox="0 0 48 44">
       svg 6e12f1ff 3424
-<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="hives" id="spot-hives" style="--d:-2.5s;left:16%;top:65.9%" type="button">
+<button aria-label="Rejtett meglepetés" class="w-spot" data-action="spot" data-id="hives" id="spot-hives" style="--d:-2.5s;left:16%;top:66.4%" type="button">
   <span class="w-spot-core">
     <svg aria-hidden="true" class="w-chest" focusable="false" viewBox="0 0 48 44">
       svg 6e12f1ff 3424
 ### .a-main .w-mapcard .w-spots > .w-react (9)
-<button aria-label="Szélmalom – koppints rá" class="w-react" data-action="react" data-id="mill" style="left:84.5%;top:53.8%" type="button">
+<button aria-label="Szélmalom – koppints rá" class="w-react" data-action="react" data-id="mill" style="left:84.5%;top:54.4%" type="button">
   <span aria-hidden="true">
 <button aria-label="Gólyafészek – koppints rá" class="w-react" data-action="react" data-id="stork" style="left:37.5%;top:95.4%" type="button">
   <span aria-hidden="true">
 <button aria-label="Labdázó gyerekek – koppints rájuk" class="w-react" data-action="react" data-id="kids" style="left:51%;top:96.8%" type="button">
   <span aria-hidden="true">
-<button aria-label="Kutya – koppints rá" class="w-react" data-action="react" data-id="dog" style="left:57%;top:92.4%" type="button">
+<button aria-label="Kutya – koppints rá" class="w-react" data-action="react" data-id="dog" style="left:57%;top:92.5%" type="button">
   <span aria-hidden="true">
 <button aria-label="Macska – koppints rá" class="w-react" data-action="react" data-id="cat" style="left:74%;top:96.5%" type="button">
   <span aria-hidden="true">
 <button aria-label="Verebek – koppints rájuk" class="w-react" data-action="react" data-id="birds" style="left:79.5%;top:94.1%" type="button">
   <span aria-hidden="true">
-<button aria-label="Nyulak – koppints rájuk" class="w-react" data-action="react" data-id="rabbit" style="left:87%;top:70.8%" type="button">
+<button aria-label="Nyulak – koppints rájuk" class="w-react" data-action="react" data-id="rabbit" style="left:87%;top:71.3%" type="button">
   <span aria-hidden="true">
 <button aria-label="Virágágyás – koppints rá" class="w-react" data-action="react" data-id="bloom" style="left:10%;top:94.5%" type="button">
   <span aria-hidden="true">
-<button aria-label="Kertész – integess neki" class="w-react" data-action="react" data-id="wave" style="left:11%;top:91.2%" type="button">
+<button aria-label="Kertész – integess neki" class="w-react" data-action="react" data-id="wave" style="left:11%;top:91.4%" type="button">
   <span aria-hidden="true">
 ### .a-main .a-jump (1)
 <div class="a-jump is-on" data-dir="down">

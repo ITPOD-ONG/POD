@@ -1,0 +1,283 @@
+/* The course layer, last part: screen sizes, calm mode and reduced motion. Loaded last, so its rules win. */
+/* ---------- the smallest phones ---------- */
+@media (max-width: 359px) {
+  .cl-also {
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+  }
+  .cl-layer .lesson-top,
+  .cl-layer .lesson-body,
+  .cl-layer .lesson-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .cl-board {
+    --gap: 10px;
+    grid-template-columns: minmax(0, 5fr) 26px minmax(0, 7fr);
+  }
+  .cl-threads {
+    left: calc((100% - 26px) * 5 / 12);
+    width: 26px;
+  }
+  .cl-tile,
+  .cl-key {
+    min-width: 44px;
+    height: 52px;
+    font-size: 27px;
+  }
+  /* Five letters of a word lie in one row of the rack. */
+  .cl-tiles-row,
+  .cl-keys {
+    gap: 6px;
+  }
+}
+/* A low screen: two pictures stand side by side, and a story's too. */
+@media (max-height: 700px), (min-width: 600px) {
+  .cl-scenes,
+  .cl-story-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cl-scene-btn,
+  .cl-panel {
+    width: 100%;
+  }
+  .cl-scenes.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* A low phone: the picture gives way, so that the answers and the way on are seen together. */
+@media (max-height: 720px) {
+  .cl-speak .cl-main.is-cue {
+    width: min(56%, 22dvh);
+  }
+}
+@media (max-height: 620px) {
+  .cl-ex {
+    gap: 10px;
+  }
+  .cl-main {
+    width: min(100%, 38dvh);
+  }
+  .cl-intro .cl-main {
+    width: min(100%, 30dvh);
+  }
+  .cl-speak .cl-main.is-cue {
+    display: none;
+  }
+  .cl-spell .cl-main.is-cue {
+    width: min(64%, 26dvh);
+  }
+  .cl-work {
+    gap: 8px;
+  }
+  /* While the lesson speaks about a letter answer, the cue picture gives its room to the letters. */
+  .cl-layer:has(.cl-tray.is-on) .cl-spell .cl-main.is-cue {
+    display: none;
+  }
+  .cl-verdict {
+    flex-direction: row;
+    min-height: 56px;
+    padding: 6px 8px 10px;
+    font-size: 15px;
+  }
+  .cl-verdict-ic {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    padding: 4px;
+  }
+  .cl-listen.is-big {
+    width: 60px;
+    height: 60px;
+  }
+  .cl-mic {
+    width: 68px;
+    height: 68px;
+  }
+  .cl-podi-says pod-practice-podi {
+    display: none;
+  }
+  .cl-podi-says p {
+    border-radius: 18px;
+  }
+}
+
+/* ---------- a tablet: the same page, with more room ---------- */
+@media (min-width: 600px) {
+  .cl-layer .lesson-top,
+  .cl-layer .lesson-body,
+  .cl-layer .lesson-foot {
+    max-width: 640px;
+  }
+  .cl-layer .q-ask {
+    font-size: 26px;
+  }
+  .cl-podi-says p,
+  .cl-line,
+  .cl-studio-line {
+    font-size: 17px;
+  }
+  .cl-note {
+    font-size: 15px;
+  }
+  .cl-main {
+    width: min(100%, 52dvh);
+  }
+  .cl-intro .cl-main {
+    width: min(100%, 40dvh);
+  }
+  .cl-also {
+    width: min(100%, 520px);
+    margin-inline: auto;
+  }
+  .cl-main.is-cue {
+    width: min(64%, 38dvh);
+  }
+  .cl-words,
+  .cl-yesno,
+  .cl-work {
+    width: min(100%, 520px);
+    margin-inline: auto;
+  }
+}
+
+/* ---------- a laptop or a desk: the picture on one side, the work on the other ---------- */
+@media (min-width: 960px) {
+  .cl-layer .lesson-top,
+  .cl-layer .lesson-body,
+  .cl-layer .lesson-foot {
+    max-width: 1080px;
+  }
+  .cl-layer .cl-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: end;
+    gap: 16px;
+  }
+  .cl-foot > :not(.cl-tray) {
+    grid-column: 2;
+  }
+  /* The note on a closed way on stands where the answer's words would: the button keeps its place. */
+  .cl-foot > .cl-wait {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+    text-align: right;
+  }
+  .cl-foot > .btn {
+    grid-row: 1;
+  }
+  .cl-foot > .cl-actions {
+    grid-column: 1 / -1;
+    width: min(100%, 420px);
+    margin-inline: auto;
+  }
+  .cl-tray {
+    display: flex;
+    margin-bottom: 0;
+    visibility: hidden;
+  }
+  .cl-tray.is-on {
+    visibility: visible;
+  }
+  .cl-head {
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .cl-layer .q-ask {
+    font-size: 28px;
+  }
+  :is(.cl-choose, .cl-fits, .cl-spell, .cl-speak, .cl-intro) {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    align-items: center;
+    align-content: center;
+    gap: 18px 40px;
+  }
+  /* A word's card gives the further situations the wider half. */
+  .cl-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  :is(.cl-choose, .cl-fits, .cl-spell, .cl-speak, .cl-intro) > .cl-main {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: min(100%, 68dvh);
+  }
+  :is(.cl-choose, .cl-fits, .cl-spell, .cl-speak, .cl-intro) > :not(.cl-main) {
+    grid-column: 2;
+    width: 100%;
+  }
+  /* A sentence has no picture beside it. */
+  .cl-choose:has(> .cl-prompt) {
+    display: flex;
+  }
+  .cl-words,
+  .cl-yesno {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cl-pick {
+    justify-content: center;
+    gap: 22px;
+  }
+  .cl-scenes,
+  .cl-story-row {
+    gap: 28px;
+    width: min(100%, 104dvh);
+    margin-inline: auto;
+  }
+  .cl-story + .cl-words,
+  .cl-story .cl-words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 520px);
+    margin-inline: auto;
+  }
+  .cl-board {
+    --gap: 20px;
+    grid-template-columns: minmax(0, 5fr) 64px minmax(0, 7fr);
+    width: min(100%, 76dvh);
+  }
+  .cl-threads {
+    left: calc((100% - 64px) * 5 / 12);
+    width: 64px;
+  }
+  .cl-summary {
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+}
+
+/* ---------- calm mode and reduced motion: nothing loops, nothing is left half-way ---------- */
+.is-calm .cl-fest-sparks {
+  display: none;
+}
+/* A recording that plays is still shown: by a ring and bars that stand still. */
+.is-calm :is(.cl-listen.is-playing, .cl-mic.is-on)::after {
+  animation: none !important;
+  opacity: 0.9;
+}
+.is-calm
+  :is(.cl-stage, .cl-tray, .cl-thread, .cl-eq i, .cl-says-q, .cl-scene [class^='cs-'], .cl-art *) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion) .cl-fest-sparks {
+    display: none;
+  }
+  :root:not(.pod-motion)
+    :is(
+      .cl-stage,
+      .cl-tray,
+      .cl-thread,
+      .cl-eq i,
+      .cl-says-q,
+      .cl-scene [class^='cs-'],
+      .cl-art *
+    ) {
+    animation: none !important;
+  }
+  :root:not(.pod-motion) :is(.cl-listen.is-playing, .cl-mic.is-on)::after {
+    animation: none !important;
+    opacity: 0.9;
+  }
+}

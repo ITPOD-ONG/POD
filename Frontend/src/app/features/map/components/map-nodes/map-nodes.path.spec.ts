@@ -1,4 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { stepCount } from '../../../../core/domain/map/lesson-path';
 import { PATH, type PathRecord } from '../../../../core/domain/map/lesson-progress';
 import {
   applyDone,
@@ -75,23 +76,26 @@ describe('MapNodesComponent on the learning path', () => {
     expect(element.querySelector('.cp-tight')).toBeNull();
   });
 
-  it('lists every chapter with its five lessons after it, in walking order: 8 × 5 stones, the level test apart', async () => {
+  it('lists every chapter with its lessons after it, in walking order: 38 stones, the level test apart', async () => {
     await draw(view(record(seed)));
     const ids = [...element.querySelectorAll('.map-nodes > li > :is(.cp, .st)')].map((e) => e.id);
     const chapter = (k: string) => [
       `node-${k}`,
-      ...[1, 2, 3, 4, 5].map((n) => `step-${k}-${String(n)}`),
+      ...Array.from({ length: stepCount(k) }, (_, i) => `step-${k}-${String(i + 1)}`),
     ];
     expect(ids).toEqual([
       ...['l1', 'l2', 'l3', 'l4', 'l5', 'l6'].flatMap(chapter),
       'node-p1',
       ...['l7', 'l8'].flatMap(chapter),
     ]);
-    expect(element.querySelectorAll('.st')).toHaveLength(40);
+    // Greetings has three lessons (D-061), every other chapter five
+    expect(element.querySelectorAll('.st')).toHaveLength(38);
+    expect(element.querySelector('#step-l1-3')).not.toBeNull();
+    expect(element.querySelector('#step-l1-4')).toBeNull();
     // a chapter's checkpoint opens the chapter; the level test keeps its own sheet
     for (const cp of element.querySelectorAll('.cp'))
       expect(cp.getAttribute('data-action')).toBe(cp.id === 'node-p1' ? 'open' : 'cat');
-    // each stone sits on the stretched map (400 × 1770), at its place on the road
+    // each stone sits on the stretched map (400 × 1768), at its place on the road
     const first = PATH_WORLD.STEPS.find((s) => s.id === 'l1.1');
     const style = stone('l1.1')?.parentElement?.getAttribute('style') ?? '';
     expect(style).toContain(`left:${String(Math.round(((first?.at[0] ?? 0) / 400) * 1000) / 10)}%`);
@@ -115,7 +119,7 @@ describe('MapNodesComponent on the learning path', () => {
     }
     // the plaque counts the lessons, and still says the state in words
     expect(element.querySelector('#node-l4 .cp-state')?.textContent).toBe('Következő, 0/5 lecke');
-    expect(element.querySelector('#node-l1 .cp-state')?.textContent).toBe('Teljesítve, 5/5 lecke');
+    expect(element.querySelector('#node-l1 .cp-state')?.textContent).toBe('Teljesítve, 3/3 lecke');
     expect(element.querySelector('#node-l5 .cp-state')?.textContent).toBe('Zárolva, 0/5 lecke');
     expect(element.querySelector('#node-l1 .cp-state .sr-only')?.textContent).toBe('Teljesítve, ');
   });
@@ -168,11 +172,13 @@ describe('MapNodesComponent on the learning path', () => {
     expect(art('l4.4')).not.toContain('stroke-linejoin="round" fill="none" stroke-linecap');
     for (const n of [1, 2, 3, 4, 5])
       expect(art(`l4.${String(n)}`)).toContain(`>${String(n)}</text>`);
-    // a finished chapter: all five mint, each with its number and check
-    for (const n of [1, 2, 3, 4, 5]) {
+    // a finished chapter: all its stones mint, each with its number and check
+    for (const n of [1, 2, 3]) {
       expect(art(`l1.${String(n)}`)).toContain(MINT);
       expect(art(`l1.${String(n)}`)).not.toContain(LEVEL[n - 1]);
+      expect(art(`l1.${String(n)}`)).toContain(`>${String(n)}</text>`);
     }
+    for (const n of [1, 2, 3, 4, 5]) expect(art(`l2.${String(n)}`)).toContain(MINT);
     // a locked chapter: the five muted levels
     for (const n of [1, 2, 3, 4, 5]) expect(art(`l6.${String(n)}`)).toContain(LOCKED[n - 1]);
   });

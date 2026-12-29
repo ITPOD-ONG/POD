@@ -46,6 +46,7 @@ This document separates binding foundation requirements from proposed demo/produ
 | LRN-016 | Bridge stages and region states are deterministic projections of learning progress; animation completion, weather, local time, and presentation state never grant or gate learning value. | Must |
 | LRN-017 | Discoverable surprises and cosmetic rewards are versioned, accessible without precision interaction, and collected once through stable item/source keys. | Should |
 | LRN-018 | Practice (D-049): nine mini games behind the Practice tab, playable at once, with automatic difficulty, sessions kept in memory, and no effect on XP, streaks, rewards, map progress or saved data. Content is typed, validated and marked draft until reviewed; a listening game says when it has no recordings. See `docs/PRACTICE.md`. | Must |
+| LRN-019 | Course lessons (D-061): a chapter of the learning path teaches approved terms through data-driven lessons played by one engine: word cards, sound → picture, text → picture, picture → word, matching pairs, missing letter, writing, missing word, word replacement and an unscored, local-only recording of oneself. A lesson has a fixed number of assessed answers (20 in a two-term lesson); score = first-attempt answers ÷ that number; missed terms return after two and after four further questions. Human recordings only, each with a written alternative; rewards are the path's existing ones. Greetings (three lessons, six terms) is the first chapter. See `docs/COURSE.md`. | Must |
 
 ## Localization and content
 

@@ -1,4 +1,4 @@
-import { ORDER, STEP_COUNT } from './lesson-path';
+import { ORDER, stepCount } from './lesson-path';
 import { PATH, type PathRecord, type Statuses } from './lesson-progress';
 import {
   allDone,
@@ -36,7 +36,10 @@ describe('the learning path on the map', () => {
     expect(stoneOf(ws, 'l1.1')?.cat).toBe('l1');
     expect(stoneOf(ws, 'l1.6')).toBeUndefined();
     expect(stoneOf(ws, 'p1.1')).toBeUndefined();
-    expect(lastStone(ws, 'l4')?.id).toBe(`l4.${String(STEP_COUNT)}`);
+    expect(lastStone(ws, 'l4')?.id).toBe(`l4.${String(stepCount('l4'))}`);
+    // Greetings has three lessons (D-061): its last stone is the third, and there is no fourth
+    expect(lastStone(ws, 'l1')?.id).toBe('l1.3');
+    expect(stoneOf(ws, 'l1.4')).toBeUndefined();
     for (const cat of ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8']) {
       expect(onMap(ws, cat)).toBe(true);
       expect(onMap(CLASSIC_WORLD, cat)).toBe(false);
@@ -103,14 +106,24 @@ describe('the learning path on the map', () => {
 
   it('leans the current target and nudges narrow screens along the road, from the configuration when given', () => {
     // defaults: stones 1 and 5 lean 7 px, 2–4 not at all; the narrow nudge is 2.4 / 1.2 / 0 / 1.2 / 2.4 px
-    for (const n of [2, 3, 4]) expect(nudges(ws, 'l1', n, 'off')).toBeNull();
+    for (const n of [2, 3, 4]) expect(nudges(ws, 'l2', n, 'off')).toBeNull();
     for (const n of [1, 5]) {
-      const v = nudges(ws, 'l1', n, 'off');
+      const v = nudges(ws, 'l2', n, 'off');
       expect(Math.hypot(v?.[0] ?? 0, v?.[1] ?? 0)).toBeCloseTo(7, 0);
     }
-    expect(nudges(ws, 'l1', 3, 'narrow')).toBeNull();
-    const n2 = nudges(ws, 'l1', 2, 'narrow');
+    expect(nudges(ws, 'l2', 3, 'narrow')).toBeNull();
+    const n2 = nudges(ws, 'l2', 2, 'narrow');
     expect(Math.hypot(n2?.[0] ?? 0, n2?.[1] ?? 0)).toBeCloseTo(1.2, 0);
+    // a three-lesson chapter (Greetings, D-061): its first and last stone lean and are nudged, its middle one is not
+    expect(nudges(ws, 'l1', 2, 'off')).toBeNull();
+    expect(nudges(ws, 'l1', 2, 'narrow')).toBeNull();
+    for (const n of [1, 3]) {
+      const off = nudges(ws, 'l1', n, 'off'),
+        narrow = nudges(ws, 'l1', n, 'narrow');
+      expect(Math.hypot(off?.[0] ?? 0, off?.[1] ?? 0)).toBeCloseTo(7, 0);
+      expect(Math.hypot(narrow?.[0] ?? 0, narrow?.[1] ?? 0)).toBeCloseTo(2.4, 0);
+    }
+    expect(nudges(ws, 'l1', 4, 'off')).toBeNull();
     // chapter 6 sets its own narrow lengths (2.4, 1.2, 0, 1.2, 3.4)
     const n5 = nudges(ws, 'l6', 5, 'narrow');
     expect(Math.hypot(n5?.[0] ?? 0, n5?.[1] ?? 0)).toBeCloseTo(3.4, 0);
@@ -125,12 +138,12 @@ describe('the learning path on the map', () => {
 
   it('knows where the road climbs to the left (the lock badge goes on the other side)', () => {
     for (const cat of ['l1', 'l4', 'l8'])
-      for (let n = 1; n <= STEP_COUNT; n++) {
+      for (let n = 1; n <= stepCount(cat); n++) {
         const w = stoneOf(ws, `${cat}.${String(n)}`)?.at ?? [0, 0],
           next =
-            n < STEP_COUNT
+            n < stepCount(cat)
               ? stoneOf(ws, `${cat}.${String(n + 1)}`)?.at
-              : ws.ROUTE[(ws.RIDX[ORDER.indexOf(cat)] ?? 0) + STEP_COUNT + 1];
+              : ws.ROUTE[(ws.RIDX[ORDER.indexOf(cat)] ?? 0) + stepCount(cat) + 1];
         expect(climbsLeft(ws, cat, n)).toBe((next?.[0] ?? 0) < w[0]);
       }
     expect(climbsLeft(ws, 'nope', 1)).toBe(false);

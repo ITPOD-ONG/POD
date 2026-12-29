@@ -183,12 +183,33 @@ describe('PathOverlayComponent', () => {
     });
 
     it('stays open for revision when the chapter is finished, with nothing to start', async () => {
-      await show({ type: 'chapter', id: 'l1', tab: null });
-      expect(text('.sheet-kicker')).toBe('1. fejezet · 5/5 lecke');
+      await show({ type: 'chapter', id: 'l2', tab: null });
+      expect(text('.sheet-kicker')).toBe('2. fejezet · 5/5 lecke');
       expect(element.querySelector('.ch-foot .btn')).toBeNull();
       expect(text('.ch-foot .st-note')).toBe('Mind az öt lecke kész.');
       expect(element.querySelector('.ch-podi')?.classList.contains('is-done')).toBe(true);
       expect(all('.st-row').every((r) => r.classList.contains('is-done'))).toBe(true);
+    });
+
+    it('counts a chapter’s own lessons: Greetings has three, named by the words they teach (D-061)', async () => {
+      await show({ type: 'chapter', id: 'l1', tab: null });
+      expect(text('.sheet-kicker')).toBe('1. fejezet · 3/3 lecke');
+      // "all five" would be untrue here: the sentence without a number
+      expect(text('.ch-foot .st-note')).toBe('A fejezet minden leckéje kész.');
+      expect(text('#ch-lessons .sheet-text')).toBe(
+        'A fejezet leckéi egymásra épülnek. Sorban haladj!',
+      );
+      expect(all('.st-row')).toHaveLength(3);
+      expect(all('.st-row b').map((b) => b.textContent)).toEqual([
+        '1 · Salut · Pa',
+        '2 · Bună · La revedere',
+        '3 · Bună dimineața · Noapte bună',
+      ]);
+      // the words are Romanian whatever the interface language is
+      expect(all('.st-row b').every((b) => b.getAttribute('lang') === 'ro')).toBe(true);
+      await show({ type: 'chapter', id: 'l1', tab: null }, { lang: 'en' });
+      expect(text('.ch-foot .st-note')).toBe('Every lesson of the chapter is done.');
+      expect(all('.st-row b').map((b) => b.textContent)[0]).toBe('1 · Salut · Pa');
     });
 
     it('lets Podi speak to the chapter’s state, and say so while the material is not there', async () => {
@@ -464,6 +485,55 @@ describe('PathOverlayComponent', () => {
       await show({ type: 'step', id: 'l6.3' }, { rec: record(seed) });
       expect(text('.sheet-foot .sheet-lock')).toBe('Az előző lecke befejezése után nyílik meg.');
       expect(element.querySelector('.ch-back')).toBeNull();
+    });
+
+    it('opens a lesson of the course: its words, its length and Start; no reward before the chapter’s last lesson (D-061)', async () => {
+      const fresh = applyDone(MAP_LESSONS, seed, 0);
+      await show({ type: 'step', id: 'l1.1' }, { progress: fresh, rec: record(fresh, 'l1') });
+      expect(text('.sheet-kicker')).toBe('1. lecke · Következő');
+      expect(text('#sheet-title')).toBe('Salut · Pa');
+      expect(element.querySelector('#sheet-title')?.getAttribute('lang')).toBe('ro');
+      expect(text('.sheet-other')).toBe('Szia · Pá');
+      expect(element.querySelector('.sheet-other')?.getAttribute('lang')).toBe('hu');
+      expect(all('.word-list .w-ro').map((w) => w.textContent)).toEqual(['Salut', 'Pa']);
+      expect(all('.word-list .w-hu').map((w) => w.textContent)).toEqual(['Szia', 'Pá']);
+      expect(text('.sheet-meta')).toContain('4');
+      // the reward is the chapter's own, earned with its last lesson: nothing is promised here
+      expect(element.textContent).not.toContain('XP');
+      expect(element.querySelector('.st-note.is-pending')).toBeNull();
+      expect(element.querySelector('[data-action="stepdone"]')).toBeNull();
+      expect(text('.sheet-foot .btn')).toBe('Lecke indítása');
+      press('.sheet-foot .btn');
+      expect(actions).toEqual([{ action: 'course', id: 'l1.1' }]);
+    });
+
+    it('keeps a course lesson locked until the one before it is done, and lets a finished one be repeated', async () => {
+      const fresh = applyDone(MAP_LESSONS, seed, 0);
+      await show({ type: 'step', id: 'l1.2' }, { progress: fresh, rec: record(fresh, 'l1') });
+      expect(text('.sheet-kicker')).toBe('2. lecke · Zárolva');
+      expect(text('#sheet-title')).toBe('Bună · La revedere');
+      expect(element.querySelector('.sheet-foot .btn')).toBeNull();
+      expect(element.querySelector('.sheet-foot .sheet-lock')).not.toBeNull();
+      await show({ type: 'step', id: 'l1.1' }, { progress: fresh, rec: record(fresh, 'l1', 1) });
+      expect(text('.sheet-kicker')).toBe('1. lecke · Teljesítve');
+      expect(text('.sheet-foot .btn')).toBe('Újra');
+      expect(element.textContent).not.toContain('XP');
+    });
+
+    it('promises the chapter’s reward on Greetings’ last lesson only: 30 XP the first time, 5 for a replay', async () => {
+      const fresh = applyDone(MAP_LESSONS, seed, 0);
+      await show({ type: 'step', id: 'l1.3' }, { progress: fresh, rec: record(fresh, 'l1', 2) });
+      expect(text('.sheet-kicker')).toBe('3. lecke · Következő');
+      expect(text('#sheet-title')).toBe('Bună dimineața · Noapte bună');
+      expect(text('.sheet-other')).toBe('Jó reggelt · Jó éjszakát');
+      expect(text('.sheet-meta')).toContain('+30 XP');
+      press('.sheet-foot .btn');
+      expect(actions).toEqual([{ action: 'course', id: 'l1.3' }]);
+      // the chapter finished (the seed): a replay earns the small reward
+      await show({ type: 'step', id: 'l1.3' }, { progress: seed, rec: record(seed) });
+      expect(text('.sheet-kicker')).toBe('3. lecke · Teljesítve');
+      expect(text('.sheet-meta')).toContain('+5 XP');
+      expect(text('.sheet-foot .btn')).toBe('Újra');
     });
 
     it('starts the chapter’s own lesson once lessons 1–4 are done, and replays it afterwards', async () => {

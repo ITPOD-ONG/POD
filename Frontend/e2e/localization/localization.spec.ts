@@ -11,6 +11,7 @@ import {
   scenarioStorage,
   settleAfterSteps,
 } from '../map/scenarios';
+import * as course from '../course/play';
 import { feedback, next, openGame, openHub, solveRound } from '../practice/play';
 import { findForeignText } from './foreign-text';
 
@@ -166,6 +167,66 @@ for (const lang of LANGUAGES) {
         // Leaving asks first: the question is interface text too.
         await page.keyboard.press('Escape');
         expect(await read(), 'leaving').toEqual([]);
+      });
+    }
+
+    // Every lesson has every kind of exercise of the redesigned lesson (D-062, D-064). Lesson 2 adds what lesson 1
+    // does not have: words that come back under their own label, an expression built from its words, and a word
+    // with a diacritic, whose feedback names the letters to mind.
+    const kinds = [
+      'build-word',
+      'dialogue',
+      'fits',
+      'image-word',
+      'intro',
+      'listen-image',
+      'match',
+      'missing-letter',
+      'pronounce',
+      'read-image',
+      'story',
+      'write-word',
+    ];
+    for (const n of [1, 2]) {
+      test(`course, lesson ${String(n)}: its sheet, every exercise with its feedback, and the summary`, async ({
+        page,
+      }) => {
+        test.setTimeout(240_000);
+        // Quotes of the language learned: the feedback on a written word names the letters to mind ("ă â î ș ț"),
+        // and a picture whose speech bubble holds a word says that word in its name ("In the speech bubble: Bună").
+        const read = () =>
+          page.evaluate(findForeignText, {
+            allowed: ALLOWED,
+            quotes: `${QUOTES}, .cl-tray-say, .cl-scene:has(.cl-says:not(.is-empty))`,
+            material: MATERIAL,
+          });
+        await page.goto(course.start(n - 1, `&lang=${lang}`));
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await page.locator(`#step-l1-${String(n)}`).click();
+        await expect(page.locator('#pod-overlay [data-action="course"]')).toBeVisible();
+        expect(await read(), 'the lesson’s sheet').toEqual([]);
+        await page.locator('#pod-overlay [data-action="course"]').click();
+        await expect(course.layer(page)).toBeVisible();
+        // Each kind of exercise is missed once, so its correction is read as well as its praise.
+        const missed = new Set<string>();
+        for (let i = 0; i < 80; i++) {
+          const kind = (await course.kind(page)) ?? '';
+          if (kind === 'summary') break;
+          expect(await read(), `${kind}, asked`).toEqual([]);
+          const wrong = !missed.has(kind);
+          missed.add(kind);
+          if (kind === 'pronounce' && wrong) {
+            // the way without a microphone, before the word is said
+            await course.stage(page).locator('[data-action="course-no-mic"]').click();
+            expect(await read(), 'pronounce, aloud').toEqual([]);
+          }
+          await course.answer(page, wrong);
+          expect(await read(), `${kind}, ${wrong ? 'missed' : 'right'}`).toEqual([]);
+          await course.goOn(page);
+        }
+        await expect(page.locator('[data-course-summary]')).toBeVisible();
+        expect(await read(), 'the summary').toEqual([]);
+        expect([...missed].sort()).toEqual([...kinds]);
       });
     }
 

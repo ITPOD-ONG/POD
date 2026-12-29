@@ -48,7 +48,12 @@ import {
   type StudyTime,
   type SuggestionTarget,
 } from '../../../core/domain/map/learning-goal';
-import { CATEGORIES, STEP_CONTENT, STEP_COUNT } from '../../../core/domain/map/lesson-path';
+import {
+  CATEGORIES,
+  lastStep,
+  STEP_CONTENT,
+  stepCount,
+} from '../../../core/domain/map/lesson-path';
 import { PATH, type PathRecord, type Statuses } from '../../../core/domain/map/lesson-progress';
 import {
   allDone,
@@ -66,6 +71,7 @@ import {
 import { spotAt, treasureById } from '../../../core/domain/map/treasures';
 import { MW } from '../../../core/domain/map/world-map';
 import { rd } from '../art/draw-kit';
+import { COURSE_CONTENT, findLesson } from '../course/course-content';
 import {
   check,
   completeLesson,
@@ -236,6 +242,10 @@ export type MapOverlay = Readonly<
   | { type: 'step'; id: string }
   | { type: 'hello' }
 >;
+/** A lesson of the course, open over the map: its place on the path and its id in the course pack (D-061). */
+export type CourseOpen = Readonly<{ step: string; lesson: string }>;
+/** What finishing a course lesson did: recorded on the path, the chapter's reward screen, or a replay (nothing). */
+export type CourseOutcome = 'recorded' | 'reward' | 'replay';
 /** A chapter's teaching page: its two tabs. */
 export type ChapterTab = 'teach' | 'lessons';
 /** What counts as learning time while it is open (D-048): a lesson, a teaching page, the talk and the roleplay. */
@@ -314,6 +324,7 @@ export class MapStore {
   readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** The visit's world space: the learning path's map, or the classic map (plain). */
   readonly #ws = inject(MAP_WORLD);
+  readonly #courses = inject(COURSE_CONTENT);
 
   readonly #load = signal<LoadState>('loading');
   readonly #lessons = signal<readonly MapLesson[]>([]);
@@ -483,8 +494,10 @@ export class MapStore {
   readonly chapterContent: Readonly<Record<string, ChapterContent>>;
   /** The chapters' states at the last reconciliation (a chapter finishing since then is new). */
   #pathPrev: Statuses = {};
-  /** The chapter whose own lesson (its fifth) was started through the path. */
+  /** The chapter whose own lesson (its last) was started through the path. */
   #pathLesson: string | null = null;
+  /** The course lesson open over the map (D-061); it is not an overlay: the lesson is a layer of its own. */
+  readonly #course = signal<CourseOpen | null>(null);
   /** The address's ?chapter=start and ?steps=N were applied (once). */
   #pathSeeded = false;
   /** Chapters finished just now: their stones turn mint in a short wave, once. */
@@ -560,6 +573,7 @@ export class MapStore {
     this.pathOn ? here(this.#ws, this.#pathRec(), this.progress().status) : null,
   );
   readonly session = this.#session.asReadonly();
+  readonly course = this.#course.asReadonly();
   readonly markerFrom = this.#markerFrom.asReadonly();
   /** The progress the overlay shows: the completed lesson's on the reward screen, else the page's. */
   readonly overlayProgress = computed(() => this.#completed() ?? this.progress());
@@ -609,8 +623,13 @@ export class MapStore {
       const id = `${key}.${String(n)}`,
         content = STEP_CONTENT[id],
         own =
-          content?.kind === 'lesson' ? lessons.find((l) => l.key === content.lesson) : undefined;
-      return { target: { kind: 'step', id, key, n } as const, minutes: own?.minutes ?? null };
+          content?.kind === 'lesson' ? lessons.find((l) => l.key === content.lesson) : undefined,
+        course =
+          content?.kind === 'course' ? findLesson(this.#courses.packs, content.lesson) : null;
+      return {
+        target: { kind: 'step', id, key, n } as const,
+        minutes: own?.minutes ?? course?.lesson.minutes ?? null,
+      };
     };
     const lesson = (l: MapLesson) => ({
       target: { kind: 'lesson', key: l.key, test: l.kind === 'podium' } as const,
@@ -630,7 +649,7 @@ export class MapStore {
       next,
       last: done
         ? this.pathOn && onMap(this.#ws, done.key)
-          ? step(done.key, STEP_COUNT)
+          ? step(done.key, stepCount(done.key))
           : lesson(done)
         : null,
     };
@@ -852,8 +871,8 @@ export class MapStore {
     return {
       rec,
       held: new Set(this.#fresh),
-      clear: !untracked(this.#overlay),
-      covered: () => !!untracked(this.#overlay),
+      clear: !untracked(this.#overlay) && !untracked(this.#course),
+      covered: () => !!untracked(this.#overlay) || !!untracked(this.#course),
       waveStarted: (cat) => {
         this.#fresh.delete(cat);
       },
@@ -884,7 +903,7 @@ export class MapStore {
 
   /**
    * A chapter's checkpoint was pressed (lesson-steps.js cat): its teaching page once the chapter is unlocked, else the
-   * chapter's sheet with its five locked lessons.
+   * chapter's sheet with its locked lessons.
    */
   openChapter(key: string, focusId: string | null): boolean {
     if (!this.pathOn || !onMap(this.#ws, key)) return false;
@@ -970,12 +989,85 @@ export class MapStore {
     return true;
   }
 
+  /**
+   * Start on a course lesson's sheet (D-061): the lesson opens over the map as a layer of its own. The order is
+   * enforced here: the current lesson, or a finished one as a replay. Returns whether it opened; the sheet then closes.
+   */
+  startCourse(id: string): boolean {
+    const content = STEP_CONTENT[id];
+    if (!this.pathOn || !PATH.parse(id) || content?.kind !== 'course' || this.#course())
+      return false;
+    if (!findLesson(this.#courses.packs, content.lesson)) return false;
+    if (!PATH.canStart(this.#pathRec(), this.progress().status, id)) {
+      this.showToast(this.pt('stepLockedToast'));
+      return false;
+    }
+    this.#course.set({ step: id, lesson: content.lesson });
+    this.#trackStudy(this.#overlay()?.overlay.type ?? null);
+    return true;
+  }
+
+  /** The course lesson was left before its end: nothing is recorded and nothing is awarded. */
+  closeCourse(): void {
+    if (!this.#course()) return;
+    this.#course.set(null);
+    this.#trackStudy(this.#overlay()?.overlay.type ?? null);
+  }
+
+  /**
+   * The course lesson open now was finished (D-061). It closes, and what it did is recorded exactly once:
+   *   a lesson before the chapter's last   it is recorded on the path and the learner walks on to the next stone. It
+   *                                        awards nothing, as the lessons before a chapter's last never did.
+   *   the chapter's closing lesson         the chapter's own completion, unchanged: its reward screen opens with the
+   *                                        chapter's XP, plank and medal rules (30 XP the first time, 5 for a replay).
+   * The score is shown; it never changes a reward. A lesson that is not open, or is locked, records nothing (null).
+   */
+  finishCourse(score: Readonly<{ first: number; total: number }>): CourseOutcome | null {
+    const open = this.#course();
+    if (!open) return null;
+    this.#course.set(null);
+    this.#trackStudy(this.#overlay()?.overlay.type ?? null);
+    const id = open.step,
+      p = PATH.parse(id),
+      content = STEP_CONTENT[id],
+      status = this.progress().status;
+    if (!this.pathOn || !p || content?.kind !== 'course') return null;
+    if (!content.closes) {
+      const r = PATH.complete(this.#pathRec(), status, id);
+      if (!r.ok) return null;
+      if (!r.first) return 'replay';
+      const a = stoneOf(this.#ws, id);
+      this.#pathRec.set(r.rec);
+      const h = here(this.#ws, r.rec, status);
+      if (a && h) {
+        this.#stepWalk = [a.r, h.w.r];
+        this.#lastFocus = stoneId(h.id);
+      }
+      return 'recorded';
+    }
+    if (!PATH.canStart(this.#pathRec(), status, id)) return null;
+    const session = startLesson(this.#lessons(), this.progress(), p.cat);
+    if (!session) return null;
+    this.#pathLesson = p.cat;
+    const done = completeLesson(this.#lessons(), this.progress(), {
+      ...session,
+      first: score.first,
+      score,
+    });
+    this.#completedBefore = this.progress();
+    this.#session.set(done.session);
+    this.#completed.set(done.progress);
+    this.#completedFrom = done.markerFrom;
+    this.#show({ type: 'lesson' });
+    return 'reward';
+  }
+
   /** Whether the chapter waits for Start on its teaching page. */
   chapterWaits(key: string): boolean {
     return this.pathOn && waits(this.#pathRec(), this.progress().status, key);
   }
 
-  /** Whether all five lessons of the chapter are done. */
+  /** Whether all the chapter's lessons are done. */
   chapterDone(key: string): boolean {
     return allDone(this.#pathRec(), this.progress().status, key);
   }
@@ -1019,10 +1111,15 @@ export class MapStore {
   /** The sheet's start button; a locked lesson does not start. Returns whether it started. */
   startLesson(key: string): boolean {
     // The order is enforced here, not by the buttons (lesson-steps.js order guard): a chapter's own lesson is its
-    // fifth, and starts only once lessons 1–4 are done (or as a replay).
+    // last, and starts only once the lessons before it are done (or as a replay). Where the course teaches the last
+    // lesson, the chapter's former lesson is not on the path at all.
     if (this.pathOn && onMap(this.#ws, key)) {
-      const id = `${key}.${String(STEP_COUNT)}`;
-      if (!PATH.canStart(this.#pathRec(), this.progress().status, id)) {
+      const id = lastStep(key);
+      if (
+        id === undefined ||
+        STEP_CONTENT[id]?.kind !== 'lesson' ||
+        !PATH.canStart(this.#pathRec(), this.progress().status, id)
+      ) {
         this.showToast(this.pt('stepLockedToast'));
         return false;
       }
@@ -1626,7 +1723,8 @@ export class MapStore {
    * to be saved from this moment, not from the next drawing, as a hidden page may never draw again.
    */
   studyVisible(visible: boolean): void {
-    this.#trackStudy(visible ? (this.#overlay()?.overlay.type ?? null) : null);
+    if (visible) this.#trackStudy(this.#overlay()?.overlay.type ?? null);
+    else this.#pauseStudy();
     if (!visible && this.#saveReady() && !this.#closed) this.#queueSave(this.#document());
   }
 
@@ -1635,13 +1733,23 @@ export class MapStore {
    * with Podi or the roleplay is, and is added to the day when that closes or gives way to something else.
    */
   #trackStudy(type: MapOverlay['type'] | null): void {
-    const learning = type !== null && STUDY_OVERLAYS.has(type),
+    // A course lesson is learning time like any lesson, whatever lies over it.
+    const learning = (type !== null && STUDY_OVERLAYS.has(type)) || !!this.#course(),
       now = Date.now();
     if (this.#studyFrom !== null && !learning) {
       const from = this.#studyFrom;
       this.#studyFrom = null;
       this.#study.update((time) => addStudy(time, dayKey(new Date(now)), now - from));
     } else if (this.#studyFrom === null && learning) this.#studyFrom = now;
+  }
+
+  /** The page was hidden: what was learned until now is added to the day, and the count stops. */
+  #pauseStudy(): void {
+    if (this.#studyFrom === null) return;
+    const from = this.#studyFrom,
+      now = Date.now();
+    this.#studyFrom = null;
+    this.#study.update((time) => addStudy(time, dayKey(new Date(now)), now - from));
   }
 
   /** A studio choice: the page and the studio are drawn again (book.js rerenderStudio()). */
@@ -1737,7 +1845,7 @@ export class MapStore {
   /**
    * The learning path's record made true for the chapters' states now (lesson-steps.js sync(), which ran before every
    * drawing of the world; here whenever the world is shown and after every change of the lessons' progress). A Design Lab preview (`jump`) sets every lesson anew,
-   * and so the path; a chapter's own lesson just completed records its fifth lesson; a chapter finished in this visit
+   * and so the path; a chapter's own lesson just completed records its last lesson; a chapter finished in this visit
    * gets its mint wave. The address's ?chapter=start and ?steps=N apply once.
    */
   #syncPath(jump: boolean): void {
@@ -1757,8 +1865,9 @@ export class MapStore {
       }
     if (!this.#pathSeeded) {
       this.#pathSeeded = true;
+      const current = CATEGORIES.find((c) => status[c.id] === 'current')?.id ?? '';
       const n = Math.min(
-        STEP_COUNT - 1,
+        Math.max(0, stepCount(current) - 1),
         Math.max(0, Math.floor(Number(this.#query.get('steps') ?? 0) || 0)),
       );
       // The address's path preview is shown but, like every preview, never saved.

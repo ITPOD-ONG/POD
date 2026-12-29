@@ -104,11 +104,13 @@ async function withTestChapter(page: Page, query: string): Promise<string[]> {
   return asked;
 }
 
-test('draws eight chapters of five lessons, and only today’s lesson can be opened', async ({
+test('draws eight chapters with their lessons, and only today’s lesson can be opened', async ({
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&steps=2&noscroll');
-  await expect(page.locator('.w-mapcard .st')).toHaveCount(40);
+  // Greetings has three lessons (D-061), the seven other chapters five each
+  await expect(page.locator('.w-mapcard .st')).toHaveCount(38);
+  await expect(page.locator('.w-mapcard [id^="step-l1-"]')).toHaveCount(3);
   await expect(page.locator('.w-mapcard [aria-current="step"]')).toHaveCount(1);
   await expect(page.locator('#step-l4-3')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#step-l4-3')).toHaveAccessibleName('3. lecke · Következő');
@@ -169,10 +171,10 @@ test('opens a chapter’s teaching page from the keyboard; Start walks to lesson
   const first = page.locator('#step-l4-1');
   await expect(first).toBeFocused();
   await expect(first).toHaveAttribute('aria-current', 'step');
-  // The pair walks to the first stone (31.2 %, 66.1 % of 400 × 1770).
+  // The pair walks to the first stone (31.2 %, 66.6 % of 400 × 1768).
   await expect(page.locator('.pod-marker')).toHaveAttribute(
     'style',
-    /left: ?31\.2%.*top: ?66\.1%/,
+    /left: ?31\.2%.*top: ?66\.6%/,
     {
       timeout: 8000,
     },
@@ -290,7 +292,7 @@ test('keeps the level test after chapter 6 and the classic map behind path=class
   await page.goto('/map?world=ro0&done=6&noscroll');
   await expect(page.locator('#node-p1')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard button.st')).toHaveCount(0);
-  await expect(page.locator('.w-mapcard .map-art')).toHaveAttribute('viewBox', '0 0 400 1770');
+  await expect(page.locator('.w-mapcard .map-art')).toHaveAttribute('viewBox', '0 0 400 1768');
   await page.goto('/map?world=ro0&done=6&noscroll&path=classic');
   await expect(page.locator('#node-p1')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.w-mapcard .st')).toHaveCount(0);

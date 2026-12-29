@@ -1,0 +1,404 @@
+<div
+  #box
+  class="pod-lesson cl-layer"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  aria-labelledby="cl-name"
+  [attr.inert]="suspended() ? '' : null"
+  [attr.data-course-open]="lesson()"
+  [attr.data-course-step]="view()?.uid ?? null"
+  [attr.data-course-kind]="view()?.kind ?? (summary() ? 'summary' : null)"
+  [attr.data-course-ready]="canGoOn() ? '' : null"
+>
+  <!-- The dialog's name: the interface's word, then the words taught, marked as the language they are in. -->
+  <p id="cl-name" class="sr-only">
+    {{ copy().lessonName }}: <span [attr.lang]="ctx()?.target ?? null">{{ name() }}</span>
+  </p>
+  <div class="lesson-top cl-top">
+    <button
+      type="button"
+      class="icon-btn"
+      data-action="course-close"
+      [attr.aria-label]="copy().close"
+      [podArt]="closeIcon"
+      (click)="close()"
+    ></button>
+    <div
+      class="lesson-bar cl-bar"
+      role="progressbar"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="course.progress().total"
+      [attr.aria-valuenow]="course.progress().done"
+      [attr.aria-label]="count()"
+    >
+      <i [style.width.%]="summary() ? 100 : percent()"></i>
+    </div>
+    <span class="lesson-count cl-count" aria-hidden="true" data-course-count
+      >{{ course.progress().done }}/{{ course.progress().total }}</span
+    >
+  </div>
+
+  <div class="lesson-body cl-body">
+    @switch (course.status()) {
+      @case ('failed') {
+        <section class="panel" role="alert">
+          <p class="panel-text">{{ copy().failed }}</p>
+          <button type="button" class="btn btn-primary" data-action="course-back" (click)="close()">
+            {{ copy().back }}
+          </button>
+        </section>
+      }
+      @case ('ready') {
+        @if (summary(); as result) {
+          @if (ctx(); as c) {
+            <section class="cl-summary" data-course-summary>
+              <div class="cl-fest" aria-hidden="true">
+                <span class="cl-fest-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <pod-practice-podi mood="party" [stage]="podiStage()" [size]="112" />
+              </div>
+              <p class="cl-kicker" [attr.lang]="c.target">{{ name() }}</p>
+              <h1 #title class="q-ask" tabindex="-1">{{ copy().doneTitle }}</h1>
+              <div class="cl-result">
+                <p class="cl-score" data-course-score [attr.aria-label]="result.label">
+                  <span aria-hidden="true">{{ result.percent }}%</span>
+                </p>
+                <div class="cl-result-txt">
+                  <p class="cl-score-line" data-course-first>{{ result.line }}</p>
+                  <p class="cl-band">{{ result.band }}</p>
+                </div>
+              </div>
+              <h2 class="cl-recap-h">{{ copy().recapTitle }}</h2>
+              <ul class="cl-recap">
+                @for (term of terms(); track term.id) {
+                  <li [attr.data-term]="term.id">
+                    <pod-course-scene class="cl-recap-pic" [art]="term.art" [ctx]="c" />
+                    <span class="cl-recap-txt"><pod-course-word [term]="term" [ctx]="c" /></span>
+                    <pod-course-listen
+                      [copy]="copy()"
+                      [big]="true"
+                      [again]="true"
+                      [playing]="voice.playing() === term.id"
+                      [problem]="heard()"
+                      (listen)="listen(term)"
+                    />
+                  </li>
+                }
+              </ul>
+              @if (voiceNote()) {
+                <div class="cl-sound" role="status" data-course-sound-note>
+                  <p>{{ voiceNote() }}</p>
+                  @if (voice.off()) {
+                    <button type="button" class="btn" data-action="course-sound-on" (click)="soundOn()">
+                      {{ copy().soundOn }}
+                    </button>
+                  }
+                </div>
+              }
+            </section>
+          }
+        } @else {
+          @if (ctx(); as c) {
+            @for (v of views(); track v.uid) {
+              <div class="cl-head">
+                @if (v.chip; as chip) {
+                  <p class="cl-chips"><span class="cl-chip" [attr.data-chip]="chip.kind" data-course-badge>{{ chip.text }}</span></p>
+                }
+                <h1 #title class="q-ask" tabindex="-1">{{ v.ask }}</h1>
+              </div>
+              @if (resumedNote()) {
+                <p class="cl-note cl-resumed" data-course-resumed>
+                  <span>{{ copy().resumed }}</span>
+                  <button type="button" class="cl-link" data-action="course-restart" (click)="startOver()">
+                    {{ copy().startOver }}
+                  </button>
+                </p>
+              }
+              @if (voiceNote()) {
+                <div class="cl-sound" role="status" data-course-sound-note>
+                  <p>{{ voiceNote() }}</p>
+                  @if (voice.off()) {
+                    <button type="button" class="btn" data-action="course-sound-on" (click)="soundOn()">
+                      {{ copy().soundOn }}
+                    </button>
+                  }
+                  @if (offerWord()) {
+                    <button type="button" class="cl-link" data-action="course-show-word" (click)="showWord()">
+                      {{ copy().showWord }}
+                    </button>
+                  }
+                </div>
+              }
+              <div class="cl-stage" [attr.data-stage]="v.stage" [attr.data-origin]="v.origin" [attr.data-kind]="v.kind">
+                @switch (v.kind) {
+                  @case ('intro') {
+                    @if (v.term; as term) {
+                      <pod-course-intro
+                        [term]="term"
+                        [art]="v.scene"
+                        [also]="v.also"
+                        [ctx]="c"
+                        [line]="v.line"
+                        [playing]="playing()"
+                        [problem]="heard()"
+                        (listen)="listen(term)"
+                      />
+                    }
+                  }
+                  @case ('listen-image') {
+                    @if (v.term; as term) {
+                      <pod-course-pick-image
+                        mode="listen"
+                        [term]="term"
+                        [options]="v.options"
+                        [art]="v.art"
+                        [ctx]="c"
+                        [mark]="v.mark"
+                        [playing]="playing()"
+                        [problem]="heard()"
+                        [wordShown]="wordShown()"
+                        (listen)="listen(term)"
+                        (answer)="picked($event)"
+                      />
+                    }
+                  }
+                  @case ('read-image') {
+                    @if (v.term; as term) {
+                      <pod-course-pick-image
+                        mode="read"
+                        [term]="term"
+                        [options]="v.options"
+                        [art]="v.art"
+                        [ctx]="c"
+                        [mark]="v.mark"
+                        (answer)="picked($event)"
+                      />
+                    }
+                  }
+                  @case ('image-word') {
+                    @if (v.term; as term) {
+                      <pod-course-pick-word
+                        kind="image-word"
+                        [term]="term"
+                        [options]="v.options"
+                        [art]="v.scene"
+                        [ctx]="c"
+                        [mark]="v.mark"
+                        (answer)="picked($event)"
+                      />
+                    }
+                  }
+                  @case ('dialogue') {
+                    @if (v.term; as term) {
+                      <pod-course-pick-word
+                        kind="dialogue"
+                        [term]="term"
+                        [options]="v.options"
+                        [art]="v.scene"
+                        [bubble]="true"
+                        [ctx]="c"
+                        [mark]="v.mark"
+                        (answer)="picked($event)"
+                      />
+                    }
+                  }
+                  @case ('fits') {
+                    @if (v.term; as term) {
+                      <pod-course-fits
+                        [term]="term"
+                        [art]="v.scene"
+                        [fits]="v.fits"
+                        [ctx]="c"
+                        [mark]="v.mark"
+                        (answer)="fitted($event)"
+                      />
+                    }
+                  }
+                  @case ('missing-word') {
+                    @if (v.term; as term) {
+                      @if (v.sentence; as sentence) {
+                        <pod-course-pick-word
+                          kind="missing-word"
+                          [term]="term"
+                          [options]="v.options"
+                          [ctx]="c"
+                          [mark]="v.mark"
+                          (answer)="picked($event)"
+                        >
+                          <pod-course-sentence
+                            [frame]="sentence.frame[c.target]"
+                            [lang]="c.target"
+                            [word]="v.mark === undefined ? '' : term.text[c.target]"
+                            [gapLabel]="copy().missingWord"
+                          />
+                        </pod-course-pick-word>
+                      }
+                    }
+                  }
+                  @case ('substitute') {
+                    @if (v.term; as term) {
+                      @if (v.sentence; as sentence) {
+                        <pod-course-pick-word
+                          kind="substitute"
+                          [term]="term"
+                          [options]="v.options"
+                          [ctx]="c"
+                          [mark]="v.mark"
+                          (answer)="picked($event)"
+                        >
+                          <pod-course-scene class="cl-main is-cue" [art]="v.scene" [ctx]="c" />
+                          <pod-course-sentence
+                            [frame]="sentence.frame[c.target]"
+                            [lang]="c.target"
+                            [word]="v.mark === undefined ? (v.from?.text?.[c.target] ?? '') : term.text[c.target]"
+                            [old]="v.mark === undefined"
+                          />
+                        </pod-course-pick-word>
+                      }
+                    }
+                  }
+                  @case ('match') {
+                    <pod-course-match
+                      [words]="v.options"
+                      [pictures]="v.pictures"
+                      [art]="v.art"
+                      [ctx]="c"
+                      (pair)="paired($event)"
+                    />
+                  }
+                  @case ('story') {
+                    <pod-course-story
+                      [terms]="v.pictures"
+                      [options]="v.options"
+                      [art]="v.art"
+                      [ctx]="c"
+                      (answer)="told($event)"
+                    />
+                  }
+                  @case ('missing-letter') {
+                    @if (v.term; as term) {
+                      @if (v.gap; as gap) {
+                        <pod-course-letter
+                          #checker
+                          [term]="term"
+                          [art]="v.scene"
+                          [gap]="gap"
+                          [keys]="v.keys"
+                          [ctx]="c"
+                          (checked)="letterChecked($event)"
+                        />
+                      }
+                    }
+                  }
+                  @case ('build-word') {
+                    @if (v.term; as term) {
+                      <pod-course-build
+                        #checker
+                        [term]="term"
+                        [art]="v.scene"
+                        [tiles]="v.keys"
+                        [ctx]="c"
+                        (checked)="built($event)"
+                      />
+                    }
+                  }
+                  @case ('write-word') {
+                    @if (v.term; as term) {
+                      <pod-course-write
+                        #checker
+                        [term]="term"
+                        [art]="v.scene"
+                        [ctx]="c"
+                        (checked)="written($event)"
+                        (next)="next()"
+                      />
+                    }
+                  }
+                  @case ('pronounce') {
+                    @if (v.term; as term) {
+                      <pod-course-say
+                        [term]="term"
+                        [art]="v.scene"
+                        [ctx]="c"
+                        [playing]="playing()"
+                        [problem]="heard()"
+                        [takePlaying]="takePlaying()"
+                        (listen)="listen(term)"
+                        (recording)="recording()"
+                        (playTake)="hearTake($event)"
+                        (done)="spoke()"
+                      />
+                    }
+                  }
+                }
+              </div>
+            }
+          }
+        }
+      }
+    }
+  </div>
+
+  <div class="lesson-foot cl-foot" [class.is-ok]="tone() === 'ok'" [class.is-retry]="tone() === 'retry'">
+    @if (summary()) {
+      <div class="cl-actions">
+        <button
+          #onward
+          type="button"
+          class="btn btn-primary btn-block"
+          data-action="course-finish"
+          (click)="finish()"
+        >
+          {{ copy().finish }}
+        </button>
+        <button type="button" class="btn btn-block" data-action="course-again" (click)="startOver()">
+          {{ copy().again }}
+        </button>
+      </div>
+    } @else if (view()) {
+      <div class="cl-tray" [class.is-on]="lines().length > 0" [class.is-ok]="tone() === 'ok'" [class.is-retry]="tone() === 'retry'" [class.is-note]="tone() === 'note'">
+        <div class="cl-tray-say" role="status" data-course-feedback>@for (line of lines(); track line.serial) {<pod-practice-podi class="cl-tray-podi" aria-hidden="true" [stage]="podiStage()" [mood]="mood()" [beat]="line.serial" [size]="54" /><div class="cl-tray-txt"><p class="cl-line"><svg class="cl-line-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor" /><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" [attr.d]="toneIcon[line.tone]" /></svg><span>{{ line.text }}</span></p>@if (line.term; as said) {@if (ctx(); as c) {<p class="cl-answer" data-course-answer><span class="cl-answer-word" [attr.lang]="c.target">{{ said.text[c.target] }}</span><span class="cl-answer-mean" [attr.lang]="c.familiar">{{ said.text[c.familiar] }}</span></p>}}</div>}</div>
+        @for (line of lines(); track line.serial) {
+          @if (line.term; as said) {
+            <pod-course-listen
+              class="cl-tray-listen"
+              [copy]="copy()"
+              [big]="true"
+              [again]="true"
+              [playing]="voice.playing() === said.id"
+              [problem]="heard()"
+              (listen)="listen(said)"
+            />
+          }
+        }
+      </div>
+      @if (checking(); as check) {
+        <button
+          type="button"
+          class="btn btn-primary btn-block"
+          data-action="course-check"
+          [disabled]="!check.canCheck()"
+          (click)="check.check()"
+        >
+          {{ copy().check }}
+        </button>
+      } @else {
+        <!-- Why the way on is closed stands over the button, so the button keeps its place on every step. -->
+        @if (waitNote()) {
+          <p class="cl-wait" id="cl-wait">{{ waitNote() }}</p>
+        }
+        <button
+          #onward
+          type="button"
+          class="btn btn-primary btn-block"
+          data-action="course-next"
+          [disabled]="!canGoOn()"
+          [attr.aria-describedby]="waitNote() ? 'cl-wait' : null"
+          (click)="next()"
+        >
+          {{ copy().next }}
+        </button>
+      }
+    }
+  </div>
+</div>

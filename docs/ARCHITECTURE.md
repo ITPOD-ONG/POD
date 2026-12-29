@@ -115,7 +115,7 @@ Routes and domain use cases remain the same. Layout variants are composed from s
 
 Use a vertically scrolling orthographic top-down map. Lightweight SVG/optimized tiles provide terrain; real semantic buttons provide 5–7 lesson stops plus a level podium. Keep node data (`id`, coordinates, state, content reference) separate from geometry and render a list alternative from the same model. Provide auto-scroll/jump-to-current. Do not implement free pan, zoom, canvas, WebGL, or heavy 3D for the demo.
 
-The learning path (D-038, Proposed) divides each of the eight lesson checkpoints into a chapter of five lessons, drawn as stones on the road, with a teaching page per chapter. Its rules are framework-free modules in `Frontend/src/app/core/domain/map/` (`lesson-path.ts` structure, `lesson-progress.ts` order and unlock, `world-space.ts` coordinates, `chapter-content.ts` the teaching-content schema); the map's state service applies them and the components only draw. `?path=classic` keeps the former map. The path's record is saved with the account in the map's document (D-040). Where each part is, how to extend it and the notes for a later server side are in `docs/LEARNING_PATH.md`.
+The learning path (D-038, Proposed) divides each of the eight lesson checkpoints into a chapter of lessons, drawn as stones on the road, with a teaching page per chapter. A chapter's number of lessons is data (five; three in Greetings since D-061). Its rules are framework-free modules in `Frontend/src/app/core/domain/map/` (`lesson-path.ts` structure, `lesson-progress.ts` order and unlock, `world-space.ts` coordinates, `chapter-content.ts` the teaching-content schema); the map's state service applies them and the components only draw. `?path=classic` keeps the former map. The path's record is saved with the account in the map's document (D-040). Where each part is, how to extend it and the notes for a later server side are in `docs/LEARNING_PATH.md`.
 
 ### Viewport and input
 
@@ -327,6 +327,19 @@ The nine mini games are an island beside the map, in the Angular application (`F
 - **Seams for the backend:** `PRACTICE_CONTENT` (where packs come from; today a bundled draft pack, validated like outside data), `PRACTICE_VOICE` (approved recordings; none today), `PRACTICE_RANDOM`.
 
 Details, the content contract and the hand-over notes are in `docs/PRACTICE.md`.
+
+## Course lessons (Phase 10, D-061)
+
+The lessons a chapter of the learning path teaches. Greetings (chapter 1) is the first; later chapters add content, not code.
+
+- **Rules** in `src/app/core/domain/course`: plain TypeScript. `types.ts` is the content contract (a pack of terms and lessons; a lesson is a list of exercises of ten kinds), `validate.ts` its executable definition, `session.ts` the pure session (order, feedback, spaced reviews, the guided card, the first-attempt score), `answers.ts` the answer rules (D-028), `plan.ts` the standard two-term lesson. Randomness is injected.
+- **Interface** in `src/app/features/map/course`: a full-screen layer over the map with its own session service (one per map visit; a lesson left half-way is kept in memory), one presentational component per mechanism, typed HU/RO/EN text. Content, recordings and illustrations are in `content/` and `art/`.
+- **Boundary:** the course knows nothing of XP, the path or saving. The layer emits the finished lesson's result; `MapStore.finishCourse` applies the path's existing rules (`lesson-progress.ts`, `completeLesson`), so there is one reward engine. The path maps a stone to a course lesson in `COURSE_STEPS` (`core/domain/map/lesson-path.ts`).
+- **Sound:** recordings are files under `src/assets`, named by stable ids in `content/audio-manifest.ts` and played on the map engine's voice channel (`MapAudioService.lessonSay`). There is no synthetic voice. The learner's own voice is recorded only at their request, kept in memory and never sent.
+- **Seams:** `COURSE_CONTENT` (where packs come from; today shipped with the app and validated like outside data), `COURSE_PLAYER` (what plays a recording), `COURSE_RECORDER` (the microphone), `COURSE_RANDOM`.
+- **Backend:** no contract changed. Progress is the map document's existing `path` part.
+
+Details, the content contract, the recordings' convention and the source coverage are in `docs/COURSE.md`.
 
 ## Testing architecture
 

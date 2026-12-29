@@ -4,7 +4,7 @@
  * world-space.ts; this joins the two for one world.
  */
 import type { Point } from './geometry';
-import { CHAPTER_PAGES, DIFFICULTY, ORDER, STEP_COUNT, STOPS, type Nudge } from './lesson-path';
+import { CHAPTER_PAGES, DIFFICULTY, ORDER, stepCount, STOPS, type Nudge } from './lesson-path';
 import { PATH, type PathRecord, type Statuses } from './lesson-progress';
 import type { PathStone, WorldSpace } from './world-space';
 
@@ -17,7 +17,7 @@ export type Here = Readonly<{ cat: string; n: number; id: string; w: PathStone }
 export const stoneOf = (ws: WorldSpace, id: string): PathStone | undefined =>
   ws.STEPS.find((s) => s.id === id);
 export const lastStone = (ws: WorldSpace, cat: string): PathStone | undefined =>
-  stoneOf(ws, `${cat}.${String(STEP_COUNT)}`);
+  stoneOf(ws, `${cat}.${String(stepCount(cat))}`);
 /** The chapter's lessons are on this map (never on the classic map). */
 export const onMap = (ws: WorldSpace, cat: string): boolean =>
   PATH.onPath(cat) && !!lastStone(ws, cat);
@@ -44,7 +44,7 @@ export function roadIndex(ws: WorldSpace, rec: PathRecord, status: Statuses, cur
 export function markerDest(ws: WorldSpace, rec: PathRecord, status: Statuses, cur: number): Point {
   return here(ws, rec, status)?.w.at ?? ws.N[cur] ?? [0, 0];
 }
-/** All five lessons done: the chapter's stones are mint. */
+/** All the chapter's lessons done: its stones are mint. */
 export function allDone(rec: PathRecord, status: Statuses, cat: string): boolean {
   const pr = PATH.progress(rec, status, cat);
   return pr.done === pr.total;
@@ -53,16 +53,22 @@ export function allDone(rec: PathRecord, status: Statuses, cat: string): boolean
 export const level = (cat: string, n: number): number =>
   (DIFFICULTY[cat] ?? DIFFICULTY['all'] ?? [])[n - 1] ?? n;
 
-const LEAN = [7, 0, 0, 0, 7],
-  NUDGE = [2.4, 1.2, 0, 1.2, 2.4];
+/** Along the road, px: the first and last stone lean 7; below 340 px the outer ones are nudged 2.4, the next 1.2. */
+const lean = (n: number, count: number): number => (n === 1 || n === count ? 7 : 0);
+const nudge = (n: number, count: number): number => {
+  const fromEnd = Math.min(n - 1, count - n);
+  return 2 * n - 1 === count ? 0 : fromEnd === 0 ? 2.4 : fromEnd === 1 ? 1.2 : 0;
+};
 const isVector = (o: Nudge | undefined): o is readonly [number, number] => Array.isArray(o);
 /** The road point after the chapter's last stone. */
-const after = (ws: WorldSpace, cat: string): Point | undefined =>
-  ws.ROUTE[(ws.RIDX[ORDER.indexOf(cat)] ?? -9) + STEP_COUNT + 1];
+const after = (ws: WorldSpace, cat: string): Point | undefined => {
+  const last = lastStone(ws, cat);
+  return last ? ws.ROUTE[last.r + 1] : undefined;
+};
 /**
  * Per stone, px: the current target's lean (`off`) and the below-340-px nudge (`narrow`), from the configuration when
- * given (an [x, y] vector, or a length along the road), else along the road: stones 1–2 away from the chapter's
- * checkpoint, 4–5 away from the next road point.
+ * given (an [x, y] vector, or a length along the road), else along the road: the stones of the first half away from
+ * the chapter's checkpoint, those of the second half away from the next road point.
  */
 export function nudges(
   ws: WorldSpace,
@@ -72,9 +78,10 @@ export function nudges(
 ): readonly [number, number] | null {
   const o = STOPS[cat]?.[key]?.[n - 1];
   if (isVector(o)) return o;
-  const k = typeof o === 'number' ? o : (key === 'off' ? LEAN : NUDGE)[n - 1];
+  const count = stepCount(cat),
+    k = typeof o === 'number' ? o : key === 'off' ? lean(n, count) : nudge(n, count);
   if (!k) return null;
-  const from = n <= 2 ? ws.ROUTE[ws.RIDX[ORDER.indexOf(cat)] ?? -1] : after(ws, cat),
+  const from = n <= count / 2 ? ws.ROUTE[ws.RIDX[ORDER.indexOf(cat)] ?? -1] : after(ws, cat),
     w = stoneOf(ws, `${cat}.${String(n)}`)?.at;
   if (!from || !w) return null;
   const dx = w[0] - from[0],
@@ -85,6 +92,6 @@ export function nudges(
 /** Does the road climb to the left after this stone? Then its lock badge goes on its upper right. */
 export function climbsLeft(ws: WorldSpace, cat: string, n: number): boolean {
   const w = stoneOf(ws, `${cat}.${String(n)}`)?.at,
-    nx = n < STEP_COUNT ? stoneOf(ws, `${cat}.${String(n + 1)}`)?.at : after(ws, cat);
+    nx = n < stepCount(cat) ? stoneOf(ws, `${cat}.${String(n + 1)}`)?.at : after(ws, cat);
   return !!w && !!nx && nx[0] < w[0];
 }

@@ -189,4 +189,141 @@ describe('MapAudioService', () => {
     expect(store.session()?.fb).toBe('ok');
     expect(counts.oscillators - before).toBe(2);
   });
+
+  describe('a lesson’s recordings (D-061)', () => {
+    /** A stand-in for the page's audio element: it records what it was asked, and the test ends or fails it. */
+    class FakeClip extends EventTarget {
+      static made: FakeClip[] = [];
+      static fail = false;
+      preload = '';
+      src = '';
+      paused = false;
+      constructor() {
+        super();
+        FakeClip.made.push(this);
+      }
+      play(): Promise<void> {
+        return FakeClip.fail ? Promise.reject(new Error('blocked')) : Promise.resolve();
+      }
+      pause(): void {
+        this.paused = true;
+      }
+      removeAttribute(): void {
+        this.src = '';
+      }
+      end(): void {
+        this.dispatchEvent(new Event('ended'));
+      }
+    }
+    const SALUT = 'assets/P01_Saluturile/Lectia_01/01_salut.mp3',
+      PA = 'assets/P01_Saluturile/Lectia_01/02_pa.mp3';
+    const win = window as unknown as { Audio?: unknown };
+    let page: unknown;
+    const soon = (ms = 320) => new Promise((resolve) => setTimeout(resolve, ms));
+    const on = async () => {
+      const made = make();
+      made.audio.turnOn(() => undefined);
+      await flush();
+      return made.audio;
+    };
+
+    beforeEach(() => {
+      page = win.Audio;
+      win.Audio = FakeClip;
+      FakeClip.made = [];
+      FakeClip.fail = false;
+    });
+    afterEach(() => {
+      win.Audio = page;
+    });
+
+    it('plays nothing while sound is off, and says so', () => {
+      const { audio } = make();
+      const ended = vi.fn();
+      expect(audio.voiceState()).toBe('off');
+      expect(audio.lessonSay(SALUT, ended)).toBe('off');
+      expect(FakeClip.made).toEqual([]);
+      expect(ended).not.toHaveBeenCalled();
+    });
+
+    it('plays the recording from the app’s own address, and reports once that it played to its end', async () => {
+      const audio = await on();
+      const ended = vi.fn();
+      expect(audio.voiceState()).toBe('on');
+      expect(audio.lessonSay(SALUT, ended)).toBe('playing');
+      await flush();
+      expect(FakeClip.made.map((c) => c.src)).toEqual([new URL(SALUT, location.href).href]);
+      await soon();
+      expect(ended).not.toHaveBeenCalled(); // still playing
+      FakeClip.made[0]?.end();
+      await soon();
+      expect(ended.mock.calls).toEqual([[true]]);
+    });
+
+    it('stops the recording that plays before another starts: two never sound together', async () => {
+      const audio = await on();
+      const first = vi.fn(),
+        second = vi.fn();
+      audio.lessonSay(SALUT, first);
+      await flush();
+      audio.lessonSay(PA, second);
+      await flush();
+      expect(FakeClip.made.map((c) => c.paused)).toEqual([true, false]);
+      FakeClip.made[1]?.end();
+      await soon();
+      expect(first).not.toHaveBeenCalled();
+      expect(second.mock.calls).toEqual([[true]]);
+    });
+
+    it('stops with the exercise, and a stopped recording reports nothing', async () => {
+      const audio = await on();
+      const ended = vi.fn();
+      audio.lessonSay(SALUT, ended);
+      await flush();
+      audio.stopLessonVoice();
+      expect(FakeClip.made[0]?.paused).toBe(true);
+      await soon();
+      expect(ended).not.toHaveBeenCalled();
+    });
+
+    it('reports a recording the browser would not play as not played', async () => {
+      const audio = await on();
+      FakeClip.fail = true;
+      const ended = vi.fn();
+      expect(audio.lessonSay(SALUT, ended)).toBe('playing');
+      await flush();
+      expect(ended.mock.calls).toEqual([[false]]);
+    });
+
+    it('plays nothing while muted or with the voice turned down to nothing', async () => {
+      const audio = await on();
+      audio.toggleMute();
+      expect(audio.voiceState()).toBe('muted');
+      expect(audio.lessonSay(SALUT, vi.fn())).toBe('off');
+      audio.toggleMute();
+      audio.setVolume('voice', 0);
+      expect(audio.voiceState()).toBe('silent');
+      expect(audio.lessonSay(SALUT, vi.fn())).toBe('off');
+      expect(FakeClip.made).toEqual([]);
+    });
+
+    it('turns the sound on at the learner’s request: starts it, lifts mute, gives the voice its volume back', async () => {
+      const { audio } = make();
+      const then = vi.fn();
+      audio.enableVoice(then);
+      await flush();
+      expect(then).toHaveBeenCalledOnce();
+      expect(audio.voiceState()).toBe('on');
+      audio.toggleMute();
+      audio.setVolume('voice', 0);
+      audio.enableVoice(then);
+      expect(then).toHaveBeenCalledTimes(2);
+      expect(audio.voiceState()).toBe('on');
+      expect(audio.sheet().settings.muted).toBe(false);
+      // the other channels stay as the learner set them
+      audio.setVolume('music', 0.2);
+      audio.enableVoice(then);
+      expect(audio.sheet().settings.volumes.music).toBe(0.2);
+    });
+  });
 });
