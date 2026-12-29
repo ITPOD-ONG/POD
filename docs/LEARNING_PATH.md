@@ -23,7 +23,7 @@ need. It replaces the prototype's `docs/prototype/LESSON_PATH.md`.
 - **A chapter's last lesson is the chapter's own lesson**, the one the classic map had, with its reward: lesson 5 of
   chapters 2–8 (the classic map's questions), lesson 3 of Greetings (a course lesson). In chapters 2–8, lessons 1–4
   have no approved curriculum yet and are shown as "being prepared", with a prototype button that marks them done.
-- **`/map?…&path=classic`** shows the map as it was before the learning path, unchanged.
+- **`/ro-zero/learn?path=classic`** shows the map as it was before the learning path, unchanged.
 
 Learner-facing text never says "step": the interface numbers lessons inside their chapter ("3. lecke",
 "Lecția 3"). The code keeps the prototype's word `step` for a chapter's lesson and `cat` for a chapter.
@@ -146,7 +146,7 @@ Besides the map's existing ones (`world`, `done`, `lang`, `time`, `wx`, `season`
 | `steps=N` (0–4) | The current chapter is started and its first N lessons are done |
 | `chapter=start` | The current chapter is started (as after its Start button)      |
 
-Example: `/map?world=ro0&done=3&steps=2` is chapter 4 with lesson 3 next.
+Example: `/ro-zero/learn?done=3&steps=2` is chapter 4 with lesson 3 next.
 
 ## Tests
 

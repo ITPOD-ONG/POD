@@ -19,7 +19,7 @@ import {
 // plays it, and the proof that playing changes nothing of the map's: no XP, no bridge plank, no saved progress.
 
 const XP = '.a-top .chip-xp b';
-// The bridge card's plank count (in the desktop rail; read even where the rail is not shown).
+// The bridge's plank count, on the header's meter (D-055).
 const PLANKS = '.a-top .chip-bridge .g-meter-txt';
 const hu = practiceCopy.hu;
 const ro = practiceCopy.ro;
@@ -74,7 +74,7 @@ test('the hub shows nine games and nothing else, in the interface language', asy
     await expect(card(page, game)).toContainText(en.games[game].name);
   await expect(page.locator('.pg-note')).toHaveText(en.draft);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  // The choice is kept for the next visit (which opens on the Learn tab).
+  // The choice is kept for the next visit (a reload stays on the tab, D-059).
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(errors).toEqual([]);
@@ -103,18 +103,22 @@ for (const width of [320, 360, 390, 412, 768, 1366]) {
       ),
     );
     expect(spill).toEqual([0, 0, 0]);
-    // The layer is the window that is seen, also where the page is wider than it (the map's header at 320 px).
+    // The layer is the window that is seen, also where the page is wider than it (the map's header at 320 px). In a
+    // window wider than a phone it is the column in the window's middle, as the page is (D-060).
     const fit = await layer(page).evaluate((box) => {
       const rect = box.getBoundingClientRect();
       const seen = window.visualViewport;
+      const column = document.body.getBoundingClientRect();
+      const wide = window.innerWidth > 480;
       return [
-        rect.left,
+        rect.left - (wide ? column.left : 0),
         rect.top,
-        rect.width - (seen?.width ?? 0),
+        rect.width - (wide ? column.width : (seen?.width ?? 0)),
         rect.height - (seen?.height ?? 0),
       ];
     });
     expect(fit).toEqual([0, 0, 0, 0]);
+    if (width > 480) expect((await page.locator('body').boundingBox())?.width).toBe(480);
     for (const control of await layer(page).locator('button:visible').all()) {
       const size = await control.boundingBox();
       expect(Math.min(size?.width ?? 0, size?.height ?? 0)).toBeGreaterThanOrEqual(44);

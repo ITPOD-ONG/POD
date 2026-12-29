@@ -278,7 +278,7 @@ test('registers an account, which starts the map from nothing, saves its first l
     locale: 'en',
   });
 
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/worlds$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Choose a world' })).toBeVisible();
   // The session is a cookie JavaScript cannot read, and the browser's storage holds nothing about the account.
   expect(await page.evaluate(() => document.cookie)).not.toContain('pod_session');
@@ -290,7 +290,7 @@ test('registers an account, which starts the map from nothing, saves its first l
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Choose a world' })).toBeVisible();
   await page.goto('/login');
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/worlds$/);
 
   // A new account starts from nothing: no XP, no lesson done, the first lesson waiting, Podi still an egg. On the
   // classic map (path=classic), where a checkpoint is its lesson: on the learning path, the map's default since D-038,
@@ -362,21 +362,22 @@ test('rejects a wrong password, then signs in and returns to the page that was a
   page,
 }) => {
   await greetedToday(page.context());
-  await page.goto('/ro');
-  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fro$/);
+  await page.goto('/map?world=ro0');
+  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmap%3Fworld%3Dro0$/);
   await signIn(page, 'not the password');
   const error = page.locator('.auth-form-error');
   await expect(error).toHaveText('Wrong email address or password.');
   await expect(error).toHaveAttribute('role', 'alert');
   await expect(error).toHaveCSS('color', 'rgb(165, 42, 42)');
-  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fro$/);
+  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmap%3Fworld%3Dro0$/);
   // What was typed is still there to be corrected.
   await expect(page.getByLabel('Email address')).toHaveValue(account.email);
 
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/ro$/);
-  await expect(page.getByRole('heading', { name: 'Fundația aplicației POD' })).toBeVisible();
+  // The former address leads to the world's own (D-059).
+  await expect(page).toHaveURL(/\/ro-zero\/learn$/);
+  await page.locator('.w-world').waitFor();
 });
 
 test('finds the lesson, the XP, Podi and the name again on another device', async ({ browser }) => {
@@ -386,7 +387,7 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
   const page = await context.newPage();
   await page.goto('/login');
   await signIn(page);
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/worlds$/);
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('#node-l1')).not.toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
@@ -402,13 +403,16 @@ test('finds the lesson, the XP, Podi and the name again on another device', asyn
 test('keeps a chapter’s lessons and the language with the account, and a device left open never loses newer progress', async ({
   browser,
 }) => {
+  // The longest journey here: two devices and some twenty presses on the map, which WebKit answers in about a
+  // second each. It took 28 s of the usual 30 on a fast machine and never fitted on CI's runners.
+  test.slow();
   // Two devices of the same learner: a phone that stays open on the map, and a laptop.
   const phoneContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   await greetedToday(phoneContext);
   const phone = await phoneContext.newPage();
   await phone.goto('/login');
   await signIn(phone);
-  await expect(phone).toHaveURL(/\/map$/);
+  await expect(phone).toHaveURL(/\/worlds$/);
   const laptopContext = await browser.newContext({
     storageState: await phoneContext.storageState(),
   });
@@ -426,6 +430,8 @@ test('keeps a chapter’s lessons and the language with the account, and a devic
   await phone.goto(MAP);
   await laptop.goto(MAP);
   for (const page of [phone, laptop]) {
+    // Two maps load at once: each is waited for as a page is, not for the few seconds an assertion waits.
+    await page.locator('.w-world').waitFor();
     await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
     await expect(page.locator('.w-mapcard button.st')).toHaveCount(0);
   }
@@ -480,7 +486,7 @@ test('plays on with no network, keeps the progress on the device, and saves it o
   const page = await context.newPage();
   await page.goto('/login');
   await signIn(page);
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/worlds$/);
   await page.goto(MAP);
   await expect(page.locator('#step-l2-3')).toHaveAttribute('aria-current', 'step');
   const pending = (p: Page) => p.evaluate((key) => localStorage.getItem(key), PENDING);
@@ -583,7 +589,7 @@ test('deletes the account only after its sentence is typed, and then it is gone'
   // The account has Hungarian; English is chosen here.
   await chooseLanguage(page, 'English');
   await signIn(page);
-  await expect(page).toHaveURL(/\/map$/);
+  await expect(page).toHaveURL(/\/worlds$/);
   await openProfile(page);
 
   await page.locator('#account-delete').click();

@@ -1,0 +1,26 @@
+/*
+ * The logo as a button (D-057), not the prototype's: in the header it leads to the world
+ * selection. It keeps the look the stylesheets above give .a-brand; only the browser's own button look is
+ * taken off.
+ */
+button.a-brand {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+/* Touch: at least 44 px each way, where the logo itself is smaller (40 px in the header of a narrow phone). */
+button.a-brand::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+
+.w-world button.a-brand:active {
+  transform: translateY(2px);
+}

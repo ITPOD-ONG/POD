@@ -1,5 +1,6 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import type { Params } from '@angular/router';
+import { Router, type Params } from '@angular/router';
 import { initialProgress, statusesFor } from '../../core/domain/map/map-progress';
 import { MAP_LESSONS } from '../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from './audio/testing';
@@ -73,6 +74,126 @@ describe('MapPageComponent', () => {
     expect(element.ownerDocument.activeElement?.id).toBe('time-btn');
     await click('.a-bottom [data-action="tab"][data-v="profile"]');
     expect(card()).toBeNull();
+  });
+
+  describe('the address (D-059)', () => {
+    /** A visit whose router follows the browser's history, as in the running app. */
+    async function visit(url: string, query: Params = {}, options: MapVisitOptions = {}) {
+      const page = await render(query, true, options);
+      const router = TestBed.inject(Router);
+      router.initialNavigation();
+      await router.navigateByUrl(url);
+      await page.stable();
+      const history = async (move: 'back' | 'forward', expected: string) => {
+        TestBed.inject(Location)[move]();
+        await vi.waitFor(() => {
+          expect(router.url).toBe(expected);
+        });
+        await page.stable();
+      };
+      const tab = () =>
+        page.element.querySelector('.a-bottom [aria-current="page"]')?.getAttribute('data-v');
+      return { ...page, router, history, tab };
+    }
+    const press = (tab: string) => `.a-bottom [data-action="tab"][data-v="${tab}"]`;
+
+    it('names the world and the tab the learner chose, and keeps the query string', async () => {
+      const { click, router } = await visit('/worlds?path=classic');
+      await click('.w-wcard [data-action="enter"]');
+      expect(router.url).toBe('/ro-zero/learn?path=classic');
+      await click(press('practice'));
+      expect(router.url).toBe('/ro-zero/practice?path=classic');
+      await click(press('opps'));
+      expect(router.url).toBe('/ro-zero/opportunities?path=classic');
+      await click(press('profile'));
+      expect(router.url).toBe('/ro-zero/profile?path=classic');
+      await click('.a-top .a-brand');
+      expect(router.url).toBe('/worlds?path=classic');
+    });
+
+    it('opens on the tab the address names', async () => {
+      const { element, tab } = await visit(
+        '/ro-zero/profile',
+        { world: 'ro0' },
+        { tab: 'profile', greeted: false },
+      );
+      expect(tab()).toBe('profile');
+      expect(element.querySelector('pod-profile-tab')).not.toBeNull();
+      // Podi greets on the map only: the day's greeting is left for the next entry (D-054).
+      expect(element.querySelector('.w-hellopop')).toBeNull();
+      expect(localStorage.getItem('pod.map.greeted.v1')).toBeNull();
+    });
+
+    it('follows Back and Forward through the tabs and the world selection', async () => {
+      const { element, click, history, tab } = await visit('/worlds');
+      const focused = () => element.ownerDocument.activeElement;
+      await click('.w-wcard [data-action="enter"]');
+      await click(press('profile'));
+      await history('back', '/ro-zero/learn');
+      expect(tab()).toBe('learn');
+      expect(focused()?.tagName).toBe('MAIN');
+      await history('back', '/worlds');
+      expect(element.querySelector('.w-worlds')).not.toBeNull();
+      expect(focused()?.classList.contains('w-worlds-h')).toBe(true);
+      await history('forward', '/ro-zero/learn');
+      expect(tab()).toBe('learn');
+      await history('forward', '/ro-zero/profile');
+      expect(tab()).toBe('profile');
+      expect(focused()?.tagName).toBe('MAIN');
+    });
+
+    it('closes what is open over the map when Back leads to another place', async () => {
+      const { element, click, history, tab } = await visit(
+        '/ro-zero/practice',
+        { world: 'ro0', path: 'classic' },
+        { tab: 'practice' },
+      );
+      const hidden = () => element.querySelector('#pod-overlay')?.hasAttribute('hidden');
+      await click(press('learn'));
+      await click('#node-l4');
+      expect(hidden()).toBe(false);
+      await history('back', '/ro-zero/practice');
+      expect(hidden()).toBe(true);
+      expect(tab()).toBe('practice');
+      expect(element.ownerDocument.documentElement.classList.contains('pod-locked')).toBe(false);
+    });
+
+    it("keeps Podi's evolution inside the world when Back leaves the greeting before it", async () => {
+      // The account saw Podi one form earlier: the evolution waits behind the day's greeting.
+      const saved = { ...DEMO_MAP_SAVE, podiSeen: 1 };
+      const { element, click, history, stable } = await visit(
+        '/worlds',
+        {},
+        { saved, greeted: false },
+      );
+      const kind = () => {
+        const overlay = element.querySelector('#pod-overlay');
+        return overlay?.hasAttribute('hidden') ? null : overlay?.getAttribute('data-kind');
+      };
+      const wait = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        await stable();
+      };
+      await click('.w-wcard [data-action="enter"]');
+      expect(kind()).toBe('hello');
+      await history('back', '/worlds');
+      await wait();
+      expect(element.querySelector('.w-worlds')).not.toBeNull();
+      expect(kind()).toBeNull();
+      await history('forward', '/ro-zero/learn');
+      await wait();
+      expect(kind()).toBe('evo');
+    });
+
+    it('adds nothing to the history when the open tab is pressed again', async () => {
+      const { click, history, router, tab } = await visit('/worlds');
+      await click('.w-wcard [data-action="enter"]');
+      await click(press('learn'));
+      await click(press('learn'));
+      expect(router.url).toBe('/ro-zero/learn');
+      expect(tab()).toBe('learn');
+      await history('back', '/worlds');
+    });
   });
 
   describe("Podi's greeting (D-054)", () => {
@@ -206,7 +327,7 @@ describe('MapPageComponent', () => {
     });
   });
 
-  it('shows the Design Lab in the rail and below the map, and previews a stage with its announcement', async () => {
+  it('shows the Design Lab below the map, and previews a stage with its announcement', async () => {
     const { element, click } = await render({
       world: 'ro0',
       stage: 'start',
@@ -214,9 +335,11 @@ describe('MapPageComponent', () => {
       wx: 'sunny',
       lab: '',
     });
-    expect(element.querySelector('.a-rail .w-lab')).not.toBeNull();
+    // One card, below the map; the desktop rail and its card went with the side rail (D-060).
+    expect(element.querySelector('.a-rail')).toBeNull();
+    expect(element.querySelectorAll('.w-lab').length).toBe(1);
     expect(element.querySelector('.a-main .w-below.a-only-mobile .w-lab')).not.toBeNull();
-    expect(element.querySelector('#w-city')).not.toBeNull();
+    expect(element.querySelector('#w-city')).toBeNull();
     expect(element.querySelector('#w-city-m')).not.toBeNull();
     await click('.w-below [data-action="stage"][data-v="bridge"]');
     expect(text(element, '.pod-toast')).toBe(
@@ -226,7 +349,7 @@ describe('MapPageComponent', () => {
     expect(element.querySelector('.w-mapcard .map')?.classList.contains('is-regionin')).toBe(true);
     expect(
       element
-        .querySelector('.a-rail [data-action="stage"][aria-pressed="true"]')
+        .querySelector('.w-below [data-action="stage"][aria-pressed="true"]')
         ?.getAttribute('data-v'),
     ).toBe('bridge');
   });
@@ -261,15 +384,39 @@ describe('MapPageComponent', () => {
     );
     expect(element.querySelector('.a-bottom .nav-slime')?.getAttribute('style')).toBe('--i:1');
 
-    await click('.a-sidenav [data-action="tab"][data-v="opps"]');
+    await click('.a-bottom [data-action="tab"][data-v="opps"]');
     expect(text(element, '.a-main .panel-kicker')).toBe('2027');
 
-    await click('.a-sidenav [data-action="tab"][data-v="profile"]');
+    await click('.a-bottom [data-action="tab"][data-v="profile"]');
     await click('[data-action="worlds"]');
     expect(element.querySelector('.w-worlds')).not.toBeNull();
   });
 
-  it('offers the world selection in the Profile tab only', async () => {
+  it('is the phone layout alone: one header, one dock, no side rail (D-060)', async () => {
+    const { element } = await render({ world: 'ro0' });
+    expect(element.querySelector('.a-side, .a-sidenav, .a-side-foot, .a-rail')).toBeNull();
+    // Each of the header's and the dock's parts is there once: nothing is kept twice for another screen size.
+    expect(element.querySelectorAll('.w-world nav').length).toBe(1);
+    expect(element.querySelector('.w-world nav')?.classList.contains('a-bottom')).toBe(true);
+    expect(element.querySelectorAll('pod-dock').length).toBe(1);
+    expect(element.querySelectorAll('pod-hud-meters').length).toBe(1);
+    expect(element.querySelectorAll('button.a-brand').length).toBe(1);
+    expect(element.querySelectorAll('[id^="sound-btn"]').length).toBe(1);
+    expect(element.querySelector('#sound-btn')).not.toBeNull();
+  });
+
+  it('opens the world selection from the logo in the header, on any tab (D-057)', async () => {
+    const logo = '.a-top button.a-brand';
+    const { element, click } = await render({ world: 'ro0' });
+    // It says where it leads, after the name it shows.
+    expect(element.querySelector(logo)?.getAttribute('aria-label')).toBe('POD – Válassz világot');
+    await click('.a-bottom [data-action="tab"][data-v="practice"]');
+    await click(logo);
+    expect(element.querySelector('.w-world')).toBeNull();
+    expect(text(element, 'h1.w-worlds-h')).toBe('Válassz világot');
+  });
+
+  it('shows the bar of the current world in the Profile tab only', async () => {
     const { element, click } = await render({ world: 'ro0' });
     const selectors = () => element.querySelectorAll('[data-action="worlds"]').length;
     expect(selectors()).toBe(0);
@@ -286,15 +433,13 @@ describe('MapPageComponent', () => {
 
   it('shows the bridge as a small meter beside the XP meter, no panel around the map, and the talk item (D-055)', async () => {
     const { element, click } = await render({ world: 'ro0' });
-    for (const header of ['.a-top', '.a-side-foot']) {
-      const meters = element.querySelectorAll(`${header} .g-meter`);
-      expect(meters.length, header).toBe(2);
-      expect(meters[0]?.classList.contains('chip-bridge')).toBe(true);
-      expect(meters[0]?.getAttribute('title')).toBe('A híd épül · 7/12 palló');
-      expect(meters[0]?.querySelector('.g-meter-txt')?.textContent).toBe('7/12');
-      expect(meters[0]?.querySelector('.g-meter-fill')?.getAttribute('style')).toBe('width:58.3%');
-      expect(meters[1]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
-    }
+    const meters = element.querySelectorAll('.a-top .g-meter');
+    expect(meters.length).toBe(2);
+    expect(meters[0]?.classList.contains('chip-bridge')).toBe(true);
+    expect(meters[0]?.getAttribute('title')).toBe('A híd épül · 7/12 palló');
+    expect(meters[0]?.querySelector('.g-meter-txt')?.textContent).toBe('7/12');
+    expect(meters[0]?.querySelector('.g-meter-fill')?.getAttribute('style')).toBe('width:58.3%');
+    expect(meters[1]?.getAttribute('title')).toBe('340 XP összesen · Napi cél: 0 / 30 XP');
     // The bridge card is gone from below the map and from the rail, and with it the rail itself.
     expect(element.querySelector('.w-bridgecard, pod-bridge-card')).toBeNull();
     expect(element.querySelector('.a-rail')).toBeNull();
@@ -331,11 +476,10 @@ describe('MapPageComponent', () => {
     const { element } = await render({ world: 'ro0', lab: '' });
     expect(element.querySelector('.w-world')?.classList.contains('has-lab')).toBe(true);
     expect(
-      [...element.querySelectorAll('.a-rail > *, .a-main .w-below > *')].map((card) =>
+      [...element.querySelectorAll('.a-main .w-below > *')].map((card) =>
         card.tagName.toLowerCase(),
       ),
-    ).toEqual(['pod-lab-card', 'pod-lab-card']);
-    expect(element.querySelector('.a-rail .w-lab')).not.toBeNull();
+    ).toEqual(['pod-lab-card']);
     expect(element.querySelector('.a-main .w-below .w-lab')).not.toBeNull();
     expect(element.querySelector('.a-main .w-mapcard > .w-timebtn')).not.toBeNull();
     expect(element.querySelector('.a-main .w-mapcard > .w-wxpill')).not.toBeNull();

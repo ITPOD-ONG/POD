@@ -4,12 +4,7 @@
   }
   @case ('world') {
     <div class="a-app w-world" [class.has-lab]="store.lab" [attr.data-tab]="store.tab()" [attr.inert]="practice.game() || store.course() ? '' : null">
-      <header class="a-top"><div class="a-brand"><pod-brand-logo kind="icon" [height]="38" /></div><div class="a-chips"><pod-hud-meters [lang]="store.lang()" [planks]="store.bridge().built" [xp]="progress().xp" [today]="progress().today" [goal]="progress().goal" [hidden]="!!store.overlay()" [still]="store.reduced()" /><pod-sound-button [lang]="store.lang()" [state]="audio.state()" buttonId="sound-btn" (open)="openGear('sound-btn', $event)" /></div></header>
-      <aside class="a-side">
-        <div class="a-brand"><pod-brand-logo kind="full" [height]="60" /></div>
-        <nav class="a-sidenav" [attr.aria-label]="copy().navLabel"><pod-dock [lang]="store.lang()" [tab]="store.tab()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [arrive]="motion.arrive()" [still]="store.reduced()" (selectTab)="selectTab($event)" (talk)="openRoleplay()" /></nav>
-        <div class="a-side-foot"><div class="a-chips"><pod-hud-meters [lang]="store.lang()" [planks]="store.bridge().built" [xp]="progress().xp" [today]="progress().today" [goal]="progress().goal" [hidden]="!!store.overlay()" [still]="store.reduced()" /></div><div class="g-side-row"><pod-sound-button [lang]="store.lang()" [state]="audio.state()" buttonId="sound-btn-d" (open)="openGear('sound-btn-d', $event)" /></div></div>
-      </aside>
+      <header class="a-top"><button type="button" class="a-brand" [attr.aria-label]="brandLabel()" (click)="showWorlds()"><pod-brand-logo kind="icon" [height]="38" /></button><div class="a-chips"><pod-hud-meters [lang]="store.lang()" [planks]="store.bridge().built" [xp]="progress().xp" [today]="progress().today" [goal]="progress().goal" [hidden]="!!store.overlay()" [still]="store.reduced()" /><pod-sound-button [lang]="store.lang()" [state]="audio.state()" buttonId="sound-btn" (open)="openGear('sound-btn', $event)" /></div></header>
       <main class="a-main" id="main">
         @switch (store.tab()) {
           @case ('learn') {
@@ -26,7 +21,6 @@
           }
         }
       </main>
-      @if (store.lab) {<aside class="a-rail" [attr.aria-label]="copy().journeyTitle"><pod-lab-card [lang]="store.lang()" suffix="" [time]="store.time()" [timeNow]="store.timeNow()" [weather]="store.weather()" [weatherNow]="store.weatherNow()" [festive]="store.festive()" [detail]="store.detail()" [stage]="store.labStage()" [podiStage]="store.podiStage()" [sound]="labSound()" [life]="scene.view().life" (act)="labAct($event)" /></aside>}
       <nav class="a-bottom" [attr.aria-label]="copy().navLabel"><pod-dock [lang]="store.lang()" [tab]="store.tab()" [podiStage]="store.podiStage()" [avatar]="store.avatar()" [arrive]="motion.arrive()" [still]="store.reduced()" (selectTab)="selectTab($event)" (talk)="openRoleplay()" /></nav>
     </div>
   }

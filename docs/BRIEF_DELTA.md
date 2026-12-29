@@ -10,7 +10,7 @@ This file records what Phase 0.1 changes relative to the original Phase 0 founda
 - Browser persistence behind a replaceable, versioned `ProgressStore`.
 - Deterministic exercise evaluation in pure domain modules.
 - PostgreSQL, Prisma, real authentication, NestJS, Redis, queues, and production infrastructure deferred to a separately approved pilot.
-- Design starts at 360/390 px, supports down to 320 px, and adapts intentionally for desktop.
+- Design starts at 360/390 px, supports down to 320 px, and adapts intentionally for desktop (since D-060: desktop shows the phone's screen as a 480 px column).
 - The map is a vertically scrolling illustrated top-down journey with no free pan/zoom.
 - Design Lab compares three directions through one shared selector before implementation tokens/checkpoints are frozen.
 

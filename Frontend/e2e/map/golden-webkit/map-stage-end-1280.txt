@@ -48,7 +48,7 @@ theme=#0B4F4A
 ### .a-main .w-mapcard .map-nodes (1)
 <ol aria-label="Leckék a térképen" class="map-nodes">
   <li class="cp-li" style="left:28%;top:92.1%">
-    <button class="cp cp-done" data-action="open" data-id="l1" data-pl="t" id="node-l1" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done" data-action="open" data-id="l1" data-pl="r" id="node-l1" style="--pdx:0px;--pdy:-20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 0548dc31 4650
@@ -96,7 +96,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Teljesítve"
   <li class="cp-li" style="left:37.5%;top:69.1%">
-    <button class="cp cp-done" data-action="open" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done" data-action="open" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 385d157d 4680
@@ -144,13 +144,13 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Teljesítve"
   <li class="cp-li" style="left:42%;top:43.7%">
-    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="l" id="node-p1" style="--pdx:0px;--pdy:-10px" type="button">
+    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="b" id="node-p1" style="--pdx:18px;--pdy:0px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 100 100">
           svg 58558bb2 11369
       <span class="cp-label">
         <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:188px" viewBox="-16 -16 188 82">
-          svg 9fd2e8f6 2169
+          svg eaaf41fc 2168
         <span class="cp-num">
           "Szint"
         <span class="cp-name">
@@ -160,7 +160,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Teljesítve"
   <li class="cp-li" style="left:71.5%;top:26.3%">
-    <button class="cp cp-done cp-flip" data-action="open" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg ad441381 4680

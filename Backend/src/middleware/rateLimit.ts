@@ -4,7 +4,7 @@ import { edgeClientIp } from './edgeOnly.ts';
 
 export type RateLimitOptions = Readonly<{ windowMs: number; limit: number }>;
 
-/** General API budget per client IP. */
+/** General API budget per client IP (its size is API_RATE_LIMIT in the configuration). */
 export const GENERAL_LIMIT: RateLimitOptions = { windowMs: 15 * 60_000, limit: 300 };
 /** Stricter budget for registration and sign-in (its size is AUTH_RATE_LIMIT in the configuration). */
 export const STRICT_LIMIT: RateLimitOptions = { windowMs: 15 * 60_000, limit: 20 };

@@ -12,7 +12,7 @@ These are coordination defaults. Both agents follow `AGENTS.md`, preserve user c
 
 1. Read `AGENTS.md`, `PROGRESS.md` (the short status) and the guide of the folder you work in. Then open only the specification and the decision records (`DECISIONS.md` is their index) that the task touches.
 2. Confirm the task is inside approved scope. State assumptions; stop for a decision only when alternatives materially change product, cost, data, or external state.
-3. For UI work, follow canonical engineering gates in `AGENTS.md` and design rules in `DESIGN_SYSTEM.md`; design at 360/390 first and verify down to 320 before desktop composition.
+3. For UI work, follow canonical engineering gates in `AGENTS.md` and design rules in `DESIGN_SYSTEM.md`; design at 360/390 first and verify down to 320, then check the column on a wide window (D-060).
 4. Work on a short isolated branch/worktree when parallel work is authorized. Do not edit the same files concurrently without an explicit handoff.
 5. Implement the smallest coherent change with tests. Do not hide incomplete integrations behind success messaging.
 6. Run relevant lint/type/unit/build/E2E checks. For UI, verify RO/HU, touch, keyboard, reduced motion, overflow, and affected viewport matrix.

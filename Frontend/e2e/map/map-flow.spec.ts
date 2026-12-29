@@ -38,9 +38,9 @@ test('opens on the world selection with the prototype page metadata', async ({ p
 test('leaves no trace on the other pages', async ({ page }) => {
   await page.goto('/map?world=ro0');
   await page.locator('.w-world').waitFor();
-  await page.goto('/hu');
-  await page.getByRole('button', { name: 'Mintalecke indítása' }).waitFor();
-  await expect(page).toHaveTitle('POD development foundation');
+  await page.goto('/no/such/page');
+  await page.getByRole('heading', { level: 1, name: '404' }).waitFor();
+  await expect(page).toHaveTitle('404: Ez az oldal nem található.');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#127370');
   await expect(page.locator('link[href="map.css"]')).toHaveCount(0);
 });
@@ -57,13 +57,62 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await expect(practice).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main')).toBeFocused();
   await expect(page.getByRole('heading', { level: 1, name: 'Gyakorlás' })).toBeVisible();
-  // The world selection is offered in the Profile tab only (D-045).
+  // The bar of the current world is in the Profile tab only (D-045); the logo leads there from every tab (D-057).
   await expect(page.locator('#worlds-open')).toHaveCount(0);
   await page.locator('.a-bottom [data-v="profile"]').focus();
   await page.keyboard.press('Enter');
   await page.locator('#worlds-open').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.w-worlds-h')).toBeFocused();
+});
+
+test('opens the world selection from the logo, by touch and from the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/map?world=ro0&noscroll');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  // One logo: the header's, at every width (D-060).
+  const logo = page.getByRole('button', { name: 'POD – Válassz világot' });
+  await expect(logo).toHaveCount(1);
+  await logo.click();
+  await expect(page.locator('body')).toHaveClass(/is-worlds/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Válassz világot' })).toBeFocused();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // Back in the world, from another tab and from the keyboard, in the language of the interface.
+  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await chooseMapLanguage(page, 'ro');
+  await page.locator('.a-bottom [data-v="practice"]').click();
+  const logoRo = page.getByRole('button', { name: 'POD – Alege o lume' });
+  await logoRo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Alege o lume' })).toBeFocused();
+});
+
+test('gives the logo a touch target of 44 px on a narrow phone, where it is drawn smaller', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/map?world=ro0&noscroll');
+  await page.locator('.w-world .cp-plate').first().waitFor();
+  const hits = await page.evaluate(() => {
+    const logo = document.querySelector('.a-top .a-brand');
+    if (!logo) return null;
+    const r = logo.getBoundingClientRect();
+    const reach = (44 - Math.min(r.width, r.height)) / 2;
+    const at = (x: number, y: number) =>
+      document.elementFromPoint(x, y)?.closest('.a-brand') === logo;
+    const cx = r.left + r.width / 2,
+      cy = r.top + r.height / 2;
+    return {
+      size: Math.min(r.width, r.height) + 2 * reach,
+      left: at(r.left - reach + 0.5, cy),
+      right: at(r.right + reach - 0.5, cy),
+      top: at(cx, r.top - reach + 0.5),
+      bottom: at(cx, r.bottom + reach - 0.5),
+    };
+  });
+  expect(hits).toEqual({ size: 44, left: true, right: true, top: true, bottom: true });
 });
 
 test('switches the language in the settings, English included', async ({ page }) => {
@@ -101,9 +150,12 @@ test('keeps the list of languages open under Escape without closing the settings
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(sheet).toBeVisible();
   await expect(page.locator('#language-button')).toBeFocused();
-  // Chosen from the keyboard: the sheet is in Romanian at once, and the focus stays on the language.
+  // Chosen from the keyboard: the sheet is in Romanian at once, and the focus stays on the language. The list is
+  // drawn just after the key that opens it: each key waits for what the one before it did, as a learner's does.
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'Magyar' })).toBeFocused();
   await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitemradio', { name: 'Română' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Setări' })).toBeVisible();
   await expect(page.locator('#language-button')).toBeFocused();
@@ -406,6 +458,7 @@ test('fills the screen with the map, which scrolls inside its frame while the pa
 
   // The other tabs are pages that scroll, with the same header; back on the map, the page is one screen again.
   await page.locator('.a-bottom [data-v="profile"]').click();
+  await page.locator('pod-profile-tab').waitFor({ state: 'attached' });
   await expect(bridge).toBeVisible();
   expect((await pageScroll(page)).room).toBeGreaterThan(0);
   await page.locator('.a-bottom [data-v="learn"]').click();
@@ -440,37 +493,6 @@ for (const lang of ['ro', 'hu', 'en'] as const)
     expect((await page.locator('.w-mapcard').boundingBox())?.height).toBeGreaterThan(320);
     await expectAccessible(page, '.a-top');
   });
-
-test('centres the map’s frame on a desktop screen, with the bridge beside the XP in the side bar (D-055)', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/map?world=ro0&done=3&path=classic');
-  await page.locator('.w-world .cp-plate').first().waitFor();
-  expect(await pageScroll(page)).toEqual({ y: 0, room: 0, overflow: 0 });
-  const [box, side] = await Promise.all(
-    ['.w-mapcard', '.a-side'].map((s) => page.locator(s).boundingBox()),
-  );
-  if (!box || !side) throw new Error('no layout');
-  // One screen tall, and in the middle of the room beside the navigation: no empty rail on the right.
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height).toBeLessThanOrEqual(800);
-  expect(box.height).toBeGreaterThan(680);
-  const room = side.x + side.width;
-  expect(Math.abs(box.x + box.width / 2 - (room + (1280 - room) / 2))).toBeLessThan(2);
-  await expect(page.locator('.a-rail')).toHaveCount(0);
-  // Today's lesson was brought to the middle of the frame by scrolling the map, not the page.
-  await expect(page.locator('#node-l4')).toBeInViewport({ ratio: 1 });
-  expect(await page.locator('.w-mapcard').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  await expect(page.locator('.a-side-foot .chip-bridge + .chip-xp')).toBeVisible();
-  await expect(page.locator('.a-side-foot .chip-bridge .g-meter-txt')).toHaveText('7/12');
-  // The other tabs keep the same place, and scroll as pages.
-  await page.locator('.a-sidenav [data-v="profile"]').click();
-  const profile = await page.locator('.a-main').boundingBox();
-  expect(
-    Math.abs((profile?.x ?? 0) + (profile?.width ?? 0) / 2 - (room + (1280 - room) / 2)),
-  ).toBeLessThan(2);
-});
 
 test('places every lesson nameplate inside the map, without overlaps', async ({ page }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');

@@ -78,7 +78,9 @@ the reasons; this is what a maintainer needs.
   tiles, with words of the chapter left over. A single word is still built from its letters. In the missing-letter
   exercise an expression lies word by word, in narrower tiles when a word is long.
 - **The word's card** shows one situation large and two further ones side by side under the word, as wide as the
-  page allows (into its margins on a phone; the wider half of a desktop card).
+  page allows (into its margins).
+- **One layout at every size** (D-060): the lesson is the phone's screen; a wider window shows it in the 480 px
+  column in the middle, like the map under it. Only a low screen (700 px or less) is arranged more tightly.
 - **A speech bubble** is drawn at the point a situation names (`says`), over its speaker; a picture that names none
   gets the bubble at a default place, and saying the word asks for a bubble only where there is a speaker.
 

@@ -174,7 +174,7 @@ describe('RegisterComponent', () => {
       },
     ]);
     await page.answer(learner);
-    expect(page.navigated).toEqual(['/map']);
+    expect(page.navigated).toEqual(['/worlds']);
   });
 
   it('sends no phone number when the field is empty, and the language of the page', async () => {
@@ -183,7 +183,7 @@ describe('RegisterComponent', () => {
     await page.submit();
     expect(page.registrations[0]).toMatchObject({ phone: null, locale: 'ro' });
     await page.answer(learner);
-    expect(page.navigated).toEqual(['/map?lang=ro']);
+    expect(page.navigated).toEqual(['/worlds?lang=ro']);
   });
 
   it('registers an English account, which opens the map in its own default language', async () => {
@@ -192,7 +192,7 @@ describe('RegisterComponent', () => {
     await page.submit();
     expect(page.registrations[0]).toMatchObject({ locale: 'en' });
     await page.answer(learner);
-    expect(page.navigated).toEqual(['/map']);
+    expect(page.navigated).toEqual(['/worlds']);
   });
 
   it('says under the email that it already has an account', async () => {

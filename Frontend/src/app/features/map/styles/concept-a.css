@@ -41,26 +41,3 @@ body { background: var(--bg); }
 .cp-done .cp-label { box-shadow: 0 1px 0 var(--line); }
 .a-note { margin: 16px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 
-/* desktop */
-@media (min-width: 960px) {
-  .a-app { display: grid; grid-template-columns: 236px minmax(0, 1fr) 340px; align-items: start; }
-  .a-top, .a-bottom, .a-only-mobile { display: none; }
-  .a-side { display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; padding: 28px 18px; border-right: 1px solid var(--line); }
-  .a-side .a-brand { margin: -6px -4px 0; }
-  .a-side .a-brand .brand-logo { max-width: 100%; }
-  .a-sidenav { display: flex; flex-direction: column; gap: 4px; }
-  .a-sidenav .nav-item { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 14px; font-size: 15px; min-height: 48px; }
-  .a-sidenav .nav-item.is-on { background: var(--surface); color: var(--forest-deep); box-shadow: 0 1px 0 var(--line); }
-  .a-side-foot { margin-top: auto; display: grid; gap: 10px; }
-  .a-main { width: 100%; max-width: 600px; padding: 28px 28px 60px; }
-  .a-rail { display: grid; gap: 14px; position: sticky; top: 0; padding: 28px 24px 28px 0; }
-  .a-goal { display: flex; align-items: center; gap: 14px; }
-  .a-goal b { font-size: 18px; }
-  .a-goal small { display: block; color: var(--muted); font-size: 13px; }
-  .a-rail h2 { margin: 2px 0 4px; font-size: 18px; }
-  .a-rail p { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-  .a-opp { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: end; overflow: hidden; }
-  .a-opp .people-mini { display: flex; align-items: flex-end; height: 96px; margin: -4px 0 -16px; }
-  .a-opp .person { height: 96px; }
-  .a-jump { display: none; }
-}

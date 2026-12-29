@@ -78,7 +78,7 @@ describe('LoginComponent', () => {
     await page.type('password', 'secret password');
     await page.submit();
     await page.answer(learner);
-    expect(page.navigated).toEqual(['/map']);
+    expect(page.navigated).toEqual(['/worlds']);
   });
 
   it('returns to the page that was asked for, but never leaves the app', async () => {
@@ -98,7 +98,7 @@ describe('LoginComponent', () => {
     await unsafe.type('password', 'secret password');
     await unsafe.submit();
     await unsafe.answer(learner);
-    expect(unsafe.navigated).toEqual(['/map']);
+    expect(unsafe.navigated).toEqual(['/worlds']);
   });
 
   it.each([
@@ -156,7 +156,7 @@ describe('LoginComponent', () => {
     await page.type('password', 'secret password');
     await page.submit();
     await page.answer(learner);
-    expect(page.navigated).toEqual(['/map']);
+    expect(page.navigated).toEqual(['/worlds']);
   });
 
   it('switches to Romanian, keeps what was typed, and remembers the choice', async () => {
@@ -180,7 +180,7 @@ describe('LoginComponent', () => {
     await page.type('password', 'secret password');
     await page.submit();
     await page.answer(learner);
-    expect(page.navigated).toEqual(['/map?lang=ro']);
+    expect(page.navigated).toEqual(['/worlds?lang=ro']);
   });
 
   it('can show the password', async () => {

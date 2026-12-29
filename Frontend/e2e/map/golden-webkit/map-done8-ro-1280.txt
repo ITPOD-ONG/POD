@@ -68,7 +68,7 @@ theme=#0B4F4A
 ### .a-main .w-mapcard .map-nodes (1)
 <ol aria-label="Lecțiile de pe hartă" class="map-nodes">
   <li class="cp-li" style="left:28%;top:92.1%">
-    <button class="cp cp-done" data-action="open" data-id="l1" data-pl="t" id="node-l1" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done" data-action="open" data-id="l1" data-pl="t" id="node-l1" style="--pdx:18px;--pdy:0px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 0548dc31 4650
@@ -84,7 +84,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Finalizată"
   <li class="cp-li" style="left:70%;top:85.1%">
-    <button class="cp cp-done cp-flip" data-action="open" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:-30px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg ad441381 4680
@@ -100,7 +100,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Finalizată"
   <li class="cp-li" style="left:75%;top:75.7%">
-    <button class="cp cp-done cp-flip" data-action="open" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:-30px" type="button">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 3995fe86 4681
@@ -116,7 +116,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Finalizată"
   <li class="cp-li" style="left:37.5%;top:69.1%">
-    <button class="cp cp-done" data-action="open" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done" data-action="open" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 385d157d 4680
@@ -164,13 +164,13 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Finalizată"
   <li class="cp-li" style="left:42%;top:43.7%">
-    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="l" id="node-p1" style="--pdx:0px;--pdy:-10px" type="button">
+    <button class="cp cp-done cp-podium tier-gold" data-action="open" data-id="p1" data-pl="b" id="node-p1" style="--pdx:0px;--pdy:0px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 100 100">
           svg 58558bb2 11369
       <span class="cp-label">
         <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:200px" viewBox="-16 -16 200 82">
-          svg a4570cb2 2169
+          svg 17c0a8a7 2168
         <span class="cp-num">
           "Nivel"
         <span class="cp-name">
@@ -180,7 +180,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Finalizată"
   <li class="cp-li" style="left:71.5%;top:26.3%">
-    <button class="cp cp-done cp-flip" data-action="open" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:-10px" type="button">
+    <button class="cp cp-done cp-flip" data-action="open" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg ad441381 4680

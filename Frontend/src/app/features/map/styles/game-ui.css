@@ -293,20 +293,6 @@
 .w-world .w-found li .ic { width: 26px; height: 26px; }
 .w-world .w-found li.is-found { color: var(--g-navy); font-weight: 800; background: #FFFFFF; box-shadow: inset 0 -4px 0 #F1E3C6, 0 3px 0 #E2CB9C; }
 
-/* desktop: a cream side panel with game tiles; the honey slime marks the destination */
-@media (min-width: 960px) {
-  .w-world .a-side { background: var(--g-cream); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset -6px 0 0 var(--g-cream-sh), 10px 0 30px -22px rgba(70, 45, 10, .5); }
-  .w-world .a-side .a-brand { background: #FFFFFF; border-radius: 22px; box-shadow: inset 0 -5px 0 #F3E6CC, 0 4px 0 #E8D6B0; }
-  .w-world .a-sidenav .nav-sockets { display: none; }
-  .w-world .a-sidenav .nav-item { font-family: var(--g-display); font-size: 18px; font-weight: 700; color: #4A5A58; border-radius: 18px; }
-  .w-world .a-sidenav .nav-item.is-on { color: var(--g-brown); font-weight: 800; }
-  .w-world .a-sidenav .nav-item .uic { width: 36px; height: 36px; }
-  .w-world .a-sidenav .nav-item.is-on :is(.uic, .nav-face, .nav-podi) { transform: scale(1.1); }
-  .w-world .a-sidenav .nav-slime::before { inset: 0; transform: none; border-radius: 18px; }
-  .w-world .a-side-foot .a-chips { flex-wrap: wrap; gap: 10px; }
-  .w-world .g-side-row { display: flex; align-items: center; gap: 14px; padding-left: 3px; }
-}
-@media (min-width: 960px) and (hover: hover) { .w-world .a-sidenav .nav-item:not(.is-on):hover { background: rgba(255, 255, 255, .8); } }
 
 /* =============================================================== lesson player */
 .pod-lesson .lesson-bar { height: 20px; padding: 3px; background: #E9DCC0; box-shadow: inset 0 3px 3px rgba(90, 60, 20, .25), inset 0 -1px 0 rgba(255, 255, 255, .6); }

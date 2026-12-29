@@ -1,12 +1,13 @@
 /*
- * The learning map's stylesheet: the prototype's stylesheets, byte for byte, in the prototype's order (index.html),
- * then the application's own.
+ * The learning map's stylesheet: the prototype's stylesheets in the prototype's order (index.html), then the
+ * application's own. The prototype's are as it had them, less their rules for a wide window: the app is the phone's
+ * screen at every size (D-060), so its side rail, its desktop grid and its two-column overlays are gone.
  * Built as its own bundle (angular.json "map", not injected); the map page links it while it is open, together with
  * html.pod-map, which switches the other pages' global styles off (src/styles.css).
  *
  *   core.css        shared/core.css            shell, panels, sheets, lesson player
  *   talk.css        shared/talk.css            scripted talk
- *   concept-a.css   index.html <style>         Concept A base layout (header, dock, side rail, desktop grid)
+ *   concept-a.css   index.html <style>         Concept A base layout (header, dock)
  *   book.css … game-ui.css  styles/*.css       the Living Picture-Book world, Opus art direction, game UI
  *   path.css        styles/path.css            Phase 8: the lessons' stones on the road, their sheets, the mint wave
  *   chapter.css     styles/chapter.css         Phase 8: a chapter's teaching page
@@ -15,7 +16,9 @@
  *
  * Last, and not the prototype's: profile.css, the Profile tab's character card and progress panel, Podi's sheet and the
  * language row of the settings sheet (D-047, D-048); hello.css, Podi's greeting, a pop-up on the day's first entry
- * (D-054); learn.css, the Learn tab's layout: the map fills the screen and scrolls inside its own frame (D-055).
+ * (D-054); learn.css, the Learn tab's layout: the map fills the screen and scrolls inside its own frame (D-055);
+ * brand.css, the logo as a button to the world selection (D-057); frame.css, what stays fixed on the screen, kept inside
+ * the app's column on a wide window (D-060).
  */
 @import './core.css';
 @import './talk.css';
@@ -32,3 +35,5 @@
 @import './profile.css';
 @import './hello.css';
 @import './learn.css';
+@import './brand.css';
+@import './frame.css';

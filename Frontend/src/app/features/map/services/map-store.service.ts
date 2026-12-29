@@ -14,6 +14,7 @@ import {
   throwError,
   type Observable,
 } from 'rxjs';
+import { MAP_TABS, type MapPlace, type MapTab } from '../../../core/domain/map/map-address';
 import { labelText } from '../../../core/domain/content-label';
 import { isAccountLocale, type AccountLocale } from '../../../core/domain/locale';
 import {
@@ -143,6 +144,7 @@ import {
   type SavedSound,
 } from './map-save';
 import { MAP_WORLD } from './map-world';
+import { placeOnArrival } from './map-address.service';
 import {
   readDetail,
   readGreeted,
@@ -181,8 +183,6 @@ const labBuild = (): boolean => !environment.production;
  * Only the page's document service touches the DOM.
  */
 
-export const MAP_TABS = ['learn', 'practice', 'opps', 'profile'] as const;
-export type MapTab = (typeof MAP_TABS)[number];
 export type MapScreen = 'worlds' | 'world';
 export const OUTFITS = [
   'none',
@@ -321,7 +321,10 @@ export class MapStore {
   /** The learner's name until they give one in the studio: the account's first name, at a name's longest form. */
   readonly #defaultName = cleanName((this.#user?.firstName ?? '').trim()) || DEFAULT_NAME;
   readonly #destroyRef = inject(DestroyRef);
-  readonly #query = inject(ActivatedRoute).snapshot.queryParamMap;
+  readonly #route = inject(ActivatedRoute).snapshot;
+  readonly #query = this.#route.queryParamMap;
+  /** The world and tab the address named when the visit began (D-059). */
+  readonly #arrival = placeOnArrival(this.#route);
   /** The visit's world space: the learning path's map, or the classic map (plain). */
   readonly #ws = inject(MAP_WORLD);
   readonly #courses = inject(COURSE_CONTENT);
@@ -331,8 +334,8 @@ export class MapStore {
   /** The interface's language, the same as the sign-in pages'. */
   readonly #locales = inject(InterfaceLocaleService);
   readonly #lang = this.#locales.locale;
-  readonly #screen = signal<MapScreen>(this.#query.get('world') === 'ro0' ? 'world' : 'worlds');
-  readonly #tab = signal<MapTab>('learn');
+  readonly #screen = signal<MapScreen>(this.#arrival.world === null ? 'worlds' : 'world');
+  readonly #tab = signal<MapTab>(this.#arrival.world === null ? 'learn' : this.#arrival.tab);
   readonly #progress = signal<MapProgress | null>(null);
   /** The Design Lab progress preview selected (W.stage); null after a ?done= preview. */
   readonly #labStage = signal<StagePreset | null>('start');
@@ -516,6 +519,10 @@ export class MapStore {
   readonly lang = this.#lang;
   readonly screen = this.#screen.asReadonly();
   readonly tab = this.#tab.asReadonly();
+  /** Where the learner is, for the address. */
+  readonly place = computed((): MapPlace =>
+    this.#screen() === 'world' ? { world: 'ro0', tab: this.#tab() } : { world: null },
+  );
   readonly labStage = this.#labStage.asReadonly();
   readonly calm = this.#calm.asReadonly();
   readonly motionOn = this.#motionOn.asReadonly();

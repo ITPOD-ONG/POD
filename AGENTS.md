@@ -18,11 +18,11 @@ Read only what the task needs: this file, `PROGRESS.md`, the guide of the folder
 
 ## Non-negotiable mobile-first contract
 
-Mobile is POD's primary experience. Every UI change must be designed, implemented, and reviewed at mobile widths before tablet or desktop. A feature that works only on desktop is incomplete.
+Mobile is POD's primary experience, and since D-060 its only layout: the app is the phone's screen at every size. A window wider than the widest phone (480 px) shows that screen as a 480 px column in its middle. Every UI change is designed, implemented, and reviewed at mobile widths; there is no separate tablet or desktop arrangement to build.
 
-- Design and review first at 360 px and 390 px, while supporting small mobile down to 320 px, large mobile through 480 px, tablet 768–1024 px, and desktop 1280–1920 px.
-- Begin CSS with the narrow/mobile composition and add content-driven `min-width` queries; do not make a desktop canvas shrink into a phone.
-- Use bottom navigation on mobile with `env(safe-area-inset-bottom)`. Use a sidebar on desktop. Keep the information architecture and routes shared.
+- Design and review first at 360 px and 390 px, while supporting small mobile down to 320 px and large mobile through 480 px. On tablet (768–1024 px) and desktop (1280–1920 px) check that the same screen stands in the column, with nothing beside it.
+- Write CSS for the phone. Do not add a rule for a window wider than 480 px, or one that asks for the window's orientation: such a rule would change the column's content with the window around it. What stays fixed on the screen (`position: fixed`) must be kept over the column: add it to `Frontend/src/app/features/map/styles/frame.css`.
+- Use bottom navigation with `env(safe-area-inset-bottom)` at every size. There is no sidebar (D-060).
 - Interactive targets must be at least 44 × 44 CSS px, including icon-only controls and map checkpoints.
 - Design primary actions for one-handed use. Place frequent and progression actions within comfortable thumb reach where practical.
 - Lessons are immersive, full-screen flows. Handle safe areas, browser chrome, portrait/landscape changes, and the virtual keyboard without hiding the focused control or primary action.
@@ -31,7 +31,7 @@ Mobile is POD's primary experience. Every UI change must be designed, implemente
 - Prevent unintended page-level horizontal scrolling at 320 px. Intentional horizontal regions must be labelled, bounded, and keyboard operable.
 - Use accessible type, visible focus, WCAG 2.2 AA contrast, semantic controls, and text/non-color feedback.
 - Motion must be lightweight and optional. Respect `prefers-reduced-motion`; no essential information may depend on animation.
-- Mobile and desktop share design tokens, domain logic, localization, and reusable components. Desktop receives purpose-built layouts, expanded map/statistics panels, sidebar navigation, and full keyboard/mouse support.
+- Every screen size shares one layout, and with it the design tokens, domain logic, localization, and components. Desktop adds full keyboard and mouse support to it, not another arrangement (D-060).
 
 Use the tiered verification cadence below rather than running the full matrix for every small change. Test long Romanian and Hungarian strings and virtual-keyboard-sensitive inputs whenever the affected flow includes text entry.
 
@@ -72,7 +72,7 @@ Use the tiered verification cadence below rather than running the full matrix fo
 
 The map was ported from the Design Lab prototype (Opus · Living Picture-Book Dragon) state by state; the prototype was removed once the owner confirmed parity (D-037) and is kept in git history and an archive outside the repository.
 
-- Its stylesheets are the prototype's, unchanged, and its components reproduce that markup exactly, so the same CSS applies. Generated art comes from string builders in `art/` and `scene/` inserted with the `podArt` directive; the roleplay (`roleplay/`) is an imperative engine hosted by a thin overlay component.
+- Its stylesheets are the prototype's, less their rules for a wide window (D-060), and its components reproduce that markup, without the side rail, so the same CSS applies. The map's own additions are in their own stylesheets, loaded after the prototype's (`styles/map.css` lists them). Generated art comes from string builders in `art/` and `scene/` inserted with the `podArt` directive; the roleplay (`roleplay/`) is an imperative engine hosted by a thin overlay component.
 - `Frontend/e2e/map/map-snapshots.spec.ts` compares every scenario in `e2e/map/scenarios.ts` with its reference snapshot in each engine. A difference is a change of the map's behaviour or look: fix it, or, for an approved change, update the reference (`UPDATE_MAP_SNAPSHOTS=1`) and review its diff.
 - Learners see no Design Lab controls and no progress panel around the map (D-050): the bridge's planks are a small meter beside the XP in the header (D-055). On the Learn tab the map fills the screen and scrolls inside its own frame, the map card; the page itself must not scroll there (D-055). The Design Lab card and the map's time and weather controls remain an internal tool for the reference scenarios, shown only with `?lab` in a development build.
 - Its storage keys keep their Design Lab names (`pod.book-dragon.*`, `pod.design-lab.*`, `pod.audio-settings.v1`); the same migration rule applies.
@@ -81,7 +81,7 @@ The map was ported from the Design Lab prototype (Opus · Living Picture-Book Dr
 
 ## Required verification
 
-Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff: in each project `npm run check` (lint, typecheck, tests, build) and `npm run format:check`, and in `Frontend/` the applicable Playwright tier (`npx playwright test`). CI (`.github/workflows/ci.yml`) runs them on every push and pull request.
+Run the smallest relevant checks during development and the complete affected suite before milestone/release handoff: in each project `npm run check` (lint, typecheck, tests, build) and `npm run format:check`, and in `Frontend/` the applicable Playwright tier (`npx playwright test`). CI (`.github/workflows/ci.yml`) runs them on every push to `main` and every pull request that changes more than documents, and the full browser matrix weekly (D-058); CD (`.github/workflows/cd.yml`) deploys staging.
 
 ### Per-change checks
 
@@ -91,7 +91,7 @@ Run the smallest relevant checks during development and the complete affected su
 
 ### Weekly or milestone checks
 
-- Full emulated viewport/browser matrix, production build, representative Lighthouse run, map/lesson journeys, portrait/landscape, and desktop composition.
+- Full emulated viewport/browser matrix, production build, representative Lighthouse run, map/lesson journeys, portrait/landscape, and the column on tablet and desktop widths (D-060).
 
 ### Sponsor release checks
 

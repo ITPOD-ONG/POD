@@ -3,8 +3,8 @@
  * stones, storybook serif for titles and the device's rounded sans for everything else (local fonts only, never
  * downloaded; both cover RO ă â î ș ț and HU ő ű). Brand four: teal #127370 · yellow #FFC83D · navy #1E2A3B · cream #FBF8F3.
  * Motion: transform / opacity only. Calm mode, the device reduced-motion request and Lite detail get static versions.
- * Layout: 360 / 390 px first (stage · dialogue · answers in one column, answers right under the dialogue); ≥ 900 px and
- * short landscape phones use two columns (stage left, dialogue and answers right). */
+ * Layout: 360 / 390 px first (stage · dialogue · answers in one column, answers right under the dialogue), and the same
+ * column at every size (D-060): a wider window shows it 480 px wide in the middle. */
 
 .rp-root {
   --rp-font: ui-rounded, 'SF Pro Rounded', Candara, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
@@ -45,7 +45,7 @@
 .rp-btn2:active { transform: scale(.96); }
 .rp-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2F7A72; }
 
-/* =============================================================== hub (bottom sheet on phones, centred card on desktop) */
+/* =============================================================== hub (a bottom sheet) */
 .rp-backdrop { position: fixed; inset: 0; background: rgba(18, 28, 20, .45); }
 .rp-hub { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
   padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0;
@@ -247,8 +247,10 @@
  * scrolls the scene up by 15-41 px, and at 360×640 every tip does (35-81 px). The answers always stay in view. The height
  * depends on the viewport only, never on the step, so the picture never re-zooms during the conversation. Without dvh
  * support the 440:300 stage remains. */
-@media (max-width: 699px) and (orientation: portrait) {
-  .rp-scene { --rp-sw: calc(100vw - 20px); --rp-reserve: 448px; }
+/* D-060: "upright" is asked of the app's column, not of the window: a phone held upright, or a wider window that is
+   at least as tall as the column is wide. The stage is as wide as the column, never as the window. */
+@media (max-width: 480px) and (orientation: portrait), (min-width: 481px) and (min-height: 480px) {
+  .rp-scene { --rp-sw: calc(min(100vw, 480px) - 20px); --rp-reserve: 448px; }
   .rp-stage { aspect-ratio: auto; height: calc(var(--rp-sw) * 300 / 440);
     height: clamp(calc(var(--rp-sw) * 300 / 440), calc(100dvh - var(--rp-reserve)), calc(var(--rp-sw) / .95)); }
   .rp-talk { padding-top: 10px; }
@@ -260,7 +262,7 @@
 }
 /* taller phones: a steady two-line dialogue bubble (the answers do not jump as Podi's lines change length) and roomier
    answer cards (60 px, 17 px text) */
-@media (max-width: 699px) and (orientation: portrait) and (min-height: 700px) {
+@media (max-width: 480px) and (orientation: portrait) and (min-height: 700px), (min-width: 481px) and (min-height: 700px) {
   .rp-scene { --rp-reserve: 474px; }
   .rp-bubble { display: flex; flex-direction: column; justify-content: center; min-height: 84px; }
   .rp-opts { gap: 9px; }
@@ -269,49 +271,6 @@
   .rp-ask { margin-bottom: 9px !important; }
 }
 
-/* =============================================================== two columns: desktop and short landscape phones */
-@media (min-width: 900px) {
-  .rp-hub { left: 50%; top: 50%; right: auto; bottom: auto; width: min(540px, 92vw); max-height: 88vh; padding: 22px 24px 24px; border-radius: 28px; transform: translate(-50%, -50%); }
-  .rp-hub .rp-grip { display: none; }
-  .rp-hub.is-enter { animation: rp-pop .4s var(--rp-spring); }
-  .rp-card { grid-template-columns: 150px minmax(0, 1fr); grid-template-areas: "art kick" "art title" "art meta" "art desc" "cta cta" "note note"; padding: 16px; }
-  .rp-card-art { width: 150px; }
-  .rp-card .rp-cta { justify-self: start; width: auto; min-width: 200px; }
-  .rp-scene { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "head head" "stage talk" "stage answers";
-    align-content: start; column-gap: 26px; padding: 14px max(28px, calc((100vw - 1400px) / 2)) 24px; }
-  .rp-head { grid-area: head; padding: 0 0 12px; }
-  .rp-titles h2 { font-size: 21px; }
-  .rp-stagewrap { grid-area: stage; align-self: start; padding: 0; }
-  .rp-stage { border-radius: 28px; }
-  .rp-talk { grid-area: talk; align-self: start; padding: 4px 0 0; gap: 10px; }
-  .rp-answers { grid-area: answers; align-self: start; position: static; margin: 0; padding: 14px 0 0; background: none; }
-  .rp-bubble { padding: 12px 18px 14px; }
-  .rp-bubble::before { top: 26px; left: -7px; translate: 0 0; box-shadow: -1px 1px 0 rgba(18, 115, 112, .16); }
-  .rp-bubble .rp-line { font-size: 21px; }
-  .rp-bubble .rp-trline { font-size: 15px; }
-  .rp-lbubble .rp-line { font-size: 17px; }
-  .rp-opt { min-height: 60px; }
-  .rp-opt-ro { font-size: 17px; }
-  .rp-steps { margin-top: 5px; }
-  .rp-steps::before { left: 18px; right: 18px; }
-  .rp-steps li { width: 36px; height: 32px; }
-  .rp-stone { width: 28px; height: 28px; }
-  .rp-stone svg { width: 19px; height: 19px; }
-  .rp-done { align-items: center; }
-  .rp-done-card { width: min(520px, 92vw); border-radius: 28px; padding: 24px 26px 26px; }
-  .rp-done-row .rp-cta { flex-basis: auto; }
-}
-@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
-  .rp-scene { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(270px, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "head head" "stage talk" "stage answers";
-    align-content: start; column-gap: 14px; padding: 0 max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
-  .rp-head { grid-area: head; padding: calc(4px + env(safe-area-inset-top)) 0 6px; }
-  .rp-stagewrap { grid-area: stage; align-self: start; padding: 0; }
-  .rp-stage { width: min(100%, calc((100dvh - 70px) * 440 / 300)); }
-  .rp-talk { grid-area: talk; padding: 0; }
-  .rp-answers { grid-area: answers; align-self: start; position: static; padding: 8px 0 0; background: none; }
-  .rp-bubble::before { top: 22px; left: -7px; translate: 0 0; }
-  .rp-opt { min-height: 46px; padding-block: 5px; }
-}
 
 /* =============================================================== Lite detail, paused page, calm and reduced motion */
 .rp-scene[data-detail="lite"] :is(.rp-cone, .rp-vig) { display: none; }

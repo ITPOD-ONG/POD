@@ -526,7 +526,11 @@ test.describe('answers', () => {
     await expect(tray(page)).toHaveClass(/is-retry/u);
     // the letters that stand right stay (the middle one of a word with an odd number of letters)
     await expect(placed).toHaveCount(letters.length % 2);
-    while (await placed.count()) await placed.first().click();
+    // each tile is back in the tray before the next is tapped
+    for (let left = await placed.count(); left > 0; left--) {
+      await placed.first().click();
+      await expect(placed).toHaveCount(left - 1);
+    }
     for (const letter of letters) await rack(letter).click();
     await check(page).click();
     await expect(tray(page)).toHaveClass(/is-ok/u);
@@ -1162,6 +1166,9 @@ test.describe('the interface', () => {
     [1, 360, 760],
     [1, 390, 844],
     [3, 320, 568],
+    // a window wider than a phone shows the phone's screen as a 480 px column in its middle (D-060)
+    [2, 768, 1024],
+    [3, 1280, 800],
   ] as const) {
     test(`fits lesson ${String(n)} into a ${String(width)} px screen: nothing is cut off, every control is large enough`, async ({
       page,
@@ -1189,12 +1196,24 @@ test.describe('the interface', () => {
           [...el.querySelectorAll<HTMLElement>('button, input, .cl-word, .q-ask, .cl-scene')]
             .filter((b) => b.offsetParent !== null)
             .filter((b) => {
-              const r = b.getBoundingClientRect();
-              return r.left < -0.5 || r.right > window.innerWidth + 0.5;
+              const r = b.getBoundingClientRect(),
+                column = el.getBoundingClientRect();
+              return r.left < column.left - 0.5 || r.right > column.right + 0.5;
             })
             .map((b) => b.className),
         );
         expect(outside, `${what}: outside the screen`).toEqual([]);
+        // the lesson is the phone's screen: edge to edge on a phone, a 480 px column in the middle of a wider window
+        const column = await layer(page).evaluate((el) => {
+          const r = el.getBoundingClientRect(),
+            page = document.documentElement.clientWidth;
+          return { width: Math.round(r.width), left: Math.round(r.left), page };
+        });
+        expect(column.width, `${what}: the lesson's width`).toBe(Math.min(width, 480));
+        expect(
+          Math.abs(column.left - (column.page - column.width) / 2),
+          `${what}: the lesson's place`,
+        ).toBeLessThanOrEqual(1);
         // the way on is always on the screen, never under the exercise or below the fold
         const foot = await layer(page)
           .locator('.cl-foot .btn-primary')

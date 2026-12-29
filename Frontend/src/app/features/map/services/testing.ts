@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, type Params } from '@angular/router';
-import { signal } from '@angular/core';
+import { provideLocationMocks } from '@angular/common/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, type Params } from '@angular/router';
+import { Component, signal } from '@angular/core';
 import { of, Subject, throwError, type Observable } from 'rxjs';
 import { initialProgress, type MapLesson } from '../../../core/domain/map/map-progress';
 import type { LiveReading, Place } from '../../../core/domain/map/weather';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
+import { addressOf, type MapTab } from '../../../core/domain/map/map-address';
 import { dayKey } from '../../../core/domain/map/learning-goal';
 import {
   MAP_GREETED_KEY,
@@ -21,7 +23,13 @@ import { DeviceLocationService, type LocationPermission } from './device-locatio
 import { MapLessonsApiService } from './map-lessons-api.service';
 import { MapWeatherApiService } from './map-weather-api.service';
 
+/** Every address leads somewhere, as in the app; the page under test is created by the test, not by the router. */
+@Component({ template: '' })
+class BlankComponent {}
+
 export type MapVisitOptions = Readonly<{
+  /** The tab the visit's address names, inside the world: Learn by default. */
+  tab?: MapTab;
   /** The document the account saved for the map; DEMO_MAP_SAVE by default, null for a new account. */
   saved?: ProgressDocument | null;
   /** The signed-in account's first name; none by default, so the learner is called Bence, as in the prototype. */
@@ -113,13 +121,21 @@ export const settled = async (): Promise<void> => {
 };
 
 /**
- * Providers for a map visit at /map?<query>, with lessons the test sends through `lessons`. The account has saved
+ * Providers for a map visit with the query's parameters, on the world selection, or with `world: 'ro0'` in the world
+ * (as the former address /map?world=ro0 leads there), with lessons the test sends through `lessons`. The account has saved
  * DEMO_MAP_SAVE unless `saved` says otherwise; every document the map saves is appended to `saves`. The account
  * counts its saves and refuses one based on an older revision, as the API does.
  */
 export function mapVisit(
   query: Params = {},
-  { saved = DEMO_MAP_SAVE, firstName, userId, locale = 'hu', greeted = true }: MapVisitOptions = {},
+  {
+    saved = DEMO_MAP_SAVE,
+    firstName,
+    userId,
+    locale = 'hu',
+    greeted = true,
+    tab = 'learn',
+  }: MapVisitOptions = {},
 ) {
   if (locale) localStorage.setItem(INTERFACE_LOCALE_KEY, locale);
   if (greeted) localStorage.setItem(MAP_GREETED_KEY, dayKey(new Date()));
@@ -155,11 +171,21 @@ export function mapVisit(
     account.state = state;
     account.revision++;
   };
+  const { world, ...params } = query as Readonly<Record<string, unknown>>;
+  const address = addressOf(world === 'ro0' ? { world, tab } : { world: null });
+  const url = address
+    .slice(1)
+    .split('/')
+    .map((path) => ({ path }));
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([{ path: '**', component: BlankComponent }]),
+      provideLocationMocks(),
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+        useValue: {
+          snapshot: { queryParamMap: convertToParamMap(params), pathFromRoot: [{ url }] },
+        },
       },
       {
         provide: MapLessonsApiService,

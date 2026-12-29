@@ -68,14 +68,14 @@ theme=#0B4F4A
 ### .a-main .w-mapcard .map-nodes (1)
 <ol aria-label="Lecțiile de pe hartă" class="map-nodes">
   <li class="cp-li" style="left:37.2%;top:92.4%">
-    <button class="cp cp-done cp-tight" data-action="cat" data-id="l1" data-pl="l" id="node-l1" style="--pdx:0px;--pdy:10px" type="button">
+    <button class="cp cp-done cp-tight" data-action="cat" data-id="l1" data-pl="t" id="node-l1" style="--pdx:-36px;--pdy:0px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 0548dc31 4650
       <span class="cp-label">
         <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:163px" viewBox="-16 -16 163 82">
-          svg adc67fe7 1986
-        <span class="cp-num" data-n="1" style="left:112.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          svg 900e25a6 1985
+        <span class="cp-num" data-n="1" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
           "1"
         <span class="cp-name">
           "Saluturile"
@@ -101,7 +101,7 @@ theme=#0B4F4A
         <svg viewBox="0 0 44 44">
           svg 26b1914e 4468
   <li class="cp-li" style="left:70%;top:88.2%">
-    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:-10px" type="button">
+    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l2" data-pl="l" id="node-l2" style="--pdx:0px;--pdy:-40px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg ad441381 4680
@@ -144,7 +144,7 @@ theme=#0B4F4A
         <svg viewBox="0 0 44 44">
           svg 84555806 4468
   <li class="cp-li" style="left:75%;top:76.9%">
-    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l3" data-pl="l" id="node-l3" style="--pdx:0px;--pdy:10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 3995fe86 4681
@@ -187,7 +187,7 @@ theme=#0B4F4A
         <svg viewBox="0 0 44 44">
           svg dd32439d 4469
   <li class="cp-li" style="left:37.5%;top:69.1%">
-    <button class="cp cp-done cp-tight" data-action="cat" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done cp-tight" data-action="cat" data-id="l4" data-pl="r" id="node-l4" style="--pdx:0px;--pdy:-10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 385d157d 4680
@@ -230,7 +230,7 @@ theme=#0B4F4A
         <svg viewBox="0 0 44 44">
           svg ac969d7a 4468
   <li class="cp-li" style="left:23%;top:58.1%">
-    <button class="cp cp-done cp-tight" data-action="cat" data-id="l5" data-pl="r" id="node-l5" style="--pdx:0px;--pdy:10px" type="button">
+    <button class="cp cp-done cp-tight" data-action="cat" data-id="l5" data-pl="r" id="node-l5" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg fbbf7962 4681
@@ -273,14 +273,14 @@ theme=#0B4F4A
         <svg viewBox="0 0 44 44">
           svg d6557cd1 4469
   <li class="cp-li" style="left:64%;top:51.4%">
-    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l6" data-pl="r" id="node-l6" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l6" data-pl="l" id="node-l6" style="--pdx:0px;--pdy:-10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 0548dc31 4650
       <span class="cp-label">
         <svg aria-hidden="true" class="cp-plate" focusable="false" style="height:82px;left:-16px;top:-16px;width:163px" viewBox="-16 -16 163 82">
-          svg f4d842e6 1985
-        <span class="cp-num" data-n="6" style="left:18.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
+          svg 467bdca7 1986
+        <span class="cp-num" data-n="6" style="left:112.5px;right:auto;top:25.5px;translate:-50% -50%;width:auto">
           "6"
         <span class="cp-name">
           "Mâncarea"
@@ -316,7 +316,7 @@ theme=#0B4F4A
         <svg viewBox="0 0 44 44">
           svg db70fc49 4438
   <li class="cp-li" style="left:42%;top:40.1%">
-    <button class="cp cp-done cp-podium cp-tight tier-gold" data-action="open" data-id="p1" data-pl="r" id="node-p1" style="--pdx:0px;--pdy:0px" type="button">
+    <button class="cp cp-done cp-podium cp-tight tier-gold" data-action="open" data-id="p1" data-pl="r" id="node-p1" style="--pdx:0px;--pdy:-10px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 100 100">
           svg 58558bb2 11369
@@ -332,7 +332,7 @@ theme=#0B4F4A
             svg e7d566cd 937
           "Finalizată"
   <li class="cp-li" style="left:71.5%;top:26.3%">
-    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l7" data-pl="l" id="node-l7" style="--pdx:-7px;--pdy:10px" type="button">
+    <button class="cp cp-done cp-flip cp-tight" data-action="cat" data-id="l7" data-pl="l" id="node-l7" style="--pdx:0px;--pdy:20px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg ad441381 4680

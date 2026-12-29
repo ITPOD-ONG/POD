@@ -202,8 +202,8 @@ import type { PracticeCopy } from '../practice.i18n';
       margin-top: 1px;
       color: #8a7350;
     }
-    /* A short, narrow window: a smaller studio and notice, so the pictures to tap come into sight sooner. */
-    @media (max-height: 720px) and (max-width: 619.98px) {
+    /* A short window: a smaller studio and notice, so the pictures to tap come into sight sooner. */
+    @media (max-height: 720px) {
       .studio {
         padding-top: 6px;
       }

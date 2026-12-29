@@ -25,6 +25,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-020 | Proposed | Locale routes and first-run language |
 | D-007 | Accepted in part; the vendor review with the DPO is open | Hosting and EU data region: Cloudflare, Cloud Run and Neon, both in Frankfurt |
 | D-053 | Accepted in part; a private staging preview deploys itself from `main`; no production | Hosting foundation: the API as a container, one address at the edge, an API that answers only the edge |
+| D-058 | Accepted; merged (pull requests #8, #9); the weekly run and WebKit's language check wait for confirmation | CI answers a push in ten parallel parts; WebKit's language check and so the full browser matrix run weekly; the deployment workflow is "CD" (`cd.yml`); the API's general rate limit is configurable |
 | D-013 | Open; partly built by D-041 and D-042 | Offline demand and synchronization |
 | D-014 | Open | Browser and device support floor |
 
@@ -37,7 +38,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-024 | Accepted in part; its weather rule replaced by D-044 | World evolution, rewards, weather, and cinematics |
 | D-043 | Accepted | One interface language, chosen at sign-in or in Settings |
 | D-044 | Accepted; privacy and licensing reviews open | The map shows the real time and the real weather |
-| D-045 | Accepted | The world selector is in the Profile tab only |
+| D-045 | Accepted; narrowed by D-057 (the logo also leads to the selection) | The world selector is in the Profile tab only |
 | D-046 | Accepted | The Opportunities tab: a winter camp in 2027, meetings coming soon, and a teaser |
 | D-049 | Accepted | Practice hub with nine mini games; practice gives no XP |
 | D-050 | Accepted | The map without its Design Lab controls; the bridge is the one progress panel on the Learn tab |
@@ -60,6 +61,10 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-048 | Accepted in part; its numbers and rules are a first version | A progress panel in the Profile tab: a daily learning-time goal and suggestions that lead to a lesson |
 | D-054 | Accepted; how it was carried out waits for confirmation | Podi's greeting is a pop-up on the day's first entry, with "Start the lesson" and a close button |
 | D-055 | Accepted; how it was carried out waits for confirmation | The map fills the screen and scrolls in its own frame, the page stays; the bridge is a small meter beside the XP |
+| D-056 | Accepted; how it was carried out waits for confirmation | The home page is the learning map (`/` leads to `/map`, since D-059 to `/worlds`); the development lesson's page (`/hu`, `/ro`) is removed |
+| D-057 | Accepted; how it was carried out waits for confirmation | The logo is a button that opens the world selection, on every tab |
+| D-059 | Accepted; how it was carried out waits for confirmation | The world selection (`/worlds`) and each tab of a world (`/ro-zero/learn`, …) have their own address; `/map` leads to them |
+| D-060 | Accepted; how it was carried out waits for confirmation | One layout at every size: the phone's screen, as a 480 px column in the middle of a wider window; no side bar, no tablet or desktop arrangement |
 | D-061 | Accepted; how it was carried out waits for confirmation; not merged; its lesson plan is replaced by D-062 and D-064 | Greetings is the first real chapter (three lessons), taught by a reusable course engine with the committed recordings |
 | D-062 | Accepted; the owner approved lesson 1 (2026-12-29); lessons 2 and 3 follow by D-064; not merged | Lesson 1 of Greetings redesigned: a recording plays by itself once, ten village situations, twenty answers from ten kinds of exercise, speaking as a step for every learner |
 | D-063 | Accepted; the owner approved the look (2026-12-29); not merged | Lesson stones are the same distance apart in every chapter; the road between two checkpoints is as long as the chapter's lessons need |

@@ -277,8 +277,8 @@ const LEAN: Readonly<Record<Direction, readonly [number, number]>> = {
       width: 28px;
       height: 28px;
     }
-    /* A short, narrow window: a smaller map and the four arrows in one row, so both stay in sight together. */
-    @media (max-height: 720px) and (max-width: 619.98px) {
+    /* A short window: a smaller map and the four arrows in one row, so both stay in sight together. */
+    @media (max-height: 720px) {
       .map {
         width: max(176px, min(100%, 316px, 100vh - 400px));
       }
@@ -289,22 +289,6 @@ const LEAN: Readonly<Record<Direction, readonly [number, number]>> = {
       }
       .hub {
         display: none;
-      }
-    }
-    /* A wide or a low window: the arrows stand beside the map, not below it. */
-    @media (min-width: 620px), (max-height: 520px) and (min-width: 520px) {
-      :host {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        column-gap: 24px;
-        align-items: center;
-      }
-      .pg-sub,
-      .steps {
-        grid-column: 1 / -1;
-      }
-      .map {
-        margin-bottom: 0;
       }
     }
   `,

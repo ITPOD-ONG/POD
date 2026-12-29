@@ -492,7 +492,7 @@ theme=#0B4F4A
 <button aria-current="step" aria-label="4. lecke · Következő" class="cp-current st st-current" data-action="step" data-id="l4.4" id="step-l4-4" type="button">
 ### .a-top (1)
 <header class="a-top">
-  <div class="a-brand">
+  <button aria-label="POD – Válassz világot" class="a-brand" type="button">
     <img alt="POD" class="brand-icon" data-fallback="POD" height="38" src="assets/brand/pod_logo_icon.svg" width="38">
   <div class="a-chips">
     <span class="chip chip-bridge chip-streak g-meter g-planks" title="A híd épül · 7/12 palló">

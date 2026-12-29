@@ -20,9 +20,14 @@ export const PAGES: ReadonlySet<string> = new Set([
   '/',
   '/login',
   '/register',
+  '/worlds',
+  '/ro-zero',
+  '/ro-zero/learn',
+  '/ro-zero/practice',
+  '/ro-zero/opportunities',
+  '/ro-zero/profile',
+  // The map's address before D-059: the app leads it to the new one.
   '/map',
-  '/hu',
-  '/ro',
 ]);
 
 export type Env = Readonly<{

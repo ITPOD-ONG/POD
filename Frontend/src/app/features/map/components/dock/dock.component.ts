@@ -7,7 +7,7 @@ import { ArtDirective } from '../../directives/art.directive';
 import { DOCK } from '../../dock-order';
 import { mapCopy } from '../../map.i18n';
 import { roleplayText } from '../../roleplay/roleplay.i18n';
-import type { MapTab } from '../../services/map-store.service';
+import type { MapTab } from '../../../../core/domain/map/map-address';
 
 const ICON = { learn: 'map', practice: 'book', opps: 'signpost' } as const;
 
@@ -30,7 +30,7 @@ type TalkItem = Readonly<{
 }>;
 
 /**
- * The navigation items of the bottom dock and the desktop side rail (shared/core.js nav() as ui/hud.js dresses it):
+ * The navigation items of the bottom dock (shared/core.js nav() as ui/hud.js dresses it):
  * illustrated icons, Podi's portrait at its current stage for the talk item, which opens the roleplay hub, and the
  * learner's own face for the profile.
  */

@@ -85,7 +85,7 @@ test('opens with no network, lets the learner play, and saves the progress when 
   await greetedToday(context);
   const page = await context.newPage();
 
-  // Online first: the account, the map, the first chapter started, and the development lesson looked at.
+  // Online first: the account, the map and the first chapter started.
   const registered = await page.request.post('/api/v1/auth/register', {
     data: {
       firstName: 'Zsófi',
@@ -112,9 +112,6 @@ test('opens with no network, lets the learner play, and saves the progress when 
     await page.locator('#pod-overlay [data-action="chstart"]').click();
     await expect(page.locator('#step-l1-1')).toHaveAttribute('aria-current', 'step');
     await started;
-    await page.goto('/hu');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const lessonTitle = await page.getByRole('heading', { level: 1 }).textContent();
 
     // No network at all, and the app is opened afresh.
     await network('off', { context, request, browserName });
@@ -136,10 +133,6 @@ test('opens with no network, lets the learner play, and saves the progress when 
     await offline.locator('#pod-overlay [data-action="stepdone"]').click();
     await expect(offline.locator('#step-l1-2')).toHaveAttribute('aria-current', 'step');
     expect(await pending(offline)).toContain('"l1.1":1');
-
-    // The other page of the app opens too, with the lesson it showed online.
-    await offline.goto('/hu');
-    await expect(offline.getByRole('heading', { level: 1 })).toHaveText(lessonTitle ?? '');
 
     // Closed and opened again, still with no network: the lesson played is still done.
     await offline.close();

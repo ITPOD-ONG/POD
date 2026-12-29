@@ -1,11 +1,8 @@
 // The app's languages. Kept free of zod so the router can check a locale without loading the validators.
 
-/** The two languages of the learning content (lessons, conversations, treasures) and of the /hu and /ro pages. */
+/** The two languages of the learning content (lessons, conversations, treasures). */
 export const LOCALES = ['hu', 'ro'] as const;
 export type Locale = (typeof LOCALES)[number];
-
-export const isLocale = (value: unknown): value is Locale =>
-  typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
 /**
  * The languages of the interface (the sign-in pages, the map) and of an account: English as well, in the order the

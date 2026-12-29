@@ -4,11 +4,11 @@ Rules and app-wide services. Core imports nothing from `features/` (ESLint enfor
 
 | Folder                     | Holds                                                                 |
 | -------------------------- | --------------------------------------------------------------------- |
-| `domain/`                  | Pure rules of the development lesson, accounts and saved documents    |
+| `domain/`                  | Pure rules of lessons and their rewards, accounts and saved documents |
 | `domain/map/`              | Pure rules of the learning map                                        |
 | `domain/course/`           | Pure rules of the course lessons a chapter teaches (D-061)            |
 | `services/`                | The API client, the session, saved progress, routing helpers          |
-| `guards/`, `interceptors/` | Signed-in and visitor routes, the locale, a 401 that ends the session |
+| `guards/`, `interceptors/` | Signed-in and visitor routes, and the 401 answer that ends a session  |
 
 ## Where to look
 
@@ -21,7 +21,7 @@ Rules and app-wide services. Core imports nothing from `features/` (ESLint enfor
 | Podi's growth, treasures                                            | `domain/map/podi-growth.ts`, `domain/map/treasures.ts`                                                                           |
 | Weather, who is outdoors                                            | `domain/map/weather.ts`, `domain/map/life.ts`                                                                                    |
 | Positions on the map                                                | `domain/map/world-map.ts` (classic), `domain/map/world-space.ts` (learning path)                                                 |
-| The development lesson's progress and rewards                       | `domain/educational-progress.ts`, `domain/progression.ts`, `domain/progress-state.ts`                                            |
+| The lesson progress and rewards (no page now)                       | `domain/educational-progress.ts`, `domain/progression.ts`, `domain/progress-state.ts`                                            |
 | Talking to the API (services only)                                  | `services/api.service.ts`                                                                                                        |
 | Session, and progress saved with the account                        | `services/auth.service.ts`, `services/progress-sync.service.ts`                                                                  |
 | Unsent progress, merging two devices                                | `services/pending-progress.service.ts`, `domain/roleplay-progress.ts`; the map's merge is in `features/map/services/map-save.ts` |

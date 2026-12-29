@@ -6,13 +6,13 @@ itself, and no Cloudflare account is needed to run or test it.
 
 ## What it does
 
-| Request                                                            | Answer                                                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A file of the build (`/main-….js`, `/ngsw-worker.js`, `/assets/…`) | The file, served by the platform without running the Worker. Cache headers: `../Frontend/public/_headers`.                                                                                                                                                                  |
-| `/`, `/login`, `/register`, `/map`, `/hu`, `/ro`                   | The app (`index.html`), 200, never cached.                                                                                                                                                                                                                                  |
-| Any other address without a file extension                         | The app with **404**: it shows its own not-found page.                                                                                                                                                                                                                      |
-| A file that does not exist                                         | 404, empty.                                                                                                                                                                                                                                                                 |
-| `/api/*`                                                           | Passed on to `API_ORIGIN` as sent, plus `x-origin-secret` (the proof the API asks for) and `x-client-ip` (the browser's address, for the API's rate limit). A client's own copies of these two headers are removed. 502 in the API's format when the API cannot be reached. |
+| Request                                                                                                               | Answer                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A file of the build (`/main-….js`, `/ngsw-worker.js`, `/assets/…`)                                                    | The file, served by the platform without running the Worker. Cache headers: `../Frontend/public/_headers`.                                                                                                                                                                  |
+| `/`, `/login`, `/register`, `/worlds`, `/ro-zero`, `/ro-zero/<tab>` (learn, practice, opportunities, profile), `/map` | The app (`index.html`), 200, never cached.                                                                                                                                                                                                                                  |
+| Any other address without a file extension                                                                            | The app with **404**: it shows its own not-found page.                                                                                                                                                                                                                      |
+| A file that does not exist                                                                                            | 404, empty.                                                                                                                                                                                                                                                                 |
+| `/api/*`                                                                                                              | Passed on to `API_ORIGIN` as sent, plus `x-origin-secret` (the proof the API asks for) and `x-client-ip` (the browser's address, for the API's rate limit). A client's own copies of these two headers are removed. 502 in the API's format when the API cannot be reached. |
 
 A new page of the app must be added to `PAGES` in `src/router.ts` (and to `Frontend/README.md`), or it answers 404.
 
@@ -51,10 +51,10 @@ shows it to another container.)
 front of the Cloud Run service `pod-api` (project `pod-app-staging`, Frankfurt). The preview key and the edge secret
 of this machine are in the git-ignored `../.env.staging`; ask the owner for the key.
 
-**Staging deploys itself** (`../.github/workflows/deploy.yml`): every push to `main` applies the migrations, imports
+**Staging deploys itself** (CD, `../.github/workflows/cd.yml`): every push to `main` applies the migrations, imports
 the synthetic content, deploys the API, builds and publishes the app with the edge, and runs the offline test
-against the live address. To try a branch on staging before merging, run the workflow for it (Actions, Deploy
-staging, Run workflow); mind that its migrations are then applied for good. The workflow needs two repository
+against the live address. To try a branch on staging before merging, run the workflow for it (Actions, CD, Run
+workflow); mind that its migrations are then applied for good. The workflow needs two repository
 secrets: `CLOUDFLARE_API_TOKEN` (a Cloudflare API token from the "Edit Cloudflare Workers" template) and
 `POD_PREVIEW_KEY`. It holds no Google password: Google trusts workflows of this repository
 (Workload Identity Federation) to act as the service account `pod-deployer`.

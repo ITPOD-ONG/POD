@@ -158,7 +158,11 @@ export async function answer(page: Page, wrong = false): Promise<string> {
         // the miss is told once the letters that do not stand right are back in the tray
         await expect(tray(page)).toHaveClass(/is-retry/u);
         const placed = stage(page).locator('.cl-tile.is-placed');
-        while (await placed.count()) await placed.first().click();
+        // each tile is back in the tray before the next is tapped
+        for (let left = await placed.count(); left > 0; left--) {
+          await placed.first().click();
+          await expect(placed).toHaveCount(left - 1);
+        }
       }
       await lay(page, letters);
       await check(page).click();

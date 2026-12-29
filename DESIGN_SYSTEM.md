@@ -4,7 +4,7 @@
 
 POD should feel mature, warm, and encouraging, with original characters and illustrations. Preserve the official POD palette: primary teal `#127370`, accent yellow `#FFC83D`, midnight navy `#1E2A3B`, and warm cream `#FBF8F3`. Living Picture-Book Plus and its existing nine-checkpoint arrangement are approved. Podi's new dragon artwork, motion, and individual asset rights still need approval.
 
-Design at 360 px and 390 px first, while maintaining robust reflow down to 320 px. Tablet and desktop compose the same tokens, components, routes, localization, and learning logic into purpose-built wider layouts.
+Design at 360 px and 390 px first, while maintaining robust reflow down to 320 px. The phone's screen is the one layout at every size (D-060): tablet and desktop show it as a 480 px column in the middle of the window.
 
 ## Responsive foundations
 
@@ -13,10 +13,9 @@ Design at 360 px and 390 px first, while maintaining robust reflow down to 320 p
 | 320–374 px | Compact single column, essential content only, bottom navigation |
 | 375–429 px | Standard single column, slightly wider spacing/content |
 | 430–480 px | Large-mobile single column, optional paired compact elements |
-| 768–1024 px | Tablet split views where useful; portrait and landscape verified |
-| 1280–1920 px | Sidebar, expanded map, progress/statistics panels, bounded content width |
+| 481 px and wider | The large-mobile composition as a 480 px column in the middle of the window, on the desk colour (D-060); tablet and desktop alike |
 
-Breakpoints are content-driven and expressed as `min-width`. Components respond to their container where practical. No page-level horizontal overflow is accepted at 320 px. Desktop content uses bounded columns and additional panels rather than enlarged phone cards.
+Breakpoints are content-driven and stop at 480 px: no rule changes the layout for a wider window, or for the window's orientation. No page-level horizontal overflow is accepted at 320 px.
 
 ## Core tokens
 
@@ -99,12 +98,12 @@ The selector persists only the reviewer’s display choices, exposes a reset, an
 - Sticky primary lesson actions may sit above bottom safe areas and the virtual keyboard, but must never cover content or focused fields.
 - Back/close actions remain reachable and preserve or explicitly confirm loss of lesson progress.
 
-### Desktop
+### Desktop and tablet
 
-- A persistent sidebar replaces bottom navigation at the desktop composition breakpoint.
-- The learning map expands beside progress, daily goal, review, and sponsor-relevant panels.
+- The same screen as on a phone, in a 480 px column in the middle of the window (D-060): the header above, the bottom navigation below, no sidebar and no panels beside the map.
+- The width beside the column is the desk it lies on: one calm colour, with nothing to read or press.
+- Whatever stays fixed on the screen (the bottom navigation, sheets, lessons, games) stays over the column.
 - Keyboard, pointer, and visible hover/focus states are supported, but no capability exists only on hover.
-- Main reading and form columns remain bounded; empty width becomes meaningful panels or whitespace, not stretched controls.
 
 ## Component contracts
 
@@ -114,7 +113,7 @@ Every interactive target is at least 44 × 44 CSS px. Primary buttons use clear 
 
 ### Learning map and checkpoints
 
-The demo map is an illustrated orthographic top-down landscape: village and fields, river and POD bridge, then town/camp. It vertically scrolls smoothly with the page on mobile, widens on desktop, auto-scrolls to the current node, and offers a “jump to current” control. Smooth scroll must not trap input or fight user scrolling; reduced-motion mode jumps instantly. There is no free pan or zoom. A shared node model positions real semantic buttons and renders a non-map list alternative.
+The demo map is an illustrated orthographic top-down landscape: village and fields, river and POD bridge, then town/camp. It scrolls vertically inside its own frame (D-055), at the same width on every screen (D-060), auto-scrolls to the current node, and offers a “jump to current” control. Smooth scroll must not trap input or fight user scrolling; reduced-motion mode jumps instantly. There is no free pan or zoom. A shared node model positions real semantic buttons and renders a non-map list alternative.
 
 Show roughly 5–7 lesson stops plus a level podium. A lesson stop may use a raised stepping plate with an attached pill label. The three-step podium is a level/test landmark showing only the learner’s own result tier, never peer rank. Demo states are:
 
@@ -122,7 +121,7 @@ Show roughly 5–7 lesson stops plus a level podium. A lesson stop may use a rai
 - `current`: candidate accent halo, “Continue” label, and one optional low-motion emphasis;
 - `complete`: forest/check treatment and replay action.
 
-Tap opens a bottom sheet on mobile or side panel on desktop with title, 3–4 target terms, estimated time, and primary action. The interactive target remains at least 44 px even when the decorative art is smaller.
+Tap opens a bottom sheet with title, 3–4 target terms, estimated time, and primary action. The interactive target remains at least 44 px even when the decorative art is smaller.
 
 ### Lesson shell
 
