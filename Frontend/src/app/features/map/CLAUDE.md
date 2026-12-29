@@ -12,7 +12,8 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | Podi's greeting on the day's first entry (D-054)             | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                  |
 | The Learn tab: the map in its own frame, no page scroll      | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`     |
 | The header's meters: the bridge's planks, XP (D-055)         | `components/hud-meters/`                                                                 |
-| The Profile tab's card, Podi's sheet, settings (D-047)       | `components/profile-tab/`, `podi-overlay/`, `audio-overlay/`; `styles/profile.css`       |
+| The Profile tab's card, Podi's sheet (D-047)                 | `components/profile-tab/`, `podi-overlay/`; `styles/profile.css`                         |
+| The settings sheet: three boxes, one sound switch (D-063)    | `components/audio-overlay/`, `styles/settings.css`                                       |
 | Podi's tab, the preview of Podi's story (D-061)              | `components/podi-tab/`, `styles/story.css`                                               |
 | The dock and the header's spacing (D-062)                    | `components/dock/`, `styles/bars.css`                                                    |
 | Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |

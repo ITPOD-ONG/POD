@@ -18,7 +18,7 @@
  * language row of the settings sheet (D-047, D-048); hello.css, Podi's greeting, a pop-up on the day's first entry
  * (D-054); learn.css, the Learn tab's layout: the map fills the screen and scrolls inside its own frame (D-055);
  * brand.css, the logo as a button to the world selection (D-057); story.css, Podi's tab, the preview of Podi's story
- * (D-061); bars.css, the dock as a bar from edge to edge with icons only, and the header's spacing (D-062); frame.css, what stays fixed on the screen, kept inside the app's column on a wide window (D-060).
+ * (D-061); bars.css, the dock as a bar from edge to edge with icons only, and the header's spacing (D-062); settings.css, the settings sheet's three boxes and its one switch for the sounds (D-063); frame.css, what stays fixed on the screen, kept inside the app's column on a wide window (D-060).
  */
 @import './core.css';
 @import './talk.css';
@@ -38,4 +38,5 @@
 @import './brand.css';
 @import './story.css';
 @import './bars.css';
+@import './settings.css';
 @import './frame.css';

@@ -705,8 +705,9 @@ export class MapPageComponent {
   }
 
   /**
-   * The settings' actions (audio-settings.js audioon, audiooff, audiomute, voicetest, motionmode and the volume
-   * sliders): each change draws the page and the sheet again and keeps focus where the prototype put it.
+   * The settings' actions (audio-settings.js voicetest, motionmode and the volume sliders; the one "Sounds" switch
+   * of D-063 for its audioon, audiooff and audiomute): each change draws the page and the sheet again and keeps
+   * focus on the control that was pressed.
    */
   protected audioAct(a: AudioAction): void {
     const store = this.store,
@@ -715,17 +716,11 @@ export class MapPageComponent {
       case 'close':
         this.#closeOverlay();
         return;
-      case 'audioon':
-        // The engine starts inside this click (autoplay rule); the sheet is drawn once it runs.
-        audio.turnOn(() => {
-          if (store.overlay()?.overlay.type === 'audio') this.#audioRedraw('#audio-mute');
+      case 'soundtoggle':
+        // Turning on, the engine starts inside this click (autoplay rule); the sheet is drawn once it runs.
+        audio.switchSound(() => {
+          if (store.overlay()?.overlay.type === 'audio') this.#audioRedraw('#audio-toggle');
         });
-        return;
-      case 'audiooff':
-        if (audio.turnOff()) this.#audioRedraw('#audio-on');
-        return;
-      case 'audiomute':
-        if (audio.toggleMute()) this.#audioRedraw('#audio-mute');
         return;
       case 'voicetest':
         audio.voiceTest();

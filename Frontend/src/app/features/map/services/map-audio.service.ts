@@ -44,9 +44,7 @@ const SAY_POLL_MS = 250;
 const NO_TAP = new Set([
   'spot',
   'react',
-  'audioon',
-  'audiooff',
-  'audiomute',
+  'soundtoggle',
   'voicetest',
   'cineplay',
 ]);
@@ -250,31 +248,26 @@ export class MapAudioService {
   }
 
   /**
-   * "Turn sound on" (audioon): the engine starts inside this click; once it runs, `then` runs (the sheet is drawn
-   * again). The soundscape is set at once and again then.
+   * The settings' one "Sounds" switch (D-063), which does what the prototype's three controls did (audioon, audiooff,
+   * audiomute). Off: the engine starts inside this click, with nothing muted; once it runs, `then` runs (the sheet is
+   * drawn again); the soundscape is set at once and again then. On but muted (a mute saved before the switch
+   * existed): the mute ends. On and heard: the sound is turned off. `then` runs after each.
    */
-  turnOn(then: () => void): void {
+  switchSound(then: () => void): void {
     const e = this.#engine;
     if (!e) return;
-    void e.activate().then(() => {
+    if (!e.active) {
+      void e.activate().then(() => {
+        if (e.getSettings().muted) e.setMuted(false);
+        this.#applyScape();
+        then();
+      });
       this.#applyScape();
-      then();
-    });
-    this.#applyScape();
-  }
-
-  turnOff(): boolean {
-    const e = this.#engine;
-    if (!e) return false;
-    e.deactivate();
-    return true;
-  }
-
-  toggleMute(): boolean {
-    const e = this.#engine;
-    if (!e) return false;
-    e.setMuted(!e.getSettings().muted);
-    return true;
+      return;
+    }
+    if (e.getSettings().muted) e.setMuted(false);
+    else e.deactivate();
+    then();
   }
 
   setVolume(channel: string, volume: number): void {

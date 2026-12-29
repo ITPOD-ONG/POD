@@ -1,0 +1,69 @@
+/*
+ * D-063: the settings sheet, each group of settings in a box of its own: the interface's language, the animations,
+ * the sounds. Not the prototype's; on its tokens (game-ui.css). The box is the one the prototype drew around the
+ * animation choice (game-ui.css .pod-sheet .w-motionset), now around all three.
+ */
+.pod-sheet .w-setbox {
+  margin: 0 0 14px;
+  padding: 12px 14px 14px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    inset 0 -4px 0 #f1e3c6,
+    0 3px 0 #e2cb9c;
+}
+.pod-sheet .w-setbox:last-child {
+  margin-bottom: 4px;
+}
+/* A box's heading: its icon, its name, and for the language and the sounds the control at the right. */
+.pod-sheet .w-sethead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-family: var(--g-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--g-navy);
+}
+.pod-sheet .w-sethead > :is(.ic, .gi) {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.pod-sheet .w-sethead > b {
+  flex: 1;
+  min-width: 0;
+}
+/*
+ * The language's box holds its heading and menu only. Where the two do not fit side by side (a narrow phone, a long
+ * name), the menu goes under the name, at the right, instead of the name breaking under it.
+ */
+.pod-sheet .w-set-lang .w-sethead {
+  flex-wrap: wrap;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+.pod-sheet .w-set-lang .w-sethead > b {
+  flex: 1 0 auto;
+}
+.pod-sheet .w-set-lang .w-sethead > .lang-menu {
+  margin-left: auto;
+}
+.pod-sheet .w-set-switch {
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+/* Sound is off: what turning it on does, in the size of the other boxes' notes. */
+.pod-sheet .w-set-sound .sheet-text {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+/* The first volume has the heading above it, not another volume: no rule between them. */
+.w-audiosheet .w-set-sound .w-vols > .w-vol:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}

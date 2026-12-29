@@ -37,13 +37,13 @@ describe('MapAudioService', () => {
     removeFakeAudio(window);
   });
 
-  it('shows off, on and muted, and the sheet reads the settings and what plays', async () => {
+  it('shows off and on, and the sheet reads the settings and what plays', async () => {
     const { audio } = make();
     expect(audio.state()).toBe('off');
     expect(audio.sheet().on).toBe(false);
     audio.updateScape({ phase: 'night', season: 'summer', condition: 'sunny', region: 'river' });
     const drawn = vi.fn();
-    audio.turnOn(drawn);
+    audio.switchSound(drawn);
     expect(audio.state()).toBe('on');
     await flush();
     expect(drawn).toHaveBeenCalledOnce();
@@ -52,10 +52,10 @@ describe('MapAudioService', () => {
     expect(sheet.channels).toEqual(['music', 'ambience', 'effects', 'voice']);
     expect(sheet.scape?.profile).toBe('night');
     expect(sheet.sounds).toEqual(['wind', 'water', 'crickets', 'owl']);
-    expect(audio.toggleMute()).toBe(true);
-    expect(audio.state()).toBe('muted');
-    expect(audio.turnOff()).toBe(true);
+    // The one switch again (D-063): the sound is turned off, and the sheet is drawn again.
+    audio.switchSound(drawn);
     expect(audio.state()).toBe('off');
+    expect(drawn).toHaveBeenCalledTimes(2);
   });
 
   it('reports the sound settings to the store, which saves them with the account', async () => {
@@ -67,14 +67,13 @@ describe('MapAudioService', () => {
       reported.push(s);
       report(s);
     });
-    audio.turnOn(() => undefined);
+    audio.switchSound(() => undefined);
     await flush();
     expect(sound()).toMatchObject({ on: true, muted: false });
-    audio.toggleMute();
     audio.setVolume('music', 0.2);
-    expect(sound()).toMatchObject({ on: true, muted: true, volumes: { music: 0.2 } });
-    audio.turnOff();
-    expect(sound()).toMatchObject({ on: false, muted: true });
+    expect(sound()).toMatchObject({ on: true, muted: false, volumes: { music: 0.2 } });
+    audio.switchSound(() => undefined);
+    expect(sound()).toMatchObject({ on: false, muted: false });
   });
 
   it('takes over the account’s sound settings, and starts sound only at the learner’s first click', async () => {
@@ -93,6 +92,28 @@ describe('MapAudioService', () => {
     button.click();
     await flush();
     expect(audio.state()).toBe('muted');
+    // A mute saved before the one switch existed (D-063): the switch, shown as off, ends it and the sound is heard.
+    const drawn = vi.fn();
+    audio.switchSound(drawn);
+    expect(audio.state()).toBe('on');
+    expect(audio.sheet().settings.muted).toBe(false);
+    expect(drawn).toHaveBeenCalledOnce();
+  });
+
+  it('turns sound on unmuted when the device held a mute and the sound was off', async () => {
+    const account = {
+      on: false,
+      muted: true,
+      volumes: { music: 0.1, ambience: 0.2, effects: 0.3, voice: 0.4 },
+    };
+    const { audio, lessons } = make({ ...DEMO_MAP_SAVE, settings: { sound: account } });
+    lessons.next(MAP_LESSONS);
+    TestBed.tick();
+    expect(audio.state()).toBe('off');
+    audio.switchSound(() => undefined);
+    await flush();
+    expect(audio.state()).toBe('on');
+    expect(audio.sheet().settings.muted).toBe(false);
   });
 
   it('turns sound off on a device where it was on, when the account has it off', () => {
@@ -111,7 +132,7 @@ describe('MapAudioService', () => {
   it('follows the cinematic into the town and back', () => {
     const { audio } = make();
     audio.updateScape({ phase: 'day', season: 'summer', condition: 'sunny', region: 'village' });
-    audio.turnOn(() => undefined);
+    audio.switchSound(() => undefined);
     expect(audio.cinematic(false)).toBe(true);
     audio.cinematicRegion('town');
     expect(audio.sheet().scape?.region).toBe('town');
@@ -124,7 +145,7 @@ describe('MapAudioService', () => {
     button.click();
     await flush();
     expect(counts.contexts).toBe(0);
-    audio.turnOn(() => undefined);
+    audio.switchSound(() => undefined);
     const before = counts.oscillators;
     button.click();
     await flush();
@@ -157,7 +178,7 @@ describe('MapAudioService', () => {
     if (!s) throw new Error('no lesson');
     const q = question(s);
     const wrong = q.type === 'choice' ? (q.options.find((o) => o !== q.answer) ?? '') : 'x';
-    audio.turnOn(() => undefined);
+    audio.switchSound(() => undefined);
     const answer = (v: string) => {
       button.addEventListener(
         'click',

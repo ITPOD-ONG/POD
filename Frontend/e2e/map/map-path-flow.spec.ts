@@ -394,7 +394,7 @@ test('plays one pronunciation at a time and stops it when the page closes', asyn
   });
   await page.goto('/map?world=ro0&noscroll&done=3');
   await page.locator('#sound-btn').click();
-  await page.locator('#audio-on').click();
+  await page.locator('#audio-toggle').click();
   await expect(page.locator('#sound-btn')).toHaveClass(/is-on/);
   await page.keyboard.press('Escape');
   await page.locator('#node-l4').click();
@@ -431,7 +431,7 @@ test('says when a recording cannot be played', async ({ page, browserName }) => 
   );
   await page.goto('/map?world=ro0&noscroll&done=3');
   await page.locator('#sound-btn').click();
-  await page.locator('#audio-on').click();
+  await page.locator('#audio-toggle').click();
   await page.keyboard.press('Escape');
   await page.locator('#node-l4').click();
   const say = page.getByRole('button', { name: 'Kiejtés meghallgatása: TESTRO' });

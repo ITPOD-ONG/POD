@@ -571,7 +571,7 @@ describe('MapPageComponent', () => {
 
     await click('#sound-btn');
     expect(text(element, '#audio-title')).toBe('Beállítások');
-    const button = () => element.querySelector('#pod-overlay .setting-row #language-button');
+    const button = () => element.querySelector('#pod-overlay .w-set-lang #language-button');
     expect(button()?.getAttribute('aria-label')).toBe('A felület nyelve: Magyar');
 
     await click('#language-button');
@@ -748,27 +748,31 @@ describe('MapPageComponent', () => {
       expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('audio');
       expect(focused()?.id).toBe('audio-title');
       expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: ki');
-      await click('#audio-on');
+      // One switch, "Sounds" (D-063): no separate button to turn sound on, no mute switch, no button to turn it off.
+      const toggle = () => element.querySelector('#audio-toggle');
+      expect(toggle()?.getAttribute('aria-checked')).toBe('false');
+      expect(element.querySelector('#pod-overlay .w-vols')).toBeNull();
+      await click('#audio-toggle');
       await new Promise((resolve) => setTimeout(resolve, 0));
       await stable();
       expect(gearState()).toBe('is-on');
       expect(gear()?.getAttribute('aria-label')).toBe('Beállítások · hang bekapcsolva');
       expect(text(element, '#pod-overlay .sheet-kicker')).toBe('Hang: be');
       expect(text(element, '#pod-overlay .w-audio-now span')).toContain('Most szól:');
-      expect(focused()?.id).toBe('audio-mute');
+      expect(toggle()?.getAttribute('aria-checked')).toBe('true');
+      expect(element.querySelectorAll('#pod-overlay .w-vols input')).toHaveLength(4);
+      expect(focused()?.id).toBe('audio-toggle');
       expect(labIcon()).toContain('gi-sound ');
-      await click('#audio-mute');
-      expect(gearState()).toBe('is-muted');
-      expect(focused()?.id).toBe('audio-mute');
       await escape(element, stable);
       expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
       expect(focused()?.id).toBe('sound-btn');
       // and from the Design Lab's sound row, back to it
       await click('#audio-lab-m');
       expect(focused()?.id).toBe('audio-title');
-      await click('#audio-off');
+      await click('#audio-toggle');
       expect(gearState()).toBe('is-off');
-      expect(focused()?.id).toBe('audio-on');
+      expect(toggle()?.getAttribute('aria-checked')).toBe('false');
+      expect(focused()?.id).toBe('audio-toggle');
       await click('#pod-overlay .icon-btn');
       expect(focused()?.id).toBe('audio-lab-m');
     });

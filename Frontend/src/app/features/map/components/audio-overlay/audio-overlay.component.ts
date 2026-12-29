@@ -13,11 +13,12 @@ import { gameIcon, hasGameIcon } from '../../art/game-icons';
 import { icon } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate, translateAny } from '../../map.i18n';
+import { profileCopy } from '../../profile.i18n';
 import type { AudioSheet } from '../../services/map-audio.service';
 import type { OverlayState } from '../../services/map-store.service';
 
 export type AudioAction =
-  | Readonly<{ action: 'close' | 'audioon' | 'audiooff' | 'audiomute' | 'voicetest' }>
+  | Readonly<{ action: 'close' | 'soundtoggle' | 'voicetest' }>
   | Readonly<{ action: 'motionmode'; v: string }>
   | Readonly<{ action: 'vol'; k: string; v: number }>;
 
@@ -37,11 +38,13 @@ type VolumeRow = Readonly<{
 }>;
 
 /**
- * The settings (features/audio-settings.js audioHTML() and motionSetting()): the interface's language, in the same
- * menu as the sign-in pages (D-043; here since D-047, before that in the Profile tab), the animation choice
- * (Automatic, Rich, Calm) and what it does now, turning sound on and off, muting everything, the four channel volumes
- * with the ducking test, and what plays now. The prototype drew the sheet again after each change, so each drawing
- * builds it afresh from the sound settings of that moment; a volume slider only updates its own readout.
+ * The settings (features/audio-settings.js audioHTML() and motionSetting()), each group in a box of its own (D-063):
+ * the interface's language, in the same menu as the sign-in pages (D-043; here since D-047); the animation choice
+ * (Automatic, Rich, Calm) and what it does now; and the sounds: one switch, "Sounds", and while it is on the four
+ * channel volumes with the ducking test and what plays now. The prototype's "Turn sound on" button, its mute switch
+ * and its "Turn sound off" button are gone: the one switch does what they did. The prototype drew the sheet again
+ * after each change, so each drawing builds it afresh from the sound settings of that moment; a volume slider only
+ * updates its own readout.
  */
 @Component({
   selector: 'pod-audio-overlay',
@@ -71,7 +74,11 @@ export class AudioOverlayComponent {
     note: icon('note'),
     wind: icon('wind'),
     sparkle: icon('sparkle'),
+    globe: icon('globe'),
+    sound: icon('speaker'),
   };
+  /** The map's own text (not the prototype's): the name of the sounds' switch. */
+  protected readonly own = computed(() => profileCopy[this.lang()]);
 
   /** The sheet's drawing, as a one-item list keyed by its count: each drawing builds it afresh. */
   protected readonly draws = computed(() => {
@@ -117,8 +124,8 @@ export class AudioOverlayComponent {
     return {
       badge: sounding ? this.icons.speaker : this.icons.speakerOff,
       kicker: t(on ? (muted ? 'audioMutedLbl' : 'audioOn') : 'audioOff'),
-      on,
-      muted: String(muted),
+      /** The switch is on while sound is heard: turned on and not muted (a mute saved before D-063). */
+      checked: String(sounding),
       sounding,
       vols,
       playing:

@@ -365,7 +365,8 @@ const AUDIO = [
   '.a-main .w-below .w-lab',
   '.a-rail .w-lab',
 ];
-const AUDIO_ON = ['#sound-btn', '#audio-on'];
+/** The gear opens the settings, and their one "Sounds" switch turns sound on (D-063). */
+const AUDIO_ON = ['#sound-btn', '#audio-toggle'];
 /** A settings scenario: the world on a spring day (the sheet says what plays, which follows the season). */
 const audio = (name: string, query: string, extra: Partial<MapScenario> = {}): MapScenario => ({
   name: `audio-${name}`,
@@ -1000,20 +1001,27 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     regions: STUDIO,
   },
   // Slice 9: the sound and animation settings. Opened from the header's gear and the Design Lab's sound row; sound
-  // turned on (inside the click), muted, unmuted and off; the volumes from the keyboard, kept by the next drawing; the
+  // turned on (inside the click) and off by the one "Sounds" switch (D-063), which also ends a mute saved before it
+  // existed; the volumes, shown while sound is on, from the keyboard, kept when sound is turned off and on again; the
   // three animation modes (Rich also restores the full detail), whose change draws the page again when the sheet
   // closes; what plays now (night snow, the camp); a returning learner's saved settings; Romanian and desktop.
   audio('open', 'time=day&wx=sunny', { clicks: ['#sound-btn'] }),
   audio('open-ro', 'time=day&wx=sunny&lang=ro', { clicks: ['#sound-btn'] }),
   audio('on', 'time=day&wx=sunny', { clicks: AUDIO_ON, wait: 300 }),
   audio('on-ro', 'time=dusk&wx=rain&lang=ro', { clicks: AUDIO_ON, wait: 300 }),
-  audio('mute', 'time=day&wx=sunny', { clicks: [...AUDIO_ON, '#audio-mute'], wait: 300 }),
+  // A returning learner whose sound was muted: the first press on the gear resumes the sound, the second opens the
+  // settings, and the switch (shown off) ends the mute.
   audio('unmute', 'time=day&wx=sunny', {
-    clicks: [...AUDIO_ON, '#audio-mute', '#audio-mute'],
+    clicks: ['#sound-btn', '#sound-btn', '#audio-toggle'],
+    storage: {
+      [OPTIN_KEY]: '1',
+      [AUDIO_KEY]: JSON.stringify({ version: 1, muted: true, volumes: { music: 0.2, voice: 0 } }),
+    },
     wait: 300,
+    engines: ['chromium'],
   }),
   audio('off', 'time=day&wx=sunny', {
-    clicks: [...AUDIO_ON, '#audio-off'],
+    clicks: [...AUDIO_ON, '#audio-toggle'],
     wait: 300,
     engines: ['chromium'],
   }),
@@ -1022,8 +1030,10 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     wait: 300,
   }),
   audio('volume', 'time=day&wx=sunny', {
+    engines: ['chromium'],
+    wait: 300,
     clicks: [
-      '#sound-btn',
+      ...AUDIO_ON,
       { focus: '#vol-music' },
       { press: 'ArrowLeft' },
       { press: 'ArrowLeft' },
@@ -1032,8 +1042,15 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     ],
   }),
   audio('volume-kept', 'time=day&wx=sunny', {
-    clicks: [...AUDIO_ON, { focus: '#vol-ambience' }, { press: 'Home' }, '#audio-mute'],
+    clicks: [
+      ...AUDIO_ON,
+      { focus: '#vol-ambience' },
+      { press: 'Home' },
+      '#audio-toggle',
+      '#audio-toggle',
+    ],
     wait: 300,
+    engines: ['chromium'],
   }),
   audio('motion-calm', 'time=day&wx=sunny', { clicks: ['#sound-btn', ...held('#mo-calm')] }),
   audio('motion-rich-lite', 'time=day&wx=sunny', {
@@ -1050,7 +1067,7 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   }),
   audio('lab', 'time=day&wx=sunny', { clicks: ['#audio-lab-m'] }),
   audio('lab-escape', 'time=day&wx=sunny', {
-    clicks: ['#audio-lab-m', '#audio-on', { press: 'Escape' }],
+    clicks: ['#audio-lab-m', '#audio-toggle', { press: 'Escape' }],
     wait: 300,
   }),
   audio('lab-1280', 'time=night&wx=sunny', {
@@ -1083,7 +1100,9 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     wait: 300,
   }),
   audio('saved-volumes', 'time=day&wx=sunny', {
-    clicks: ['#sound-btn'],
+    clicks: AUDIO_ON,
+    wait: 300,
+    engines: ['chromium'],
     storage: {
       [AUDIO_KEY]: JSON.stringify({
         version: 1,

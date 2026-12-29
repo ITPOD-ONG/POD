@@ -685,8 +685,8 @@ test('sets sound and animations in the settings from the keyboard, kept for the 
   const sheet = page.getByRole('dialog', { name: 'Beállítások' });
   await expect(sheet).toBeVisible();
   await expect(page.locator('#audio-title')).toBeFocused();
-  // Focus stays inside: from the last control, Tab wraps to the first.
-  await page.locator('#vol-voice').focus();
+  // Focus stays inside: from the last control (the sounds' switch while sound is off), Tab wraps to the first.
+  await page.locator('#audio-toggle').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#pod-overlay .icon-btn[data-action="close"]')).toBeFocused();
   // Calm keeps focus on its button and says so.
@@ -696,18 +696,23 @@ test('sets sound and animations in the settings from the keyboard, kept for the 
   await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.pod-toast')).toHaveText('Animációk: Nyugodt');
   await expect(page.locator('body')).toHaveClass(/is-calm/);
-  // A slider moves with the arrow keys; its readout follows.
-  await page.locator('#vol-music').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
-  await expect(page.locator('output[for="vol-music"]')).toHaveText('50%');
+  // One switch for the sounds (D-063), and no volumes while sound is off.
+  const toggle = page.getByRole('switch', { name: 'Hangok' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#pod-overlay .w-vols')).toHaveCount(0);
   // Sound turns on inside the key press where the browser has Web Audio (Playwright's WebKit on Windows has none).
-  await page.locator('#audio-on').focus();
+  await toggle.focus();
   await page.keyboard.press('Enter');
   if (browserName === 'chromium') {
-    await expect(page.locator('#audio-mute')).toBeFocused();
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await expect(gear).toHaveClass(/is-on/);
     await expect(page.locator('#pod-overlay .w-audio-now')).toContainText('Most szól:');
+    // The volumes show now. A slider moves with the arrow keys; its readout follows.
+    await page.locator('#vol-music').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
+    await expect(page.locator('output[for="vol-music"]')).toHaveText('50%');
   } else await expect(gear).toHaveClass(/is-off/);
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
@@ -722,7 +727,8 @@ test('sets sound and animations in the settings from the keyboard, kept for the 
   }
   await page.locator('#sound-btn').click();
   await expect(page.locator('#mo-calm')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
+  if (browserName === 'chromium')
+    await expect(page.locator('#vol-music')).toHaveAttribute('aria-valuetext', '50%');
 });
 
 // Talk with Podi is kept for later use: learners have no entry to it, and its card is an internal tool (?lab).

@@ -14,6 +14,8 @@ export type ProfileCopy = Readonly<
     gearOn: string;
     gearOff: string;
     gearMuted: string;
+    /** The settings' box of the sounds, and the name of its one switch (D-063). */
+    sounds: string;
     /** The progress panel's title. */
     progressTitle: string;
     /** The daily goal: its label, "minutes learned / goal", and what counts. */
@@ -45,6 +47,7 @@ export const profileCopy = {
     gearOn: 'Settings · sound on',
     gearOff: 'Settings · sound off',
     gearMuted: 'Settings · muted',
+    sounds: 'Sounds',
     progressTitle: 'Progress',
     timeGoal: 'Learning time today',
     timeVal: '{0} / {1} min',
@@ -72,6 +75,7 @@ export const profileCopy = {
     gearOn: 'Beállítások · hang bekapcsolva',
     gearOff: 'Beállítások · hang kikapcsolva',
     gearMuted: 'Beállítások · némítva',
+    sounds: 'Hangok',
     progressTitle: 'Haladás',
     timeGoal: 'Mai tanulási idő',
     timeVal: '{0} / {1} perc',
@@ -99,6 +103,7 @@ export const profileCopy = {
     gearOn: 'Setări · sunet pornit',
     gearOff: 'Setări · sunet oprit',
     gearMuted: 'Setări · fără sunet',
+    sounds: 'Sunete',
     progressTitle: 'Progres',
     timeGoal: 'Timpul de învățare de azi',
     timeVal: '{0} / {1} min',

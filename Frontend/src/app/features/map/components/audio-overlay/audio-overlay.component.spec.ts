@@ -26,7 +26,7 @@ const ON: AudioSheet = { ...OFF, on: true, scape: night, sounds: audibleSounds(n
 
 async function render(
   inputs: Partial<{
-    lang: 'hu' | 'ro';
+    lang: 'en' | 'hu' | 'ro';
     state: OverlayState | null;
     sheet: AudioSheet;
     motion: MotionMode;
@@ -63,12 +63,46 @@ describe('AudioOverlayComponent', () => {
     expect(element.querySelector('.w-audiosheet')).toBeNull();
   });
 
-  it('offers to turn sound on while it is off, with the channels and no readout', async () => {
+  it('groups the settings in three boxes: interface language, animations, sounds (D-063)', async () => {
+    const { element } = await render({ lang: 'en' });
+    const boxes = [...element.querySelectorAll('.sheet-body > *')];
+    expect(boxes.map((box) => box.className)).toEqual([
+      'w-setbox w-set-lang',
+      'w-setbox w-motionset',
+      'w-setbox w-set-sound',
+    ]);
+    expect(boxes.map((box) => box.querySelector('.w-sethead b')?.textContent)).toEqual([
+      'Interface language',
+      'Animations',
+      'Sounds',
+    ]);
+    // Each box is named by its heading.
+    for (const box of boxes)
+      expect(box.getAttribute('aria-labelledby')).toBe(box.querySelector('.w-sethead b')?.id);
+  });
+
+  it('has one switch for the sounds, off while sound is off, with no volumes and no readout', async () => {
     const { element, text } = await render();
     expect(text('.sheet-kicker')).toBe('Hang: ki');
     expect(text('#audio-title')).toBe('Beállítások');
-    expect(element.querySelector('#audio-on')?.textContent).toBe('Hang bekapcsolása');
-    expect(element.querySelector('#audio-mute')?.getAttribute('aria-checked')).toBe('false');
+    const toggle = element.querySelector('#audio-toggle');
+    expect(toggle?.getAttribute('role')).toBe('switch');
+    expect(toggle?.getAttribute('aria-checked')).toBe('false');
+    expect(toggle?.textContent).toBe('Hangok');
+    expect(text('#sound-lbl')).toBe('Hangok');
+    // The former controls are gone: the "Turn sound on" button, the mute switch, the "Turn sound off" button.
+    expect(element.querySelector('#audio-on, #audio-mute, #audio-off, .sheet-foot')).toBeNull();
+    expect(element.querySelectorAll('[role="switch"]')).toHaveLength(1);
+    expect(element.querySelector('.w-vols')).toBeNull();
+    expect(element.querySelector('.w-audio-now')).toBeNull();
+    expect(text('.w-set-sound .sheet-text')).toContain('bekapcsolod');
+  });
+
+  it('shows the volumes and what plays once sound is on; a mute saved earlier shows the switch off', async () => {
+    const { element, text, set } = await render({ sheet: ON, state: audio(2), lang: 'ro' });
+    expect(text('.sheet-kicker')).toBe('Sunet: pornit');
+    expect(text('#sound-lbl')).toBe('Sunete');
+    expect(element.querySelector('#audio-toggle')?.getAttribute('aria-checked')).toBe('true');
     expect([...element.querySelectorAll('.w-vol input')].map((i) => i.id)).toEqual([
       'vol-music',
       'vol-ambience',
@@ -77,31 +111,18 @@ describe('AudioOverlayComponent', () => {
     ]);
     expect(element.querySelector('#vol-music')?.getAttribute('aria-valuetext')).toBe('45%');
     expect(element.querySelector('#vol-music')?.getAttribute('style')).toBe('--v:45%');
-    expect(element.querySelector<HTMLButtonElement>('[data-action="voicetest"]')?.disabled).toBe(
-      true,
-    );
-    expect(element.querySelector('.w-audio-now')).toBeNull();
-    expect(element.querySelector('.sheet-foot')).toBeNull();
-  });
-
-  it('says what plays once sound is on, and offers to turn it off; muted, the voice test waits', async () => {
-    const { element, text, set } = await render({ sheet: ON, state: audio(2), lang: 'ro' });
-    expect(text('.sheet-kicker')).toBe('Sunet: pornit');
-    expect(element.querySelector('#audio-on')).toBeNull();
     expect(text('.w-audio-now span')).toBe('Acum se aude: noapte · vânt, râul, greieri, bufniță');
-    expect(element.querySelector('#audio-off')).not.toBeNull();
     expect(element.querySelector<HTMLButtonElement>('[data-action="voicetest"]')?.disabled).toBe(
       false,
     );
+    expect(element.querySelector('.w-set-sound .sheet-text')).toBeNull();
     // a change of the settings shows at the next drawing
     await set({ sheet: { ...ON, settings: { ...ON.settings, muted: true } } });
-    expect(element.querySelector('#audio-mute')?.getAttribute('aria-checked')).toBe('false');
+    expect(element.querySelector('#audio-toggle')?.getAttribute('aria-checked')).toBe('true');
     await set({ state: audio(3) });
-    expect(element.querySelector('#audio-mute')?.getAttribute('aria-checked')).toBe('true');
+    expect(element.querySelector('#audio-toggle')?.getAttribute('aria-checked')).toBe('false');
     expect(text('.sheet-kicker')).toBe('Fără sunet');
-    expect(element.querySelector<HTMLButtonElement>('[data-action="voicetest"]')?.disabled).toBe(
-      true,
-    );
+    expect(element.querySelector('.w-vols')).toBeNull();
   });
 
   it('has the interface language first, in the menu of the sign-in pages, and reports the choice', async () => {
@@ -109,7 +130,7 @@ describe('AudioOverlayComponent', () => {
     const chosen: string[] = [];
     fixture.componentInstance.chooseLang.subscribe((lang) => chosen.push(lang));
     const row = element.querySelector('.sheet-body > :first-child');
-    expect(row?.classList.contains('setting-row')).toBe(true);
+    expect(row?.classList.contains('w-set-lang')).toBe(true);
     expect(text('.w-langrow b')).toBe('Limba interfeței');
     expect(row?.querySelector('#language-button')?.getAttribute('aria-label')).toBe(
       'Limba interfeței: Română',
@@ -136,10 +157,9 @@ describe('AudioOverlayComponent', () => {
   });
 
   it('reports the presses, the backdrop and the sliders; a slider updates its own readout', async () => {
-    const { element, acts } = await render();
+    const { element, acts } = await render({ sheet: ON });
     element.querySelector<HTMLElement>('#mo-rich')?.click();
-    element.querySelector<HTMLElement>('#audio-on')?.click();
-    element.querySelector<HTMLElement>('#audio-mute')?.click();
+    element.querySelector<HTMLElement>('#audio-toggle')?.click();
     element.querySelector<HTMLElement>('.icon-btn')?.click();
     element.querySelector<HTMLElement>('.pod-backdrop')?.click();
     const range = element.querySelector<HTMLInputElement>('#vol-effects');
@@ -148,8 +168,7 @@ describe('AudioOverlayComponent', () => {
     range.dispatchEvent(new Event('input', { bubbles: true }));
     expect(acts).toEqual([
       { action: 'motionmode', v: 'rich' },
-      { action: 'audioon' },
-      { action: 'audiomute' },
+      { action: 'soundtoggle' },
       { action: 'close' },
       { action: 'close' },
       { action: 'vol', k: 'effects', v: 0.2 },
