@@ -25,7 +25,7 @@ What is true now, and what comes next. **Overwrite this file; do not append to i
 
 ## Known limits
 
-- Two WebKit browser tests (`auth.spec.ts`, "keeps a chapter's lessons and the language…"; `localization.spec.ts`, "practice: fire…" in English) each timed out once in the full run of 2026-12-22 (1,023 tests) and passed when repeated (4 and 10 times); not explained. The earlier timeout of "lets Podi grow after a lesson…" is fixed: a second Enter in the answer field, pressed before the first was drawn, was lost.
+- CI passes again since 2026-12-29 (D-058): `auth.spec.ts`, "keeps a chapter's lessons and the language…", needed more than its 30 s in WebKit and has three times that now; its retries had used up the test API's rate limit, which stopped the tests after it. `localization.spec.ts`, "practice: fire…" in English, timed out once in WebKit on 2026-12-22 and passed when repeated; not explained.
 - The server stores the progress the app reports and does not re-check answers or the learning time (SEC-001): required before a real pilot.
 - The first visit, signing in and registering need the network. Signing out offline loses what was not sent.
 - CI runs none of the offline tests (`e2e:offline`, `e2e:edge`, and `playwright.live.config.ts` for a deployed address). The live staging address passed the offline test in Chromium; WebKit was not tested live.

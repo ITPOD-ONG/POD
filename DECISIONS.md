@@ -25,7 +25,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-020 | Proposed | Locale routes and first-run language |
 | D-007 | Accepted in part; the vendor review with the DPO is open | Hosting and EU data region: Cloudflare, Cloud Run and Neon, both in Frankfurt |
 | D-053 | Accepted in part; a private staging preview deploys itself from `main`; no production | Hosting foundation: the API as a container, one address at the edge, an API that answers only the edge |
-| D-058 | Accepted; how it was carried out waits for confirmation | CI answers a push in ten parallel parts; WebKit's language check and so the full browser matrix run weekly; the deployment workflow is "CD" (`cd.yml`); the API's general rate limit is configurable |
+| D-058 | Accepted; merged (pull requests #8, #9); the weekly run and WebKit's language check wait for confirmation | CI answers a push in ten parallel parts; WebKit's language check and so the full browser matrix run weekly; the deployment workflow is "CD" (`cd.yml`); the API's general rate limit is configurable |
 | D-013 | Open; partly built by D-041 and D-042 | Offline demand and synchronization |
 | D-014 | Open | Browser and device support floor |
 
