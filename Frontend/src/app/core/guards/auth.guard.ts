@@ -1,11 +1,12 @@
 import { inject } from '@angular/core';
 import { Router, type CanMatchFn, type UrlTree } from '@angular/router';
+import { WORLDS_PATH } from '../domain/map/map-address';
 import { AuthService } from '../services/auth.service';
 import { ProgressSyncService } from '../services/progress-sync.service';
 
 export const LOGIN_PATH = '/login';
-/** Where a signed-in learner lands when no page was asked for: the learning map. */
-export const HOME_PATH = '/map';
+/** Where a signed-in learner lands when no page was asked for: the learning map's world selection. */
+export const HOME_PATH = WORLDS_PATH;
 
 /**
  * The address to come back to after signing in: a path inside the app, or null. Anything that could leave the app

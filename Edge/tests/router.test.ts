@@ -38,19 +38,41 @@ function api(answer: () => Response = () => Response.json({ success: true, paylo
 }
 
 describe('pages', () => {
-  it.each(['/', '/login', '/register', '/map', '/map/'])(
-    'answers %s with the app',
-    async (path) => {
-      const e = env();
-      const response = await handle(new Request(`${APP}${path}?world=ro0`), e);
-      expect(response.status).toBe(200);
-      expect(await response.text()).toBe(INDEX);
-      expect(e.asked).toEqual(['/index.html']);
-    },
-  );
+  it.each([
+    '/',
+    '/login',
+    '/register',
+    '/worlds',
+    '/worlds/',
+    '/ro-zero',
+    '/ro-zero/learn',
+    '/ro-zero/practice',
+    '/ro-zero/opportunities',
+    '/ro-zero/profile',
+    '/map',
+    '/map/',
+  ])('answers %s with the app', async (path) => {
+    const e = env();
+    const response = await handle(new Request(`${APP}${path}?world=ro0`), e);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(INDEX);
+    expect(e.asked).toEqual(['/index.html']);
+  });
 
   it('answers any other address with the app and 404, so the app shows its own 404 page', async () => {
-    for (const path of ['/nowhere', '/map/extra', '/hu', '/ro', '/hu/lesson', '/en', '/LOGIN']) {
+    for (const path of [
+      '/nowhere',
+      '/map/extra',
+      '/worlds/extra',
+      '/ro-zero/opps',
+      '/ro-zero/learn/extra',
+      '/school/learn',
+      '/hu',
+      '/ro',
+      '/hu/lesson',
+      '/en',
+      '/LOGIN',
+    ]) {
       const response = await handle(new Request(`${APP}${path}`), env());
       expect(response.status, path).toBe(404);
       expect(await response.text(), path).toBe(INDEX);

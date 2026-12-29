@@ -16,7 +16,19 @@ export const CLIENT_IP_HEADER = 'x-client-ip';
 const CONNECTING_IP_HEADER = 'cf-connecting-ip';
 
 /** The addresses that are pages of the app (Frontend: app.routes.ts). Any other address gets the app's 404 page. */
-export const PAGES: ReadonlySet<string> = new Set(['/', '/login', '/register', '/map']);
+export const PAGES: ReadonlySet<string> = new Set([
+  '/',
+  '/login',
+  '/register',
+  '/worlds',
+  '/ro-zero',
+  '/ro-zero/learn',
+  '/ro-zero/practice',
+  '/ro-zero/opportunities',
+  '/ro-zero/profile',
+  // The map's address before D-059: the app leads it to the new one.
+  '/map',
+]);
 
 export type Env = Readonly<{
   /** The Angular build. */

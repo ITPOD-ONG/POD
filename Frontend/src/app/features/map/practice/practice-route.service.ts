@@ -6,12 +6,12 @@ import { isPracticeGameId, type PracticeGameId } from '../../../core/domain/prac
 export const PRACTICE_PARAM = 'practice';
 
 /**
- * Which game is open, kept in the address (`/map?…&practice=<game>`) so the browser's Back button closes a game and
- * returns to the hub like any other step back. Opening a game adds a history entry; closing it goes back over that
- * entry. The map page stays in place throughout: only the query changes.
+ * Which game is open, kept in the address (`/ro-zero/practice?practice=<game>`) so the browser's Back button closes a
+ * game and returns to the hub like any other step back. Opening a game adds a history entry; closing it goes back over
+ * that entry. The map page stays in place throughout: only the query changes.
  *
  * A game in the address when the page loads (a reload, a pasted link) is not reopened: a session lives in memory and
- * is gone, so the parameter is removed and the learner lands on the map.
+ * is gone, so the parameter is removed and the learner lands on the tab the address names, the hub.
  */
 @Injectable()
 export class PracticeRouteService {

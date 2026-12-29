@@ -61,8 +61,9 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-048 | Accepted in part; its numbers and rules are a first version | A progress panel in the Profile tab: a daily learning-time goal and suggestions that lead to a lesson |
 | D-054 | Accepted; how it was carried out waits for confirmation | Podi's greeting is a pop-up on the day's first entry, with "Start the lesson" and a close button |
 | D-055 | Accepted; how it was carried out waits for confirmation | The map fills the screen and scrolls in its own frame, the page stays; the bridge is a small meter beside the XP |
-| D-056 | Accepted; how it was carried out waits for confirmation | The home page is the learning map (`/` leads to `/map`); the development lesson's page (`/hu`, `/ro`) is removed |
+| D-056 | Accepted; how it was carried out waits for confirmation | The home page is the learning map (`/` leads to `/map`, since D-059 to `/worlds`); the development lesson's page (`/hu`, `/ro`) is removed |
 | D-057 | Accepted; how it was carried out waits for confirmation | The logo is a button that opens the world selection, on every tab |
+| D-059 | Accepted; how it was carried out waits for confirmation | The world selection (`/worlds`) and each tab of a world (`/ro-zero/learn`, …) have their own address; `/map` leads to them |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

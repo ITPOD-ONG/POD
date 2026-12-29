@@ -43,6 +43,7 @@ PostgreSQL (versioned synthetic content; accounts, sessions and saved progress)
 - The map's saved document carries the learner's choice (`lang`). A choice made on the sign-in pages waits as `pod.locale.choice.v1` until `MapStore` takes it for the account; otherwise the account's language replaces the device's.
 - `LanguageMenuComponent` (shared) is the only control: on the sign-in pages and in the map's settings sheet, which the gear opens (D-047).
 - Lesson content exists in Hungarian and Romanian only. `contentLocale()` gives the language to read it in (Hungarian under the English interface), and the content is marked with its own `lang`.
+- The map's world selection and each tab of a world have an address (D-059): `core/domain/map/map-address.ts` names them, one route serves them all so the visit survives a change of address, and `MapAddressService` keeps the page and the browser's history together. Whatever opens over the map has no address. A new page address also goes in the edge's `PAGES`.
 - No address decides the language: the development lesson's `/hu` and `/ro` pages are removed (D-056).
 
 ## Repository shape
@@ -50,7 +51,7 @@ PostgreSQL (versioned synthetic content; accounts, sessions and saved progress)
 ```text
 Frontend/
   src/app/core/        domain rules (domain/), guards, API and progress services
-  src/app/features/    lazy-loaded pages: auth (/login, /register), map (/map, the home page), not-found
+  src/app/features/    lazy-loaded pages: auth (/login, /register), map (/worlds, the home page, and /ro-zero/<tab>), not-found
   public/              approved fonts, icons and brand files
   e2e/                 Playwright journeys and the map's reference snapshots
 Backend/
@@ -322,7 +323,7 @@ See `docs/SECURITY_PRIVACY.md` for the fuller control plan.
 The nine mini games are an island beside the map, in the Angular application (`Frontend/`):
 
 - **Rules** in `src/app/core/domain/practice`: plain TypeScript. Each game is a pair of pure functions (start, act) over a typed round and state; `run.ts` is the only place that tells the games apart; `session.ts` and `difficulty.ts` decide what comes next. Randomness is injected.
-- **Interface** in `src/app/features/map/practice`: a full-screen layer with its own session service (created when a game opens, destroyed when it closes), one presentational component per game, typed HU/RO/EN text (D-051: English is an interface language only; rounds stay Romanian and Hungarian). The open game is a query parameter of `/map`.
+- **Interface** in `src/app/features/map/practice`: a full-screen layer with its own session service (created when a game opens, destroyed when it closes), one presentational component per game, typed HU/RO/EN text (D-051: English is an interface language only; rounds stay Romanian and Hungarian). The open game is a query parameter of `/ro-zero/practice`.
 - **Boundary:** Practice cannot import the map's state, progress, saves, sounds or the API (lint rule). The map page passes the language and Podi's form in, and plays the answer sounds. Practice writes nothing anywhere.
 - **Seams for the backend:** `PRACTICE_CONTENT` (where packs come from; today a bundled draft pack, validated like outside data), `PRACTICE_VOICE` (approved recordings; none today), `PRACTICE_RANDOM`.
 

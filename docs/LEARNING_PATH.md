@@ -18,7 +18,7 @@ need. It replaces the prototype's `docs/prototype/LESSON_PATH.md`.
   button opens lesson 1. No video has to be watched and starting awards nothing.
 - **Lesson 5 is the chapter's own lesson**, the one the classic map had: its questions, its reward. Lessons 1–4 have
   no approved curriculum yet and are shown as "being prepared", with a prototype button that marks them done.
-- **`/map?…&path=classic`** shows the map as it was before the learning path, unchanged.
+- **`/ro-zero/learn?path=classic`** shows the map as it was before the learning path, unchanged.
 
 Learner-facing text never says "step": the interface numbers lessons 1–5 inside their chapter ("3. lecke",
 "Lecția 3"). The code keeps the prototype's word `step` for a chapter's lesson and `cat` for a chapter.
@@ -136,7 +136,7 @@ Besides the map's existing ones (`world`, `done`, `lang`, `time`, `wx`, `season`
 | `steps=N` (0–4) | The current chapter is started and its first N lessons are done |
 | `chapter=start` | The current chapter is started (as after its Start button)      |
 
-Example: `/map?world=ro0&done=3&steps=2` is chapter 4 with lesson 3 next.
+Example: `/ro-zero/learn?done=3&steps=2` is chapter 4 with lesson 3 next.
 
 ## Tests
 

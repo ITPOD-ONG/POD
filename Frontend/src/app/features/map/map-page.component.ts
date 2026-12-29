@@ -13,9 +13,11 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LOGIN_PATH } from '../../core/guards/auth.guard';
 import type { AccountLocale } from '../../core/domain/locale';
+import { addressOf, type MapPlace, type MapTab } from '../../core/domain/map/map-address';
 import { AuthService } from '../../core/services/auth.service';
 import type { AccountAction } from './components/account-panel/account-panel.component';
 import type { WorldId } from './art/world-art';
@@ -64,6 +66,7 @@ import { SoundButtonComponent } from './components/sound-button/sound-button.com
 import { WorldBarComponent } from './components/world-bar/world-bar.component';
 import { WorldsScreenComponent } from './components/worlds-screen/worlds-screen.component';
 import { mapCopy } from './map.i18n';
+import { MapAddressService } from './services/map-address.service';
 import { MapDocumentService } from './services/map-document.service';
 import { MapJumpService } from './services/map-jump.service';
 import { TODAY_NODE } from './services/today-node';
@@ -78,7 +81,7 @@ import { N, regionAt } from '../../core/domain/map/world-map';
 import { nth } from '../../core/domain/map/geometry';
 import { MapSceneService, type MapSceneView } from './services/map-scene.service';
 import type { SuggestionTarget } from '../../core/domain/map/learning-goal';
-import { MapStore, type MapTab } from './services/map-store.service';
+import { MapStore } from './services/map-store.service';
 import { MAP_WORLD, worldFor } from './services/map-world';
 
 /**
@@ -124,10 +127,10 @@ const EVO_AFTER_LESSON_MS = 450,
   DMOVE_MS = 450;
 
 /**
- * The learning map at /map: the Design Lab's Living Picture-Book world (prototype/index.html), ported. The page
- * holds the visit's state and its document effects and wires the presentational parts to them. Its stylesheet is
- * the prototype's own, linked while the page is open (MapDocumentService), so the page itself is unencapsulated
- * and adds no box of its own.
+ * The learning map at /worlds and /ro-zero/<tab> (D-059): the Design Lab's Living Picture-Book world
+ * (prototype/index.html), ported. The page holds the visit's state and its document effects and wires the
+ * presentational parts to them. Its stylesheet is the prototype's own, linked while the page is open
+ * (MapDocumentService), so the page itself is unencapsulated and adds no box of its own.
  */
 @Component({
   selector: 'pod-map-page',
@@ -162,6 +165,7 @@ const EVO_AFTER_LESSON_MS = 450,
       useFactory: () => worldFor(inject(ActivatedRoute).snapshot.queryParamMap.get('path')),
     },
     MapStore,
+    MapAddressService,
     MapDocumentService,
     MapMotionService,
     MapSceneService,
@@ -178,6 +182,7 @@ const EVO_AFTER_LESSON_MS = 450,
 })
 export class MapPageComponent {
   protected readonly store = inject(MapStore);
+  readonly #address = inject(MapAddressService);
   readonly #document = inject(MapDocumentService);
   readonly #jump = inject(MapJumpService);
   readonly #walk = inject(MapWalkService);
@@ -230,6 +235,9 @@ export class MapPageComponent {
   });
 
   constructor() {
+    this.#address.places.pipe(takeUntilDestroyed()).subscribe((place) => {
+      this.#follow(place);
+    });
     this.#roleplay.connect(() => {
       this.#closeOverlay();
     });
@@ -296,7 +304,7 @@ export class MapPageComponent {
       untracked(() => {
         const major = this.#announce(v.announce),
           tab = this.store.tab();
-        // Design Lab deep link: ?world=ro0&rp=mama-manu opens the roleplay (and starts that scene) once
+        // Design Lab deep link: /ro-zero/learn?rp=mama-manu opens the roleplay (and starts that scene) once
         if (
           new URLSearchParams(this.#dom.location.search).get('rp') &&
           !this.#rpAuto &&
@@ -336,11 +344,32 @@ export class MapPageComponent {
   }
 
   protected selectTab(tab: MapTab): void {
+    this.#showTab(tab);
+    this.#address.record(this.store.place());
+  }
+
+  #showTab(tab: MapTab): void {
     this.motion.change(() => {
       this.store.setTab(tab);
     });
     this.#document.scrollToTop();
     this.#document.focusMain();
+  }
+
+  /**
+   * The browser's Back and Forward buttons (and any other change of the address that no control here made) show the
+   * place the address names, as the control that leads there does. Whatever is open over the map has no address: it is
+   * closed first, as its close button would.
+   */
+  #follow(place: MapPlace): void {
+    if (addressOf(place) === addressOf(this.store.place())) return;
+    if (this.store.overlay()) this.#closeOverlay();
+    if (place.world === null) {
+      this.#showSelection();
+      return;
+    }
+    if (this.store.screen() === 'worlds') this.#enter(place.world);
+    this.#showTab(place.tab);
   }
 
   /** A game's answer sounds are the lessons' own; it never plays the sounds of XP or of an achievement. */
@@ -349,6 +378,11 @@ export class MapPageComponent {
   }
 
   protected showWorlds(): void {
+    this.#showSelection();
+    this.#address.record(this.store.place());
+  }
+
+  #showSelection(): void {
     this.motion.change(() => {
       this.store.showWorlds();
     });
@@ -357,6 +391,11 @@ export class MapPageComponent {
   }
 
   protected enter(id: WorldId): void {
+    this.#enter(id);
+    this.#address.record(this.store.place());
+  }
+
+  #enter(id: WorldId): void {
     this.motion.change(() => {
       if (this.store.enterWorld(id)) this.#document.focusMain();
     });
@@ -613,6 +652,7 @@ export class MapPageComponent {
       this.store.setTab('learn');
       this.#openTarget(target);
     });
+    this.#address.record(this.store.place());
     this.#document.scrollToTop();
     this.#document.refocus(OVERLAY_TITLE);
   }
@@ -894,8 +934,9 @@ export class MapPageComponent {
     this.#timers.add(timer);
   }
 
+  /** Podi grows inside a world only: Back may have led to the world selection meanwhile, and the sheet then waits. */
   #openEvolution(): void {
-    if (this.store.openEvolution()) this.#evolutionOpened();
+    if (this.store.screen() === 'world' && this.store.openEvolution()) this.#evolutionOpened();
   }
 
   /** The evolution sheet opened (companion-growth.js openEvo()): a discovery, then a fanfare; its title takes focus. */

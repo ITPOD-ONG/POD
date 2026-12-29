@@ -14,7 +14,7 @@ import { InterfaceLocaleService } from './core/services/interface-locale.service
 import { NOT_FOUND_MESSAGE, NotFoundComponent } from './features/not-found/not-found.component';
 import { routes } from './app.routes';
 
-// The home page is the learning map (D-056): / leads to /map, and everything else is the 404 page, the former
+// The home page is the learning map's world selection (D-056, D-059): / leads to /worlds, and everything else is the 404 page, the former
 // lesson pages /hu and /ro included. Since accounts (D-039) every page except signing in, registering and the 404
 // page needs a session.
 
@@ -23,7 +23,7 @@ class PageComponent {}
 
 /** The app's routes, with a blank page where the map is: its guard, title and address are the app's own. */
 const appRoutes = routes.map((route) =>
-  route.path === 'map'
+  route.matcher
     ? { ...route, loadChildren: () => [{ path: '', component: PageComponent }] }
     : route,
 );
@@ -78,37 +78,75 @@ describe('app routes, signed in', () => {
 
   it('opens the learning map at / and drops the query string', async () => {
     await harness.navigateByUrl('/', PageComponent);
-    expect(path()).toBe('/map');
+    expect(path()).toBe('/worlds');
     await harness.navigateByUrl('/?lang=ro', PageComponent);
-    expect(path()).toBe('/map');
+    expect(path()).toBe('/worlds');
+  });
+
+  it('keeps one page while the address moves between the worlds and the tabs of a world', async () => {
+    const page = await harness.navigateByUrl('/worlds', PageComponent);
+    for (const url of [
+      '/ro-zero/learn',
+      '/ro-zero/practice?practice=fire',
+      '/ro-zero/opportunities',
+      '/ro-zero/profile?lang=ro',
+      '/worlds',
+    ]) {
+      expect(await harness.navigateByUrl(url, PageComponent), url).toBe(page);
+      expect(path()).toBe(url);
+    }
+  });
+
+  it.each([
+    ['/map', '/worlds'],
+    ['/map?lang=ro', '/worlds?lang=ro'],
+    ['/map?world=school', '/worlds'],
+    ['/map?world=ro0', '/ro-zero/learn'],
+    ['/map?world=ro0&path=classic&calm', '/ro-zero/learn?path=classic&calm='],
+    ['/ro-zero', '/ro-zero/learn'],
+    ['/ro-zero?lang=ro', '/ro-zero/learn?lang=ro'],
+  ])('leads %s to %s', async (from, to) => {
+    await harness.navigateByUrl(from, PageComponent);
+    expect(path()).toBe(to);
   });
 
   it('brings the saved progress of the account to the device before a page opens', async () => {
-    await harness.navigateByUrl('/map', PageComponent);
+    await harness.navigateByUrl('/worlds', PageComponent);
     expect(hydrated).toEqual(['user-1']);
   });
 
-  it.each(['/en', '/hu', '/ro', '/HU', '/hu/extra', '/manifest'])(
-    'shows the 404 page for %s',
-    async (url) => {
-      await harness.navigateByUrl(url, NotFoundComponent);
-      expect(harness.routeNativeElement?.textContent).toContain('404');
-      // The message and the document title are in the interface's language (D-043, D-052).
-      expect(harness.routeNativeElement?.textContent).toContain(
-        NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
-      );
-      expect(TestBed.inject(Title).getTitle()).toBe(
-        `404: ${NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()]}`,
-      );
-      expect(TestBed.inject(Router).url).toBe(url);
-    },
-  );
+  it.each([
+    '/en',
+    '/hu',
+    '/ro',
+    '/HU',
+    '/hu/extra',
+    '/manifest',
+    '/map/extra',
+    '/worlds/extra',
+    '/ro-zero/opps',
+    '/ro-zero/learn/extra',
+    '/school/learn',
+  ])('shows the 404 page for %s', async (url) => {
+    await harness.navigateByUrl(url, NotFoundComponent);
+    expect(harness.routeNativeElement?.textContent).toContain('404');
+    // The message and the document title are in the interface's language (D-043, D-052).
+    expect(harness.routeNativeElement?.textContent).toContain(
+      NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()],
+    );
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      `404: ${NOT_FOUND_MESSAGE[TestBed.inject(InterfaceLocaleService).locale()]}`,
+    );
+    expect(TestBed.inject(Router).url).toBe(url);
+  });
 
   it('sends a signed-in learner on from the sign-in pages to the page asked for', async () => {
     await harness.navigateByUrl('/login?returnUrl=%2Fmap%3Fworld%3Dro0', PageComponent);
-    expect(path()).toBe('/map?world=ro0');
+    expect(path()).toBe('/ro-zero/learn');
+    await harness.navigateByUrl('/login?returnUrl=%2Fro-zero%2Fprofile%3Flang%3Dro', PageComponent);
+    expect(path()).toBe('/ro-zero/profile?lang=ro');
     await harness.navigateByUrl('/register', PageComponent);
-    expect(path()).toBe('/map');
+    expect(path()).toBe('/worlds');
   });
 });
 
@@ -121,10 +159,13 @@ describe('app routes, signed out', () => {
   });
 
   it('shows the sign-in page instead of a page of the app, and remembers the page', async () => {
-    await harness.navigateByUrl('/map', LoginComponent);
-    expect(path()).toBe('/login?returnUrl=%2Fmap');
-    await harness.navigateByUrl('/map?lang=ro', LoginComponent);
-    expect(path()).toBe('/login?returnUrl=%2Fmap%3Flang%3Dro');
+    await harness.navigateByUrl('/worlds', LoginComponent);
+    expect(path()).toBe('/login?returnUrl=%2Fworlds');
+    await harness.navigateByUrl('/ro-zero/profile?lang=ro', LoginComponent);
+    expect(path()).toBe('/login?returnUrl=%2Fro-zero%2Fprofile%3Flang%3Dro');
+    // A former address is remembered as it was asked for; it leads to the new one after signing in.
+    await harness.navigateByUrl('/map?world=ro0', LoginComponent);
+    expect(path()).toBe('/login?returnUrl=%2Fmap%3Fworld%3Dro0');
     expect(hydrated).toEqual([]);
   });
 
@@ -156,7 +197,7 @@ describe('guestGuard', () => {
       providers: [
         provideRouter([
           { path: 'login', canMatch: [guestGuard], component: PageComponent },
-          { path: 'map', component: PageComponent },
+          { path: 'worlds', component: PageComponent },
           { path: 'elsewhere', component: PageComponent },
         ]),
         { provide: AuthService, useValue: { restore: () => Promise.resolve(user !== null) } },
@@ -174,7 +215,7 @@ describe('guestGuard', () => {
   });
 
   it('sends a signed-in learner to the learning map when no page was asked for', async () => {
-    expect(await visit(learner, '/login')).toBe('/map');
+    expect(await visit(learner, '/login')).toBe('/worlds');
   });
 
   it('sends a signed-in learner to the page asked for', async () => {
@@ -182,8 +223,8 @@ describe('guestGuard', () => {
   });
 
   it('does not follow an address that would leave the app', async () => {
-    expect(await visit(learner, '/login?returnUrl=%2F%2Fevil.example')).toBe('/map');
+    expect(await visit(learner, '/login?returnUrl=%2F%2Fevil.example')).toBe('/worlds');
     TestBed.resetTestingModule();
-    expect(await visit(learner, '/login?returnUrl=https:%2F%2Fevil.example')).toBe('/map');
+    expect(await visit(learner, '/login?returnUrl=https:%2F%2Fevil.example')).toBe('/worlds');
   });
 });
