@@ -1,0 +1,153 @@
+/*
+ * The loading screen (D-067). Its colours are the brand's four, written out: the map switches the other pages'
+ * tokens off (html.pod-map) and its own are not loaded yet. Nothing here depends on another stylesheet.
+ */
+.pod-start {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: #fbf8f3;
+  color: #1e2a3b;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    Arial,
+    sans-serif;
+}
+/* It leaves by fading, so that the page under it does not jump into view. */
+.pod-start.is-leaving {
+  pointer-events: none;
+  animation: pod-start-out 0.22s ease-out both;
+}
+.pod-start.is-still.is-leaving {
+  animation-duration: 1ms;
+}
+
+.pod-start-podi {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  z-index: 0;
+  width: 132px;
+  height: 132px;
+}
+.pod-start-art {
+  display: block;
+  width: 132px;
+  height: 132px;
+  animation: pod-start-bob 1.6s ease-in-out infinite alternate;
+}
+.pod-start-art svg {
+  display: block;
+}
+/* The drawing's own shadow would rise with Podi: this screen draws one that stays on the ground. */
+.pod-start-art .d-ground {
+  display: none;
+}
+.pod-start-art .d-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pod-start-blink 3.2s ease-in-out infinite;
+}
+.pod-start-shadow {
+  position: absolute;
+  top: 116px;
+  left: 50%;
+  z-index: -1;
+  width: 76px;
+  height: 12px;
+  margin-left: -34px;
+  border-radius: 50%;
+  background: rgba(30, 42, 59, 0.14);
+  animation: pod-start-shadow 1.6s ease-in-out infinite alternate;
+}
+
+.pod-start-text {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.pod-start-dots {
+  display: flex;
+  gap: 8px;
+}
+.pod-start-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #127370;
+  animation: pod-start-dot 1.2s ease-in-out infinite;
+}
+.pod-start-dots i:nth-child(2) {
+  background: #ffc83d;
+  animation-delay: 0.16s;
+}
+.pod-start-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+/* Calm: the same picture, standing still. */
+.pod-start.is-still
+  :is(.pod-start-art, .pod-start-art .d-eyes, .pod-start-shadow, .pod-start-dots i) {
+  animation: none;
+}
+
+@keyframes pod-start-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+@keyframes pod-start-shadow {
+  from {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(0.78);
+    opacity: 0.6;
+  }
+}
+@keyframes pod-start-blink {
+  0%,
+  44%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes pod-start-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+@keyframes pod-start-out {
+  to {
+    opacity: 0;
+  }
+}

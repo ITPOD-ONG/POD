@@ -19,6 +19,7 @@ import { LOGIN_PATH } from '../../core/guards/auth.guard';
 import type { AccountLocale } from '../../core/domain/locale';
 import { addressOf, type MapPlace, type MapTab } from '../../core/domain/map/map-address';
 import { AuthService } from '../../core/services/auth.service';
+import { StartScreenService } from '../../core/services/start-screen.service';
 import type { AccountAction } from './components/account-panel/account-panel.component';
 import type { WorldId } from './art/world-art';
 import { BrandLogoComponent } from './components/brand-logo/brand-logo.component';
@@ -242,7 +243,22 @@ export class MapPageComponent {
     this.#roleplay.connect(() => {
       this.#closeOverlay();
     });
+    // The application's loading screen stands until the map can be seen: its stylesheet and its lessons (D-067).
+    // Held here, before the first render, so that nothing shows between the two.
+    const start = inject(StartScreenService);
+    let ready = this.view() === 'loading' ? start.hold() : null;
+    effect(() => {
+      const loading = this.view() === 'loading';
+      untracked(() => {
+        if (loading) ready ??= start.hold();
+        else {
+          ready?.();
+          ready = null;
+        }
+      });
+    });
     inject(DestroyRef).onDestroy(() => {
+      ready?.();
       for (const timer of this.#timers) clearTimeout(timer);
     });
     effect(() => {

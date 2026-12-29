@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router, type Params } from '@angular/router';
 import { initialProgress, statusesFor } from '../../core/domain/map/map-progress';
+import { StartScreenService } from '../../core/services/start-screen.service';
 import { MAP_LESSONS } from '../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from './audio/testing';
 import { MapPageComponent } from './map-page.component';
@@ -58,6 +59,38 @@ describe('MapPageComponent', () => {
     expect(text(element, '[role="alert"] button')).toBe('Încearcă din nou');
     await click('[role="alert"] button');
     expect(visit.requests.count).toBe(2);
+  });
+
+  it("holds the application's loading screen while the map loads, and lets it go when loading fails (D-067)", async () => {
+    const released = vi.fn();
+    const hold = vi.spyOn(StartScreenService.prototype, 'hold').mockReturnValue(released);
+    const { element, visit, stable } = await render({}, false);
+    expect(hold).toHaveBeenCalledOnce();
+    expect(released).not.toHaveBeenCalled();
+    // The map could not be loaded: its message has to be seen.
+    visit.lessons.error(new Error('offline'));
+    await stable();
+    expect(released).toHaveBeenCalledOnce();
+    expect(element.querySelector('[role="alert"]')).not.toBeNull();
+    hold.mockRestore();
+  });
+
+  it("lets the application's loading screen go once the map is there, or when the page is left first", async () => {
+    const released = vi.fn();
+    const hold = vi.spyOn(StartScreenService.prototype, 'hold').mockReturnValue(released);
+    const loaded = await render();
+    expect(hold).toHaveBeenCalledOnce();
+    expect(released).toHaveBeenCalledOnce();
+    expect(loaded.element.querySelector('.w-worlds')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    hold.mockClear();
+    released.mockClear();
+    await render({}, false);
+    expect(released).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    expect(released).toHaveBeenCalledOnce();
+    hold.mockRestore();
   });
 
   it('shows the map card on the Learn tab and changes the time of day', async () => {

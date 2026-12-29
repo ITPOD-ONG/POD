@@ -3,9 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
 import { AuthService } from './core/services/auth.service';
+import { StartScreenService } from './core/services/start-screen.service';
+
+/** The loading screen leaves by fading: the element goes once its animation has ended. */
+async function leaving(element: HTMLElement): Promise<void> {
+  const screen = element.querySelector('pod-start-screen');
+  screen?.dispatchEvent(new Event('animationend'));
+  await Promise.resolve();
+}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [provideRouter([])],
@@ -19,32 +28,41 @@ describe('AppComponent', () => {
     expect(element.querySelector('router-outlet')).not.toBeNull();
   });
 
-  it('shows a skeleton while the session is checked, and removes it once the answer is in', async () => {
+  it('shows the loading screen while the application starts, and removes it once the first page is there', async () => {
     const checking = signal(true);
     TestBed.overrideProvider(AuthService, { useValue: { checking } });
     const fixture = TestBed.createComponent(AppComponent);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const skeleton = element.querySelector('.app-skeleton');
-    expect(skeleton?.getAttribute('role')).toBe('status');
-    expect(skeleton?.getAttribute('aria-busy')).toBe('true');
-    // Announced in all three languages: the learner's language is not known yet.
-    expect(skeleton?.textContent).toContain('Loading');
-    expect(skeleton?.textContent).toContain('Betöltés');
-    expect(skeleton?.textContent).toContain('Se încarcă');
-    expect(element.querySelectorAll('.app-skeleton-block').length).toBeGreaterThan(3);
-    expect(element.querySelector('.app-skeleton-card')?.getAttribute('aria-hidden')).toBe('true');
+    const screen = element.querySelector('pod-start-screen');
+    expect(screen?.querySelector('[role="status"]')?.textContent).toBe('Loading…');
+    expect(screen?.querySelector('svg.dragon')).not.toBeNull();
+    // The page is built under it meanwhile.
+    expect(element.querySelector('router-outlet')).not.toBeNull();
 
+    // The session is known, but no page has been reached yet: it stays.
     checking.set(false);
     await fixture.whenStable();
-    expect(element.querySelector('.app-skeleton')).toBeNull();
+    expect(element.querySelector('pod-start-screen')).not.toBeNull();
+
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    await leaving(element);
+    expect(element.querySelector('pod-start-screen')).toBeNull();
     expect(element.querySelector('router-outlet')).not.toBeNull();
   });
 
-  it('shows no skeleton when nothing is being checked', async () => {
+  it('keeps the loading screen for as long as a page says that it is not ready', async () => {
     const fixture = TestBed.createComponent(AppComponent);
+    const element = fixture.nativeElement as HTMLElement;
+    const ready = TestBed.inject(StartScreenService).hold();
+    await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.app-skeleton')).toBeNull();
+    expect(element.querySelector('pod-start-screen')).not.toBeNull();
+    ready();
+    await fixture.whenStable();
+    await leaving(element);
+    expect(element.querySelector('pod-start-screen')).toBeNull();
   });
 
   it('has the session confirmed when the network returns after a start without it, and shows the sign-in page if it ended', async () => {

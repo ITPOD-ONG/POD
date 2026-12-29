@@ -106,7 +106,7 @@ test('sends a visitor to the sign-in page: in English, fitting a phone, with no 
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
   await expect(page).toHaveTitle('Sign in · POD');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.app-skeleton')).toHaveCount(0);
+  await expect(page.locator('pod-start-screen')).toHaveCount(0);
   await expectAccessible(page);
 
   for (const width of [320, 360, 390]) {

@@ -43,7 +43,7 @@ export class AuthService {
 
   readonly user = this.#user.asReadonly();
   readonly status = this.#status.asReadonly();
-  /** True while the server is being asked about the session (the shell shows its skeleton meanwhile). */
+  /** True while the server is being asked about the session (the shell shows the loading screen meanwhile). */
   readonly checking = this.#checking.asReadonly();
   readonly signedIn = computed(() => this.#status() === 'signedIn');
   /** The server could not be reached: the app runs for the account this device last held, from what it has. */

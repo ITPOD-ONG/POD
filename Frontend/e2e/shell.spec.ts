@@ -35,6 +35,114 @@ test('opens the learning map at /, dropping the query string, without overflow',
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('shows Podi on a loading screen while the application starts, and nothing between it and the map (D-067)', async ({
+  page,
+}) => {
+  // The server is slow to say who is signed in, and slower still with the map's lessons.
+  let answerSession = (): void => undefined;
+  let answerLessons = (): void => undefined;
+  const session = new Promise<void>((resolve) => (answerSession = resolve));
+  const lessons = new Promise<void>((resolve) => (answerLessons = resolve));
+  await page.route('**/api/v1/auth/me', async (route) => {
+    await session;
+    await route.continue();
+  });
+  await page.route('**/api/v1/map/lessons', async (route) => {
+    await lessons;
+    await route.continue();
+  });
+  // What was on the screen each time the page changed: the loading screen, the map, or neither.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { podSeen: seen });
+    // A loading screen that has begun to leave is fading out over the page: it no longer counts.
+    const leaving = new WeakSet<Element>();
+    const look = (): void => {
+      const screen = document.querySelector('pod-start-screen');
+      if (screen?.classList.contains('is-leaving')) leaving.add(screen);
+      const now =
+        screen && !leaving.has(screen)
+          ? 'loading'
+          : document.querySelector('pod-worlds-screen')
+            ? 'map'
+            : document.querySelector('pod-root')?.childElementCount
+              ? 'nothing'
+              : 'before';
+      if (seen.at(-1) !== now) seen.push(now);
+    };
+    new MutationObserver(look).observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+  });
+  // The language is the one last chosen on this device.
+  await page.addInitScript(() => {
+    localStorage.setItem('pod.locale.v1', 'ro');
+  });
+  await page.goto('/worlds');
+  const screen = page.locator('pod-start-screen');
+  await expect(screen).toBeVisible();
+  await expect(screen.getByRole('status')).toHaveText('Se încarcă…');
+  await expect(screen.locator('svg.dragon')).toBeVisible();
+  await expect(page.locator('.app-skeleton')).toHaveCount(0);
+  // It fills the screen, in the application's cream, with Podi in the middle.
+  const box = await screen.boundingBox();
+  const viewport = page.viewportSize();
+  expect([box?.x, box?.y, box?.width, box?.height]).toEqual([
+    0,
+    0,
+    viewport?.width,
+    viewport?.height,
+  ]);
+  await expect(screen).toHaveCSS('background-color', 'rgb(251, 248, 243)');
+  const podi = await screen.locator('svg.dragon').boundingBox();
+  expect(
+    Math.abs((podi?.x ?? 0) + (podi?.width ?? 0) / 2 - (viewport?.width ?? 0) / 2),
+  ).toBeLessThan(2);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+
+  // The session is known: the map's code and lessons load under the same screen.
+  answerSession();
+  await expect(page.locator('pod-root .sr-only[role="status"]')).toBeAttached();
+  await expect(screen).toBeVisible();
+  answerLessons();
+  await expect(page.locator('pod-worlds-screen')).toBeVisible();
+  await expect(screen).toHaveCount(0);
+  const seen = await page.evaluate(() => (window as unknown as { podSeen: string[] }).podSeen);
+  expect(
+    seen.filter((state) => state !== 'before'),
+    seen.join(' > '),
+  ).toEqual(['loading', 'map']);
+});
+
+test('the loading screen stands still for a learner who asked for less motion (D-067)', async ({
+  page,
+}) => {
+  let answer = (): void => undefined;
+  const session = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/v1/auth/me', async (route) => {
+    await session;
+    await route.continue();
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/worlds');
+  const screen = page.locator('pod-start-screen');
+  await expect(screen).toHaveClass(/is-still/);
+  for (const part of [
+    '.pod-start-art',
+    '.pod-start-shadow',
+    '.pod-start-dots i:first-child',
+    '.d-eyes',
+  ])
+    await expect(screen.locator(part).first()).toHaveCSS('animation-name', 'none');
+  answer();
+  await expect(page.locator('pod-worlds-screen')).toBeVisible();
+  await expect(screen).toHaveCount(0);
+});
+
 test('applies the tokens and base styles on a page outside the map', async ({ page }) => {
   // The sign-in page, as a visitor sees it.
   await page.route('**/api/v1/auth/me', (route) =>

@@ -4,15 +4,18 @@ import { Router, RouterOutlet } from '@angular/router';
 import { loginRedirect } from './core/guards/auth.guard';
 import { AuthService } from './core/services/auth.service';
 import { RouteAnnouncerService } from './core/services/route-announcer.service';
+import { StartScreenService } from './core/services/start-screen.service';
+import { StartScreenComponent } from './start-screen/start-screen.component';
 
 /**
  * The application shell. Pages render inside the router outlet; the announcer follows it, as in Next.js. While the
- * server is asked whether this browser is signed in, a skeleton stands in for the page. After a start with no
- * network it has the session confirmed when the network returns.
+ * application starts (the server is asked whether this browser is signed in, the first page loads), the loading
+ * screen stands over the page (D-067). After a start with no network it has the session confirmed when the network
+ * returns.
  */
 @Component({
   selector: 'pod-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, StartScreenComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,6 +23,7 @@ import { RouteAnnouncerService } from './core/services/route-announcer.service';
 export class AppComponent {
   protected readonly announcer = inject(RouteAnnouncerService);
   protected readonly auth = inject(AuthService);
+  protected readonly start = inject(StartScreenService);
 
   constructor() {
     const destroyRef = inject(DestroyRef);

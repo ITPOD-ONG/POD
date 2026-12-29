@@ -1,15 +1,5 @@
-@if (auth.checking()) {
-  <div class="app-skeleton" role="status" aria-busy="true">
-    <span class="app-skeleton-text">Loading… · Se încarcă… · Betöltés…</span>
-    <div class="app-skeleton-card" aria-hidden="true">
-      <span class="app-skeleton-block app-skeleton-logo"></span>
-      <span class="app-skeleton-block app-skeleton-title"></span>
-      <span class="app-skeleton-block app-skeleton-line"></span>
-      <span class="app-skeleton-block app-skeleton-field"></span>
-      <span class="app-skeleton-block app-skeleton-field"></span>
-      <span class="app-skeleton-block app-skeleton-button"></span>
-    </div>
-  </div>
+@if (start.shown()) {
+  <pod-start-screen animate.leave="is-leaving" />
 }
 <router-outlet />
 <div class="route-announcer" aria-live="assertive" role="alert">{{ announcer.announcement() }}</div>
