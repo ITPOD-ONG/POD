@@ -3,7 +3,7 @@
     <pod-worlds-screen [lang]="store.lang()" [done]="store.doneCount()" [lessonCount]="store.lessonCount()" [avatar]="store.avatar()" [podiStage]="store.podiStage()" (enter)="enter($event)" />
   }
   @case ('world') {
-    <div class="a-app w-world" [class.has-lab]="store.lab" [attr.data-tab]="store.tab()" [attr.inert]="practice.game() ? '' : null">
+    <div class="a-app w-world" [class.has-lab]="store.lab" [attr.data-tab]="store.tab()" [attr.inert]="practice.game() || store.course() ? '' : null">
       <header class="a-top"><button type="button" class="a-brand" [attr.aria-label]="brandLabel()" (click)="showWorlds()"><pod-brand-logo kind="icon" [height]="38" /></button><div class="a-chips"><pod-hud-meters [lang]="store.lang()" [planks]="store.bridge().built" [xp]="progress().xp" [today]="progress().today" [goal]="progress().goal" [hidden]="!!store.overlay()" [still]="store.reduced()" /><pod-sound-button [lang]="store.lang()" [state]="audio.state()" buttonId="sound-btn" (open)="openGear('sound-btn', $event)" /></div></header>
       <main class="a-main" id="main">
         @switch (store.tab()) {
@@ -35,6 +35,11 @@
   @if (practice.game(); as game) {
     @defer (on immediate) {
       <pod-practice-layer [game]="game" [lang]="store.lang()" [langs]="practiceLangs" [podiStage]="store.podiStage()" [suspended]="!!store.overlay()" (closed)="practice.close()" (sound)="practiceSound($event)" />
+    }
+  }
+  @if (store.course(); as course) {
+    @defer (on immediate) {
+      <pod-course-layer [lesson]="course.lesson" [lang]="store.lang()" [podiStage]="store.podiStage()" [suspended]="!!store.overlay()" (closed)="courseClosed()" (finished)="courseFinished($event)" (sound)="practiceSound($event)" />
     }
   }
 }

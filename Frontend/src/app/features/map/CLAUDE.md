@@ -4,26 +4,27 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 
 `map-page.component.ts` is the container: it provides the services below, one set per visit, and passes data to presentational components. Rules live in `core/domain/map/` (see `core/CLAUDE.md`), never here.
 
-| Task                                                         | Start at                                                                                 |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| State of a visit: progress, overlays, studio, saving         | `services/map-store.service.ts`                                                          |
-| The saved document, merging two devices                      | `services/map-save.ts`                                                                   |
-| A sheet or dialog                                            | `components/<name>-overlay/`                                                             |
-| Podi's greeting on the day's first entry (D-054)             | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                  |
-| The Learn tab: the map in its own frame, no page scroll      | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`     |
-| The header's meters: the bridge's planks, XP (D-055)         | `components/hud-meters/`                                                                 |
-| The Profile tab's card, Podi's sheet, settings (D-047)       | `components/profile-tab/`, `podi-overlay/`, `audio-overlay/`; `styles/profile.css`       |
-| Its progress panel: the daily time goal, suggestions (D-048) | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                |
-| Checkpoints, stones and the marker                           | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                           |
-| Walking, scrolling, redrawing                                | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`           |
-| Lesson name labels                                           | `services/map-plates.service.ts`, `art/nameplates.ts`                                    |
-| The map picture                                              | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts` |
-| Podi, avatar, icons                                          | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                    |
-| Sound                                                        | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                 |
-| The real weather and the device's clock (D-044)              | `services/map-weather-api.service.ts`, `device-location.service.ts`; rules in core       |
-| Talk and roleplay                                            | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/` |
-| Text (HU/RO; English in the `*.i18n.en.ts` beside each)      | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`; `profile.i18n.ts`     |
-| Styles                                                       | `styles/map.css` lists the stylesheets, what each covers, and their order                |
+| Task                                                              | Start at                                                                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| State of a visit: progress, overlays, studio, saving              | `services/map-store.service.ts`                                                                                |
+| The saved document, merging two devices                           | `services/map-save.ts`                                                                                         |
+| A sheet or dialog                                                 | `components/<name>-overlay/`                                                                                   |
+| Podi's greeting on the day's first entry (D-054)                  | `components/hello-overlay/`, `styles/hello.css`; `greet()` in the store                                        |
+| The Learn tab: the map in its own frame, no page scroll           | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`                           |
+| The header's meters: the bridge's planks, XP (D-055)              | `components/hud-meters/`                                                                                       |
+| The Profile tab's card, Podi's sheet, settings (D-047)            | `components/profile-tab/`, `podi-overlay/`, `audio-overlay/`; `styles/profile.css`                             |
+| Its progress panel: the daily time goal, suggestions (D-048)      | `components/progress-panel/`; rules in `core/domain/map/learning-goal.ts`                                      |
+| Checkpoints, stones and the marker                                | `components/map-nodes/`, `art/checkpoints.ts`, `art/marker.ts`                                                 |
+| Walking, scrolling, redrawing                                     | `services/map-walk.service.ts`, `map-jump.service.ts`, `map-motion.service.ts`                                 |
+| Lesson name labels                                                | `services/map-plates.service.ts`, `art/nameplates.ts`                                                          |
+| The map picture                                                   | `scene/map-scene.ts`; also `landmarks.ts`, `hamlets.ts`, `atmosphere.ts`, `cinematic.ts`                       |
+| Podi, avatar, icons                                               | `art/dragon.ts`, `art/avatar.ts`, `art/game-icons.ts`                                                          |
+| Sound                                                             | `services/map-audio.service.ts`, `audio/audio-engine.ts`                                                       |
+| The real weather and the device's clock (D-044)                   | `services/map-weather-api.service.ts`, `device-location.service.ts`; rules in core                             |
+| Course lessons (D-061): the layer, exercises, content, recordings | `course/` (`course-layer/`, `exercises/`, `content/`, `art/`); `finishCourse()` in the store; `docs/COURSE.md` |
+| Talk and roleplay                                                 | `services/map-talk.service.ts`, `talk/`; `services/map-roleplay.service.ts`, `roleplay/`                       |
+| Text (HU/RO; English in the `*.i18n.en.ts` beside each)           | `map.i18n.ts`, `lesson-path.i18n.ts`, `roleplay/roleplay.i18n.ts`; `profile.i18n.ts`                           |
+| Styles                                                            | `styles/map.css` lists the stylesheets, what each covers, and their order                                      |
 
 ## Traps
 
@@ -39,6 +40,6 @@ From `Frontend/`:
 
 - One file: `npx ng test --watch=false --include=src/app/features/map/services/map-store.service.spec.ts`
 - The states you touched: `npx playwright test e2e/map/map-snapshots.spec.ts -g "<scenario>"` (names in `e2e/map/scenarios.ts`)
-- Behaviour: `e2e/map/map-flow.spec.ts` and `map-path-flow.spec.ts`
+- Behaviour: `e2e/map/map-flow.spec.ts` and `map-path-flow.spec.ts`; course lessons: `e2e/course/course.spec.ts`
 
 Any change to look or behaviour must keep both the classic and the `path-*` snapshots passing. Update a reference only for an approved change (see `Frontend/README.md`).

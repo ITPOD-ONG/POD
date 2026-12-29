@@ -15,7 +15,7 @@ theme=#0B4F4A
             svg 0548dc31 4650
       <div class="sheet-titles">
         <p class="sheet-kicker">
-          "1. fejezet · 5/5 lecke"
+          "1. fejezet · 3/3 lecke"
         <h2 id="sheet-title" tabindex="-1">
           "Köszönések"
         <p class="sheet-other" lang="ro">
@@ -35,7 +35,7 @@ theme=#0B4F4A
         <span>
           "Leckék"
         <span class="ch-count">
-          "5/5"
+          "3/3"
     <div aria-labelledby="ch-tab-teach" class="ch-panel" hidden="" id="ch-teach" role="tabpanel">
       <p class="ch-preview">
         <svg aria-hidden="true" class="gi gi-sparkle ic" focusable="false" viewBox="0 0 32 32">
@@ -202,7 +202,7 @@ theme=#0B4F4A
           "A példamondatok hangfelvétellel érkeznek."
     <div aria-labelledby="ch-tab-lessons" class="ch-panel" id="ch-lessons" role="tabpanel">
       <p class="sheet-text">
-        "Öt gyakorló lecke a fejezet tananyagára építve, egyre nehezebben. Sorban haladj!"
+        "A fejezet leckéi egymásra épülnek. Sorban haladj!"
       <ol aria-label="A fejezet leckéi" class="st-list">
         <li class="is-done st-row">
           <button class="st-rowbtn" data-action="step" data-id="l1.1" type="button">
@@ -210,8 +210,8 @@ theme=#0B4F4A
               <svg viewBox="0 0 44 44">
                 svg 9b13650e 4468
             <span class="st-rowtxt">
-              <b>
-                "1 · Készülő lecke"
+              <b lang="ro">
+                "1 · Salut · Pa"
               <small>
                 "Teljesítve"
         <li class="is-done st-row">
@@ -220,8 +220,8 @@ theme=#0B4F4A
               <svg viewBox="0 0 44 44">
                 svg 4bd278e3 4469
             <span class="st-rowtxt">
-              <b>
-                "2 · Készülő lecke"
+              <b lang="ro">
+                "2 · Bună · La revedere"
               <small>
                 "Teljesítve"
         <li class="is-done st-row">
@@ -230,28 +230,8 @@ theme=#0B4F4A
               <svg viewBox="0 0 44 44">
                 svg 26b1914e 4468
             <span class="st-rowtxt">
-              <b>
-                "3 · Készülő lecke"
-              <small>
-                "Teljesítve"
-        <li class="is-done st-row">
-          <button class="st-rowbtn" data-action="step" data-id="l1.4" type="button">
-            <span aria-hidden="true" class="st-rowart">
-              <svg viewBox="0 0 44 44">
-                svg fb710623 4469
-            <span class="st-rowtxt">
-              <b>
-                "4 · Készülő lecke"
-              <small>
-                "Teljesítve"
-        <li class="is-done st-row">
-          <button class="st-rowbtn" data-action="step" data-id="l1.5" type="button">
-            <span aria-hidden="true" class="st-rowart">
-              <svg viewBox="0 0 44 44">
-                svg db70fc49 4438
-            <span class="st-rowtxt">
-              <b>
-                "5 · Köszönések"
+              <b lang="ro">
+                "3 · Bună dimineața · Noapte bună"
               <small>
                 "Teljesítve"
     <footer class="ch-foot sheet-foot">
@@ -259,7 +239,7 @@ theme=#0B4F4A
         <svg aria-hidden="true" class="gi gi-check ic" focusable="false" viewBox="0 0 32 32">
           svg e7d566cd 937
         <span>
-          "Mind az öt lecke kész."
+          "A fejezet minden leckéje kész."
 ### @:focus (1)
 <h2 id="sheet-title" tabindex="-1">
 ### .a-top (1)

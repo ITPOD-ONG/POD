@@ -1,0 +1,224 @@
+/* The course layer, part 3: a situation in its frame, its speech bubble, and what moves in the picture. */
+.cl-pic-host,
+.cl-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cl-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cl-scene-host {
+  display: block;
+  min-width: 0;
+}
+/* A plate of the picture book: a paper edge, a lower edge it stands on, a warm shadow. Always 4 to 3, so that the
+   speech bubble stands exactly over its speaker. */
+.cl-scene,
+.cl-scene-btn,
+.cl-card-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  border: 5px solid var(--cl-paper);
+  border-radius: 22px;
+  background: #f3ead2;
+  box-shadow: var(--cl-plate);
+}
+:is(.cl-scene, .cl-scene-btn, .cl-card-pic) .cl-pic {
+  overflow: hidden;
+  border-radius: 16px;
+}
+/* The one large picture of a step: as wide as the page lets it, never taller than a good third of the screen. */
+.cl-main {
+  width: min(100%, 45dvh);
+  margin-inline: auto;
+}
+.cl-main.is-cue {
+  width: min(78%, 34dvh);
+}
+
+/* ---------- the speech bubble ---------- */
+.cl-says {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 78%;
+  padding: 5px 12px 6px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgba(30, 42, 59, 0.2);
+  color: var(--g-navy);
+  font-size: clamp(18px, 5.4vw, 24px);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 10px));
+  --tail: 50%;
+}
+.cl-says.is-left {
+  transform: translate(-22%, calc(-100% - 10px));
+  --tail: 22%;
+}
+.cl-says.is-right {
+  transform: translate(-78%, calc(-100% - 10px));
+  --tail: 78%;
+}
+.cl-says::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--tail);
+  margin: -1px 0 0 -8px;
+  border: 8px solid transparent;
+  border-top: 10px solid #fff;
+  border-bottom: 0;
+}
+.cl-says.is-empty {
+  min-width: 58px;
+  justify-content: center;
+  background: #fff2c9;
+  box-shadow:
+    inset 0 0 0 3px var(--g-gold-ed),
+    0 3px 0 rgba(30, 42, 59, 0.2);
+  color: #8a5f00;
+}
+.cl-says.is-empty::after {
+  border-top-color: var(--g-gold-ed);
+}
+.cl-says .cl-mark {
+  width: 20px;
+  height: 20px;
+}
+.cl-scene.is-ok .cl-says {
+  background: #e6f6d8;
+}
+.cl-scene.is-ok .cl-says::after {
+  border-top-color: #e6f6d8;
+}
+.cl-scene.is-retry .cl-says {
+  background: #ffe6de;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.cl-scene.is-retry .cl-says::after {
+  border-top-color: #ffe6de;
+}
+.cl-scene.is-live .cl-says.is-empty .cl-says-q {
+  animation: cl-ask 1.6s ease-in-out infinite;
+}
+@keyframes cl-ask {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- pictures to choose from ---------- */
+.cl-scenes {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.cl-scene-btn {
+  width: min(100%, 29dvh);
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s var(--g-press);
+}
+.cl-scene-btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+.cl-scene-btn:disabled {
+  cursor: default;
+}
+.cl-scene-btn.is-correct {
+  border-color: var(--g-leaf);
+  --cl-edge: var(--g-leaf-ed);
+}
+.cl-scene-btn.is-wrong {
+  border-color: var(--g-coral);
+  border-style: dashed;
+  --cl-edge: var(--g-coral-ed);
+  animation: shake 0.36s;
+}
+.cl-scene-btn.is-rest,
+.cl-scene-btn.is-wrong .cl-pic {
+  opacity: 0.6;
+}
+:is(.cl-scene-btn, .cl-card-pic) .cl-mark {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* ---------- life in the one large picture: slow, small, and never needed to understand it ---------- */
+.cl-scene.is-live .cs-wave {
+  animation: cs-wave 1.5s ease-in-out infinite;
+}
+.cl-scene.is-live .cs-sway {
+  animation: cs-sway 4.6s ease-in-out infinite;
+}
+.cl-scene.is-live .cs-bob {
+  animation: cs-bob 1.9s ease-in-out infinite;
+}
+.cl-scene.is-live .cs-drift {
+  animation: cs-drift 16s ease-in-out infinite alternate;
+}
+.cl-scene.is-live .cs-smoke {
+  animation: cs-smoke 4.2s ease-out infinite;
+}
+.cl-scene.is-live .cs-flit {
+  animation: cs-flit 3.4s ease-in-out infinite;
+}
+@keyframes cs-wave {
+  50% {
+    rotate: 13deg;
+  }
+}
+@keyframes cs-sway {
+  50% {
+    rotate: 1.6deg;
+  }
+}
+@keyframes cs-bob {
+  50% {
+    translate: 0 -1.6px;
+  }
+}
+@keyframes cs-drift {
+  to {
+    translate: 14px 0;
+  }
+}
+@keyframes cs-smoke {
+  from {
+    translate: 0 4px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    translate: 5px -8px;
+    opacity: 0;
+  }
+}
+@keyframes cs-flit {
+  25% {
+    translate: 5px -4px;
+    rotate: 8deg;
+  }
+  60% {
+    translate: -3px -7px;
+    rotate: -6deg;
+  }
+}

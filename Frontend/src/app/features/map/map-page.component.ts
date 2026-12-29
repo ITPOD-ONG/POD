@@ -60,6 +60,13 @@ import {
   type PracticeSound,
 } from './practice/practice-layer/practice-layer.component';
 import { PracticeRouteService } from './practice/practice-route.service';
+import {
+  CourseLayerComponent,
+  type CourseResult,
+} from './course/course-layer/course-layer.component';
+import { CourseSessionService } from './course/course-session.service';
+import { COURSE_PLAYER, type CoursePlayer } from './course/course-voice';
+import { STEP_CONTENT } from '../../core/domain/map/lesson-path';
 import type { PracticeGameId } from '../../core/domain/practice/types';
 import { ProfileTabComponent } from './components/profile-tab/profile-tab.component';
 import { SoundButtonComponent } from './components/sound-button/sound-button.component';
@@ -147,6 +154,7 @@ const EVO_AFTER_LESSON_MS = 450,
     PathOverlayComponent,
     PodiOverlayComponent,
     PracticeLayerComponent,
+    CourseLayerComponent,
     PracticeTabComponent,
     ProfileTabComponent,
     SoundButtonComponent,
@@ -176,6 +184,24 @@ const EVO_AFTER_LESSON_MS = 450,
     MapTalkService,
     MapRoleplayService,
     PracticeRouteService,
+    CourseSessionService,
+    {
+      // The course's recordings play on the map's own voice channel, under the learner's sound settings.
+      provide: COURSE_PLAYER,
+      useFactory: (): CoursePlayer => {
+        const audio = inject(MapAudioService);
+        return {
+          state: () => audio.voiceState(),
+          play: (src, ended) => audio.lessonSay(src, ended),
+          stop: () => {
+            audio.stopLessonVoice();
+          },
+          enable: (then) => {
+            audio.enableVoice(then);
+          },
+        };
+      },
+    },
   ],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -200,6 +226,8 @@ export class MapPageComponent {
   readonly #router = inject(Router);
   /** The mini game open over the map, by the address (Phase 9, D-049). Practice changes nothing of the map's. */
   protected readonly practice = inject(PracticeRouteService);
+  /** The course lesson being played (Phase 10, D-061): kept for the visit, so a lesson left can be taken up again. */
+  readonly #course = inject(CourseSessionService);
   /** What this world teaches and from which language: the games follow it, not the interface language. */
   protected readonly practiceLangs = practiceLangs('ro0');
   /** The account action under way (the Profile tab's dialog shows it), and whether deleting the account failed. */
@@ -476,6 +504,10 @@ export class MapPageComponent {
       case 'stepdone':
         if (store.completeStep(a.id)) this.#closeOverlay();
         return;
+      case 'course':
+        // A lesson of the course opens over the map as its own layer; its sheet closes.
+        if (store.startCourse(a.id)) this.#closeOverlay();
+        return;
       case 'chtab':
         if (a.v !== 'teach') audio.stopChapterVoice();
         store.setChapterTab(a.v);
@@ -493,6 +525,37 @@ export class MapPageComponent {
         audio.stopChapterVoice();
         return;
     }
+  }
+
+  /** The course lesson was left before its end: nothing is recorded; focus returns to where the lesson was opened. */
+  protected courseClosed(): void {
+    this.store.closeCourse();
+    this.audio.stopLessonVoice();
+    const focus = this.store.overlayFocus();
+    if (focus) this.#document.refocus(`#${focus}`);
+  }
+
+  /**
+   * The course lesson was finished (D-061). A chapter's closing lesson opens the chapter's own reward screen; a
+   * lesson before it is recorded on the path, the map is drawn again and the learner walks on to the next stone.
+   * The store decides what was earned, once; the layer's session is then forgotten.
+   */
+  protected courseFinished(result: CourseResult): void {
+    const store = this.store,
+      open = store.course(),
+      content = open ? STEP_CONTENT[open.step] : undefined;
+    this.audio.stopLessonVoice();
+    this.#course.forget();
+    if (content?.kind === 'course' && content.closes) {
+      if (store.finishCourse(result) === 'reward') this.#document.refocus(OVERLAY_TITLE);
+      return;
+    }
+    this.motion.change(() => {
+      store.finishCourse(result);
+    });
+    this.#jump.watch();
+    const focus = store.overlayFocus();
+    if (focus) this.#document.refocus(`#${focus}`);
   }
 
   /** A chest opens its treasure's sheet; the sheet's title takes focus (book.js spot()). */

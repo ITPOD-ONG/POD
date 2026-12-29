@@ -199,24 +199,27 @@ describe('MapSceneService on the learning-path map', () => {
   it('draws the path map: the road through the stones, the taller ground and every hamlet', () => {
     const v = scene({ done: '9' }, ON_THE_PATH).scene.view();
     expect(roadOf(v.art)).toBe(PATH_WORLD.road());
-    expect(curves(roadOf(v.art))).toBe(52);
-    expect(v.art).toContain(ground(1770));
+    // one curve per stretch between the road's points: the classic road's, one more per lesson stone (38, D-061),
+    // and one for chapter 1's checkpoint, which stands further along its road (D-063)
+    expect(curves(roadOf(v.art))).toBe(PATH_WORLD.ROUTE.length - 1);
+    expect(curves(roadOf(v.art))).toBe(51);
+    expect(v.art).toContain(ground(1768));
     expect(v.art).toContain(
-      '<rect x="-20" y="-20" width="440" height="1810" fill="url(#w-ground)"/>',
+      '<rect x="-20" y="-20" width="440" height="1808" fill="url(#w-ground)"/>',
     );
     expect(v.art).toContain('class="hm hm-g"');
     for (const s of SCENES) expect(v.art).toContain(`<g class="hm" data-scene="${s.id}">`);
-    expect(v.layers).toContain('class="w-lights" viewBox="0 0 400 1770"');
+    expect(v.layers).toContain('class="w-lights" viewBox="0 0 400 1768"');
   });
 
   it('moves what stands on the map, and its light, down with its ground line', () => {
     const v = scene({ done: '9' }, ON_THE_PATH).scene.view();
-    expect(PATH_WORLD.dy(1400)).toBe(370);
+    expect(PATH_WORLD.dy(1400)).toBe(368);
     // The village houses stand below every stretch, so they and their window lights move by all of it; the village
     // ribbon (design y 1032) lies inside one and moves by its share; the camp at the top stays where it was.
     expect(v.art).toContain(`${moved(1348)}<g id="h-v0">`);
     expect(v.layers).toContain(`${moved(1341)}<g class="l-win`);
-    expect(PATH_WORLD.dy(1032)).toBeLessThan(370);
+    expect(PATH_WORLD.dy(1032)).toBeLessThan(368);
     expect(v.art).toContain(`${moved(1032)}<g class="w-ribbon">`);
     expect(PATH_WORLD.dy(96)).toBe(0);
     expect(v.art).toContain('<circle cx="232" cy="96" r="70" fill="#E4E2CC"/>');
@@ -263,7 +266,7 @@ describe('MapSceneService on the learning-path map', () => {
     const today = s.view();
     expect(today.freshPlanks.length).toBeGreaterThan(0);
     expect(today.layers).toContain(
-      `<svg class="l-fx" viewBox="0 0 400 1770" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${moved(476)}<circle class="l-burst`,
+      `<svg class="l-fx" viewBox="0 0 400 1768" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${moved(476)}<circle class="l-burst`,
     );
   });
 });

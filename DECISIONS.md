@@ -44,7 +44,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-050 | Accepted | The map without its Design Lab controls; the bridge is the one progress panel on the Learn tab |
 | D-051 | Accepted; its language part is replaced by D-043 and D-052 | Picture-book Practice games with Podi |
 | D-052 | Accepted | Titles and labels follow the interface; only learning material keeps its language |
-| D-012 | Accepted in part | Human-recorded learning audio only |
+| D-012 | Accepted in part; its "no microphone capture" is replaced for one use by D-061 | Human-recorded learning audio only |
 | D-006 | Open | Sponsor demo scope |
 | D-008 | Open | Content and visual approval (palette confirmed) |
 | D-009 | Open | Audience, account age, and guardian consent |
@@ -56,7 +56,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | ID | Status | Decision |
 | --- | --- | --- |
 | D-030 | Accepted in part | Living Picture-Book Plus direction and evolving Podi |
-| D-038 | Proposed | The learning path: eight chapters of five lessons, now the map's default |
+| D-038 | Proposed; chapter 1 has three lessons since D-061 | The learning path: eight chapters of five lessons, now the map's default |
 | D-047 | Accepted; visual and text reviews open | A character card in the Profile tab; Podi's accessories in a sheet, the settings in Settings |
 | D-048 | Accepted in part; its numbers and rules are a first version | A progress panel in the Profile tab: a daily learning-time goal and suggestions that lead to a lesson |
 | D-054 | Accepted; how it was carried out waits for confirmation | Podi's greeting is a pop-up on the day's first entry, with "Start the lesson" and a close button |
@@ -65,6 +65,10 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-057 | Accepted; how it was carried out waits for confirmation | The logo is a button that opens the world selection, on every tab |
 | D-059 | Accepted; how it was carried out waits for confirmation | The world selection (`/worlds`) and each tab of a world (`/ro-zero/learn`, …) have their own address; `/map` leads to them |
 | D-060 | Accepted; how it was carried out waits for confirmation | One layout at every size: the phone's screen, as a 480 px column in the middle of a wider window; no side bar, no tablet or desktop arrangement |
+| D-061 | Accepted; how it was carried out waits for confirmation; not merged; its lesson plan is replaced by D-062 and D-064 | Greetings is the first real chapter (three lessons), taught by a reusable course engine with the committed recordings |
+| D-062 | Accepted; the owner approved lesson 1 (2026-12-29); lessons 2 and 3 follow by D-064; not merged | Lesson 1 of Greetings redesigned: a recording plays by itself once, ten village situations, twenty answers from ten kinds of exercise, speaking as a step for every learner |
+| D-063 | Accepted; the owner approved the look (2026-12-29); not merged | Lesson stones are the same distance apart in every chapter; the road between two checkpoints is as long as the chapter's lessons need |
+| D-064 | Accepted; how it was carried out waits for confirmation; not merged | Lessons 2 and 3 of Greetings follow lesson 1's redesign and bring back earlier vocabulary: asked before the cards outside the score, and offered as options only where wrong beyond doubt |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

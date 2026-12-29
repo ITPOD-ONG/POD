@@ -350,7 +350,9 @@ export class LessonOverlayComponent {
       nameLang: les ? contentLabel(les.title, lang).lang : null,
       title: R.tier ? this.t('tierTitle', tierName.toLowerCase()) : this.t('doneTitle'),
       gain: R.gain,
-      first: `${String(s.first)}/${String(s.qs.length)}`,
+      first: s.score
+        ? `${String(s.score.first)}/${String(s.score.total)}`
+        : `${String(s.first)}/${String(s.qs.length)}`,
       ring: ring(p.today, p.goal, `${this.t('goal')}: ${goalValue}`, 46),
       plank: R.plank ? this.t('plankNew') : this.t('plankPlaced'),
       streak: this.t('streakDays', p.streak),

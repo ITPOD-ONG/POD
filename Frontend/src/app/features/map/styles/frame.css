@@ -29,9 +29,11 @@
     max-width: calc(var(--pod-column) - 16px);
     margin-inline: auto;
   }
-  /* A practice game is a lesson that lets go of the right edge (practice-layer.component.css, loaded after this
-     file, so the selector here is the stronger one): on a wide window it holds both edges, as a lesson does. */
-  .pod-lesson.pg-layer {
+  /* A practice game and a course lesson are lessons that let go of the right edge (practice-layer.component.css
+     and course-layer.component.css, loaded after this file, so the selector here is the stronger one): on a wide
+     window they hold both edges, as a lesson does. */
+  .pod-lesson.pg-layer,
+  .pod-lesson.cl-layer {
     right: 0;
     width: auto;
   }

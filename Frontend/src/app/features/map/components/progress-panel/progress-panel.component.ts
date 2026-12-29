@@ -6,7 +6,7 @@ import type {
   Suggestion,
   SuggestionTarget,
 } from '../../../../core/domain/map/learning-goal';
-import { STEP_COUNT } from '../../../../core/domain/map/lesson-path';
+import { stepCount } from '../../../../core/domain/map/lesson-path';
 import type { MapLesson } from '../../../../core/domain/map/map-progress';
 import { ring } from '../../art/core-art';
 import { icon } from '../../art/icons';
@@ -86,7 +86,7 @@ export class ProgressPanelComponent {
         // The lesson's name leads to the content: it follows the interface (D-052).
         name = lesson ? contentLabel(lesson.title, lang) : { text: '', lang: null };
       const meta = [
-        t.kind === 'step' ? fill(own.stepOf, t.n, STEP_COUNT) : '',
+        t.kind === 'step' ? fill(own.stepOf, t.n, stepCount(t.key)) : '',
         s.minutes ? fill(own.about, s.minutes) : '',
       ].filter(Boolean);
       return {

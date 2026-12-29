@@ -42,6 +42,11 @@ export type LessonSession = Readonly<{
   ok: boolean;
   /** Questions answered right at the first attempt. */
   first: number;
+  /**
+   * A chapter closed by a lesson of the course (D-061): that lesson's baseline answers and how many of them were right
+   * at the first attempt. The reward screen shows it instead of this session's own questions, which were not asked.
+   */
+  score?: Readonly<{ first: number; total: number }>;
   done: boolean;
   result: LessonResult | null;
 }>;
