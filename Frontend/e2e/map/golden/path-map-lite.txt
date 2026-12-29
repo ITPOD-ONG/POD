@@ -65,7 +65,7 @@ theme=#0B4F4A
 ### .a-main .w-mapcard .map-nodes (1)
 <ol aria-label="Leckék a térképen" class="map-nodes">
   <li class="cp-li" style="left:28%;top:93.8%">
-    <button class="cp cp-done cp-tight" data-action="cat" data-id="l1" data-pl="r" id="node-l1" style="--pdx:0px;--pdy:30px" type="button">
+    <button class="cp cp-done cp-tight" data-action="cat" data-id="l1" data-pl="r" id="node-l1" style="--pdx:7px;--pdy:30px" type="button">
       <span aria-hidden="true" class="cp-art">
         <svg viewBox="0 0 72 80">
           svg 0548dc31 4650

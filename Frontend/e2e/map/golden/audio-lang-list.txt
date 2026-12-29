@@ -69,6 +69,23 @@ theme=#0B4F4A
           "Most: a térkép él és mozog."
         <small class="w-motion-desc">
           "Az Automatikus a készülék beállítását követi. A Gazdag akkor is mozgatja a térképet, ha a készülék kevesebb mozgást kér. A Nyugodt mindent megállít."
+      <section aria-labelledby="quality-lbl" class="w-set-quality w-setbox">
+        <p class="w-sethead">
+          <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+            svg 923bca6d 83
+          <b id="quality-lbl">
+            "Grafikai minőség"
+        <div aria-labelledby="quality-lbl" class="seg w-motionseg" role="group">
+          <button aria-pressed="true" data-action="quality" data-v="auto" id="q-auto" type="button">
+            "Automatikus"
+          <button aria-pressed="false" data-action="quality" data-v="high" id="q-high" type="button">
+            "Magas"
+          <button aria-pressed="false" data-action="quality" data-v="low" id="q-low" type="button">
+            "Alacsony"
+        <p class="w-motion-now" role="status">
+          "Most: a térkép minden részlettel."
+        <small class="w-motion-desc">
+          "Az Automatikus figyeli, mennyire simán fut a térkép, és egyszerűbbre vált, ha ez az eszköz nem tart másodpercenként 30 képkockát. A Magas mindig minden részletet megmutat. Az Alacsony mindig az egyszerűbb térképet mutatja."
       <section aria-labelledby="sound-lbl" class="w-set-sound w-setbox">
         <div class="w-set-switch w-sethead">
           <svg aria-hidden="true" class="gi gi-sound ic" focusable="false" viewBox="0 0 32 32">
