@@ -1,15 +1,13 @@
 import type { AccountLocale } from '../../core/domain/locale';
 import type { SuggestionWhy } from '../../core/domain/map/learning-goal';
 
-// The text of D-047 and D-048: the Profile tab's "Edit Podi" button, the names of the settings gear, which opens
+// The text of D-047 and D-048 (the Profile tab's "Edit Podi" button left with D-064): the names of the settings gear, which opens
 // every setting now (the interface's language with the sound and the animations), and the progress panel with the
 // daily learning-time goal and the suggestions. Kept apart from map.i18n.ts, whose text is the prototype's, string for
 // string. {0} and {1} are filled in by fill().
 
 export type ProfileCopy = Readonly<
   {
-    /** The character card's second button, which opens Podi's accessories. */
-    editPodi: string;
     /** The settings gear's name, with the state of the sound its badge shows. */
     gearOn: string;
     gearOff: string;
@@ -43,7 +41,6 @@ export type ProfileCopy = Readonly<
 
 export const profileCopy = {
   en: {
-    editPodi: 'Edit Podi',
     gearOn: 'Settings · sound on',
     gearOff: 'Settings · sound off',
     gearMuted: 'Settings · muted',
@@ -71,7 +68,6 @@ export const profileCopy = {
     why_repeat: 'Repeat a finished lesson, so the words stay.',
   },
   hu: {
-    editPodi: 'Podi szerkesztése',
     gearOn: 'Beállítások · hang bekapcsolva',
     gearOff: 'Beállítások · hang kikapcsolva',
     gearMuted: 'Beállítások · némítva',
@@ -99,7 +95,6 @@ export const profileCopy = {
     why_repeat: 'Ismételj át egy kész leckét, hogy megmaradjanak a szavak.',
   },
   ro: {
-    editPodi: 'Editează-l pe Podi',
     gearOn: 'Setări · sunet pornit',
     gearOff: 'Setări · sunet oprit',
     gearMuted: 'Setări · fără sunet',

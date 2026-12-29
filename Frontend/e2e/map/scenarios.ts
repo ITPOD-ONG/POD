@@ -476,33 +476,6 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: ['[data-action="enter"]', tab('profile')],
     regions: SHELL,
   },
-  // D-047: the Profile tab is one character card, and "Edit Podi" opens Podi's accessories in a sheet: opened, a
-  // choice made in Romanian, at 1280 px (from the dock, as on a phone, D-060), and closed with Done after a choice.
-  { name: 'podi-open', query: WORLD, clicks: [tab('profile'), '#podi-open'], regions: SHELL },
-  {
-    name: 'podi-outfit-ro',
-    query: `${WORLD}&lang=ro`,
-    clicks: [tab('profile'), '#podi-open', '#pod-overlay [data-action="outfit"][data-v="camp"]'],
-    regions: SHELL,
-  },
-  {
-    name: 'podi-1280',
-    query: 'world=ro0&done=9&calm&noscroll',
-    width: 1280,
-    clicks: [tab('profile'), '#podi-open'],
-    regions: SHELL,
-  },
-  {
-    name: 'podi-done',
-    query: WORLD,
-    clicks: [
-      tab('profile'),
-      '#podi-open',
-      '#pod-overlay [data-action="outfit"][data-v="doctor"]',
-      '#podi-done',
-    ],
-    regions: SHELL,
-  },
   {
     name: 'act-worlds',
     query: WORLD,

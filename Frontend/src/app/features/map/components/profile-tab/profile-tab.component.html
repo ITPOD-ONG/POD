@@ -12,7 +12,6 @@
 
   <div class="w-profile-actions">
     <button type="button" class="btn btn-primary" data-action="studio" id="studio-open-2" (click)="openStudio.emit()"><ng-container [podArt]="shirt" />{{ copy().editCharLong }}</button>
-    <button type="button" class="btn" data-action="podi" id="podi-open" (click)="openPodi.emit()"><ng-container [podArt]="sparkle" />{{ own().editPodi }}</button>
   </div>
 </section>
 <pod-progress-panel [lang]="lang()" [xp]="xp()" [streak]="streak()" [done]="done()" [lessonCount]="lessonCount()" [study]="study()" [suggestions]="suggestions()" [lessons]="lessons()" (open)="openSuggestion.emit($event)" />

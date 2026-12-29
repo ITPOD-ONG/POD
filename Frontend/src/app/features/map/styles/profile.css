@@ -1,13 +1,13 @@
 /*
- * D-047 and D-048: the Profile tab's character card and progress panel, Podi's sheet, and the settings sheet's title
- * on a narrow phone (the settings' boxes are in settings.css, D-063). These are the map's own additions, not the
- * prototype's, on its tokens (core.css, game-ui.css). Loaded after the prototype's stylesheets, so the card's rules
- * replace the smaller card of book.css (.w-profile-char) at the same specificity.
+ * D-047 and D-048: the Profile tab's character card and progress panel, and the settings sheet's title on a narrow
+ * phone (Podi's sheet left with D-064; the settings' boxes are in settings.css, D-063). These are the map's own
+ * additions, not the prototype's, on its tokens (core.css, game-ui.css). Loaded after the prototype's stylesheets, so
+ * the card's rules replace the smaller card of book.css (.w-profile-char) at the same specificity.
  */
 
 /*
  * The character card. Mobile first: the stage with the learner's character and Podi, then who the learner is, and
- * the two buttons one above the other, each as wide as the card.
+ * the button, as wide as the card.
  */
 .w-profile-char {
   display: grid;
@@ -101,13 +101,12 @@
   text-align: center;
 }
 /*
- * The card's and Podi's sheet's main buttons: the game UI's material (styles/game-ui.css .btn) in the brand teal,
+ * The card's main buttons: the game UI's material (styles/game-ui.css .btn) in the brand teal,
  * whose white text passes 4.5:1 (5.9:1). The game UI's own teal does not for text of this size, nor does its kicker
  * on the card's cream (as in components/account-panel).
  */
 .w-profile-actions .btn-primary,
-.w-suggest .btn-primary,
-.w-podisheet .sheet-foot .btn-primary {
+.w-suggest .btn-primary {
   --b: var(--forest);
   --sh: var(--forest-deep);
   --li: var(--g-teal);
@@ -257,74 +256,6 @@
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-}
-
-/*
- * Podi's sheet: what was the Profile tab's wardrobe panel (core.css .wardrobe-stage, .acc-grid, .acc-btn), in a
- * sheet. Three choices in a row at every width, as the sheet is never wider than 480 px.
- */
-.w-podisheet .wardrobe-stage {
-  margin-bottom: 16px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow:
-    inset 0 -4px 0 var(--g-cream-sh),
-    0 3px 0 var(--g-cream-ed);
-}
-.w-podisheet .acc-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.w-podisheet .acc-btn {
-  position: relative;
-  color: var(--g-navy);
-  font-family: var(--g-display);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-/* The chosen one carries a tick as well as its colour. */
-.w-podisheet .acc-btn[aria-pressed='true']::before,
-.w-podisheet .acc-btn[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-}
-.w-podisheet .acc-btn[aria-pressed='true']::before {
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--forest);
-}
-.w-podisheet .acc-btn[aria-pressed='true']::after {
-  top: 10px;
-  right: 13px;
-  width: 6px;
-  height: 10px;
-  border: solid var(--on-primary);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.w-podisheet .art-note {
-  font-family: var(--font);
-}
-/*
- * Done stays at the sheet's lower edge while the accessories scroll under it. The sheet's own padding (styles/core.css
- * .pod-sheet) becomes the footer's, so it looks the same at the end of the list; a focused accessory is scrolled clear
- * of it.
- */
-.w-podisheet {
-  --sheet-side: 20px;
-  --sheet-end: calc(20px + env(safe-area-inset-bottom));
-  scroll-padding-bottom: 112px;
-}
-.w-podisheet .sheet-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin: 12px calc(-1 * var(--sheet-side)) calc(-1 * var(--sheet-end));
-  padding: 12px var(--sheet-side) var(--sheet-end);
-  border-top: 2px dashed var(--g-cream-sh);
-  background: var(--g-cream);
 }
 
 /* At 320 px the sheet's one-word Hungarian title is as wide as its place: smaller, the close button stays inside. */

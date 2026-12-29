@@ -227,7 +227,6 @@ export type MapOverlay = Readonly<
   | { type: 'evo' }
   | { type: 'cine'; id: 'bridge' }
   | { type: 'studio' }
-  | { type: 'podi' }
   | { type: 'audio' }
   | { type: 'talk' }
   | { type: 'rp' }
@@ -1303,17 +1302,6 @@ export class MapStore {
     return true;
   }
 
-  /**
-   * Podi's accessories open from the Profile tab's "Edit Podi" (D-047); `focusId` gets focus back when they close.
-   * Returns whether they opened.
-   */
-  openPodi(focusId: string): boolean {
-    if (this.#overlay()) return false;
-    this.#lastFocus = focusId;
-    this.#show({ type: 'podi' });
-    return true;
-  }
-
   /** The learner's name as the studio draws it (the field and the character's label). */
   learnerName(): string {
     return this.#name;
@@ -1426,6 +1414,11 @@ export class MapStore {
     return true;
   }
 
+  /**
+   * Podi's accessory. Nothing in the interface chooses it since "Edit Podi" and its sheet were removed (D-064): the
+   * account's saved choice is kept and saved on, as the document's format requires, until Podi's accessories follow
+   * the learner's context by themselves (AGENTS.md, "Mandatory design direction").
+   */
   setOutfit(outfit: string): void {
     if (isOutfit(outfit)) this.#outfit.set(outfit);
   }

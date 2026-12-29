@@ -49,10 +49,6 @@ import {
   PathOverlayComponent,
   type PathAction,
 } from './components/path-overlay/path-overlay.component';
-import {
-  PodiOverlayComponent,
-  type PodiAction,
-} from './components/podi-overlay/podi-overlay.component';
 import { PodiTabComponent } from './components/podi-tab/podi-tab.component';
 import { PracticeTabComponent } from './components/practice-tab/practice-tab.component';
 import { practiceLangs } from './practice/practice-content';
@@ -146,7 +142,6 @@ const EVO_AFTER_LESSON_MS = 450,
     LessonOverlayComponent,
     OppsTabComponent,
     PathOverlayComponent,
-    PodiOverlayComponent,
     PodiTabComponent,
     PracticeLayerComponent,
     PracticeTabComponent,
@@ -665,22 +660,6 @@ export class MapPageComponent {
     if (target.kind === 'step') store.openStep(target.id);
     else if (target.kind === 'chapter') store.openChapter(target.key, `node-${target.key}`);
     else store.openSheet(target.key, `node-${target.key}`);
-  }
-
-  /** The Profile tab's "Edit Podi" opens Podi's accessories (D-047); their title takes focus. */
-  protected openPodi(focusId: string): void {
-    if (this.store.openPodi(focusId)) this.#document.refocus(OVERLAY_TITLE);
-  }
-
-  /** Podi's accessories: a choice is kept and the page drawn again; the pressed button keeps the focus. */
-  protected podiAct(a: PodiAction): void {
-    if (a.action === 'close') {
-      this.#closeOverlay();
-      return;
-    }
-    this.motion.change(() => {
-      this.store.setOutfit(a.v);
-    });
   }
 
   /** The scenes' card in the Practice tab opens the roleplay hub (PODRP.open()); the dock's Podi button did (D-061). */

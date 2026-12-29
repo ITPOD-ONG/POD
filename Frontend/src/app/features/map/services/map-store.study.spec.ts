@@ -76,7 +76,7 @@ describe('MapStore, the daily learning time (D-048)', () => {
     store.closeOverlay();
     expect(store.studyGoal().minutes).toBe(4);
 
-    store.openPodi('podi-open');
+    store.openAudio('sound-btn');
     pass(9 * MIN);
     store.closeOverlay();
     store.openStudio('studio-open-2');
@@ -188,7 +188,7 @@ describe('MapStore, the daily learning time (D-048)', () => {
     const { store, settle, saves } = visit({}, { userId: 'user-1' });
     await settle();
     const before = saves.length;
-    store.openPodi('podi-open');
+    store.openStudio('studio-open-2');
     pass(5 * MIN);
     store.closeOverlay();
     await settle();

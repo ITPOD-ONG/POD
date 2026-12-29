@@ -178,7 +178,7 @@ test('remembers calm mode on this device under the prototype key', async ({ page
   await expect(page.locator('body')).toHaveClass(/is-calm/);
 });
 
-test('shows the learner in one character card and dresses Podi in its sheet, from the keyboard', async ({
+test('shows the learner in one character card, with one button to the avatar studio', async ({
   page,
 }) => {
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic');
@@ -196,50 +196,22 @@ test('shows the learner in one character card and dresses Podi in its sheet, fro
   await expect(page.locator('.a-main .panel')).toHaveCount(1);
   await expectAccessible(page, '.w-profile-char');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
-  for (const id of ['#studio-open-2', '#podi-open'])
-    expect((await page.locator(id).boundingBox())?.height).toBeGreaterThanOrEqual(44);
-
-  const edit = page.locator('#podi-open');
-  await edit.focus();
-  await page.keyboard.press('Enter');
-  const sheet = page.getByRole('dialog', { name: 'Podi kiegészítői' });
-  await expect(sheet).toBeVisible();
-  await expect(page.locator('#podi-title')).toBeFocused();
-  // Focus stays inside: from the last control, Tab wraps to the first.
-  await page.locator('#podi-done').focus();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#pod-overlay .icon-btn[data-action="close"]')).toBeFocused();
-  const doctor = sheet.locator('[data-action="outfit"][data-v="doctor"]');
-  await doctor.focus();
-  await page.keyboard.press('Enter');
-  await expect(doctor).toHaveAttribute('aria-pressed', 'true');
-  await expect(doctor).toBeFocused();
-  await expect(sheet.locator('[data-action="outfit"][aria-pressed="true"]')).toHaveCount(1);
-  await expectAccessible(page, '.w-podisheet .sheet-body');
-  await expectAccessible(page, '.w-podisheet .sheet-foot');
-  expect(await overflow(page)).toBeLessThanOrEqual(0);
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
-  await expect(edit).toBeFocused();
-  // The choice is kept: it is the pressed one when the sheet opens again; Done closes it too.
-  await edit.click();
-  await expect(doctor).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#podi-done').click();
-  await expect(sheet).toBeHidden();
-  await expect(edit).toBeFocused();
+  // One button, to the avatar studio: "Edit Podi" and its sheet are gone (D-064).
+  await expect(card.locator('.w-profile-actions .btn')).toHaveCount(1);
+  await expect(page.locator('#podi-open')).toHaveCount(0);
+  expect((await page.locator('#studio-open-2').boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
-for (const [lang, editChar, editPodi, sheetName] of [
-  ['ro', 'Editează personajul', 'Editează-l pe Podi', 'Accesoriile lui Podi'],
-  ['hu', 'Karakter szerkesztése', 'Podi szerkesztése', 'Podi kiegészítői'],
+for (const [lang, editChar] of [
+  ['ro', 'Editează personajul'],
+  ['hu', 'Karakter szerkesztése'],
 ] as const)
-  test(`fits the character card and Podi’s sheet at 320 px (${lang})`, async ({ page }) => {
+  test(`fits the character card at 320 px (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`/map?world=ro0&done=3&noscroll&lang=${lang}`);
     await page.locator('.a-bottom [data-v="profile"]').click();
     const card = page.locator('.w-profile-char');
     await expect(card.getByRole('button', { name: editChar })).toBeVisible();
-    await expect(card.getByRole('button', { name: editPodi })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     // Nothing in the card is wider than the card.
     expect(
@@ -249,15 +221,6 @@ for (const [lang, editChar, editPodi, sheetName] of [
         ),
       ),
     ).toBe(true);
-    await card.getByRole('button', { name: editPodi }).click();
-    const sheet = page.getByRole('dialog', { name: sheetName });
-    await expect(sheet).toBeVisible();
-    expect(await overflow(page)).toBeLessThanOrEqual(0);
-    expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    // Done stays inside the window while the accessories scroll.
-    await expect(page.locator('#podi-done')).toBeInViewport({ ratio: 1 });
-    await sheet.locator('[data-action="outfit"]').last().scrollIntoViewIfNeeded();
-    await expect(page.locator('#podi-done')).toBeInViewport({ ratio: 1 });
   });
 
 test('counts the day’s learning time in the progress panel, and changes what it suggests', async ({

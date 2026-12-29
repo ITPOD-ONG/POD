@@ -615,9 +615,8 @@ describe('MapPageComponent', () => {
     expect(text(element, '#worlds-open b')).toBe('Romanian from zero');
   });
 
-  it('shows the learner in the character card, and dresses Podi in the sheet "Edit Podi" opens', async () => {
-    const { element, click, stable } = await render({ world: 'ro0' });
-    const focused = () => element.ownerDocument.activeElement;
+  it('shows the learner in the character card, with one button, to the avatar studio (D-064)', async () => {
+    const { element, click } = await render({ world: 'ro0' });
     await click('.a-bottom [data-v="profile"]');
     expect(text(element, '.w-profile-char .a-kicker')).toBe('Karaktered');
     expect(text(element, '.w-profile-char h1')).toBe('Bence');
@@ -627,39 +626,13 @@ describe('MapPageComponent', () => {
     // The figures are in the progress panel, below the card (D-048).
     expect(element.querySelector('.w-profile-char .stat-grid')).toBeNull();
     expect(all(element, '.w-progress .stat-grid dd')).toEqual(['340', '4', '3/8']);
-    expect(all(element, '.w-profile-actions .btn')).toEqual([
-      'Karakter szerkesztése',
-      'Podi szerkesztése',
-    ]);
+    // "Edit Podi" and the sheet of Podi's accessories it opened are gone.
+    expect(all(element, '.w-profile-actions .btn')).toEqual(['Karakter szerkesztése']);
+    expect(element.querySelector('#podi-open, [data-action="podi"], .w-podisheet')).toBeNull();
     // One card and the account section: no settings, no wardrobe on the tab.
     expect(element.querySelectorAll('.a-main .panel')).toHaveLength(1);
     expect(element.querySelector('.a-main [data-action="calm"]')).toBeNull();
-    expect(element.querySelector('.a-main [data-action="outfit"]')).toBeNull();
-
-    await click('#podi-open');
-    expect(element.querySelector('#pod-overlay')?.getAttribute('data-kind')).toBe('podi');
-    expect(focused()?.id).toBe('podi-title');
-    expect(text(element, '#podi-title')).toBe('Podi kiegészítői');
-    expect(text(element, '.w-podisheet .sheet-kicker')).toBe('Sárkányfióka');
-    const outfit = (v: string) => element.querySelector(`[data-action="outfit"][data-v="${v}"]`);
-    expect(element.querySelectorAll('[data-action="outfit"]')).toHaveLength(9);
-    expect(outfit('none')?.getAttribute('aria-pressed')).toBe('true');
-    await click('[data-action="outfit"][data-v="doctor"]');
-    expect(outfit('doctor')?.getAttribute('aria-pressed')).toBe('true');
-    expect(outfit('none')?.getAttribute('aria-pressed')).toBe('false');
-
-    // Done, the close button, the backdrop and Escape close it back to its button; the choice is kept.
-    await click('#podi-done');
-    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
-    expect(focused()?.id).toBe('podi-open');
-    await click('#podi-open');
-    expect(outfit('doctor')?.getAttribute('aria-pressed')).toBe('true');
-    element.ownerDocument.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-    );
-    await stable();
-    expect(element.querySelector('#pod-overlay')?.hasAttribute('hidden')).toBe(true);
-    expect(focused()?.id).toBe('podi-open');
+    expect(element.querySelector('[data-action="outfit"]')).toBeNull();
   });
 
   it('shows the progress panel in the Profile tab, and a suggestion leads straight to its lesson', async () => {

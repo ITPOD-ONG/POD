@@ -11,7 +11,6 @@ import { render as renderDragon } from '../../art/dragon';
 import { icon } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { mapCopy, translate } from '../../map.i18n';
-import { profileCopy } from '../../profile.i18n';
 import type { LearnerAge, LearnerJob } from '../../services/map-store.service';
 import {
   AccountPanelComponent,
@@ -21,8 +20,8 @@ import { ProgressPanelComponent } from '../progress-panel/progress-panel.compone
 
 /**
  * The Profile tab (D-047, D-048): the card "Your character", with the learner's character and Podi side by side, who
- * the learner is (name, level, age group, job) and two buttons ("Edit your character" opens the avatar studio, "Edit
- * Podi" opens Podi's accessories); the progress panel (the figures, the daily learning-time goal and what to learn
+ * the learner is (name, level, age group, job) and the button "Edit your character", which opens the avatar studio
+ * ("Edit Podi" and the sheet of Podi's accessories it opened are gone, D-064); the progress panel (the figures, the daily learning-time goal and what to learn
  * now); and the account section (D-039): signing out and deleting the account. The settings are in the settings
  * sheet (the gear), not here.
  */
@@ -49,7 +48,6 @@ export class ProfileTabComponent {
   readonly suggestions = input.required<readonly Suggestion[]>();
   readonly lessons = input.required<readonly MapLesson[]>();
   readonly openStudio = output();
-  readonly openPodi = output();
   /** A suggestion's button: the page leads to that lesson. */
   readonly openSuggestion = output<SuggestionTarget>();
   /** The account action the page is carrying out, and whether deleting the account failed. */
@@ -59,12 +57,10 @@ export class ProfileTabComponent {
   readonly deleteAccount = output();
 
   protected readonly copy = computed(() => mapCopy[this.lang()]);
-  protected readonly own = computed(() => profileCopy[this.lang()]);
   protected readonly ageName = computed(() => translate(this.lang(), `age_${this.age()}`));
   protected readonly jobName = computed(() => translate(this.lang(), `job_${this.job()}`));
 
   protected readonly shirt = icon('shirt');
-  protected readonly sparkle = icon('sparkle');
   /** The learner's character, named, and Podi waving beside it. */
   protected readonly characterArt = computed(
     () =>

@@ -145,9 +145,9 @@ describe('practice and the map', () => {
     // Control: the same page, watched the same way, does save when something of the map's changes. (The game is left
     // open: the test's stand-in for the browser's history cannot step back twice over the same address.)
     await click('.a-bottom [data-action="tab"][data-v="profile"]');
-    // Podi's accessories are in the sheet the Profile tab's card opens (D-047).
-    await click('#podi-open');
-    await click('[data-action="outfit"][data-v="doctor"]');
+    // The character's look is chosen in the studio the Profile tab's card opens.
+    await click('#studio-open-2');
+    await click('#pod-overlay [data-action="av"][data-k="hair"][data-v="braids"]');
     await settle();
     expect(saves).toHaveLength(before.saves + 1);
     expect(JSON.stringify(store.progress())).toBe(before.progress);

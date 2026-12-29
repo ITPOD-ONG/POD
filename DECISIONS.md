@@ -68,6 +68,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-061 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | Podi has a tab of its own (`/ro-zero/podi`), a "coming soon" preview of Podi's story with two unavailable buttons; the roleplay scenes open from a card in the Practice tab |
 | D-062 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The dock is a bar from edge to edge, flush with the bottom, with icons only and no socket around them; the header's pieces stand further apart |
 | D-063 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The settings are three boxes (the interface's language, the animations, the sounds); sound has one switch, "Sounds", with the volumes under it while it is on |
+| D-064 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | "Edit Podi" and the sheet of Podi's accessories are removed from the Profile tab; the saved accessory is kept unchanged |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

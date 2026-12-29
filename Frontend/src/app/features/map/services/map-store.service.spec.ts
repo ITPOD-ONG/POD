@@ -1008,23 +1008,6 @@ describe('MapStore', () => {
       expect(store.studioTab()).toBe('extras');
     });
 
-    it("opens Podi's accessories once, keeps a choice, and closes back to its button without a redraw", () => {
-      const { store } = visit({ world: 'ro0' });
-      expect(store.openPodi('podi-open')).toBe(true);
-      expect(store.overlay()?.overlay).toEqual({ type: 'podi' });
-      expect(store.overlayKind()).toBe('podi');
-      expect(store.openPodi('podi-open')).toBe(false);
-      expect(store.openStudio('studio-open-2')).toBe(false);
-      const draw = store.overlay()?.draw;
-      store.setOutfit('camp');
-      expect(store.outfit()).toBe('camp');
-      // the sheet is not drawn again: the pressed button keeps the focus
-      expect(store.overlay()?.draw).toBe(draw);
-      expect(store.overlayRedraws()).toBe(false);
-      expect(store.closeOverlay().focus).toBe('podi-open');
-      expect(store.overlay()).toBeNull();
-    });
-
     it('draws the page again on close only after a choice', () => {
       const { store } = visit({ world: 'ro0' });
       store.openStudio('studio-open-2');

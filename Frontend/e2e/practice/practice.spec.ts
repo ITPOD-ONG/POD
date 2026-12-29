@@ -315,9 +315,9 @@ test('ten rounds end in a neutral summary; practice gives no XP and saves nothin
   expect(saved()).toBe(before);
   // …while the same page does save when the map's own state changes (the counter is not blind).
   await page.locator('.a-bottom [data-action="tab"][data-v="profile"]').click();
-  // Podi's accessories are in the sheet the Profile tab's card opens (D-047).
-  await page.locator('#podi-open').click();
-  await page.locator('[data-action="outfit"][data-v="explorer"]').click();
+  // The character's look is chosen in the studio the Profile tab's card opens.
+  await page.locator('#studio-open-2').click();
+  await page.locator('#pod-overlay [data-action="av"][data-k="hair"][data-v="braids"]').click();
   await expect.poll(saved).toBe(before + 1);
   expect(errors).toEqual([]);
 });
