@@ -130,7 +130,6 @@ describe('MapStore, saved with the account', () => {
     expect(store.name()).toBe('Zsófi');
     expect(store.learnerName()).toBe('Zsófi');
     expect(store.age()).toBe('adult');
-    expect(store.job()).toBe('doctor');
     expect(store.outfit()).toBe('explorer');
     // The Lab's "today" preview is not what is shown.
     expect(store.labStage()).toBeNull();
@@ -154,7 +153,6 @@ describe('MapStore, saved with the account', () => {
       },
     );
     expect(store.age()).toBe('teen');
-    expect(store.job()).toBe('none');
     expect(store.outfit()).toBe('none');
     expect([...store.found()]).toEqual(['bakery']);
   });
@@ -180,7 +178,7 @@ describe('MapStore, saved with the account', () => {
     first.store.discover('bakery', null);
     first.store.closeOverlay();
     first.store.typeName('Zsófi');
-    first.store.setAge('adult');
+    first.store.chooseLook('skin', '4');
     await first.settle();
     const document = first.saves.at(-1);
     const expected = {
@@ -195,30 +193,34 @@ describe('MapStore, saved with the account', () => {
     expect(second.store.progress().xp).toBe(expected.xp);
     expect([...second.store.found()]).toEqual(expected.found);
     expect(second.store.name()).toBe('Zsófi');
-    expect(second.store.age()).toBe('adult');
+    expect(second.store.avatar().skin).toBe(4);
     // Nothing changed since it was read: nothing is sent back.
     await second.settle();
     expect(second.saves).toEqual([]);
   });
 
-  it('saves the character: look, name, age group, job and outfit, in one request for a burst of changes', async () => {
+  it('saves the character: look, name and outfit, in one request for a burst of changes', async () => {
     const { store, saves, settle, last } = visit({ world: 'ro0' });
     await settle();
     const before = saves.length;
     store.chooseLook('skin', '4');
     store.typeName('  Zsófi  ');
-    store.setAge('kid');
-    store.setJob('student');
     store.setOutfit('camp');
     await settle();
     expect(saves.length).toBe(before + 1);
     expect(last()).toMatchObject({
       name: 'Zsófi',
-      age: 'kid',
-      job: 'student',
       outfit: 'camp',
       avatar: { skin: 4 },
     });
+  });
+
+  it('saves on, unchanged, the age group and the job an account holds (nothing sets them, D-065)', async () => {
+    const { store, settle, last } = visit({}, { saved: saved() });
+    await settle();
+    store.setOutfit('camp');
+    await settle();
+    expect(last()).toMatchObject({ age: 'adult', job: 'doctor', outfit: 'camp' });
   });
 
   it('saves a treasure found and the item it gave', async () => {

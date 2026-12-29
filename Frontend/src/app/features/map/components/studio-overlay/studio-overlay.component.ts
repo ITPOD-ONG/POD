@@ -20,18 +20,10 @@ import { render as renderDragon } from '../../art/dragon';
 import { icon } from '../../art/icons';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate, translateAny } from '../../map.i18n';
-import {
-  AGES,
-  JOBS,
-  STUDIO_TABS,
-  type LearnerAge,
-  type LearnerJob,
-  type OverlayState,
-  type StudioTab,
-} from '../../services/map-store.service';
+import { STUDIO_TABS, type OverlayState, type StudioTab } from '../../services/map-store.service';
 
 export type StudioAction =
-  | Readonly<{ action: 'stab' | 'age' | 'job'; v: string }>
+  | Readonly<{ action: 'stab'; v: string }>
   | Readonly<{ action: 'av'; k: keyof AvatarConfig; v: string }>
   | Readonly<{ action: 'rand' | 'close' }>
   | Readonly<{ action: 'name'; v: string }>;
@@ -53,24 +45,22 @@ type StudioSwatch = Readonly<{
   pressed: string;
   label: string;
 }>;
-/** One labelled group of the panel: options, swatches, or the "about me" choosers. */
+/** One labelled group of the panel: options or swatches. */
 type StudioGroup = Readonly<{
   legend: string;
   options?: readonly StudioOption[];
   swatches?: readonly StudioSwatch[];
 }>;
-type StudioChoice = Readonly<{ v: string; label: string; pressed: string }>;
-type StudioRule = Readonly<{ podi: string; ctx: string; acc: string }>;
 
 type OptionSlot = 'hair' | 'top' | 'bottom' | 'hat' | 'eyes' | 'extra';
 type ColourSlot = 'skin' | 'hairC' | 'topC' | 'bottomC';
 
 /**
  * The avatar studio (features/avatar-studio.js studioHTML()): the learner's character and Podi on a small stage lit
- * for the time of day, the name field and the shuffle, and four tabs: look (skin, hair, hair colour), clothes, extras
- * (hats, eyewear and items, some found on the map first) and "about me" (age group and job, which decide the outfit
- * Podi would wear, with its rules). The prototype drew the whole studio again after every choice, so each drawing
- * builds it afresh. Choices go to the page; the name field only reports what was typed.
+ * for the time of day, the name field and the shuffle, and three tabs: look (skin, hair, hair colour), clothes and
+ * extras (hats, eyewear and items, some found on the map first). The prototype's fourth tab, "about me" (age group,
+ * job or goal, and the rules of Podi's outfit), was removed (D-065). The prototype drew the whole studio again after
+ * every choice, so each drawing builds it afresh. Choices go to the page; the name field only reports what was typed.
  */
 @Component({
   selector: 'pod-studio-overlay',
@@ -87,8 +77,6 @@ export class StudioOverlayComponent {
   readonly name = input.required<() => string>();
   readonly tab = input.required<StudioTab>();
   readonly owned = input.required<ReadonlySet<string>>();
-  readonly age = input.required<LearnerAge>();
-  readonly job = input.required<LearnerJob>();
   /** The form of Podi the learner has seen. */
   readonly podiStage = input.required<number>();
   /** The time of day, which lights the stage. */
@@ -133,7 +121,6 @@ export class StudioOverlayComponent {
   /** The open tab's groups (studioPanel()). */
   protected readonly panel = computed((): readonly StudioGroup[] => {
     const tab = this.tab();
-    if (tab === 'about') return [];
     const group = (key: Parameters<typeof translate>[1], body: Omit<StudioGroup, 'legend'>) => ({
       legend: this.t(key),
       ...body,
@@ -159,38 +146,6 @@ export class StudioOverlayComponent {
           group('o_hairC', { swatches: this.#swatches('hairC') }),
         ];
     }
-  });
-
-  /** The "about me" tab: age group, job, and the rules of Podi's outfit. */
-  protected readonly about = computed(() => {
-    if (this.tab() !== 'about') return null;
-    const lang = this.lang(),
-      age = this.age(),
-      job = this.job(),
-      stage = this.podiStage();
-    const rule = (ctx: string, acc: string): StudioRule => ({
-      podi: renderDragon({ stage, anim: 'still', size: 40 }),
-      ctx: translateAny(lang, `ctx_${ctx}`),
-      acc: translateAny(lang, `acc_${acc}`),
-    });
-    return {
-      ages: AGES.map((v): StudioChoice => ({
-        v,
-        label: translate(lang, `age_${v}`),
-        pressed: String(age === v),
-      })),
-      jobs: JOBS.map((v): StudioChoice => ({
-        v,
-        label: translate(lang, `job_${v}`),
-        pressed: String(job === v),
-      })),
-      rules: [
-        rule('lesson', 'student'),
-        rule('bridge', 'builder'),
-        job !== 'none' && age !== 'kid' ? rule('job', job) : rule('explore', 'explorer'),
-        rule('camp', 'camp'),
-      ],
-    };
   });
 
   /** A slot's options, each tried on: the head and shoulders (`bust`) or the whole body. */

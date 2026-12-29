@@ -203,8 +203,8 @@ export const JOBS = [
   'police',
 ] as const;
 export type LearnerJob = (typeof JOBS)[number];
-/** The avatar studio's tabs: look, clothes, extras and "about me". */
-export const STUDIO_TABS = ['look', 'clothes', 'extras', 'about'] as const;
+/** The avatar studio's tabs: look, clothes and extras ("about me" was removed, D-065). */
+export const STUDIO_TABS = ['look', 'clothes', 'extras'] as const;
 export type StudioTab = (typeof STUDIO_TABS)[number];
 /** The learner's name when the account gives none (W.name), and a name's longest form. */
 const DEFAULT_NAME = 'Bence',
@@ -392,6 +392,11 @@ export class MapStore {
   #loadedPath: SavedPath | undefined;
   /** The language the learner switched the map to (saved with the account); null until they do. */
   readonly #langChoice = signal<AccountLocale | null>(null);
+  /**
+   * The learner's age group and job or goal, as the account's saved document holds them. Nothing in the interface
+   * sets them since the studio's "about me" was removed (D-065): they are read, kept and saved on unchanged, so the
+   * document's format stays what it was. The age group still sets the style of Talk with Podi (an internal tool).
+   */
   readonly #age = signal<LearnerAge>('teen');
   readonly #job = signal<LearnerJob>('none');
   /** The studio's tab (W.studioTab), kept between openings. */
@@ -518,7 +523,6 @@ export class MapStore {
   /** The learner's name as the page shows it. */
   readonly name = this.#shownName.asReadonly();
   readonly age = this.#age.asReadonly();
-  readonly job = this.#job.asReadonly();
   readonly studioTab = this.#studioTab.asReadonly();
   readonly detail = this.#detail.asReadonly();
   readonly toast = this.#toast.asReadonly();
@@ -1334,22 +1338,6 @@ export class MapStore {
   /** Whether a studio option waits to be found on the map (choosing it only says so). */
   lookLocked(raw: string): boolean {
     return isLocked(/^\d+$/.test(raw) ? Number(raw) : raw, this.#owned());
-  }
-
-  setAge(age: string): boolean {
-    const found = AGES.find((k) => k === age);
-    if (!found) return false;
-    this.#age.set(found);
-    this.#studioChanged();
-    return true;
-  }
-
-  setJob(job: string): boolean {
-    const found = JOBS.find((k) => k === job);
-    if (!found) return false;
-    this.#job.set(found);
-    this.#studioChanged();
-    return true;
   }
 
   /** The studio's shuffle: a random look from the options the learner may wear. */

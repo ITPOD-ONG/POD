@@ -59,33 +59,6 @@
   font-size: 15px;
   font-weight: 600;
 }
-/* Who the learner is: a label and its value on each line. */
-.w-profile-facts {
-  margin: 0;
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.w-profile-facts div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-  padding: 11px 14px;
-}
-.w-profile-facts div + div {
-  border-top: 2px dashed var(--g-cream-sh);
-}
-.w-profile-facts dt {
-  color: var(--muted);
-  font-size: 14px;
-}
-.w-profile-facts dd {
-  margin: 0;
-  color: var(--g-navy);
-  font-weight: 700;
-}
-
 /* The game UI's buttons stand on a 5 px edge with a soft shadow: the gap leaves room for both. */
 .w-profile-actions {
   display: grid;

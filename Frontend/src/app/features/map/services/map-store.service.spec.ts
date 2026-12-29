@@ -1055,17 +1055,6 @@ describe('MapStore', () => {
       expect(store.avatar().hat).toBe('strawhat');
     });
 
-    it('sets the age group and the job, only known ones', () => {
-      const { store } = visit({ world: 'ro0' });
-      store.openStudio('studio-open-2');
-      expect(store.setAge('adult')).toBe(true);
-      expect(store.setJob('doctor')).toBe(true);
-      expect(store.setAge('baby')).toBe(false);
-      expect(store.setJob('pirate')).toBe(false);
-      expect(store.age()).toBe('adult');
-      expect(store.job()).toBe('doctor');
-    });
-
     it('shuffles to a look the learner may wear', () => {
       const { store } = visit({ world: 'ro0' });
       store.openStudio('studio-open-2');

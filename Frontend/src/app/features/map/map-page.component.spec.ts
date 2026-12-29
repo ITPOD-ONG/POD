@@ -621,8 +621,8 @@ describe('MapPageComponent', () => {
     expect(text(element, '.w-profile-char .a-kicker')).toBe('Karaktered');
     expect(text(element, '.w-profile-char h1')).toBe('Bence');
     expect(text(element, '.w-profile-level')).toBe('1. szint · Kezdő');
-    expect(all(element, '.w-profile-facts dt')).toEqual(['Korosztály', 'Szakma vagy cél']);
-    expect(all(element, '.w-profile-facts dd')).toEqual(['Tinédzser', 'Nincs megadva']);
+    // No age group, no job or goal: they left with the studio's "about me" (D-065).
+    expect(element.querySelector('.w-profile-facts')).toBeNull();
     // The figures are in the progress panel, below the card (D-048).
     expect(element.querySelector('.w-profile-char .stat-grid')).toBeNull();
     expect(all(element, '.w-progress .stat-grid dd')).toEqual(['340', '4', '3/8']);
@@ -887,11 +887,9 @@ describe('MapPageComponent', () => {
         .querySelector('#pod-overlay [data-action="stab"][data-v="extras"]')
         ?.getAttribute('aria-pressed'),
     ).toBe('true');
-    await click('#pod-overlay [data-action="stab"][data-v="about"]');
-    await click('#pod-overlay [data-action="job"][data-v="doctor"]');
+    expect(element.querySelector('#pod-overlay [data-action="stab"][data-v="about"]')).toBeNull();
     await click('#pod-overlay .w-studio-done');
     expect(focused()?.id).toBe('studio-open-2');
     expect(text(element, '.w-profile-char h1')).toBe('Ana Maria');
-    expect(all(element, '.w-profile-facts dd')).toEqual(['Tinédzser', 'Egészségügy']);
   });
 });

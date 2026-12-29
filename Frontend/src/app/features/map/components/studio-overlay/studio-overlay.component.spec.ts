@@ -38,8 +38,6 @@ describe('StudioOverlayComponent', () => {
       name: () => name,
       tab: 'look' satisfies StudioTab,
       owned: new Set<string>(),
-      age: 'teen',
-      job: 'none',
       podiStage: 3,
       time: 'dusk',
     });
@@ -109,19 +107,12 @@ describe('StudioOverlayComponent', () => {
     expect(element.querySelectorAll('.w-sw[data-k="topC"]')).toHaveLength(7);
   });
 
-  it("shows the age groups, the jobs and Podi's outfit rules", async () => {
-    await set({ tab: 'about', lang: 'ro' });
-    expect(pressed('[data-action="age"]')).toEqual(['teen']);
-    expect(pressed('[data-action="job"]')).toEqual(['none']);
-    expect(element.querySelectorAll('[data-action="job"]')).toHaveLength(8);
-    const rules = () => [...element.querySelectorAll('.w-rules b')].map((b) => b.textContent);
-    expect(rules()[2]).toBe('Explorare');
-    await set({ job: 'doctor' });
-    expect(rules()[2]).toBe('Explorare (cu meserie)');
-    expect(element.querySelectorAll('.w-rules small')[2]?.textContent).toBe('Halat medical');
-    await set({ age: 'kid' });
-    expect(rules()[2]).toBe('Explorare');
-    expect(element.querySelectorAll('.w-rule-podi svg')).toHaveLength(4);
+  it('has three tabs and no "about me": no age group, job or outfit rules (D-065)', async () => {
+    expect(
+      [...element.querySelectorAll('[data-action="stab"]')].map((b) => b.getAttribute('data-v')),
+    ).toEqual(['look', 'clothes', 'extras']);
+    await set({ tab: 'extras' });
+    expect(element.querySelector('[data-action="age"], [data-action="job"], .w-rules')).toBeNull();
   });
 
   it('reports the choices, the shuffle, the name typed and closing', () => {

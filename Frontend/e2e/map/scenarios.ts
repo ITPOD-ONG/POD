@@ -892,28 +892,6 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     wait: 600,
   }),
   {
-    name: 'studio-about',
-    query: WORLD,
-    clicks: [
-      ...OPEN_STUDIO,
-      studioBtn('stab', 'about'),
-      studioBtn('age', 'adult'),
-      studioBtn('job', 'doctor'),
-    ],
-    regions: STUDIO,
-  },
-  {
-    name: 'studio-about-kid-ro',
-    query: `${WORLD}&lang=ro`,
-    clicks: [
-      ...OPEN_STUDIO,
-      studioBtn('stab', 'about'),
-      studioBtn('job', 'police'),
-      studioBtn('age', 'kid'),
-    ],
-    regions: STUDIO,
-  },
-  {
     name: 'studio-name',
     query: WORLD,
     clicks: [...OPEN_STUDIO, { fill: ['#w-name', ' <Ana>   Maria '] }],
@@ -947,8 +925,8 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
     clicks: [
       tab('profile'),
       '#studio-open-2',
-      studioBtn('stab', 'about'),
-      studioBtn('job', 'builder'),
+      studioBtn('stab', 'clothes'),
+      av('top', 'tee'),
       { press: 'Escape' },
     ],
     regions: SHELL,

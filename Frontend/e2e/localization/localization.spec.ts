@@ -70,7 +70,6 @@ const SCREENS = [
   'map-spot-wear',
   'studio-open',
   'studio-name',
-  'studio-about',
   'audio-open',
   'audio-on',
   'rp-hub',

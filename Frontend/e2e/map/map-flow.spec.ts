@@ -185,7 +185,8 @@ test('shows the learner in one character card, with one button to the avatar stu
   await page.locator('.a-bottom [data-v="profile"]').click();
   const card = page.locator('.w-profile-char');
   await expect(card.getByRole('heading', { level: 1, name: 'Bence' })).toBeVisible();
-  await expect(card.locator('.w-profile-facts dd')).toHaveText(['Tinédzser', 'Nincs megadva']);
+  // No age group, no job or goal on the card (D-065).
+  await expect(card.locator('.w-profile-facts')).toHaveCount(0);
   // The figures are in the progress panel below the card (D-048).
   await expect(card.locator('.stat-grid')).toHaveCount(0);
   await expect(page.locator('.w-progress .stat-grid dd')).toHaveText(['340', '4', '3/8']);

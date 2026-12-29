@@ -5,10 +5,6 @@
     <h1 class="w-profile-name" id="profile-name">{{ name() }}</h1>
     <p class="w-profile-level">{{ copy().level }}</p>
   </div>
-  <dl class="w-profile-facts">
-    <div><dt>{{ copy().ageLbl }}</dt><dd>{{ ageName() }}</dd></div>
-    <div><dt>{{ copy().jobLbl }}</dt><dd>{{ jobName() }}</dd></div>
-  </dl>
 
   <div class="w-profile-actions">
     <button type="button" class="btn btn-primary" data-action="studio" id="studio-open-2" (click)="openStudio.emit()"><ng-container [podArt]="shirt" />{{ copy().editCharLong }}</button>

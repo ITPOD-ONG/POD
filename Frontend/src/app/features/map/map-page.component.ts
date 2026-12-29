@@ -596,7 +596,7 @@ export class MapPageComponent {
   }
 
   /**
-   * The studio's choices (book.js av, stab, age, job, rand): each draws the page and the studio again and keeps focus
+   * The studio's choices (book.js av, stab, rand): each draws the page and the studio again and keeps focus
    * on the pressed control (rerenderStudio()). A cosmetic still to be found only says so, and typing a name changes
    * only the character's label.
    */
@@ -617,12 +617,6 @@ export class MapPageComponent {
         return;
       case 'stab':
         this.#studio(() => store.setStudioTab(a.v), studioControl('stab', a.v));
-        return;
-      case 'age':
-        this.#studio(() => store.setAge(a.v), studioControl('age', a.v));
-        return;
-      case 'job':
-        this.#studio(() => store.setJob(a.v), studioControl('job', a.v));
         return;
       case 'rand':
         this.#studio(() => {
