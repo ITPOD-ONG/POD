@@ -146,6 +146,29 @@ jobs:
         run: |
           node -e "require('@playwright/test').chromium.launch().then((browser) => browser.close())" ||
             npx playwright install-deps chromium
+      # A publication reaches the live address a few seconds after wrangler returns: the test waits until that address
+      # serves the page of this build (it names the build's own script) and the script itself. The preview's cookie is
+      # made from its key as the edge makes it (Edge/src/preview.ts).
+      - name: The live address serves this build
+        env:
+          POD_PREVIEW_KEY: ${{ secrets.POD_PREVIEW_KEY }}
+        run: |
+          script="$(grep -o 'main-[A-Za-z0-9_-]*\.js' Frontend/dist/pod-frontend/browser/index.html | head -n 1 || true)"
+          if [ -z "$script" ]; then
+            echo "::error::The build's page names no main script."
+            exit 1
+          fi
+          cookie="pod_preview=$(printf 'pod-preview:%s' "$POD_PREVIEW_KEY" | sha256sum | cut -d ' ' -f 1)"
+          for attempt in $(seq 1 45); do
+            if curl --silent --fail --cookie "$cookie" "$STAGING_URL/" | grep --quiet "$script" &&
+              curl --silent --fail --output /dev/null --cookie "$cookie" "$STAGING_URL/$script"; then
+              echo "The live address serves $script (attempt $attempt)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::After 90 seconds the live address still does not serve this build ($script)."
+          exit 1
       # Opens the app, plays with no network and saves when it is back, with one synthetic account that it deletes.
       - name: Offline test against staging
         working-directory: Frontend
