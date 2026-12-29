@@ -41,13 +41,7 @@ export type AudioSheet = Readonly<{
 const SAY_POLL_MS = 250;
 
 /** Actions whose press makes no tap sound of its own (features/audio-settings.js NO_TAP). */
-const NO_TAP = new Set([
-  'spot',
-  'react',
-  'soundtoggle',
-  'voicetest',
-  'cineplay',
-]);
+const NO_TAP = new Set(['spot', 'react', 'soundtoggle', 'voicetest', 'cineplay']);
 
 /*
  * The map's sound (features/audio-settings.js and book.js's audio adapter): the engine of the page, the state the
