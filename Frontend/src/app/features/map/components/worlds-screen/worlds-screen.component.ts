@@ -7,12 +7,16 @@ import { icon } from '../../art/icons';
 import { worldArt, type WorldId } from '../../art/world-art';
 import { ArtDirective } from '../../directives/art.directive';
 import { translate } from '../../map.i18n';
-import { WORLD_NAMES } from '../../world-names';
+import { WORLD_NAMES, WORLDS_COPY } from '../../world-names';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 
-/** The learning worlds (config/world-map.js WORLDS); only Română de la 0 is open. */
+/**
+ * The learning worlds (config/world-map.js WORLDS, and Hungarian from zero, D-076); only Română de la 0 is open.
+ * In the order of the cards: the two languages from zero on the first row, school and job on the second.
+ */
 const WORLDS = [
   { id: 'ro0', live: true, icon: 'words' },
+  { id: 'hu0', live: false, icon: 'words' },
   { id: 'school', live: false, icon: 'book' },
   { id: 'job', live: false, icon: 'case' },
 ] as const satisfies readonly { id: WorldId; live: boolean; icon: string }[];
@@ -26,13 +30,18 @@ type WorldCard = Readonly<{
   podi: string;
   avatar: string;
   icon: string;
+  /** The lessons done, on the open world's card. */
   pill: string;
   desc: string;
   enterId: string;
   enterLabel: string;
 }>;
 
-/** The world-selection screen (ui/world-select.js worldsScreen()). */
+/**
+ * The world-selection screen (ui/world-select.js worldsScreen()). Since D-076 its four cards are small and stand
+ * two by two, so that they fit one screen: the picture with the world's icon on it, the name, and the button; what
+ * the world is stands under the name where the screen is tall enough (styles/worlds.css).
+ */
 @Component({
   selector: 'pod-worlds-screen',
   imports: [ArtDirective, BrandLogoComponent],
@@ -52,8 +61,8 @@ export class WorldsScreenComponent {
     const lang = this.lang();
     return {
       title: translate(lang, 'worldsTitle'),
-      sub: translate(lang, 'worldsSub'),
-      note: `${translate(lang, 'sharedNote')} · ${translate(lang, 'synthetic')}`,
+      sub: WORLDS_COPY[lang].sub,
+      note: translate(lang, 'synthetic'),
       soon: translate(lang, 'soon'),
     };
   });
@@ -76,9 +85,9 @@ export class WorldsScreenComponent {
       avatar: w.live ? renderAvatar(this.avatar(), { size: 40 }) : '',
       icon: icon(w.icon),
       pill: translate(lang, 'lessonsOf', done, this.lessonCount()),
-      desc: translate(lang, `w_${w.id}`),
+      desc: w.id === 'hu0' ? WORLDS_COPY[lang].hu0 : translate(lang, `w_${w.id}`),
       enterId: `enter-${w.id}`,
-      enterLabel: translate(lang, done ? 'continueW' : 'enter'),
+      enterLabel: done ? translate(lang, 'continueW') : WORLDS_COPY[lang].enter,
     }));
   });
 }

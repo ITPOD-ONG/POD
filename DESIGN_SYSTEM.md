@@ -116,7 +116,7 @@ Every screen, inside the map and outside it, uses the map's game style (D-033). 
 - **Card:** the cream material with a lower edge; a box inside a card or a sheet is a white tile with a small edge.
 - **Buttons:** one main button (teal, raised on a lower edge), one secondary (cream, the same shape). A main button is 54 px high with 18 px text; a button inside a box 50 px with 16 px text.
 - **States, the same everywhere:** hover brightens slightly, only where a pointer hovers; pressed sinks onto the lower edge; "where you are" is a raised gold tile; "what you chose" is a mint tile with a teal ring; locked is stone with a lock; the focus ring is navy, 3 px (cream on the teal bars).
-- **Space:** the page's margin 16 px, a sheet's 20 px; a card has 20 px inside (24 px below) and stands 16 px from the next; a box has 16 px inside and stands 12 px from the next.
+- **Space:** the page's margin 16 px, a sheet's 20 px; a card has 20 px inside (24 px below) and stands 16 px from the next; a box has 16 px inside and stands 12 px from the next. A small card, half the page wide (the world selection's, D-076), has 12 px inside and stands 12 px from the next; its name is a section's 18 px and its button a box's.
 - **The two bars** (the dock, the Social tab's sections) show a short name under every icon; the name on the screen is the button's accessible name. In the dock the two characters are portraits in round frames with a cream ring: the learner's face, and Podi in a window of sky over a meadow, on which the cream egg and the teal dragon both stand out.
 - **Sound:** seven short interface sounds say what a press did (tap, tab, open, close, switch on, switch off, locked). Sound is off until the learner turns it on, and is never the only feedback.
 

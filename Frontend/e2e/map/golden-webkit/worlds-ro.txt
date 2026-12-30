@@ -11,12 +11,15 @@ theme=#0B4F4A
     <h1 class="w-worlds-h" tabindex="-1">
       "Alege o lume"
     <p class="w-worlds-sub">
-      "Trei lumi diferite – același personaj, același Podi, același motor de învățare."
+      "Patru lumi, un singur personaj și un singur Podi."
     <ul class="w-wlist">
       <li class="w-wcard w-wcard-ro0">
         <div class="w-wcard-art">
           <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
             svg 370ec01f 1014
+          <span class="w-wcard-ic">
+            <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
+              svg 529fa817 924
           <span class="w-wcard-podi">
             <svg aria-hidden="true" class="d-anim-wave dragon ds-0 podi podi-anim-wave" data-stage="0" focusable="false" height="72" viewBox="0 0 120 120" width="72">
               svg 8a900883 1477
@@ -24,37 +27,49 @@ theme=#0B4F4A
             <svg aria-hidden="true" class="avatar avatar-anim-idle" focusable="false" height="60" viewBox="0 0 64 96" width="40">
               svg 283a90a5 2988
         <div class="w-wcard-body">
-          <div class="w-wcard-title">
-            <span class="w-wcard-ic">
-              <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
-                svg 529fa817 924
-            <h2 lang="ro">
-              "Română de la 0"
-            <span class="w-pill w-pill-on">
-              "3 din 8 lecții gata"
-          <p>
+          <h2>
+            "Română de la 0"
+          <p class="w-wcard-done">
+            "3 din 8 lecții gata"
+          <p class="w-wcard-desc">
             "Română generală de la zero: sat, câmpuri, râu și oraș."
           <button class="btn btn-block btn-primary" data-action="enter" data-v="ro0" id="enter-ro0" type="button">
             "Continuă"
             <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
               svg ae9ea161 39
-      <li class="is-soon w-wcard w-wcard-school">
+      <li class="is-soon w-wcard w-wcard-hu0">
         <div class="w-wcard-art">
           <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
-            svg 976d929a 786
+            svg aa55ea0f 1633
+          <span class="w-wcard-ic">
+            <svg aria-hidden="true" class="gi gi-words ic" focusable="false" viewBox="0 0 32 32">
+              svg 529fa817 924
           <span class="w-wcard-podi">
             <svg aria-hidden="true" class="d-anim-still dragon ds-0 podi podi-anim-still" data-stage="0" focusable="false" height="72" viewBox="0 0 120 120" width="72">
               svg a02d5f75 1477
         <div class="w-wcard-body">
-          <div class="w-wcard-title">
-            <span class="w-wcard-ic">
-              <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
-                svg c0936d44 2413
-            <h2 lang="ro">
-              "Școală"
-            <span class="badge">
-              "În curând"
-          <p>
+          <h2>
+            "Maghiară de la 0"
+          <p class="w-wcard-desc">
+            "Maghiară generală de la zero, pentru vorbitorii de română."
+          <button class="btn btn-block" disabled="" type="button">
+            <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
+              svg 4e359737 1177
+            "În curând"
+      <li class="is-soon w-wcard w-wcard-school">
+        <div class="w-wcard-art">
+          <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
+            svg 976d929a 786
+          <span class="w-wcard-ic">
+            <svg aria-hidden="true" class="gi gi-book ic" focusable="false" viewBox="0 0 32 32">
+              svg c0936d44 2413
+          <span class="w-wcard-podi">
+            <svg aria-hidden="true" class="d-anim-still dragon ds-0 podi podi-anim-still" data-stage="0" focusable="false" height="72" viewBox="0 0 120 120" width="72">
+              svg a7080a5f 1477
+        <div class="w-wcard-body">
+          <h2>
+            "Școală"
+          <p class="w-wcard-desc">
             "Materie școlară și pregătire pentru examene."
           <button class="btn btn-block" disabled="" type="button">
             <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
@@ -64,23 +79,20 @@ theme=#0B4F4A
         <div class="w-wcard-art">
           <svg aria-hidden="true" class="w-wart" focusable="false" viewBox="0 0 320 132">
             svg df3efaf6 917
+          <span class="w-wcard-ic">
+            <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+              svg 4b9c8434 76
           <span class="w-wcard-podi">
             <svg aria-hidden="true" class="d-anim-still dragon ds-0 podi podi-anim-still" data-stage="0" focusable="false" height="72" viewBox="0 0 120 120" width="72">
-              svg a7080a5f 1477
+              svg 103f2441 1477
         <div class="w-wcard-body">
-          <div class="w-wcard-title">
-            <span class="w-wcard-ic">
-              <svg aria-hidden="true" class="ic" fill="none" focusable="false" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
-                svg 4b9c8434 76
-            <h2 lang="ro">
-              "Job"
-            <span class="badge">
-              "În curând"
-          <p>
+          <h2>
+            "Job"
+          <p class="w-wcard-desc">
             "Româna profesională și situații de la locul de muncă."
           <button class="btn btn-block" disabled="" type="button">
             <svg aria-hidden="true" class="gi gi-lockMuted ic" focusable="false" viewBox="0 0 32 32">
               svg 4e359737 1177
             "În curând"
     <p class="a-note">
-      "Fiecare lume va avea harta și identitatea ei; avatarul, Podi și motorul de învățare sunt comune. · Experiment de design · date sintetice"
+      "Experiment de design · date sintetice"

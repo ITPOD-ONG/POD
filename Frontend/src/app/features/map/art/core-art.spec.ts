@@ -38,4 +38,14 @@ describe('core figures', () => {
       expect(worldArt(input)).toBe(out);
     },
   );
+
+  it('draws Hungarian from zero, which the prototype did not have, in the frame of the others (D-076)', () => {
+    const art = worldArt('hu0');
+    expect(art).toMatch(
+      /^<svg class="w-wart" viewBox="0 0 320 132" aria-hidden="true" focusable="false">.*<\/svg>$/,
+    );
+    expect(art).not.toBe(worldArt('ro0'));
+    // A picture only: no words, so nothing in it needs a language.
+    expect(art).not.toContain('<text');
+  });
 });

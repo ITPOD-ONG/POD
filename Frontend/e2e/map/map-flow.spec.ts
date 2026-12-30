@@ -66,6 +66,98 @@ test('works from the keyboard: enter a world, change tabs, go back', async ({ pa
   await expect(page.locator('.w-worlds-h')).toBeFocused();
 });
 
+for (const [width, height, lang] of [
+  [320, 568, 'en'],
+  [320, 568, 'hu'],
+  [320, 568, 'ro'],
+  [360, 640, 'en'],
+  [360, 640, 'hu'],
+  [390, 844, 'ro'],
+  [480, 900, 'en'],
+] as const)
+  test(`shows the four worlds on one screen at ${String(width)} × ${String(height)} px (${lang}), with no scrolling (D-076)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/map?done=3&path=classic&lang=${lang}`);
+    const cards = page.locator('.w-wcard');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.locator('h2')).toHaveText(
+      {
+        en: ['Romanian from zero', 'Hungarian from zero', 'School', 'Job'],
+        hu: ['Román nulláról', 'Magyar nulláról', 'Iskola', 'Munka'],
+        ro: ['Română de la 0', 'Maghiară de la 0', 'Școală', 'Job'],
+      }[lang],
+    );
+    // Only the first is open; the new one, like school and job, says that it is coming.
+    await expect(page.locator('.w-wcard [data-action="enter"]')).toHaveCount(1);
+    await expect(cards.nth(1).getByRole('button')).toBeDisabled();
+    await expect(cards.nth(1).getByRole('button')).toHaveText(
+      { en: 'Coming soon', hu: 'Hamarosan', ro: 'În curând' }[lang],
+    );
+    // The page is no taller and no wider than the window, and every card is whole inside it, two by two.
+    const fit = await page.evaluate(() => {
+      const root = document.documentElement;
+      const boxes = [...document.querySelectorAll('.w-wcard')].map((card) =>
+        card.getBoundingClientRect(),
+      );
+      const [first, second, third] = boxes;
+      return {
+        tall: root.scrollHeight - innerHeight,
+        wide: root.scrollWidth - innerWidth,
+        lowest: Math.max(...boxes.map((box) => box.bottom)) - innerHeight,
+        note:
+          (document.querySelector('.w-worlds .a-note')?.getBoundingClientRect().bottom ?? 0) -
+          innerHeight,
+        sideBySide: first?.top === second?.top && (second?.left ?? 0) > (first?.right ?? 0),
+        twoRows: (third?.top ?? 0) > (first?.bottom ?? 0),
+        // What a card holds stays inside it: a picture that still shows, and no word cut off.
+        pictures: [...document.querySelectorAll('.w-wcard-art')].map((art) =>
+          Math.round(art.getBoundingClientRect().height),
+        ),
+        cut: [...document.querySelectorAll<HTMLElement>('.w-wcard-body *')]
+          .filter((el) => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0)
+          .map((el) => el.className || el.tagName),
+      };
+    });
+    expect(fit.tall).toBeLessThanOrEqual(0);
+    expect(fit.wide).toBeLessThanOrEqual(0);
+    expect(fit.lowest).toBeLessThanOrEqual(0);
+    expect(fit.note).toBeLessThanOrEqual(0);
+    expect(fit.sideBySide).toBe(true);
+    expect(fit.twoRows).toBe(true);
+    expect(Math.min(...fit.pictures)).toBeGreaterThanOrEqual(48);
+    expect(fit.cut).toEqual([]);
+    for (const button of await page.locator('.w-wcard .btn').all()) {
+      const box = await button.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+    await expectAccessible(page, '.w-worlds');
+    // The open world is entered from its card, as before.
+    await page.locator('#enter-ro0').click();
+    await expect(page.locator('.w-world')).toBeVisible();
+  });
+
+test('keeps every world within reach when the text is enlarged: the page scrolls, nothing is cut (D-076)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'pod.map.access.v1',
+      JSON.stringify({ largeText: true, highContrast: true, soundFree: false, hand: 'right' }),
+    );
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/map?done=3&path=classic&lang=hu');
+  await expect(page.locator('.w-wcard')).toHaveCount(4);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  const last = page.locator('.w-wcard').nth(3).getByRole('button');
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page, '.w-worlds');
+});
+
 test('opens the world selection from the logo, by touch and from the keyboard', async ({
   page,
 }) => {

@@ -45,10 +45,25 @@ describe('MapPageComponent', () => {
     visit.lessons.next(MAP_LESSONS);
     await stable();
     expect(text(element, 'h1.w-worlds-h')).toBe('Válassz világot');
-    expect(all(element, '.w-wcard h2')).toEqual(['Román nulláról', 'Iskola', 'Munka']);
-    expect(text(element, '.w-pill-on')).toBe('3 / 8 lecke kész');
+    // Four worlds (D-076): the two languages from zero, then school and job. Only the first is open.
+    expect(text(element, '.w-worlds-sub')).toBe('Négy világ, egy karakter és egy Podi.');
+    expect(all(element, '.w-wcard h2')).toEqual([
+      'Román nulláról',
+      'Magyar nulláról',
+      'Iskola',
+      'Munka',
+    ]);
+    expect(text(element, '.w-wcard-done')).toBe('3 / 8 lecke kész');
+    expect(all(element, '.w-wcard-desc')[1]).toBe(
+      'Általános magyar nyelvtanulás a nulláról, románul beszélőknek.',
+    );
     expect(element.querySelectorAll('.w-wcard [data-action="enter"]')).toHaveLength(1);
-    expect(element.querySelectorAll('.w-wcard button[disabled]')).toHaveLength(2);
+    expect(text(element, '#enter-ro0')).toBe('Folytatás');
+    expect(all(element, '.w-wcard button[disabled]')).toEqual(Array(3).fill('Hamarosan'));
+    // Every card has its picture, with the world's icon and Podi on it.
+    expect(element.querySelectorAll('.w-wcard-art > svg.w-wart')).toHaveLength(4);
+    expect(element.querySelectorAll('.w-wcard-art > .w-wcard-ic svg')).toHaveLength(4);
+    expect(element.querySelector('.w-wcard-hu0.is-soon')).not.toBeNull();
   });
 
   it('says when the map cannot be loaded and tries again', async () => {

@@ -1,0 +1,231 @@
+/*
+ * D-076: the world selection's four cards, small, two by two, on one screen. Not the prototype's; loaded after
+ * unify.css (D-074), whose look it keeps: the cream card with its lower edge, the navy titles, the one main button.
+ *
+ * The screen is one column as tall as the window: the logo, the title, one line, the cards, the note. The cards take
+ * the height that is left, and their pictures take what the cards have to spare, up to a limit, so the same four
+ * cards fit a short phone (320 × 568) and are roomier on a tall one. What a world is stands under its name only where the window is tall
+ * enough for it; on a shorter one the name and the picture say it. If the window is shorter still, or the text is
+ * enlarged (D-073), the page scrolls as before: nothing is cut.
+ *
+ * A small card keeps less space than D-074's card (12 px inside, 12 px between two): it is half as wide.
+ */
+.w-worlds {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+/* The enlarged text is drawn a fifth larger (access.css), the window's height with it: counted back here. */
+pod-map-page[data-text='large'] .w-worlds {
+  min-height: calc(100vh / 1.2);
+  min-height: calc(100dvh / 1.2);
+}
+.w-worlds-top {
+  flex: none;
+  width: 100%;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 0;
+}
+.w-worlds-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 4px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.w-worlds-h {
+  flex: none;
+  margin: 8px 0 2px;
+  font-size: 26px;
+}
+.w-worlds-sub {
+  flex: none;
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.w-worlds .a-note {
+  flex: none;
+  margin: 10px 0 0;
+}
+
+/* --- the four cards ------------------------------------------------------------------------------------------------ */
+.w-wlist {
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  /* A tall window: the cards stop growing here, and what is left stays under them. */
+  max-height: 460px;
+}
+.w-wcard {
+  min-width: 0;
+  border-radius: 20px;
+}
+/* The picture: as tall as the card can spare, never less than a strip in which Podi still shows. */
+.w-wcard-art {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 48px;
+}
+.w-wcard-ic {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+}
+.w-wcard-ic .ic {
+  width: 18px;
+  height: 18px;
+}
+.w-wcard-hu0 .w-wcard-ic {
+  background: var(--g-coral-ed);
+}
+.w-wcard-podi {
+  right: 8px;
+  bottom: -4px;
+}
+.w-wcard-podi svg {
+  width: 44px;
+  height: 44px;
+}
+.w-wcard-av {
+  right: 46px;
+}
+.w-wcard-av svg {
+  width: 24px;
+  height: 36px;
+}
+/*
+ * The picture is drawn for a wide card (320 × 132). In a small one it covers its frame from the middle, whatever the
+ * frame's shape, and Podi and the learner are as tall as the frame lets them be.
+ */
+@supports (width: 1cqw) {
+  .w-wcard-art {
+    container-type: size;
+  }
+  .w-wart {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 100cqh * 320 / 132);
+    height: max(100cqh, 100cqw * 132 / 320);
+    translate: -50% -50%;
+  }
+  /* The school's blackboard stands on the left of its picture: the frame keeps that side. */
+  .w-wcard-school .w-wart {
+    left: 0;
+    translate: 0 -50%;
+  }
+  .w-wcard-podi svg {
+    width: auto;
+    height: min(72px, 84cqh);
+  }
+  .w-wcard-av {
+    right: calc(8px + min(72px, 84cqh) * 0.82);
+  }
+  .w-wcard-av svg {
+    width: auto;
+    height: min(60px, 66cqh);
+  }
+}
+.w-wcard-body {
+  flex: none;
+  gap: 6px;
+  padding: 10px 12px 16px;
+}
+.w-wcard-body h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--g-navy);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.w-wcard-body p {
+  flex: none;
+  margin: 0;
+}
+/* The lessons done, on the open world's card. */
+.w-wcard-body .w-wcard-done {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--g-teal-dk);
+}
+/* What the world is: only where the window is tall enough for four cards with it. */
+.w-wcard-body .w-wcard-desc {
+  display: none;
+  font-size: 14px;
+  line-height: 1.3;
+}
+@media (min-height: 740px) {
+  .w-wcard-body .w-wcard-desc {
+    display: block;
+  }
+  .w-wlist {
+    max-height: 580px;
+  }
+}
+/*
+ * Two cards side by side share their rows: the pictures are one height and the buttons stand on one line, whichever
+ * card has more words. The rows are: a picture, what stands under it, the space between two cards, and the same
+ * again; the two rows of pictures share the height that is left.
+ */
+@supports (grid-template-rows: subgrid) {
+  .w-wlist {
+    grid-template-rows: minmax(48px, 1fr) auto 12px minmax(48px, 1fr) auto;
+    gap: 0 12px;
+  }
+  .w-wcard {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+  }
+  .w-wcard:nth-child(n + 3) {
+    grid-row: 4 / span 2;
+  }
+  .w-wcard-art {
+    min-height: 0;
+  }
+  .w-wcard-body .btn {
+    margin-top: auto;
+  }
+}
+/* The button of a small card: a box's button (50 px, 16 px text), whose words may take two lines. */
+.w-wcard .btn {
+  min-height: 50px;
+  padding: 6px 4px 8px;
+  gap: 5px;
+  font-size: 16px;
+  line-height: 1.1;
+}
+.w-wcard .btn :is(.ic, .gi) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+/*
+ * Enlarged text (D-073) on a narrow phone: half the width is too little for a button's enlarged word, so the cards
+ * stand one under another, each with a strip of its picture, and the page scrolls.
+ */
+@media (max-width: 400px) {
+  pod-map-page[data-text='large'] .w-wlist {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 12px;
+    max-height: none;
+  }
+  pod-map-page[data-text='large'] .w-wcard {
+    display: flex;
+    grid-row: auto;
+  }
+  pod-map-page[data-text='large'] .w-wcard-art {
+    flex: none;
+    height: 72px;
+  }
+}

@@ -1,6 +1,10 @@
-/* The world cards' illustrations (the prototype's ui/world-select.js worldArt()). */
+/*
+ * The world cards' illustrations (the prototype's ui/world-select.js worldArt()), and one that is not the
+ * prototype's: Hungarian from zero (D-076), the river and the bridge of Romanian from zero seen from the other
+ * bank, among wheat and sunflowers. Original artwork for POD, unapproved like the rest (D-018).
+ */
 
-export type WorldId = 'ro0' | 'school' | 'job';
+export type WorldId = 'ro0' | 'hu0' | 'school' | 'job';
 
 export function worldArt(id: WorldId): string {
   if (id === 'ro0')
@@ -24,6 +28,30 @@ export function worldArt(id: WorldId): string {
         )
         .join('') +
       `<rect x="214" y="16" width="26" height="20" rx="3" fill="#127370"/><rect x="227" y="16" width="13" height="20" rx="3" fill="#0E5755"/><rect x="90" y="112" width="26" height="18" rx="3" fill="#E9C873"/></svg>`
+    );
+  if (id === 'hu0')
+    return (
+      `<svg class="w-wart" viewBox="0 0 320 132" aria-hidden="true" focusable="false"><rect width="320" height="132" fill="#F3E3AE"/>` +
+      `<path d="M96 22h64M104 34h44M176 118h58M188 126h36" stroke="#E3C777" stroke-width="4" stroke-linecap="round"/>` +
+      `<path d="M0 62C60 78 110 70 160 64S260 50 320 68V104C260 90 200 100 160 102S60 110 0 96Z" fill="#9CC4B8"/><path d="M66 84c30 6 50-4 80 0s50 6 80 0 50-4 80 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="12 18" fill="none"/>` +
+      `<rect x="136" y="56" width="48" height="52" rx="5" fill="#D7B57A"/><path d="M140 60v44M180 60v44" stroke="#127370" stroke-width="3"/>` +
+      (
+        [
+          [78, 44],
+          [100, 50],
+          [58, 30],
+          [236, 112],
+          [258, 118],
+          [214, 120],
+        ] as const
+      )
+        .map(
+          ([x, y]) =>
+            `<circle cx="${x}" cy="${y}" r="8" fill="#FFC83D"/><circle cx="${x}" cy="${y}" r="3.5" fill="#8A5A2B"/>`,
+        )
+        .join('') +
+      `<circle cx="28" cy="118" r="11" fill="#3E7550"/><circle cx="52" cy="122" r="8" fill="#4F8A5E"/><circle cx="296" cy="30" r="11" fill="#3E7550"/>` +
+      `<rect x="204" y="16" width="28" height="20" rx="3" fill="#E2725B"/><rect x="218" y="16" width="14" height="20" rx="3" fill="#C4573F"/><rect x="246" y="26" width="22" height="16" rx="3" fill="#FBF8F3"/></svg>`
     );
   if (id === 'school')
     return (
