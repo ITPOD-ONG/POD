@@ -234,9 +234,11 @@ test('opens the Social tab on Profile, and shows each other section as a preview
   await expect(page).toHaveURL(/\/ro-zero\/social\?/);
   const bar = page.getByRole('navigation', { name: 'Sections of Social' });
   const sections = bar.getByRole('button');
-  await expect(sections).toHaveCount(5);
+  // Four sections: the classroom, once the fifth, is removed (D-075).
+  await expect(sections).toHaveCount(4);
+  await expect(page.locator('#social-class')).toHaveCount(0);
   // Each section's name stands under its icon (D-074): one short word, which is also the button's name.
-  for (const [i, name] of ['Profile', 'Chat', 'Ranking', 'Teams', 'Class'].entries()) {
+  for (const [i, name] of ['Profile', 'Chat', 'Ranking', 'Teams'].entries()) {
     await expect(sections.nth(i)).toHaveAccessibleName(name);
     await expect(sections.nth(i).getByText(name, { exact: true })).toBeVisible();
   }
@@ -256,7 +258,6 @@ test('opens the Social tab on Profile, and shows each other section as a preview
     ['Chat', 'Talk to Podi, by voice or in writing'],
     ['Ranking', 'Who has the most XP?'],
     ['Teams', 'Learn in a team of five'],
-    ['Class', 'Your class, with your teacher'],
   ] as const) {
     const section = bar.getByRole('button', { name, exact: true });
     await section.focus();
@@ -325,7 +326,7 @@ for (const [width, lang] of [
     await page.setViewportSize({ width, height: 700 });
     await page.goto(`/map?world=ro0&done=3&noscroll&path=classic&lang=${lang}`);
     await page.locator('.a-bottom [data-v="social"]').click();
-    for (const section of ['profile', 'chat', 'ranking', 'teams', 'class']) {
+    for (const section of ['profile', 'chat', 'ranking', 'teams']) {
       await page.locator(`#social-${section}`).click();
       await page.locator(section === 'profile' ? '.w-profile-char' : '.w-soc').waitFor();
       expect(await overflow(page), section).toBeLessThanOrEqual(0);
@@ -954,7 +955,7 @@ test('high contrast leaves no text below the contrast of WCAG AA on the main scr
     await expect(page.locator('.w-world')).toHaveAttribute('data-tab', tab);
     await contrast(tab);
   }
-  for (const section of ['chat', 'ranking', 'teams', 'class']) {
+  for (const section of ['chat', 'ranking', 'teams']) {
     await page.locator(`#social-${section}`).click();
     await page.locator('.w-soc').waitFor();
     await contrast(section);
@@ -1047,7 +1048,7 @@ for (const [width, lang] of [
       await expect(page.locator('.w-world')).toHaveAttribute('data-tab', tab);
       expect(await overflow(page), tab).toBeLessThanOrEqual(0);
     }
-    for (const section of ['chat', 'ranking', 'teams', 'class']) {
+    for (const section of ['chat', 'ranking', 'teams']) {
       await page.locator(`#social-${section}`).click();
       await page.locator('.w-soc').waitFor();
       expect(await overflow(page), section).toBeLessThanOrEqual(0);

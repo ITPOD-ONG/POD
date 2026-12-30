@@ -66,12 +66,6 @@ theme=#0B4F4A
           svg 33ba7020 2353
       <span class="w-social-name">
         "Echipe"
-    <button class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
-      <span aria-hidden="true" class="w-social-art">
-        <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
-          svg ce96ae9c 1455
-      <span class="w-social-name">
-        "Clasă"
   <button class="w-worldbtn" data-action="worlds" id="worlds-open" type="button">
     <svg aria-hidden="true" class="gi gi-globe ic" focusable="false" viewBox="0 0 32 32">
       svg 722dc1d5 758

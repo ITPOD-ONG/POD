@@ -19,16 +19,16 @@ const SECTION_ICON: Readonly<Record<Exclude<SocialSection, 'profile'>, string>> 
   chat: gameIcon('dialog'),
   ranking: gameIcon('trophy'),
   teams: socialIcon('team'),
-  class: socialIcon('school'),
 };
 
 /** A team has five places (the owner's instruction): the learner's own, and four more. */
 const TEAM_FREE_PLACES = [1, 2, 3, 4] as const;
 
 /**
- * The Social tab (D-072), the former Profile tab: a bar of five sections under the header, and the chosen section
+ * The Social tab (D-072), the former Profile tab: a bar of four sections under the header, and the chosen section
  * under it. Profile is the first, open on arrival, and is what the Profile tab was (the page passes it in).
- * The other four (the chat with Podi, the leaderboard, the teams, the classroom) are not built yet: each is a
+ * The other three (the chat with Podi, the leaderboard, the teams) are not built yet (the classroom, once the fifth
+ * section, is removed: D-075): each is a
  * "coming soon" preview that says so, with unavailable buttons. The leaderboard's names and numbers are examples,
  * labelled; only its period switch works, between the two examples.
  */
@@ -90,6 +90,4 @@ export class SocialTabComponent {
   protected readonly send = gameIcon('next');
   protected readonly trophy = gameIcon('trophy');
   protected readonly dialog = gameIcon('dialog');
-  protected readonly book = gameIcon('book');
-  protected readonly goal = gameIcon('goal');
 }

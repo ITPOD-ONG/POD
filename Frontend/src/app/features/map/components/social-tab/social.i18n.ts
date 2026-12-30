@@ -1,7 +1,7 @@
 import type { AccountLocale } from '../../../../core/domain/locale';
 
 /** The Social tab's sections (D-072), in the order of its bar. */
-export const SOCIAL_SECTIONS = ['profile', 'chat', 'ranking', 'teams', 'class'] as const;
+export const SOCIAL_SECTIONS = ['profile', 'chat', 'ranking', 'teams'] as const;
 export type SocialSection = (typeof SOCIAL_SECTIONS)[number];
 
 /** The leaderboard's two periods. */
@@ -9,9 +9,9 @@ export const RANKING_PERIODS = ['week', 'total'] as const;
 export type RankingPeriod = (typeof RANKING_PERIODS)[number];
 
 /**
- * The Social tab's text (D-072), not the prototype's: the tab's name, its five sections, and the previews of the
- * four that are not built yet. Every preview says that it is one; the leaderboard's names and numbers are examples
- * and say so.
+ * The Social tab's text (D-072), not the prototype's: the tab's name, its four sections (D-075 removed the fifth,
+ * the classroom), and the previews of the three that are not built yet. Every preview says that it is one; the
+ * leaderboard's names and numbers are examples and say so.
  */
 export type SocialCopy = Readonly<{
   /** The tab's name in the dock, and the name of the bar of sections. */
@@ -57,15 +57,6 @@ export type SocialCopy = Readonly<{
   teamContestsText: string;
   teamCreate: string;
   teamJoin: string;
-
-  classTitle: string;
-  classLede: string;
-  classCode: string;
-  classJoin: string;
-  classHomework: string;
-  classHomeworkText: string;
-  classProgress: string;
-  classProgressText: string;
 }>;
 
 export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
@@ -77,9 +68,8 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
       chat: 'Chat with Podi',
       ranking: 'Leaderboard',
       teams: 'Teams',
-      class: 'Classroom',
     },
-    short: { profile: 'Profile', chat: 'Chat', ranking: 'Ranking', teams: 'Teams', class: 'Class' },
+    short: { profile: 'Profile', chat: 'Chat', ranking: 'Ranking', teams: 'Teams' },
     previewNote: 'This is a preview. Nothing here works yet.',
     example: 'Example data',
 
@@ -126,16 +116,6 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
     teamContestsText: 'Exercises played as a team. Every win brings a cup.',
     teamCreate: 'Create a team',
     teamJoin: 'Join with a code',
-
-    classTitle: 'Your class, with your teacher',
-    classLede:
-      'Your teacher creates the class and gives you a code. There you get homework, and your teacher sees your progress.',
-    classCode: 'Class code',
-    classJoin: 'Join the class',
-    classHomework: 'Homework',
-    classHomeworkText: 'Lessons your teacher chooses, each with a deadline.',
-    classProgress: 'Progress',
-    classProgressText: 'Your teacher sees which lessons you have finished.',
   },
   hu: {
     tab: 'Közösség',
@@ -145,14 +125,12 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
       chat: 'Csevegés Podival',
       ranking: 'Ranglista',
       teams: 'Csapatok',
-      class: 'Osztály',
     },
     short: {
       profile: 'Profil',
       chat: 'Csevegés',
       ranking: 'Ranglista',
       teams: 'Csapatok',
-      class: 'Osztály',
     },
     previewNote: 'Ez egy előnézet. Itt még semmi sem működik.',
     example: 'Példaadatok',
@@ -198,16 +176,6 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
     teamContestsText: 'Csapatban játszott gyakorlatok. Minden győzelem egy kupát ér.',
     teamCreate: 'Csapat létrehozása',
     teamJoin: 'Csatlakozás kóddal',
-
-    classTitle: 'Az osztályod, a tanároddal',
-    classLede:
-      'A tanárod létrehozza az osztályt, és ad egy kódot. Ott kapod a házi feladatot, és a tanárod látja a haladásodat.',
-    classCode: 'Osztálykód',
-    classJoin: 'Csatlakozás az osztályhoz',
-    classHomework: 'Házi feladat',
-    classHomeworkText: 'A tanárod által választott leckék, mindegyik határidővel.',
-    classProgress: 'Haladás',
-    classProgressText: 'A tanárod látja, mely leckéket fejezted be.',
   },
   ro: {
     tab: 'Social',
@@ -217,14 +185,12 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
       chat: 'Chat cu Podi',
       ranking: 'Clasament',
       teams: 'Echipe',
-      class: 'Clasă',
     },
     short: {
       profile: 'Profil',
       chat: 'Chat',
       ranking: 'Clasament',
       teams: 'Echipe',
-      class: 'Clasă',
     },
     previewNote: 'Aceasta este o previzualizare. Aici încă nu funcționează nimic.',
     example: 'Date de exemplu',
@@ -271,16 +237,6 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
     teamContestsText: 'Exerciții jucate în echipă. Fiecare victorie aduce o cupă.',
     teamCreate: 'Creează o echipă',
     teamJoin: 'Intră cu un cod',
-
-    classTitle: 'Clasa ta, cu profesorul tău',
-    classLede:
-      'Profesorul creează clasa și îți dă un cod. Acolo primești teme, iar profesorul îți vede progresul.',
-    classCode: 'Codul clasei',
-    classJoin: 'Intră în clasă',
-    classHomework: 'Teme',
-    classHomeworkText: 'Lecții alese de profesor, fiecare cu un termen.',
-    classProgress: 'Progres',
-    classProgressText: 'Profesorul vede ce lecții ai terminat.',
   },
 };
 

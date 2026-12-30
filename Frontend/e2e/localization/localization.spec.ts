@@ -58,7 +58,6 @@ const SCREENS = [
   'social-chat',
   'social-ranking',
   'social-teams',
-  'social-class-ro',
   'sheet-current',
   'sheet-locked',
   'sheet-test',

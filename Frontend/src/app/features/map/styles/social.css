@@ -1,9 +1,10 @@
 /*
  * D-072: the Social tab. Not the prototype's; on its tokens (core.css, game-ui.css), loaded after its stylesheets.
  *
- * A bar of five sections under the header (icons only, like the dock: each item's name is its accessible name, and
+ * A bar of four sections under the header (icons only, like the dock: each item's name is its accessible name, and
  * the one frame is the honey tile of the chosen section), then the section. Profile is the former Profile tab,
- * unchanged. The other four are previews: one centred card each, with what the section will hold drawn inside a
+ * unchanged. The other three are previews (the classroom, once the fifth section, is removed: D-075): one centred
+ * card each, with what the section will hold drawn inside a
  * dashed frame, and unavailable buttons (game-ui.css .btn[aria-disabled]).
  *
  * Mobile first: everything fits a 320 px screen; every control is at least 44 px.
@@ -12,7 +13,7 @@
 /* --- the bar of sections ---------------------------------------------------------------------------------------- */
 .w-social-bar {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin: 2px 0 14px;
   padding: 6px;
@@ -464,28 +465,8 @@
   color: #5f594e;
 }
 
-/* --- the classroom ---------------------------------------------------------------------------------------------- */
-.w-class-join {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-.w-class-code {
-  display: flex;
-  gap: 6px;
-}
-.w-class-code i {
-  width: 34px;
-  height: 44px;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: inset 0 0 0 2px var(--g-cream-ed);
-}
-/* A narrow phone: the five places of a team and the six boxes of a code keep a gap between them. */
+/* A narrow phone: the five places of a team keep a gap between them. */
 @media (max-width: 350px) {
-  .w-class-code i {
-    width: 30px;
-  }
   .w-team-face,
   .w-team-face svg {
     width: 40px;

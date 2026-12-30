@@ -477,12 +477,6 @@ const CLASSIC_SCENARIOS: readonly MapScenario[] = [
   },
   { name: 'social-teams', query: WORLD, clicks: [tab('social'), social('teams')], regions: SHELL },
   {
-    name: 'social-class-ro',
-    query: `${WORLD}&lang=ro`,
-    clicks: [tab('social'), social('class')],
-    regions: SHELL,
-  },
-  {
     name: 'social-back',
     query: WORLD,
     clicks: [tab('social'), social('teams'), social('profile')],

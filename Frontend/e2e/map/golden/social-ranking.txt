@@ -66,12 +66,6 @@ theme=#0B4F4A
           svg 33ba7020 2353
       <span class="w-social-name">
         "Csapatok"
-    <button class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
-      <span aria-hidden="true" class="w-social-art">
-        <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
-          svg ce96ae9c 1455
-      <span class="w-social-name">
-        "Osztály"
   <section aria-labelledby="soc-title" class="panel w-soc w-soc-ranking">
     <span aria-hidden="true" class="w-soc-hero">
       <svg aria-hidden="true" class="gi gi-trophy" focusable="false" viewBox="0 0 32 32">

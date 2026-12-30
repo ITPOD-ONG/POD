@@ -31,7 +31,7 @@ describe('SocialTabComponent', () => {
   const texts = (root: HTMLElement, selector: string) =>
     [...root.querySelectorAll(selector)].map((node) => node.textContent.trim());
 
-  it('has a bar of five sections, each a button named after its section, and opens on Profile', async () => {
+  it('has a bar of four sections, each a button named after its section, and opens on Profile', async () => {
     const { element } = await render();
     const bar = element.querySelector('nav.w-social-bar');
     expect(bar?.getAttribute('aria-label')).toBe('Sections of Social');
@@ -43,12 +43,10 @@ describe('SocialTabComponent', () => {
       'Chat',
       'Ranking',
       'Teams',
-      'Class',
     ]);
-    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(Array(5).fill(null));
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(Array(4).fill(null));
     expect(items.map((item) => item.getAttribute('aria-current'))).toEqual([
       'true',
-      null,
       null,
       null,
       null,
@@ -64,7 +62,7 @@ describe('SocialTabComponent', () => {
     expect(element.querySelector('.w-soc')).toBeNull();
   });
 
-  it.each(['chat', 'ranking', 'teams', 'class'] as const)(
+  it.each(['chat', 'ranking', 'teams'] as const)(
     'shows %s as a preview that says so, with every button unavailable',
     async (section) => {
       const { element, open } = await render();
@@ -192,14 +190,10 @@ describe('SocialTabComponent', () => {
     expect(texts(element, '.w-soc-actions .btn')).toEqual(['Create a team', 'Join with a code']);
   });
 
-  it('previews the classroom: a code to join with, homework and progress', async () => {
-    const { element, open } = await render('ro');
-    await open('class');
-    expect(element.querySelector('h1')?.textContent).toBe('Clasa ta, cu profesorul tău');
-    expect(element.querySelector('.w-class-join h2')?.textContent).toBe('Codul clasei');
-    expect(element.querySelectorAll('.w-class-code i')).toHaveLength(6);
-    expect(texts(element, '.w-soc-actions .btn')).toEqual(['Intră în clasă']);
-    expect(texts(element, '.w-soc-card h2')).toEqual(['Teme', 'Progres']);
+  it('has no classroom section (D-075)', async () => {
+    const { element } = await render();
+    expect(SOCIAL_SECTIONS).not.toContain('class');
+    expect(element.querySelector('#social-class')).toBeNull();
   });
 
   it.each<AccountLocale>(['en', 'hu', 'ro'])('has every text in %s', (lang) => {
