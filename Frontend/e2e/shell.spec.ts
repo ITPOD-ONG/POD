@@ -165,7 +165,8 @@ test('applies the tokens and base styles on a page outside the map', async ({ pa
       background: html.backgroundColor,
       color: html.color,
       minWidth: html.minWidth,
-      font: body.fontFamily,
+      // The engines write the list differently (WebKit leaves a name's quotation marks out): compared without them.
+      font: body.fontFamily.replaceAll('"', ''),
       bodyMargin: body.margin,
       overflowX: body.overflowX,
     };
@@ -176,7 +177,7 @@ test('applies the tokens and base styles on a page outside the map', async ({ pa
     color: 'rgb(30, 42, 59)',
     minWidth: '320px',
     // The app's one typeface (D-074), then the device's own until it has loaded.
-    font: '"POD Baloo", "Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif',
+    font: 'POD Baloo, Baloo 2, ui-rounded, Segoe UI, system-ui, sans-serif',
     bodyMargin: '0px',
     overflowX: 'hidden',
   });
