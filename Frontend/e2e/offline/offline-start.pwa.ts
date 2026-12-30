@@ -19,7 +19,10 @@ const PENDING = 'pod.progress.pending.map.v1';
 // The switch of the server under test (serve-dist.mjs, or edge-gate.mjs in front of the edge), at the base URL.
 const SWITCH = '/__test/network';
 
-type SavedMap = { path?: { done: Record<string, number> } };
+type SavedMap = {
+  progress?: { status: Record<string, string> };
+  path?: { done: Record<string, number> };
+};
 const saves = (page: Page, holds: (state: SavedMap) => boolean) =>
   page.waitForResponse((response: Response) => {
     const request = response.request();
@@ -75,6 +78,8 @@ test('opens with no network, lets the learner play, and saves the progress when 
   browserName,
   request,
 }, testInfo) => {
+  // Chapter 1 is finished online first (below), which takes this test past its usual time against a live address.
+  test.slow();
   const email = `e2e-offline-${testInfo.project.name}-${String(Date.now())}@pod.test`;
   const context = await browser.newContext();
   // The interface is English until a language is chosen (D-043): this device has Hungarian.
@@ -105,12 +110,39 @@ test('opens with no network, lets the learner play, and saves the progress when 
       !ready,
       'this browser build runs no service worker: the app cannot open offline in it',
     );
-    // Once more with the worker in charge, so the lessons pass through it and are kept.
-    await page.reload();
-    const started = saves(page, () => true);
+    // Chapter 1 is taught by course lessons (D-061), each some twenty answers long. It is finished the short way, on
+    // the classic map, where the checkpoint is one lesson of three answers and what is saved is the same; chapter 2,
+    // whose lessons have no exercises yet and are marked as done, is the one played with no network.
+    await page.goto(`${MAP}&path=classic`);
     await page.locator('#node-l1').click();
+    await page.locator('#pod-overlay .sheet-foot .btn-primary').click();
+    const main = page.locator('#pod-overlay .lesson-foot .btn');
+    const right = page.locator('#pod-overlay .q-feedback.fb-ok');
+    for (const word of ['la revedere', 'mulțumesc']) {
+      await page.locator(`#pod-overlay .opt[data-v="${word}"]`).click();
+      await main.click();
+      await expect(right).toBeVisible();
+      await main.click();
+      await expect(right).toHaveCount(0);
+    }
+    await page.locator('#type-in').fill('bună ziua');
+    await main.click();
+    await expect(right).toBeVisible();
+    const first = saves(page, ({ progress }) => progress?.status['l1'] === 'done');
+    await main.click();
+    await first;
+    // Back on the map the egg cracks: Podi's evolution plays here, once, and not over the map opened with no network.
+    await page.locator('#pod-overlay [data-action="tomap"]').click();
+    await expect(page.locator('#evo-title')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#evo-title')).toBeHidden();
+    // The learning path again, with the worker in charge, so the lessons pass through it and are kept.
+    await page.goto(MAP);
+    await expect(page.locator('#node-l2')).toHaveAttribute('aria-current', 'step');
+    const started = saves(page, () => true);
+    await page.locator('#node-l2').click();
     await page.locator('#pod-overlay [data-action="chstart"]').click();
-    await expect(page.locator('#step-l1-1')).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('#step-l2-1')).toHaveAttribute('aria-current', 'step');
     await started;
 
     // No network at all, and the app is opened afresh.
@@ -119,7 +151,7 @@ test('opens with no network, lets the learner play, and saves the progress when 
     const offline = await context.newPage();
     await offline.goto(MAP);
     // The map is there, where the learner left it, and says the progress is kept on the device.
-    await expect(offline.locator('#step-l1-1')).toHaveAttribute('aria-current', 'step');
+    await expect(offline.locator('#step-l2-1')).toHaveAttribute('aria-current', 'step');
     await expect(offline.locator('.pod-toast')).toHaveText(
       'Nincs internetkapcsolat. A haladásodat ezen az eszközön őrizzük, és elmentjük, amint újra lesz.',
     );
@@ -129,20 +161,20 @@ test('opens with no network, lets the learner play, and saves the progress when 
     await offline.locator('.a-bottom [data-v="learn"]').click();
 
     // A lesson, played with no network.
-    await offline.locator('#step-l1-1').click();
+    await offline.locator('#step-l2-1').click();
     await offline.locator('#pod-overlay [data-action="stepdone"]').click();
-    await expect(offline.locator('#step-l1-2')).toHaveAttribute('aria-current', 'step');
-    expect(await pending(offline)).toContain('"l1.1":1');
+    await expect(offline.locator('#step-l2-2')).toHaveAttribute('aria-current', 'step');
+    expect(await pending(offline)).toContain('"l2.1":1');
 
     // Closed and opened again, still with no network: the lesson played is still done.
     await offline.close();
     const again = await context.newPage();
     await again.goto(MAP);
-    await expect(again.locator('#step-l1-2')).toHaveAttribute('aria-current', 'step');
+    await expect(again.locator('#step-l2-2')).toHaveAttribute('aria-current', 'step');
 
     // The network returns while the page is open: the lesson is saved, the device's unsent copy goes, and the
     // learner is told.
-    const sent = saves(again, ({ path }) => path?.done['l1.1'] === 1);
+    const sent = saves(again, ({ path }) => path?.done['l2.1'] === 1);
     await network('on', { context, request, browserName });
     await sent;
     await expect.poll(() => pending(again)).toBeNull();
@@ -156,7 +188,7 @@ test('opens with no network, lets the learner play, and saves the progress when 
     await greetedToday(other);
     const otherPage = await other.newPage();
     await otherPage.goto(MAP);
-    await expect(otherPage.locator('#step-l1-2')).toHaveAttribute('aria-current', 'step');
+    await expect(otherPage.locator('#step-l2-2')).toHaveAttribute('aria-current', 'step');
     await other.close();
   } finally {
     await network('on', { context, request, browserName });
