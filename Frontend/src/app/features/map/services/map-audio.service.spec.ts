@@ -3,7 +3,7 @@ import { AUDIO_OPTIN_KEY } from '../../../core/domain/map/audio';
 import { question } from '../../../core/domain/map/lesson-session';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { installFakeAudio, removeFakeAudio } from '../audio/testing';
-import { CAPTION_MS, MapAudioService } from './map-audio.service';
+import { CAPTION_MS, MapAudioService, uiSound } from './map-audio.service';
 import { MapStore } from './map-store.service';
 import type { ProgressDocument } from '../../../core/domain/saved-progress';
 import { DEMO_MAP_SAVE, mapVisit } from './testing';
@@ -155,6 +155,58 @@ describe('MapAudioService', () => {
     button.click();
     await flush();
     expect(counts.oscillators).toBe(before + 1);
+  });
+
+  it('tells what a press did, in the sounds of the interface (D-074)', () => {
+    const press = (html: string, state: Partial<Parameters<typeof uiSound>[0]> = {}) => {
+      const host = document.createElement('div');
+      host.innerHTML = html;
+      const el = host.querySelector('button') as Element;
+      return uiSound({ el, checked: null, wasOpen: false, isOpen: false, ...state });
+    };
+    // Any control ticks; the two bars, a sheet's tabs and a choice of one of several pop.
+    expect(press('<button>Go</button>')).toBe('sfx.ui.tap');
+    expect(press('<button class="nav-item">Learn</button>')).toBe('sfx.ui.tab');
+    expect(press('<button class="w-social-item">Chat</button>')).toBe('sfx.ui.tab');
+    expect(press('<div class="seg"><button aria-pressed="false">Off</button></div>')).toBe(
+      'sfx.ui.tab',
+    );
+    // A sheet, a dialog or a lesson that opens rises, and one that closes falls, whichever control did it.
+    expect(press('<button>Open</button>', { isOpen: true })).toBe('sfx.ui.open');
+    expect(press('<button class="nav-item">Learn</button>', { wasOpen: true })).toBe(
+      'sfx.ui.close',
+    );
+    expect(press('<button>Next</button>', { wasOpen: true, isOpen: true })).toBe('sfx.ui.tap');
+    // A switch says which way it went: it was off, so it turns on.
+    expect(press('<button role="switch"></button>', { checked: 'false' })).toBe('sfx.ui.on');
+    expect(press('<button role="switch"></button>', { checked: 'true' })).toBe('sfx.ui.off');
+    // What does not answer yet knocks, and opens nothing; a disabled control is silent.
+    expect(press('<button aria-disabled="true">Join</button>')).toBe('sfx.ui.locked');
+    expect(press('<button class="cp cp-locked"></button>', { isOpen: true })).toBe('sfx.ui.locked');
+    expect(press('<button disabled>Go</button>')).toBeNull();
+  });
+
+  it('plays the sound of what the press did: a tab, a sheet that opens and closes', async () => {
+    const { audio, store } = make();
+    audio.switchSound(() => undefined);
+    const sfx = vi.spyOn(audio, 'sfx');
+    button.className = 'nav-item';
+    button.click();
+    await flush();
+    button.className = '';
+    button.addEventListener(
+      'click',
+      () => {
+        store.openAudio('sound-btn');
+      },
+      { once: true },
+    );
+    button.click();
+    await flush();
+    button.addEventListener('click', () => store.closeOverlay(), { once: true });
+    button.click();
+    await flush();
+    expect(sfx.mock.calls.map(([id]) => id)).toEqual(['sfx.ui.tab', 'sfx.ui.open', 'sfx.ui.close']);
   });
 
   describe('the sound-free mode (D-073)', () => {

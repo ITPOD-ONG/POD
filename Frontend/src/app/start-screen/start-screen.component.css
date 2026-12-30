@@ -14,14 +14,8 @@
   padding: 24px;
   background: #fbf8f3;
   color: #1e2a3b;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Noto Sans',
-    Arial,
-    sans-serif;
+  /* The app's one typeface (D-074, declared in styles.css), and the device's own until it has loaded. */
+  font-family: 'POD Baloo', 'Baloo 2', ui-rounded, 'Segoe UI', system-ui, sans-serif;
 }
 /* It leaves by fading, so that the page under it does not jump into view. */
 .pod-start.is-leaving {

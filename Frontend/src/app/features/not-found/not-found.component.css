@@ -1,49 +1,89 @@
-/* Values copied from Next.js 16.5 (client/components/styles/access-error-styles and error-fallback). */
-body {
-  color: #000;
-  background: #fff;
-  margin: 0;
-}
+/*
+ * The "not found" page, in the look of the rest of the app (D-074): the warm ground, the logo, the cream card with
+ * its lower edge and the teal button, which leads back into the app. It stands outside the map, on the tokens of
+ * styles.css. Unencapsulated: Angular removes the stylesheet with the page.
+ */
 pod-not-found {
   display: block;
 }
 .pod-not-found {
-  font-family:
-    system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji';
-  height: 100vh;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1rem calc(2rem + env(safe-area-inset-bottom));
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+}
+.pod-not-found__logo {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.pod-not-found__card {
+  width: min(100%, 26rem);
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-radius: 1.625rem;
+  background: var(--pod-cream);
+  box-shadow:
+    inset 0 -6px 0 var(--pod-cream-sh),
+    inset 0 2px 0 #fff,
+    0 5px 0 var(--pod-cream-ed),
+    0 16px 24px -16px rgb(70 45 10 / 45%);
 }
 .pod-not-found__status {
-  display: inline-block;
-  margin: 0 20px 0 0;
-  padding: 0 23px 0 0;
-  font-size: 24px;
-  font-weight: 500;
-  vertical-align: top;
-  line-height: 49px;
-  border-right: 1px solid rgb(0 0 0 / 30%);
-}
-.pod-not-found__description {
-  display: inline-block;
+  margin: 0;
+  color: var(--color-primary);
+  font-size: clamp(3rem, 18vw, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 .pod-not-found__message {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 49px;
-  margin: 0;
+  margin: 0.5rem 0 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
-
-@media (prefers-color-scheme: dark) {
-  body {
-    color: #fff;
-    background: #000;
+.pod-not-found__home {
+  display: inline-flex;
+  width: 100%;
+  min-height: 3.375rem;
+  align-items: center;
+  justify-content: center;
+  /* The room under the button is its lower edge's. */
+  margin-bottom: 5px;
+  padding: 0.5rem 1.375rem 0.6rem;
+  border-radius: 1.25rem;
+  background: var(--color-primary);
+  color: #fffdf4;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 0 rgb(10 70 64 / 50%);
+  box-shadow:
+    inset 0 -5px 0 var(--pod-teal-sh),
+    inset 0 2px 0 var(--pod-teal-li),
+    0 5px 0 var(--pod-teal-ed),
+    var(--pod-drop);
+  transition:
+    transform 0.14s var(--pod-press),
+    box-shadow 0.14s ease-out,
+    filter 0.15s;
+}
+@media (hover: hover) {
+  .pod-not-found__home:hover {
+    filter: brightness(1.05) saturate(1.05);
   }
-  .pod-not-found__status {
-    border-right: 1px solid rgb(255 255 255 / 30%);
-  }
+}
+.pod-not-found__home:active {
+  transform: translateY(4px);
+  transition-duration: 0.06s;
+  box-shadow:
+    inset 0 -3px 0 var(--pod-teal-sh),
+    inset 0 2px 0 var(--pod-teal-li),
+    0 1px 0 var(--pod-teal-ed),
+    0 4px 8px -6px rgb(70 45 10 / 40%);
 }

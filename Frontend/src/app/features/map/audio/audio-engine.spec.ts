@@ -42,6 +42,9 @@ describe('the audio engine', () => {
     expect(A.play('effects', 'sfx.ui.tap')).toBe(false);
     expect(A.play('effects', 'sfx.nope')).toBe(false);
     expect(A.play('effects', 'sfx.rp.pad', { scene: true })).toBe(false);
+    // the interface's family (D-074): each plays, in every environment
+    for (const id of ['tab', 'open', 'close', 'on', 'off', 'locked'])
+      expect(A.play('effects', `sfx.ui.${id}`)).toBe(true);
     A.deactivate();
     expect([A.active, A.optedIn]).toEqual([false, false]);
     expect(A.play('effects', 'sfx.discovery')).toBe(false);

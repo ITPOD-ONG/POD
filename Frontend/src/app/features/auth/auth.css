@@ -1,15 +1,17 @@
 /*
  * The sign-in and registration pages. Mobile first: one bounded column designed at 360 and 390 px, centred on wider
- * screens. Colours come from the POD tokens in styles.css; the two extra tones below are measured against white
- * (the field border 3.9:1, the hint text 5.0:1). Unencapsulated, as the pages' children share these rules; Angular
- * removes the stylesheet when the page closes.
+ * screens. Unencapsulated, as the pages' children share these rules; Angular removes the stylesheet when the page
+ * closes.
+ *
+ * In the look of the rest of the app (D-074), with the tokens of styles.css: the cream card with its lower edge, a
+ * white field set into it, and the teal button that sinks when pressed. The hint text is 5.3:1 on the cream card;
+ * a field is told from the card by its ring and its white ground, and by its label above it.
  */
 pod-login,
 pod-register {
   display: block;
-  --auth-border: #76828f;
-  --auth-hint: var(--color-muted);
-  --auth-tint: #e2f1ef;
+  --auth-hint: #5b5f6b;
+  --auth-tint: var(--pod-tint);
 }
 .auth-page {
   display: grid;
@@ -21,10 +23,13 @@ pod-register {
 .auth-card {
   width: min(100%, 26rem);
   padding: 1.25rem 1.25rem 1.5rem;
-  border-top: 0.4rem solid var(--color-accent);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  border-radius: 1.625rem;
+  background: var(--pod-cream);
+  box-shadow:
+    inset 0 -6px 0 var(--pod-cream-sh),
+    inset 0 2px 0 #fff,
+    0 5px 0 var(--pod-cream-ed),
+    0 16px 24px -16px rgb(70 45 10 / 45%);
 }
 .auth-head {
   display: flex;
@@ -40,7 +45,7 @@ pod-register {
 }
 .auth-title {
   font-size: clamp(1.6rem, 7vw, 2rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
@@ -69,14 +74,19 @@ pod-register {
 .auth-input {
   display: block;
   width: 100%;
-  min-height: 3rem;
-  padding: 0.6rem 0.85rem;
-  border: 1.5px solid var(--auth-border);
-  border-radius: 0.8rem;
+  min-height: 3.25rem;
+  padding: 0.625rem 1rem;
+  border-radius: 1.125rem;
   background: var(--color-surface);
   color: var(--color-ink);
-  /* 16 px keeps iOS from zooming the page when the field takes the focus. */
-  font-size: 1rem;
+  /* A field is set into the card: a shade inside its upper edge and a ring around it, which is the field's state
+     (teal with the focus, red when its value is refused). */
+  box-shadow:
+    inset 0 3px 4px rgb(90 60 20 / 16%),
+    0 0 0 3px var(--pod-field-ring);
+  /* 16 px or more keeps iOS from zooming the page when the field takes the focus. */
+  font-size: 1.0625rem;
+  font-weight: 600;
 }
 .auth-input::placeholder {
   /* 5.0:1 on white: an example, quieter than a value, still readable. */
@@ -84,14 +94,24 @@ pod-register {
   opacity: 1;
 }
 .auth-input:focus-visible {
-  border-color: var(--color-primary);
+  outline: none;
+  box-shadow:
+    inset 0 3px 4px rgb(90 60 20 / 16%),
+    0 0 0 3px var(--color-primary);
 }
 .auth-input[aria-invalid='true'] {
-  border-color: var(--color-error);
-  border-width: 2px;
+  box-shadow:
+    inset 0 3px 4px rgb(90 60 20 / 16%),
+    0 0 0 3px var(--color-error);
+}
+.auth-input[aria-invalid='true']:focus-visible {
+  box-shadow:
+    inset 0 3px 4px rgb(90 60 20 / 16%),
+    0 0 0 3px var(--color-error),
+    0 0 0 6px var(--color-ink);
 }
 .auth-input:read-only {
-  background: #f4f1ea;
+  background: #f4efe4;
 }
 .auth-input-reveal {
   padding-inline-end: 3.25rem;
@@ -104,10 +124,13 @@ pod-register {
   width: 3rem;
   min-height: 44px;
   place-items: center;
-  border-radius: 0.8rem;
+  border-radius: 1.125rem;
   background: none;
   color: var(--color-primary);
   cursor: pointer;
+}
+.auth-reveal[aria-pressed='true'] {
+  color: var(--pod-teal-dk);
 }
 .auth-page svg {
   width: 1.25rem;
@@ -150,19 +173,52 @@ pod-register {
 .auth-submit {
   display: inline-flex;
   width: 100%;
-  min-height: 3.25rem;
+  min-height: 3.375rem;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  padding: 0.6rem 1.25rem;
-  border-radius: 0.9rem;
+  /* The room under the button is its lower edge's. */
+  margin-bottom: 5px;
+  padding: 0.5rem 1.375rem 0.6rem;
+  border-radius: 1.25rem;
   background: var(--color-primary);
-  color: #fff;
-  font-size: 1.05rem;
+  color: #fffdf4;
+  font-size: 1.125rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 0 rgb(10 70 64 / 50%);
+  box-shadow:
+    inset 0 -5px 0 var(--pod-teal-sh),
+    inset 0 2px 0 var(--pod-teal-li),
+    0 5px 0 var(--pod-teal-ed),
+    var(--pod-drop);
   cursor: pointer;
+  transition:
+    transform 0.14s var(--pod-press),
+    box-shadow 0.14s ease-out,
+    filter 0.15s;
 }
+@media (hover: hover) {
+  .auth-submit:hover:not([data-busy='true']) {
+    filter: brightness(1.05) saturate(1.05);
+  }
+}
+.auth-submit:active:not([data-busy='true']) {
+  transform: translateY(4px);
+  transition-duration: 0.06s;
+  box-shadow:
+    inset 0 -3px 0 var(--pod-teal-sh),
+    inset 0 2px 0 var(--pod-teal-li),
+    0 1px 0 var(--pod-teal-ed),
+    0 4px 8px -6px rgb(70 45 10 / 40%);
+}
+/* Busy: the button rests on its edge, as while it is pressed, until the answer comes. */
 .auth-submit[data-busy='true'] {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 -3px 0 var(--pod-teal-sh),
+    inset 0 2px 0 var(--pod-teal-li),
+    0 1px 0 var(--pod-teal-ed);
   cursor: progress;
 }
 .auth-spinner {
@@ -187,7 +243,7 @@ pod-register {
   align-items: center;
   padding: 0;
   background: none;
-  color: var(--color-primary);
+  color: var(--pod-teal-dk);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -195,10 +251,14 @@ pod-register {
 }
 .auth-note {
   margin: 0 0 0.5rem;
-  padding: 0.7rem 0.9rem;
-  border-inline-start: 0.35rem solid var(--color-primary);
-  border-radius: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 1.125rem;
   background: var(--auth-tint);
+  color: var(--pod-teal-dk);
+  font-weight: 600;
+  box-shadow:
+    inset 0 -4px 0 #c9ebdf,
+    0 3px 0 #a9d9c9;
 }
 .auth-switch {
   display: flex;

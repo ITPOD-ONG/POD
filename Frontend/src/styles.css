@@ -13,6 +13,23 @@
 
 @layer theme, base, utilities;
 
+/*
+ * The app's one typeface (D-074): Baloo 2 (SIL Open Font License 1.1), bundled beside its licence in
+ * app/features/map/assets/fonts/; no font service is called. The map's stylesheet declares the same family from the
+ * same file (features/map/styles/game-ui.css); declared here as well, the sign-in pages, the "not found" page and
+ * the loading screen have it before the map is opened. The metrics are the map's.
+ */
+@font-face {
+  font-family: 'POD Baloo';
+  src: url('./app/features/map/assets/fonts/Baloo2-Variable.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 96%;
+  descent-override: 34%;
+  line-gap-override: 0%;
+}
+
 @layer theme {
   :root:where(:not(.pod-map)),
   :host {
@@ -269,6 +286,25 @@
   --color-error: #a52a2a;
   --radius-card: 1.25rem;
   --shadow-card: 0 0.75rem 2rem rgb(30 42 59 / 10%);
+  /*
+   * The game UI's materials (D-074), as the map has them (features/map/styles/game-ui.css, unify.css): a flat base,
+   * a darker band along the bottom inside, a light along the top inside and a darker lower edge to stand on.
+   */
+  --pod-font: 'POD Baloo', 'Baloo 2', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --pod-cream: #fff8ea;
+  --pod-cream-sh: #f2e2c2;
+  --pod-cream-ed: #e0c795;
+  --pod-teal-sh: #0e5f5c;
+  --pod-teal-li: #3ba69a;
+  --pod-teal-ed: #0a4744;
+  --pod-teal-dk: #0b4a47;
+  --pod-stone: #d9d4ca;
+  --pod-stone-sh: #c8c2b5;
+  --pod-stone-ed: #a9a295;
+  --pod-field-ring: #eadbbf;
+  --pod-tint: #e8f8f3;
+  --pod-drop: 0 12px 18px -10px rgb(70 45 10 / 42%);
+  --pod-press: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 :where(html:not(.pod-map)),
@@ -283,7 +319,7 @@ html:where(:not(.pod-map)) {
 :where(html:not(.pod-map)) body {
   margin: 0;
   overflow-x: hidden;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--pod-font);
 }
 :where(html:not(.pod-map)) button,
 :where(html:not(.pod-map)) input {
@@ -297,7 +333,8 @@ html:where(:not(.pod-map)) {
 :where(html:not(.pod-map)) button:focus-visible,
 :where(html:not(.pod-map)) a:focus-visible,
 :where(html:not(.pod-map)) input:focus-visible {
-  outline: 3px solid var(--color-accent);
+  /* The one focus ring of the app (D-074): navy, as in the map. */
+  outline: 3px solid var(--color-ink);
   outline-offset: 3px;
 }
 

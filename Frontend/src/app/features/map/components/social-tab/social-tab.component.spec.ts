@@ -37,13 +37,15 @@ describe('SocialTabComponent', () => {
     expect(bar?.getAttribute('aria-label')).toBe('Sections of Social');
     const items = [...element.querySelectorAll<HTMLElement>('.w-social-item')];
     expect(items.map((item) => item.getAttribute('data-v'))).toEqual([...SOCIAL_SECTIONS]);
-    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
+    // Its name stands under its icon (D-074): the words on the screen are the button's name, with no hidden one.
+    expect(items.map((item) => item.querySelector('.w-social-name')?.textContent)).toEqual([
       'Profile',
-      'Chat with Podi',
-      'Leaderboard',
+      'Chat',
+      'Ranking',
       'Teams',
-      'Classroom',
+      'Class',
     ]);
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(Array(5).fill(null));
     expect(items.map((item) => item.getAttribute('aria-current'))).toEqual([
       'true',
       null,
@@ -51,9 +53,8 @@ describe('SocialTabComponent', () => {
       null,
       null,
     ]);
-    // Icons only: the picture is decoration, and the learner's own face stands for Profile.
+    // The picture is decoration beside the name; the learner's own face stands on the first.
     for (const item of items) {
-      expect(item.textContent.trim()).toBe('');
       expect(item.querySelector('.w-social-art')?.getAttribute('aria-hidden')).toBe('true');
       expect(item.querySelector('svg')).not.toBeNull();
     }

@@ -50,6 +50,36 @@ const VOICE_DEFAULT = parseAudioSettings(null).volumes.voice;
 /** Actions whose press makes no tap sound of its own (features/audio-settings.js NO_TAP). */
 const NO_TAP = new Set(['spot', 'react', 'soundtoggle', 'voicetest', 'cineplay']);
 
+/** Controls that change which part of a screen is shown: the two bars, a sheet's tabs, a choice of one of several. */
+const TABS = '.nav-item, .w-social-item, .ch-tab, [role="tab"], .seg > button, .w-soc-seg > button';
+/** Controls that do not answer yet: locked, or shown in a preview. */
+const LOCKED = '[aria-disabled="true"], .cp-locked, .is-locked';
+
+/** What a press is, as the sound of the interface tells it (D-074). */
+export type UiPress = Readonly<{
+  /** The pressed control. */
+  el: Element;
+  /** A switch's state before the press: 'true' or 'false'; null for any other control. */
+  checked: string | null;
+  /** Whether a sheet, a dialog or a lesson was open before the press, and is after it. */
+  wasOpen: boolean;
+  isOpen: boolean;
+}>;
+
+/**
+ * The interface sound of a press (D-074): one of seven short, related sounds that say what the press did. A control
+ * that does not answer knocks; a sheet, dialog or lesson that opens rises and one that closes falls; a switch goes
+ * up when it turns on and down when it turns off; a tab pops; every other control ticks. Null: a disabled control.
+ */
+export function uiSound(press: UiPress): string | null {
+  const { el } = press;
+  if ((el as HTMLButtonElement).disabled) return null;
+  if (el.matches(LOCKED)) return 'sfx.ui.locked';
+  if (press.isOpen !== press.wasOpen) return press.isOpen ? 'sfx.ui.open' : 'sfx.ui.close';
+  if (press.checked !== null) return press.checked === 'true' ? 'sfx.ui.off' : 'sfx.ui.on';
+  return el.matches(TABS) ? 'sfx.ui.tab' : 'sfx.ui.tap';
+}
+
 /*
  * The map's sound (features/audio-settings.js and book.js's audio adapter): the engine of the page, the state the
  * settings gear shows, the sound effects, and the soundscape, which follows the map (the region of today's lesson, or
@@ -466,9 +496,15 @@ export class MapAudioService {
     return L ? { fb: L.fb, att: L.att, i: L.i, done: L.done } : null;
   }
 
+  /** A sheet, a dialog or a lesson is open, over the map. */
+  #layerOpen(): boolean {
+    return !!(this.#store.overlay() ?? this.#store.session() ?? this.#store.course());
+  }
+
   /**
    * Interaction sounds (capture phase, so the state is read before the page's own handler runs): a returning learner's
-   * sound resumes on the first gesture; then the lesson's reward or answer sound, else a tap for a pressed control.
+   * sound resumes on the first gesture; then the lesson's reward or answer sound, else the interface sound of the
+   * pressed control (uiSound()).
    */
   #observe(e: Event): void {
     const engine = this.#engine;
@@ -482,7 +518,9 @@ export class MapAudioService {
     if (!engine.active && !free) return;
     const before = this.#lessonSnap(),
       el = e.target instanceof Element ? e.target.closest('button, a, [role="switch"]') : null,
-      action = el?.getAttribute('data-action') ?? '';
+      action = el?.getAttribute('data-action') ?? '',
+      checked = el?.getAttribute('role') === 'switch' ? el.getAttribute('aria-checked') : null,
+      wasOpen = this.#layerOpen();
     setTimeout(() => {
       const after = this.#lessonSnap(),
         L = this.#store.session();
@@ -504,8 +542,9 @@ export class MapAudioService {
         );
         return;
       }
-      if (el && !(el as HTMLButtonElement).disabled && !NO_TAP.has(action) && e.type === 'click')
-        this.sfx('sfx.ui.tap');
+      if (!el || NO_TAP.has(action) || e.type !== 'click') return;
+      const sound = uiSound({ el, checked, wasOpen, isOpen: this.#layerOpen() });
+      if (sound) this.sfx(sound);
     }, 0);
   }
 }

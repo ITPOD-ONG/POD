@@ -1014,7 +1014,26 @@ export function createAudioEngine(win: Window): AudioEngine {
 
   /* ---- one-shot catalogue (asset ids follow the production play(channel, assetId) shape) ---- */
   const SFX: Readonly<Record<string, Sfx>> = {
+    /* The interface's family (D-074): seven short, quiet sounds on the notes of one chord (A, C sharp, E), so they
+       belong together, and are told apart by their movement: a tick, a pop, a rise, a fall, two notes up, two notes
+       down, a dull double knock. None is the only sign of what happened: the screen always shows it too. */
     'sfx.ui.tap': (d, t, b) => tone(d, { t, f: 1250, f2: 1050, d: 0.04, a: 0.002, peak: 0.035 }, b),
+    'sfx.ui.tab': (d, t, b) => tone(d, { t, f: 740, f2: 880, d: 0.055, a: 0.003, peak: 0.04 }, b),
+    'sfx.ui.open': (d, t, b) => tone(d, { t, f: 660, f2: 1109, d: 0.1, a: 0.004, peak: 0.03 }, b),
+    'sfx.ui.close': (d, t, b) =>
+      tone(d, { t, f: 1109, f2: 660, d: 0.09, a: 0.004, peak: 0.028 }, b),
+    'sfx.ui.on': (d, t, b) => [
+      tone(d, { t, f: 1109, d: 0.035, a: 0.002, peak: 0.03 }, b),
+      tone(d, { t: t + 0.05, f: 1319, d: 0.06, a: 0.002, peak: 0.034 }, b),
+    ],
+    'sfx.ui.off': (d, t, b) => [
+      tone(d, { t, f: 1319, d: 0.035, a: 0.002, peak: 0.03 }, b),
+      tone(d, { t: t + 0.05, f: 880, d: 0.06, a: 0.002, peak: 0.03 }, b),
+    ],
+    'sfx.ui.locked': (d, t, b) => [
+      tone(d, { t, f: 220, type: 'triangle', d: 0.05, a: 0.002, peak: 0.06 }, b),
+      tone(d, { t: t + 0.075, f: 208, type: 'triangle', d: 0.06, a: 0.002, peak: 0.05 }, b),
+    ],
     'sfx.step': (d, t, b, o) =>
       o.wood
         ? [
@@ -1409,9 +1428,24 @@ export function createAudioEngine(win: Window): AudioEngine {
     }
     return outs;
   }
-  const NEUTRAL = new Set(['sfx.ui.tap']); // interface feedback: plays in every environment
+  // interface feedback: plays in every environment
+  const NEUTRAL = new Set([
+    'sfx.ui.tap',
+    'sfx.ui.tab',
+    'sfx.ui.open',
+    'sfx.ui.close',
+    'sfx.ui.on',
+    'sfx.ui.off',
+    'sfx.ui.locked',
+  ]);
   const GAP: Readonly<Record<string, number>> = {
     'sfx.ui.tap': 90,
+    'sfx.ui.tab': 90,
+    'sfx.ui.open': 120,
+    'sfx.ui.close': 120,
+    'sfx.ui.on': 120,
+    'sfx.ui.off': 120,
+    'sfx.ui.locked': 200,
     'sfx.step': 150,
     'sfx.rp.step': 100,
     'sfx.rp.pad': 100,

@@ -1,8 +1,14 @@
-<div class="pod-not-found" [attr.lang]="locale">
-  <div>
+<main class="pod-not-found" [attr.lang]="locale">
+  <img
+    class="pod-not-found__logo"
+    src="/assets/brand/pod_logo_icon.svg"
+    alt=""
+    width="56"
+    height="56"
+  />
+  <div class="pod-not-found__card">
     <h1 class="pod-not-found__status">404</h1>
-    <div class="pod-not-found__description">
-      <h2 class="pod-not-found__message">{{ message }}</h2>
-    </div>
+    <h2 class="pod-not-found__message">{{ message }}</h2>
+    <a class="pod-not-found__home" routerLink="/">{{ home }}</a>
   </div>
-</div>
+</main>

@@ -175,7 +175,8 @@ test('applies the tokens and base styles on a page outside the map', async ({ pa
     background: 'rgb(251, 248, 243)',
     color: 'rgb(30, 42, 59)',
     minWidth: '320px',
-    font: 'Arial, Helvetica, sans-serif',
+    // The app's one typeface (D-074), then the device's own until it has loaded.
+    font: '"POD Baloo", "Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif',
     bodyMargin: '0px',
     overflowX: 'hidden',
   });
@@ -211,6 +212,12 @@ test('shows the 404 page for unknown paths, the former lesson pages included', a
   await expect(
     page.getByRole('heading', { level: 2, name: 'Ez az oldal nem található.' }),
   ).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  // In the look of the rest of the app (D-074): the warm ground, and a button that leads back into it.
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(251, 248, 243)');
+  const home = page.getByRole('link', { name: 'Vissza a kezdőlapra' });
+  const box = await home.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await home.click();
+  await expect(page).toHaveURL(/\/worlds$/);
   expect(errors).toEqual([]);
 });

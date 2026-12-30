@@ -235,14 +235,11 @@ test('opens the Social tab on Profile, and shows each other section as a preview
   const bar = page.getByRole('navigation', { name: 'Sections of Social' });
   const sections = bar.getByRole('button');
   await expect(sections).toHaveCount(5);
-  for (const [i, name] of [
-    'Profile',
-    'Chat with Podi',
-    'Leaderboard',
-    'Teams',
-    'Classroom',
-  ].entries())
+  // Each section's name stands under its icon (D-074): one short word, which is also the button's name.
+  for (const [i, name] of ['Profile', 'Chat', 'Ranking', 'Teams', 'Class'].entries()) {
     await expect(sections.nth(i)).toHaveAccessibleName(name);
+    await expect(sections.nth(i).getByText(name, { exact: true })).toBeVisible();
+  }
   await expect(sections.nth(0)).toHaveAttribute('aria-current', 'true');
   // Profile is what the Profile tab was.
   await expect(page.locator('.w-profile-char h1')).toBeVisible();
@@ -256,12 +253,12 @@ test('opens the Social tab on Profile, and shows each other section as a preview
 
   // From the keyboard: each section opens under the bar, and the focus stays on its button.
   for (const [name, title] of [
-    ['Chat with Podi', 'Talk to Podi, by voice or in writing'],
-    ['Leaderboard', 'Who has the most XP?'],
+    ['Chat', 'Talk to Podi, by voice or in writing'],
+    ['Ranking', 'Who has the most XP?'],
     ['Teams', 'Learn in a team of five'],
-    ['Classroom', 'Your class, with your teacher'],
+    ['Class', 'Your class, with your teacher'],
   ] as const) {
-    const section = bar.getByRole('button', { name });
+    const section = bar.getByRole('button', { name, exact: true });
     await section.focus();
     await page.keyboard.press('Enter');
     await expect(section).toBeFocused();
@@ -291,7 +288,7 @@ test('opens the Social tab on Profile, and shows each other section as a preview
   }
 
   // The leaderboard: example data, labelled; ten places and the learner's own; two periods.
-  await bar.getByRole('button', { name: 'Leaderboard' }).click();
+  await bar.getByRole('button', { name: 'Ranking', exact: true }).click();
   const board = page.getByRole('region', { name: 'Who has the most XP?' });
   await expect(board.locator('.w-soc-example')).toHaveText('Example data');
   await expect(board.locator('ol.w-rank > li')).toHaveCount(10);

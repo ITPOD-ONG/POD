@@ -509,16 +509,17 @@ describe('MapPageComponent', () => {
         b.getAttribute('data-v'),
       ),
     ).toEqual(['learn', 'practice', 'podi', 'opps', 'social']);
-    // Icons only (D-066): an item shows no text and is named for a screen reader; no socket is drawn around it.
+    // Its name stands under each icon (D-074, which ends the icons-only bar of D-066): the words on the screen are
+    // the button's name, with no hidden one; no socket is drawn around it.
     const items = [...element.querySelectorAll('.a-bottom [data-action="tab"]')];
-    expect(items.map((b) => b.getAttribute('aria-label'))).toEqual([
+    expect(items.map((b) => b.textContent.trim())).toEqual([
       'Tanulás',
       'Gyakorlás',
       'Podi',
       'Lehetőségek',
       'Közösség',
     ]);
-    expect(items.map((b) => b.textContent.trim())).toEqual(['', '', '', '', '']);
+    expect(items.map((b) => b.getAttribute('aria-label'))).toEqual(Array(5).fill(null));
     expect(element.querySelector('.a-bottom .nav-sockets')).toBeNull();
     expect(element.querySelector('.a-bottom .nav-slime')).not.toBeNull();
   });

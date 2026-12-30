@@ -3,6 +3,9 @@
  * stylesheet with the last menu. It stands on pages with different styles (the sign-in pages, and the map, whose
  * stylesheet has no part of styles.css), so it brings its own resets and takes its colours as --lang-menu-*, which
  * a page with other tokens sets (features/map/map-page.component.css).
+ *
+ * In the game UI's materials (D-074): the button is a cream chip with its lower edge, the list a cream card, and
+ * the chosen language is mint with a check, as every chosen thing is.
  */
 .lang-menu {
   position: relative;
@@ -11,10 +14,11 @@
   --lang-menu-surface: var(--color-surface);
   --lang-menu-primary: var(--color-primary);
   --lang-menu-muted: var(--color-muted);
-  --lang-menu-border: #76828f;
-  --lang-menu-edge: #d9d4ca;
-  --lang-menu-tint: #e2f1ef;
-  --lang-menu-shadow: var(--shadow-card);
+  --lang-menu-cream: #fff8ea;
+  --lang-menu-cream-sh: #f2e2c2;
+  --lang-menu-edge: #e0c795;
+  --lang-menu-tint: #e8f8f3;
+  --lang-menu-shadow: 0 16px 24px -12px rgb(70 45 10 / 45%);
 }
 .lang-menu-button,
 .lang-menu-option {
@@ -30,13 +34,31 @@
   cursor: pointer;
 }
 .lang-menu-button {
-  padding: 0.35rem 0.7rem 0.35rem 0.75rem;
-  border: 1.5px solid var(--lang-menu-border);
-  border-radius: 999px;
-  background: var(--lang-menu-surface);
+  /* The room under the button is its lower edge's. */
+  margin-bottom: 3px;
+  padding: 0.3rem 0.7rem 0.45rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--lang-menu-cream);
+  box-shadow:
+    inset 0 -4px 0 var(--lang-menu-cream-sh),
+    inset 0 2px 0 #fff,
+    0 3px 0 var(--lang-menu-edge);
+  transition:
+    transform 0.12s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.12s;
 }
+.lang-menu-button:active,
 .lang-menu-button[aria-expanded='true'] {
-  border-color: var(--lang-menu-primary);
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 -2px 0 var(--lang-menu-cream-sh),
+    inset 0 2px 0 #fff,
+    0 0 0 var(--lang-menu-edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-menu-button {
+    transition: none;
+  }
 }
 .lang-menu svg {
   flex: none;
@@ -70,21 +92,26 @@
   inset-inline-end: 0;
   display: grid;
   min-width: 12rem;
-  padding: 0.35rem;
-  border: 1px solid var(--lang-menu-edge);
-  border-radius: 0.9rem;
-  background: var(--lang-menu-surface);
-  box-shadow: var(--lang-menu-shadow);
+  gap: 0.2rem;
+  padding: 0.4rem 0.4rem 0.6rem;
+  border-radius: 1.25rem;
+  background: var(--lang-menu-cream);
+  box-shadow:
+    inset 0 -4px 0 var(--lang-menu-cream-sh),
+    inset 0 2px 0 #fff,
+    0 4px 0 var(--lang-menu-edge),
+    var(--lang-menu-shadow);
 }
 .lang-menu-option {
   width: 100%;
   padding: 0.35rem 0.6rem;
-  border-radius: 0.6rem;
+  border-radius: 0.875rem;
   background: none;
   text-align: start;
 }
 .lang-menu-option[aria-checked='true'] {
   background: var(--lang-menu-tint);
+  box-shadow: inset 0 0 0 2px var(--lang-menu-primary);
 }
 @media (hover: hover) {
   .lang-menu-option:hover {
