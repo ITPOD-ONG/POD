@@ -5,15 +5,19 @@
  * or writes XP, planks, Podi's growth or any other reward: a record has no such field.
  *
  *   record   { v: 2, done: { 'l1.1': 1, … }, legacy: { l1: 1, … }, intro: { l1: 1, … } }
- *     done     lessons recorded as done (1–4 by the learner, 5 by the chapter's own lesson)
+ *     done     lessons recorded as done (the last one of a chapter by the chapter's completion, the others by the
+ *              learner)
  *     legacy   chapters finished before the path existed, or without the path's record of it
  *     intro    chapters started on their teaching page
  *
- * Order is strict: only the lesson after the last one done is current; a chapter with a teaching page keeps all five
- * locked until it is started; the fifth lesson is recorded only by the chapter's own lesson (coreDone).
+ * Order is strict: only the lesson after the last one done is current; a chapter with a teaching page keeps all its
+ * lessons locked until it is started; a chapter's last lesson is recorded only by the chapter's completion (coreDone).
+ *
+ * A chapter has as many lessons as its `steps` list says. A record made when a chapter had more lessons stays valid:
+ * marks beyond the chapter's length are not lessons any more and are not read (migrate), and nothing else changes.
  */
 import type { LessonStatus } from './map-progress';
-import { CATEGORIES, CHAPTER_PAGES, ROLLOUT, STEP_COUNT, type Chapter } from './lesson-path';
+import { CATEGORIES, CHAPTER_PAGES, ROLLOUT, type Chapter } from './lesson-path';
 
 export const PATH_VERSION = 2;
 
@@ -43,7 +47,6 @@ export type NextStep = Readonly<
 export type PathConfig = Readonly<{
   CATEGORIES: readonly Chapter[];
   ROLLOUT: readonly string[];
-  STEP_COUNT: number;
   CHAPTER_PAGES?: readonly string[];
 }>;
 
@@ -59,9 +62,10 @@ const field = (o: unknown, k: string): unknown =>
 export type PathEngine = ReturnType<typeof createPathEngine>;
 
 export function createPathEngine(cfg: PathConfig) {
-  const { CATEGORIES: cats, ROLLOUT: rollout, STEP_COUNT: count } = cfg;
+  const { CATEGORIES: cats, ROLLOUT: rollout } = cfg;
   const CAT = new Map(cats.map((c) => [c.id, c]));
-  const LAST = count; // the chapter's own lesson
+  /** How many lessons the chapter has; its last one is the chapter's own lesson. */
+  const count = (cat: string): number => CAT.get(cat)?.steps.length ?? 0;
   const GATED = new Set(cfg.CHAPTER_PAGES ?? []);
   const fresh = (): PathRecord => ({ v: PATH_VERSION, done: {}, legacy: {}, intro: {} });
   /** A chapter whose lessons still wait for Start on its teaching page. */
@@ -74,13 +78,14 @@ export function createPathEngine(cfg: PathConfig) {
     const cat = m?.[1];
     if (!m || cat === undefined || !CAT.has(cat)) return null;
     const n = Number(m[2]);
-    return n >= 1 && n <= count ? { cat, n } : null;
+    return n >= 1 && n <= count(cat) ? { cat, n } : null;
   }
   const onPath = (cat: string): boolean => rollout.includes(cat) && CAT.has(cat);
   /** Lessons 1, 2, … recorded without a gap (the ones before the chapter's own lesson only). */
   const run = (done: unknown, cat: string): number => {
+    const last = count(cat);
     let k = 0;
-    while (k < LAST - 1 && has(done, sid(cat, k + 1))) k++;
+    while (k < last - 1 && has(done, sid(cat, k + 1))) k++;
     return k;
   };
 
@@ -97,7 +102,8 @@ export function createPathEngine(cfg: PathConfig) {
       savedDone = field(saved, 'done'),
       savedIntro = field(saved, 'intro');
     cats.forEach(({ id }) => {
-      const st = status[id];
+      const st = status[id],
+        LAST = count(id);
       if (ok && (st === 'current' || st === 'done')) {
         const k = run(savedDone, id);
         for (let n = 1; n <= k; n++) done[sid(id, n)] = 1;
@@ -128,7 +134,7 @@ export function createPathEngine(cfg: PathConfig) {
     return p.n <= k ? 'done' : p.n === k + 1 ? 'current' : 'locked';
   }
   const steps = (rec: PathRecord, status: Statuses, cat: string): StepInfo[] =>
-    Array.from({ length: count }, (_, i) => ({
+    Array.from({ length: count(cat) }, (_, i) => ({
       id: sid(cat, i + 1),
       n: i + 1,
       st: stepState(rec, status, sid(cat, i + 1)),
@@ -142,11 +148,11 @@ export function createPathEngine(cfg: PathConfig) {
     return {
       done:
         st === 'done'
-          ? count
+          ? count(cat)
           : st === 'current' && !waiting(rec, status, cat)
             ? run(rec.done, cat)
             : 0,
-      total: count,
+      total: count(cat),
     };
   }
   /** May this lesson be opened to play: the current one, or a finished one (a replay)? */
@@ -156,7 +162,7 @@ export function createPathEngine(cfg: PathConfig) {
   };
 
   /**
-   * Records a lesson (1–4) as done. Refused when the id is unknown, the lesson is locked, or it is the chapter's own
+   * Records a lesson before the chapter's last one as done. Refused when the id is unknown, the lesson is locked, or it is the chapter's own
    * lesson (which only its completion records); a lesson already done changes nothing.
    */
   function complete(rec: PathRecord, status: Statuses, id: unknown): CompleteResult {
@@ -164,13 +170,19 @@ export function createPathEngine(cfg: PathConfig) {
     if (!p || typeof id !== 'string') return { rec, ok: false, first: false, reason: 'unknown' };
     const st = stepState(rec, status, id);
     if (st === 'locked') return { rec, ok: false, first: false, reason: 'locked' };
-    if (p.n === LAST) return { rec, ok: false, first: false, reason: 'core' };
+    if (p.n === count(p.cat)) return { rec, ok: false, first: false, reason: 'core' };
     if (st === 'done') return { rec, ok: true, first: false, reason: 'replay' };
     return { rec: { ...rec, done: { ...rec.done, [id]: 1 } }, ok: true, first: true, reason: null };
   }
-  /** The chapter's own lesson was completed: its fifth lesson is recorded, once, only after lessons 1–4. */
+  /** The chapter's own lesson was completed: its last lesson is recorded, once, only after the ones before it. */
   function coreDone(rec: PathRecord, status: Statuses, cat: string): PathRecord {
-    if (status[cat] !== 'done' || run(rec.done, cat) !== LAST - 1 || has(rec.done, sid(cat, LAST)))
+    const LAST = count(cat);
+    if (
+      !LAST ||
+      status[cat] !== 'done' ||
+      run(rec.done, cat) !== LAST - 1 ||
+      has(rec.done, sid(cat, LAST))
+    )
       return rec;
     const legacy = Object.fromEntries(Object.entries(rec.legacy).filter(([k]) => k !== cat));
     return { ...rec, done: { ...rec.done, [sid(cat, LAST)]: 1 }, legacy };
@@ -208,7 +220,7 @@ export function createPathEngine(cfg: PathConfig) {
       legacy: Record<string, 1> = {},
       intro: Record<string, 1> = {};
     cats.forEach(({ id }) => {
-      for (let n = 1; n <= count; n++) if (has(rec.done, sid(id, n))) done[sid(id, n)] = 1;
+      for (let n = 1; n <= count(id); n++) if (has(rec.done, sid(id, n))) done[sid(id, n)] = 1;
       if (has(rec.legacy, id)) legacy[id] = 1;
       if (has(rec.intro, id)) intro[id] = 1;
     });
@@ -230,7 +242,7 @@ export function createPathEngine(cfg: PathConfig) {
     chapterState,
     startChapter,
     serialize,
-    STEP_COUNT: count,
+    count,
   };
 }
 
@@ -238,6 +250,5 @@ export function createPathEngine(cfg: PathConfig) {
 export const PATH: PathEngine = createPathEngine({
   CATEGORIES,
   ROLLOUT,
-  STEP_COUNT,
   CHAPTER_PAGES,
 });

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { Params } from '@angular/router';
+import { stepCount } from '../../../core/domain/map/lesson-path';
 import { approvedChapterFixture } from '../../../core/domain/map/testing/chapter-fixture';
 import { MAP_LESSONS } from '../../../core/domain/map/testing/map-lessons';
 import { PATH_WORLD } from '../../../core/domain/map/world-space';
@@ -46,7 +47,7 @@ const rewards = (store: MapStore) => ({
   evolution: store.evolution(),
 });
 const stones = (store: MapStore, chapter: string): string =>
-  [1, 2, 3, 4, 5]
+  Array.from({ length: stepCount(chapter) }, (_, i) => i + 1)
     .map((n) => (store.pathRecord().done[`${chapter}.${String(n)}`] ? 'x' : '-'))
     .join('');
 
@@ -175,9 +176,15 @@ describe('MapStore on the learning path', () => {
       expect(stones(store, 'l4')).toBe('xx---');
       expect(store.pathHere()?.id).toBe('l4.3');
       TestBed.resetTestingModule();
-      // never the chapter's own lesson: at most four, and no reward for any
+      // never the chapter's own lesson: at most four of five, and no reward for any
+      const four = visit({ world: 'ro0', steps: '9' });
+      expect(stones(four, 'l4')).toBe('xxxx-');
+      expect(four.pathHere()?.id).toBe('l4.5');
+      TestBed.resetTestingModule();
+      // …and at most two of Greetings' three (D-061)
       const most = visit({ world: 'ro0', steps: '9', done: '0' });
-      expect(stones(most, 'l1')).toBe('xxxx-');
+      expect(stones(most, 'l1')).toBe('xx-');
+      expect(most.pathHere()?.id).toBe('l1.3');
       expect(most.progress().xp).toBe(0);
       expect(most.doneCount()).toBe(0);
     });

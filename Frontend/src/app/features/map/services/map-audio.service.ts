@@ -4,6 +4,7 @@ import { soundCaption, type SoundCaption } from '../../../core/domain/map/access
 import {
   AUDIO_OPTIN_KEY,
   audibleSounds,
+  parseAudioSettings,
   soundscape,
   type AudioChannel,
   type AudioSettings,
@@ -43,6 +44,8 @@ export const CAPTION_MS = 2600;
 
 /** How often a playing recording is checked for its end. */
 const SAY_POLL_MS = 250;
+/** The voice channel's volume where the learner never set one. */
+const VOICE_DEFAULT = parseAudioSettings(null).volumes.voice;
 
 /** Actions whose press makes no tap sound of its own (features/audio-settings.js NO_TAP). */
 const NO_TAP = new Set(['spot', 'react', 'soundtoggle', 'voicetest', 'cineplay']);
@@ -380,6 +383,69 @@ export class MapAudioService {
     clearTimeout(this.#sayTimer);
     this.#saying.set(null);
     this.#engine?.stopVoice();
+  }
+
+  /**
+   * A lesson's recording (D-061): a human recording on the voice channel, alone. Whatever recording was playing stops
+   * first, so two never sound together. `ended` runs once, with whether the recording played to its end; it does
+   * not run for a recording that another one, or stopLessonVoice(), cut short. 'off' when sound is off, muted or the
+   * voice is turned down to nothing: nothing plays and `ended` never runs.
+   */
+  lessonSay(src: string, ended: (played: boolean) => void): 'playing' | 'off' {
+    const e = this.#engine;
+    this.stopChapterVoice();
+    if (!e || this.voiceState() !== 'on') return 'off';
+    const tok = this.#sayTok;
+    void e.playVoice(src).then((ok) => {
+      if (tok !== this.#sayTok) return;
+      if (!ok) {
+        this.#sayTok++;
+        ended(false);
+        return;
+      }
+      const poll = (): void => {
+        if (tok !== this.#sayTok) return;
+        if (e.voiceActive) this.#sayTimer = setTimeout(poll, SAY_POLL_MS);
+        else {
+          this.#sayTok++;
+          ended(true);
+        }
+      };
+      this.#sayTimer = setTimeout(poll, SAY_POLL_MS);
+    });
+    return 'playing';
+  }
+
+  /** The lesson's recording stops: the exercise changed, the lesson closed, or the learner pressed another button. */
+  stopLessonVoice(): void {
+    this.stopChapterVoice();
+  }
+
+  /** Whether a recording can be heard now: sound is on, not muted, and the voice is not turned down to nothing. */
+  voiceState(): 'on' | 'off' | 'muted' | 'silent' {
+    this.#rev();
+    const e = this.#engine;
+    if (!e?.active) return 'off';
+    const settings = e.getSettings();
+    return settings.muted ? 'muted' : settings.volumes.voice === 0 ? 'silent' : 'on';
+  }
+
+  /**
+   * "Turn the sound on" inside a lesson: the learner asked to hear the recordings, in this click. Sound starts if it
+   * was off (as the settings' one switch starts it, D-067, which also ends the sound-free mode, D-073), mute is
+   * lifted, and a voice turned down to nothing gets its default volume back. `then` runs once the engine runs. The
+   * settings stay the learner's: the sound sheet shows and changes them as before.
+   */
+  enableVoice(then: () => void): void {
+    const e = this.#engine;
+    if (!e) return;
+    const ready = (): void => {
+      if (e.getSettings().muted) e.setMuted(false);
+      if (e.getSettings().volumes.voice === 0) e.setVolume('voice', VOICE_DEFAULT);
+      then();
+    };
+    if (e.active) ready();
+    else this.switchSound(ready);
   }
 
   /** The Design Lab's ducking test on the voice channel (a non-speech tone). */

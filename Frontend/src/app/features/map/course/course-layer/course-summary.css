@@ -1,0 +1,164 @@
+/* The course layer, part 8: the lesson's summary. */
+/* ---------- the summary ---------- */
+.cl-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.cl-fest {
+  position: relative;
+  line-height: 0;
+}
+.cl-fest-sparks i {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--g-gold);
+  animation: cl-spark 1.2s var(--ease) 0.2s both;
+}
+.cl-fest-sparks i:nth-child(1) {
+  --dx: -74px;
+  --dy: -34px;
+}
+.cl-fest-sparks i:nth-child(2) {
+  --dx: -52px;
+  --dy: -64px;
+  background: var(--g-coral);
+}
+.cl-fest-sparks i:nth-child(3) {
+  --dx: -16px;
+  --dy: -78px;
+  background: var(--g-leaf);
+}
+.cl-fest-sparks i:nth-child(4) {
+  --dx: 22px;
+  --dy: -78px;
+}
+.cl-fest-sparks i:nth-child(5) {
+  --dx: 56px;
+  --dy: -62px;
+  background: var(--g-teal);
+}
+.cl-fest-sparks i:nth-child(6) {
+  --dx: 78px;
+  --dy: -32px;
+  background: var(--g-coral);
+}
+@keyframes cl-spark {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg);
+  }
+}
+.cl-kicker {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cl-a-deep);
+}
+.cl-result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 8px 0 2px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--cl-paper);
+  box-shadow: var(--cl-plate);
+  text-align: left;
+}
+.cl-result-txt {
+  flex: 1;
+  min-width: 0;
+}
+.cl-score {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  flex: none;
+  margin: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 8px var(--g-gold),
+    0 6px 0 var(--g-gold-ed);
+  font-family: var(--g-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--g-navy);
+}
+.cl-score-line {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.cl-band {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #5a4a36;
+}
+.cl-recap-h {
+  margin: 14px 0 4px;
+  font-family: var(--g-display);
+  font-size: 18px;
+}
+.cl-recap {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-recap li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 10px 8px;
+  border-radius: 20px;
+  background: var(--cl-paper);
+  box-shadow: 0 4px 0 var(--cl-edge);
+  text-align: left;
+}
+.cl-recap-pic {
+  width: 92px;
+  flex: none;
+}
+.cl-recap-pic .cl-scene {
+  border-width: 3px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.cl-recap-pic .cl-pic {
+  border-radius: 11px;
+}
+.cl-recap-txt {
+  flex: 1;
+  min-width: 0;
+}
+.cl-recap .cl-word {
+  font-size: clamp(20px, 6vw, 26px);
+}
+.cl-recap .cl-meaning {
+  font-size: 15px;
+}
+.cl-actions {
+  display: grid;
+  gap: 10px;
+}

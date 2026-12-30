@@ -22,7 +22,7 @@ import {
   type ChapterItem,
   type SectionView,
 } from '../../../../core/domain/map/chapter-content';
-import { STEP_CONTENT } from '../../../../core/domain/map/lesson-path';
+import { STEP_CONTENT, stepCount } from '../../../../core/domain/map/lesson-path';
 import {
   PATH,
   type PathRecord,
@@ -37,6 +37,8 @@ import { PEOPLE, person } from '../../art/core-art';
 import { gameCoreIcon } from '../../art/core-icons';
 import { render as renderDragon } from '../../art/dragon';
 import { icon } from '../../art/icons';
+import { COURSE_CONTENT, findLesson } from '../../course/course-content';
+import { courseCopy } from '../../course/course.i18n';
 import { ArtDirective } from '../../directives/art.directive';
 import { pathText, type PathCopyKey } from '../../lesson-path.i18n';
 import { translate } from '../../map.i18n';
@@ -45,7 +47,10 @@ import { MAP_WORLD } from '../../services/map-world';
 
 export type PathAction =
   | Readonly<{ action: 'close' | 'chplay' }>
-  | Readonly<{ action: 'step' | 'stepdone' | 'chstart' | 'start' | 'chapter'; id: string }>
+  | Readonly<{
+      action: 'step' | 'stepdone' | 'chstart' | 'start' | 'chapter' | 'course';
+      id: string;
+    }>
   | Readonly<{ action: 'chtab'; v: ChapterTab }>
   | Readonly<{ action: 'chsay'; key: string; src: string }>;
 
@@ -56,8 +61,12 @@ type Row = Readonly<{
   current: 'step' | null;
   art: string;
   title: string;
+  /** The language of the lesson's name where it is what is taught (a lesson of the course), else null. */
+  lang: Locale | null;
   state: string;
 }>;
+/** The five-lesson chapters' sentences count their lessons ("Five short lessons…"); they are true of those only. */
+const COUNTED = 5;
 /** A sheet's header: its picture, kicker, title and the title in the other language. */
 type Head = Readonly<{
   artCls: string;
@@ -128,10 +137,10 @@ const count = (n: number): readonly number[] => Array.from({ length: n }, (_, i)
 
 /**
  * The learning path's sheets (the Phase 8 prototype's features/lesson-steps.js and features/chapter-page.js): a locked
- * chapter's sheet with its five lessons, a chapter's teaching page, and a lesson's sheet.
+ * chapter's sheet with its lessons, a chapter's teaching page, and a lesson's sheet.
  *
  * The teaching page is a tall sheet with two tabs: the teaching content (Podi, objectives, video, explanations,
- * illustrations, vocabulary, example sentences) and the chapter's five lessons. Anything not approved is drawn as a
+ * illustrations, vocabulary, example sentences) and the chapter's lessons. Anything not approved is drawn as a
  * placeholder that says so. Romanian leads, Hungarian follows; explanations are in the interface language. The video
  * is the browser's own player: it never starts by itself and loads nothing until it is played. Pronunciation is a
  * human recording on the audio engine's voice channel; nothing is synthesised. The page awards nothing.
@@ -169,6 +178,7 @@ export class PathOverlayComponent {
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly #ws = inject(MAP_WORLD);
+  readonly #courses = inject(COURSE_CONTENT);
 
   protected readonly t = (key: Parameters<typeof translate>[1], ...args: (string | number)[]) =>
     translate(this.lang(), key, ...args);
@@ -210,13 +220,49 @@ export class PathOverlayComponent {
       ? checkpoint(l, 'open', tier, PATH.progress(rec, status, l.key))
       : checkpoint(l, cs, tier);
   }
-  /** A lesson's name: the chapter's own lesson has one; the others wait for their content. */
-  #stepName(id: string): string {
+  /** A lesson of the course by its place on the path: its terms as they are taught and as they are explained. */
+  #course(id: string) {
     const c = STEP_CONTENT[id],
-      les = c?.kind === 'lesson' ? this.#lesson(c.lesson) : undefined;
-    return les ? labelText(les.title, this.lang()) : this.pt('stepPendingTitle');
+      found = c?.kind === 'course' ? findLesson(this.#courses.packs, c.lesson) : null;
+    if (!found || c?.kind !== 'course') return null;
+    const { target, familiar } = found.pack.langs,
+      terms = found.lesson.terms.flatMap((t) => found.pack.terms.find((x) => x.id === t) ?? []);
+    return {
+      closes: c.closes,
+      target,
+      familiar,
+      minutes: found.lesson.minutes ?? null,
+      words: terms.map((t) => ({ id: t.id, word: t.text[target], meaning: t.text[familiar] })),
+      name: terms.map((t) => t.text[target]).join(' · '),
+      other: terms.map((t) => t.text[familiar]).join(' · '),
+    };
   }
-  /** The chapter's five lessons as rows. */
+  /**
+   * A lesson's name: the chapter's own lesson has one, a lesson of the course is named by the words it teaches (in
+   * the language taught), and the others wait for their content.
+   */
+  #stepName(id: string): Readonly<{ text: string; lang: Locale | null }> {
+    const c = STEP_CONTENT[id],
+      les = c?.kind === 'lesson' ? this.#lesson(c.lesson) : undefined,
+      course = this.#course(id);
+    if (course) return { text: course.name, lang: course.target };
+    return {
+      text: les ? labelText(les.title, this.lang()) : this.pt('stepPendingTitle'),
+      lang: null,
+    };
+  }
+  /** The sentences about a chapter's lessons: the prototype's where they are true (five lessons), else count-free. */
+  #lessonsCopy(key: string): Readonly<{ lead: string; allDone: string; intro: string }> {
+    const own = courseCopy[this.lang()];
+    return stepCount(key) === COUNTED
+      ? {
+          lead: this.pt('catIntro'),
+          allDone: this.pt('stepsAllDone'),
+          intro: this.pt('chLessonsIntro'),
+        }
+      : { lead: own.lessonsLead, allDone: own.lessonsAllDone, intro: own.lessonsIntro };
+  }
+  /** The chapter's lessons as rows. */
   #rows(l: MapLesson, list: readonly StepInfo[]): readonly Row[] {
     const mint = allDone(this.rec(), this.progress().status, l.key);
     return list.map((s) => ({
@@ -229,7 +275,8 @@ export class PathOverlayComponent {
         level: level(l.key, s.n),
         mint,
       }),
-      title: `${String(s.n)} · ${this.#stepName(s.id)}`,
+      title: `${String(s.n)} · ${this.#stepName(s.id).text}`,
+      lang: this.#stepName(s.id).lang,
       state: this.t(s.st),
     }));
   }
@@ -241,7 +288,7 @@ export class PathOverlayComponent {
     return `${this.pt('chapterN', l.number)} · ${this.pt('stepsOf', done, total)}`;
   }
 
-  /** A chapter still locked: its sheet with the five lessons (lesson-steps.js catSheet()). */
+  /** A chapter still locked: its sheet with its lessons (lesson-steps.js catSheet()). */
   protected readonly cat = computed(() => {
     const st = this.state();
     if (st?.overlay.type !== 'cat') return null;
@@ -273,6 +320,7 @@ export class PathOverlayComponent {
       enter: st.enter,
       cls: `pod-sheet sheet-${cs} st-sheet`,
       head,
+      copy: this.#lessonsCopy(l.key),
       rows: this.#rows(l, list),
       foot,
     };
@@ -290,7 +338,9 @@ export class PathOverlayComponent {
       rec = this.rec(),
       s: StepState = PATH.stepState(rec, status, id),
       content = STEP_CONTENT[id] ?? { kind: 'pending' },
-      les = content.kind === 'lesson' ? this.#lesson(content.lesson) : undefined;
+      les = content.kind === 'lesson' ? this.#lesson(content.lesson) : undefined,
+      course = this.#course(id),
+      name = this.#stepName(id);
     const head: Head = {
       artCls: `sheet-art st st-${s}`,
       artInner: 'st-art',
@@ -302,10 +352,10 @@ export class PathOverlayComponent {
       }),
       // shown as 1–5 within the chapter; the ids stay l1.1 … l1.5
       kicker: `${this.pt('stepLbl', p.n)} · ${this.t(s)}`,
-      title: this.#stepName(id),
-      titleLang: les ? contentLabel(les.title, this.lang()).lang : null,
-      other: les ? les.title[this.#other()] : '',
-      otherLang: this.#other(),
+      title: name.text,
+      titleLang: course ? course.target : les ? contentLabel(les.title, this.lang()).lang : null,
+      other: course ? course.other : les ? les.title[this.#other()] : '',
+      otherLang: course ? course.familiar : this.#other(),
     };
     return {
       enter: st.enter,
@@ -320,6 +370,20 @@ export class PathOverlayComponent {
             words: les.words,
             minutes: this.t('minutes', les.minutes),
             reward: this.t('reward', s === 'done' ? 5 : 30),
+            start: s === 'done' ? this.t('replay') : this.t('start'),
+          }
+        : null,
+      // A lesson of the course: what it teaches and how long it takes. Only a chapter's closing lesson has a
+      // reward, the chapter's own (30 XP the first time, 5 for a replay); the lessons before it have none.
+      course: course
+        ? {
+            intro: courseCopy[this.lang()].sheetIntro,
+            closing: course.closes ? this.pt('stepCoreIntro') : null,
+            target: course.target,
+            familiar: course.familiar,
+            words: course.words,
+            minutes: course.minutes === null ? null : this.t('minutes', course.minutes),
+            reward: course.closes ? this.t('reward', s === 'done' ? 5 : 30) : null,
             start: s === 'done' ? this.t('replay') : this.t('start'),
           }
         : null,
@@ -396,6 +460,7 @@ export class PathOverlayComponent {
         slots: count(view.objectives.slots),
       },
       sections: view.sections.map((s, i) => this.#section(s, i)),
+      copy: this.#lessonsCopy(l.key),
       rows: this.#rows(l, list),
       foot,
     };

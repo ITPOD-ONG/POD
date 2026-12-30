@@ -1,12 +1,16 @@
 import {
   CATEGORIES,
   CHAPTER_PAGES,
+  COURSE_STEPS,
   DIFFICULTY,
+  lastStep,
   ORDER,
+  roadNeed,
   ROLLOUT,
+  SPACING,
   SPECIAL,
   STEP_CONTENT,
-  STEP_COUNT,
+  stepCount,
   STOPS,
 } from './lesson-path';
 import {
@@ -21,7 +25,18 @@ import { N } from './world-map';
 // The prototype's tests/prototype/unit/lesson-path.unit.mjs and chapter.unit.mjs (the gate), assertion for assertion.
 
 /** The engine without teaching pages: the order rules on their own. */
-const E = createPathEngine({ CATEGORIES, ROLLOUT, STEP_COUNT });
+const STEP_COUNT = 5;
+/**
+ * The path's general rules are told with five-lesson chapters, as the prototype's tests tell them. A chapter of the
+ * real path may have another length (Greetings has three, D-061); that is tested on its own below.
+ */
+const FIVE = CATEGORIES.map((c) => ({
+  ...c,
+  steps: Array.from({ length: STEP_COUNT }, (_, i) => `${c.id}.${String(i + 1)}`),
+}));
+const E = createPathEngine({ CATEGORIES: FIVE, ROLLOUT });
+/** The same five-lesson chapters with their teaching pages: the gate's rules. */
+const G = createPathEngine({ CATEGORIES: FIVE, ROLLOUT, CHAPTER_PAGES });
 /** Chapter states as the map keeps them: the first `done` finished, the next one current. */
 const statusAt = (done: number): Statuses =>
   Object.fromEntries(
@@ -39,16 +54,21 @@ const fourDone = (): PathRecord => {
 };
 
 describe('the learning path: structure and content', () => {
-  it('has eight chapters with five lessons each: 40 stable, unique lesson ids', () => {
-    expect(STEP_COUNT).toBe(5);
+  it('has eight chapters: Greetings with three lessons (D-061), the others with five; 38 stable, unique lesson ids', () => {
     expect(CATEGORIES).toHaveLength(8);
     const all = CATEGORIES.flatMap((c) => c.steps);
-    expect(all).toHaveLength(40);
-    expect(new Set(all).size).toBe(40);
-    for (const c of CATEGORIES)
-      expect(c.steps).toEqual([1, 2, 3, 4, 5].map((n) => `${c.id}.${String(n)}`));
+    expect(all).toHaveLength(38);
+    expect(new Set(all).size).toBe(38);
+    for (const c of CATEGORIES) {
+      const count = c.id === 'l1' ? 3 : 5;
+      expect(stepCount(c.id)).toBe(count);
+      expect(c.steps).toEqual(Array.from({ length: count }, (_, i) => `${c.id}.${String(i + 1)}`));
+      expect(lastStep(c.id)).toBe(`${c.id}.${String(count)}`);
+    }
+    expect(stepCount('p1')).toBe(0);
+    expect(lastStep('nope')).toBeUndefined();
     expect(all[0]).toBe('l1.1');
-    expect(all[39]).toBe('l8.5');
+    expect(all[37]).toBe('l8.5');
   });
 
   it('keeps every existing checkpoint in order; the level test stays separate and is not a chapter', () => {
@@ -58,16 +78,25 @@ describe('the learning path: structure and content', () => {
     expect(N).toHaveLength(ORDER.length);
   });
 
-  it('has content for every lesson: 1–4 are marked pending, 5 is the chapter’s existing lesson', () => {
+  it('has content for every lesson: the last is the chapter’s existing lesson, the ones before it are marked pending', () => {
     const all = CATEGORIES.flatMap((c) => c.steps);
     expect(Object.keys(STEP_CONTENT).sort()).toEqual([...all].sort());
-    for (const c of CATEGORIES)
+    for (const c of CATEGORIES.filter((x) => x.id !== 'l1'))
       c.steps.forEach((id, i) => {
         // No invented curriculum: only the existing lesson is a lesson
         expect(STEP_CONTENT[id]).toEqual(
           i < 4 ? { kind: 'pending' } : { kind: 'lesson', lesson: c.id },
         );
       });
+  });
+
+  it('gives Greetings its three course lessons, by their stable ids; only the last one closes the chapter (D-061)', () => {
+    expect(COURSE_STEPS).toEqual({ 'l1.1': 'P01L01', 'l1.2': 'P01L02', 'l1.3': 'P01L03' });
+    expect(STEP_CONTENT['l1.1']).toEqual({ kind: 'course', lesson: 'P01L01', closes: false });
+    expect(STEP_CONTENT['l1.2']).toEqual({ kind: 'course', lesson: 'P01L02', closes: false });
+    expect(STEP_CONTENT['l1.3']).toEqual({ kind: 'course', lesson: 'P01L03', closes: true });
+    expect(STEP_CONTENT['l1.4']).toBeUndefined();
+    expect(DIFFICULTY['l1']).toEqual([1, 2, 3]);
   });
 
   it('rolls out all eight chapters, each with its stones on its own road and a teaching page', () => {
@@ -81,16 +110,23 @@ describe('the learning path: structure and content', () => {
     expect(DIFFICULTY['all']).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it('places five stones in walking order inside each stretch, with small growth', () => {
+  it('gives every chapter the one spacing: no chapter places its own stones', () => {
+    expect(SPACING).toEqual({ lead: 50.5, gap: 27.4, tail: 46.4 });
     for (const [cat, o] of Object.entries(STOPS)) {
-      expect(o.at, cat).toHaveLength(STEP_COUNT);
-      o.at.forEach((f, i) => {
-        expect(f > 0 && f < 1 && (i === 0 || f > (o.at[i - 1] ?? 1)), `${cat}: ${String(f)}`).toBe(
-          true,
-        );
-      });
-      expect(!o.grow || (o.grow > 0 && o.grow <= 80), `${cat}: grow`).toBe(true);
+      expect(
+        Object.keys(o).filter((k) => !['lead', 'tail', 'off', 'narrow'].includes(k)),
+        cat,
+      ).toEqual([]);
+      for (const v of [o.lead, o.tail]) expect(v === undefined || v > 0, cat).toBe(true);
+      for (const list of [o.off, o.narrow])
+        expect(list === undefined || list.length === stepCount(cat), cat).toBe(true);
     }
+    // the road a chapter needs depends on its lessons only: two lessons less, two gaps less
+    expect(roadNeed(5)).toBeCloseTo(206.5, 6);
+    expect(roadNeed(3)).toBeCloseTo(151.7, 6);
+    expect(roadNeed(5) - roadNeed(3)).toBeCloseTo(2 * SPACING.gap, 6);
+    expect(roadNeed(1)).toBeCloseTo(SPACING.lead + SPACING.tail, 6);
+    expect(roadNeed(5, 50.5, 62.2)).toBeCloseTo(222.3, 6);
   });
 });
 
@@ -262,26 +298,20 @@ describe('the learning path: migration', () => {
 
 describe('the learning path: the chapter’s teaching page gates its lessons', () => {
   it('makes the lessons wait for Start; Start opens lesson 1, once, and awards nothing', () => {
-    let rec = PATH.migrate(null, S0);
-    expect(PATH.chapterState(rec, S0, 'l1')).toBe('open');
-    expect(states(rec, S0, 'l1', PATH)).toEqual(Array(5).fill('locked'));
-    expect(PATH.next(rec, S0)).toEqual({ cat: 'l1', n: 0, id: null, chapter: true });
-    expect(PATH.progress(rec, S0, 'l1')).toEqual({ done: 0, total: 5 });
-    expect(PATH.complete(rec, S0, 'l1.1').ok).toBe(false); // not before Start
-    expect(PATH.canStart(rec, S0, 'l1.5')).toBe(false);
-    const r = PATH.startChapter(rec, S0, 'l1');
+    let rec = G.migrate(null, S0);
+    expect(G.chapterState(rec, S0, 'l1')).toBe('open');
+    expect(states(rec, S0, 'l1', G)).toEqual(Array(5).fill('locked'));
+    expect(G.next(rec, S0)).toEqual({ cat: 'l1', n: 0, id: null, chapter: true });
+    expect(G.progress(rec, S0, 'l1')).toEqual({ done: 0, total: 5 });
+    expect(G.complete(rec, S0, 'l1.1').ok).toBe(false); // not before Start
+    expect(G.canStart(rec, S0, 'l1.5')).toBe(false);
+    const r = G.startChapter(rec, S0, 'l1');
     expect(r.ok && r.first).toBe(true);
     rec = r.rec;
-    expect(PATH.chapterState(rec, S0, 'l1')).toBe('started');
-    expect(states(rec, S0, 'l1', PATH)).toEqual([
-      'current',
-      'locked',
-      'locked',
-      'locked',
-      'locked',
-    ]);
-    expect(PATH.next(rec, S0)?.id).toBe('l1.1');
-    const again = PATH.startChapter(rec, S0, 'l1');
+    expect(G.chapterState(rec, S0, 'l1')).toBe('started');
+    expect(states(rec, S0, 'l1', G)).toEqual(['current', 'locked', 'locked', 'locked', 'locked']);
+    expect(G.next(rec, S0)?.id).toBe('l1.1');
+    const again = G.startChapter(rec, S0, 'l1');
     expect(again.ok).toBe(true);
     expect(again.first).toBe(false);
     expect(again.rec).toBe(rec); // a second Start changes nothing
@@ -318,16 +348,76 @@ describe('the learning path: the chapter’s teaching page gates its lessons', (
   });
 
   it('walks a whole chapter in order: Start, lessons 1–4, then the chapter’s own lesson', () => {
-    let rec = PATH.startChapter(PATH.migrate(null, S0), S0, 'l1').rec;
+    let rec = G.startChapter(G.migrate(null, S0), S0, 'l1').rec;
     for (const n of [1, 2, 3, 4]) {
+      expect(G.next(rec, S0)).toEqual({ cat: 'l1', n, id: `l1.${String(n)}` });
+      expect(G.canStart(rec, S0, 'l1.5')).toBe(false);
+      rec = G.complete(rec, S0, `l1.${String(n)}`).rec;
+    }
+    expect(G.next(rec, S0)).toEqual({ cat: 'l1', n: 5, id: 'l1.5' });
+    expect(G.canStart(rec, S0, 'l1.5')).toBe(true);
+    rec = G.coreDone(rec, S1, 'l1');
+    expect(states(rec, S1, 'l1', G)).toEqual(Array(5).fill('done'));
+    expect(G.next(rec, S1)).toEqual({ cat: 'l2', n: 0, id: null, chapter: true });
+  });
+
+  it('walks Greetings in order: Start, lessons 1–2, then its third lesson, which is the chapter’s own (D-061)', () => {
+    let rec = PATH.migrate(null, S0);
+    expect(states(rec, S0, 'l1', PATH)).toEqual(['locked', 'locked', 'locked']);
+    expect(PATH.progress(rec, S0, 'l1')).toEqual({ done: 0, total: 3 });
+    rec = PATH.startChapter(rec, S0, 'l1').rec;
+    expect(states(rec, S0, 'l1', PATH)).toEqual(['current', 'locked', 'locked']);
+    for (const n of [1, 2]) {
       expect(PATH.next(rec, S0)).toEqual({ cat: 'l1', n, id: `l1.${String(n)}` });
-      expect(PATH.canStart(rec, S0, 'l1.5')).toBe(false);
+      expect(PATH.canStart(rec, S0, 'l1.3')).toBe(false);
       rec = PATH.complete(rec, S0, `l1.${String(n)}`).rec;
     }
-    expect(PATH.next(rec, S0)).toEqual({ cat: 'l1', n: 5, id: 'l1.5' });
-    expect(PATH.canStart(rec, S0, 'l1.5')).toBe(true);
+    expect(PATH.next(rec, S0)).toEqual({ cat: 'l1', n: 3, id: 'l1.3' });
+    expect(PATH.canStart(rec, S0, 'l1.3')).toBe(true);
+    // The chapter's own lesson is finished through the chapter, never as a plain step
+    expect(PATH.complete(rec, S0, 'l1.3').ok).toBe(false);
+    expect(PATH.parse('l1.4')).toBeNull();
     rec = PATH.coreDone(rec, S1, 'l1');
-    expect(states(rec, S1, 'l1', PATH)).toEqual(Array(5).fill('done'));
+    expect(states(rec, S1, 'l1', PATH)).toEqual(['done', 'done', 'done']);
+    expect(PATH.progress(rec, S1, 'l1')).toEqual({ done: 3, total: 3 });
     expect(PATH.next(rec, S1)).toEqual({ cat: 'l2', n: 0, id: null, chapter: true });
+  });
+
+  it('reads a save made when Greetings had five placeholder lessons: nothing earned is lost, the old marks are dropped', () => {
+    // Mid-chapter: placeholders 1–4 marked done. The run within three lessons is kept; the chapter's own lesson is next.
+    const old = {
+      v: 2,
+      done: { 'l1.1': 1, 'l1.2': 1, 'l1.3': 1, 'l1.4': 1 },
+      legacy: {},
+      intro: { l1: 1 },
+    };
+    const mid = PATH.migrate(old, S0);
+    expect(PATH.chapterState(mid, S0, 'l1')).toBe('started');
+    expect(states(mid, S0, 'l1', PATH)).toEqual(['done', 'done', 'current']);
+    expect(PATH.next(mid, S0)).toEqual({ cat: 'l1', n: 3, id: 'l1.3' });
+    expect(Object.keys(PATH.serialize(mid).done).some((k) => k === 'l1.4' || k === 'l1.5')).toBe(
+      false,
+    );
+    // One placeholder done: the learner goes on from lesson 2
+    const one = PATH.migrate({ v: 2, done: { 'l1.1': 1 }, legacy: {}, intro: { l1: 1 } }, S0);
+    expect(states(one, S0, 'l1', PATH)).toEqual(['done', 'current', 'locked']);
+    // The chapter finished under five lessons stays finished: all three stones done, chapter 2 next
+    const done = PATH.migrate(
+      {
+        v: 2,
+        done: { 'l1.1': 1, 'l1.2': 1, 'l1.3': 1, 'l1.4': 1, 'l1.5': 1 },
+        legacy: {},
+        intro: { l1: 1 },
+      },
+      S1,
+    );
+    expect(states(done, S1, 'l1', PATH)).toEqual(['done', 'done', 'done']);
+    expect(PATH.next(done, S1)?.cat).toBe('l2');
+    // Other chapters are read as before
+    const other = PATH.migrate(
+      { v: 2, done: { 'l2.1': 1, 'l2.2': 1 }, legacy: {}, intro: { l2: 1 } },
+      S1,
+    );
+    expect(states(other, S1, 'l2', PATH)).toEqual(['done', 'done', 'current', 'locked', 'locked']);
   });
 });
