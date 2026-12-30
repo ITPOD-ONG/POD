@@ -34,7 +34,7 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | ID | Status | Decision |
 | --- | --- | --- |
 | D-001 | Accepted | Mobile-first is a release gate |
-| D-023 | Accepted in part | Concept A Evolution, three worlds, and character roles |
+| D-023 | Accepted in part; the selection shows a fourth world since D-076 | Concept A Evolution, three worlds, and character roles |
 | D-024 | Accepted in part; its weather rule replaced by D-044 | World evolution, rewards, weather, and cinematics |
 | D-043 | Accepted | One interface language, chosen at sign-in or in Settings |
 | D-044 | Accepted; privacy and licensing reviews open | The map shows the real time and the real weather |
@@ -76,9 +76,11 @@ To add a decision: create `docs/decisions/D-<next number>.md` (status, context, 
 | D-069 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | "About me" is removed from the avatar studio: no age group, no job or goal, in the studio or on the Profile card; the saved values are kept unchanged |
 | D-070 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The map keeps 30 frames a second: a graphics quality (Automatic, High, Low) in the settings, kept on the device; Automatic measures the frames and makes the map simpler on a slow device; at Low the map's picture stands still |
 | D-071 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The application starts on a loading screen with Podi (bobbing, over three dots, "Loading…"), from its start until the first page can be seen; the skeleton is removed |
-| D-072 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The Profile tab becomes the Social tab (`/ro-zero/social`; the former address leads to it) with a bar of five sections: Profile (as it was), and "coming soon" previews of Chat with Podi, Leaderboard (example data, week and all time), Teams (five places, cups) and Classroom (a class code) |
+| D-072 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | The Profile tab becomes the Social tab (`/ro-zero/social`; the former address leads to it) with a bar of five sections: Profile (as it was), and "coming soon" previews of Chat with Podi, Leaderboard (example data, week and all time), Teams (five places, cups) and Classroom (a class code); the Classroom is removed by D-075 |
 | D-073 | Accepted; on the local branch `dev`, not merged; how it was carried out waits for confirmation | Accessibility options in the settings, kept on the device: larger text (a fifth), high contrast, a sound-free mode that shows what would be heard as a caption, and a one-handed mode (left or right) that brings the header, the sheets' and the lesson's close buttons within reach of the thumb; a check for screen readers with axe and the accessibility tree |
 | D-074 | Accepted; on the local branch `feature/ui-ux-consistency`, not merged; how it was carried out waits for confirmation | One look for every screen, taken from the map's game style: one typeface, the brand teal as the one teal, one card, one main and one secondary button, the same hover, pressed, selected, locked and focus states everywhere; a name under every icon of the dock and of the Social tab's section bar (ends the icons-only bars of D-066 and D-072); one measure for space and size; six interface sounds beside the tap; the 404 page gets the app's look and a way back |
+| D-075 | Accepted; on the local branch `feature/ui-ux-consistency`, not merged | The Social tab has no Classroom section: four sections (Profile, Chat with Podi, Leaderboard, Teams); the preview, its text, styles and icon are deleted |
+| D-076 | Accepted; on the local branch `feature/ui-ux-consistency`, not merged; how it was carried out waits for confirmation | A fourth world, Hungarian from zero ("coming soon", a card of the selection only), and a world selection of four small cards, two by two, that fits one screen without scrolling from 320 × 568 px up |
 | D-016 | Accepted | Learning-map interaction model |
 | D-015 | Accepted in part | Official palette and visual direction |
 | D-026 | Accepted in part | Flat Concept A Evolution preference |

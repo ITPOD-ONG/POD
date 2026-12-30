@@ -13,7 +13,8 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | The Learn tab: the map in its own frame, no page scroll           | `components/learn-tab/`, `styles/learn.css`; `MAP_FRAME` in `services/today-node.ts`                           |
 | The header's meters: the bridge's planks, XP (D-055)              | `components/hud-meters/`                                                                                       |
 | The Profile tab's character card (D-047, D-068)                   | `components/profile-tab/`; `styles/profile.css`                                                                |
-| The Social tab: its sections, the four previews (D-072)           | `components/social-tab/`, `styles/social.css`; Profile is its first section                                    |
+| The Social tab: four sections, three previews (D-072, D-075)      | `components/social-tab/`, `styles/social.css`; Profile is its first section                                    |
+| The world selection: four small cards on one screen (D-076)       | `components/worlds-screen/`, `styles/worlds.css`; names and new text in `world-names.ts`                       |
 | The settings sheet: three boxes, one sound switch (D-067)         | `components/audio-overlay/`, `styles/settings.css`                                                             |
 | One look: states, space and size, the bars' names (D-074)         | `styles/unify.css`; the interface sounds: `uiSound()` in `services/map-audio.service.ts`                       |
 | Accessibility: text, contrast, sound, one hand (D-073)            | `styles/access.css`, `access.i18n.ts`; rules in core `accessibility.ts`                                        |
