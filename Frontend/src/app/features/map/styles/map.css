@@ -21,7 +21,9 @@
  * (D-065); bars.css, the dock as a bar from edge to edge with icons only, and the header's spacing (D-066);
  * settings.css, the settings sheet's boxes and its one switch for the sounds (D-067); quality.css, the map's picture
  * standing still at the low graphics quality (D-070); social.css, the Social tab's bar of sections and the previews
- * of its sections to come (D-072); access.css, the accessibility options (D-073); frame.css, what stays fixed on the screen, kept inside the app's column on a
+ * of its sections to come (D-072); unify.css, one look for every screen: one teal, one card, one focus ring, the same
+ * hover, pressed and chosen states, and a name under every icon of the two bars (D-074); access.css, the
+ * accessibility options (D-073); frame.css, what stays fixed on the screen, kept inside the app's column on a
  * wide window (D-060).
  */
 @import './core.css';
@@ -45,5 +47,6 @@
 @import './settings.css';
 @import './quality.css';
 @import './social.css';
+@import './unify.css';
 @import './access.css';
 @import './frame.css';

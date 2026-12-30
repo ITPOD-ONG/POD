@@ -18,6 +18,8 @@ export type SocialCopy = Readonly<{
   tab: string;
   sections: string;
   section: Readonly<Record<SocialSection, string>>;
+  /** Each section's name under its icon in the bar (D-074): one short word, which is also the button's name. */
+  short: Readonly<Record<SocialSection, string>>;
   /** Under every preview: nothing in it works yet. */
   previewNote: string;
   /** The label of invented names and numbers. */
@@ -77,6 +79,7 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
       teams: 'Teams',
       class: 'Classroom',
     },
+    short: { profile: 'Profile', chat: 'Chat', ranking: 'Ranking', teams: 'Teams', class: 'Class' },
     previewNote: 'This is a preview. Nothing here works yet.',
     example: 'Example data',
 
@@ -144,6 +147,13 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
       teams: 'Csapatok',
       class: 'Osztály',
     },
+    short: {
+      profile: 'Profil',
+      chat: 'Csevegés',
+      ranking: 'Ranglista',
+      teams: 'Csapatok',
+      class: 'Osztály',
+    },
     previewNote: 'Ez egy előnézet. Itt még semmi sem működik.',
     example: 'Példaadatok',
 
@@ -205,6 +215,13 @@ export const socialCopy: Readonly<Record<AccountLocale, SocialCopy>> = {
     section: {
       profile: 'Profil',
       chat: 'Chat cu Podi',
+      ranking: 'Clasament',
+      teams: 'Echipe',
+      class: 'Clasă',
+    },
+    short: {
+      profile: 'Profil',
+      chat: 'Chat',
       ranking: 'Clasament',
       teams: 'Echipe',
       class: 'Clasă',

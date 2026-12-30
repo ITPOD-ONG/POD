@@ -65,7 +65,7 @@ export class SocialTabComponent {
       section = this.section();
     return SOCIAL_SECTIONS.map((key) => ({
       key,
-      label: copy.section[key],
+      label: copy.short[key],
       on: section === key,
       art: key === 'profile' ? this.face() : SECTION_ICON[key],
     }));

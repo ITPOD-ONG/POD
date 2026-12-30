@@ -23,7 +23,7 @@ type TabItem = Readonly<{
 /**
  * The navigation items of the bottom dock (shared/core.js nav() as ui/hud.js dresses it): illustrated icons, Podi's
  * portrait at its current stage for Podi's own tab (D-065: a tab like the others, no longer the door of the roleplay
- * hub), and the learner's own face for the Social tab, which opens on their profile (D-072). Icons only (D-066): each item's name is its accessible name.
+ * hub), and the learner's own face for the Social tab, which opens on their profile (D-072). Each item shows its name under its icon (D-074, which ends the icons-only bar of D-066).
  */
 @Component({
   selector: 'pod-dock',

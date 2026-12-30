@@ -1,6 +1,6 @@
 <nav class="w-social-bar" [attr.aria-label]="copy().sections">
   @for (item of items(); track item.key) {
-    <button type="button" class="w-social-item" [class.is-on]="item.on" data-action="social" [attr.data-v]="item.key" [attr.id]="'social-' + item.key" [attr.aria-label]="item.label" [attr.aria-current]="item.on ? 'true' : null" (click)="section.set(item.key)"><span class="w-social-art" [class.w-social-face]="item.key === 'profile'" aria-hidden="true" [podArt]="item.art"></span></button>
+    <button type="button" class="w-social-item" [class.is-on]="item.on" data-action="social" [attr.data-v]="item.key" [attr.id]="'social-' + item.key" [attr.aria-current]="item.on ? 'true' : null" (click)="section.set(item.key)"><span class="w-social-art" [class.w-social-face]="item.key === 'profile'" aria-hidden="true" [podArt]="item.art"></span><span class="w-social-name">{{ item.label }}</span></button>
   }
 </nav>
 @switch (section()) {

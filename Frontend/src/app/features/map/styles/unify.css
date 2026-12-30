@@ -1,0 +1,537 @@
+/*
+ * D-074: one look for every screen of the map. Not the prototype's; loaded after its stylesheets and the map's own,
+ * and before access.css, so the accessibility options still have the last word.
+ *
+ * The look is the game UI's (game-ui.css): Baloo 2, flat materials with a darker lower edge, no thin outlines. This
+ * file adds no new idea to it; it makes the parts that were drawn earlier, or apart, follow the same rules:
+ *
+ *   teal      one teal, the brand's (#127370), for every action button and every teal surface. White on it is
+ *             5.66:1, where the former lighter teal gave 3.2:1 under small text.
+ *   cards     one card: the cream material with its lower edge. A box inside a card is white with a small edge.
+ *   text      one family, also under the sheets' notes, which used the device's font.
+ *   where     the place you are in (a tab, a section, a segment) is a raised honey tile.
+ *   picked    what you chose (an answer, a hairstyle, a colour) is mint with a teal ring.
+ *   focus     one ring: navy, 3 px, a little off the control; cream on a teal bar.
+ *   hover     a control lights up a little, only where a pointer can hover; nothing is shown by hover alone.
+ *   pressed   a control sinks onto its lower edge.
+ *   locked    stone, with a lock.
+ */
+
+/* --- tokens ------------------------------------------------------------------------------------------------------ */
+:root {
+  /* The teal material: base · inner shade · inner light · lower edge, and the dark teal of text on a light ground. */
+  --g-teal: #127370;
+  --g-teal-sh: #0e5f5c;
+  --g-teal-li: #3ba69a;
+  --g-teal-ed: #0a4744;
+  --g-teal-dk: #0b4a47;
+  /* A box inside a card. */
+  --g-tile: #ffffff;
+  --g-tile-sh: #f1e3c6;
+  --g-tile-ed: #e2cb9c;
+  /* Text under a title, on cream or white: 6.4:1 on cream. */
+  --g-soft: #5b4f3f;
+  --focus: var(--g-navy);
+}
+
+/* --- text: one family ---------------------------------------------------------------------------------------------- */
+.pod-sheet :is(.sheet-text, .w-audio-note, .w-audio-now),
+.st-note small,
+.w-hello :is(p, small),
+.w-studio,
+.rp-root {
+  font-family: var(--g-display);
+}
+.rp-root {
+  --rp-font: var(--g-display);
+  --rp-story: var(--g-display);
+}
+
+/* --- cards --------------------------------------------------------------------------------------------------------- */
+.w-world .panel {
+  background: var(--g-cream);
+  box-shadow:
+    inset 0 -6px 0 var(--g-cream-sh),
+    inset 0 2px 0 #fff,
+    0 5px 0 var(--g-cream-ed),
+    0 16px 24px -16px rgba(70, 45, 10, 0.45);
+}
+.w-world .panel.panel-more {
+  box-shadow: none;
+}
+
+/* --- focus: one ring ----------------------------------------------------------------------------------------------- */
+.w-world :focus-visible,
+.pod-sheet :focus-visible,
+.pod-lesson :focus-visible,
+.pod-done :focus-visible,
+.w-studio :focus-visible,
+.rp-root :focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 3px;
+}
+.w-mapcard .map-nodes .cp:focus-visible {
+  outline: none;
+}
+.w-mapcard .map-nodes .cp:focus-visible .cp-label,
+.map-nodes .st:focus-visible {
+  outline: 3px solid var(--g-navy);
+  outline-offset: 3px;
+}
+/* On a teal bar the ring is cream, inside the item. */
+.w-world .nav-item:focus-visible,
+.w-social-item:focus-visible {
+  outline: 3px solid var(--g-cream);
+  outline-offset: -3px;
+}
+
+/* --- hover and pressed --------------------------------------------------------------------------------------------- */
+@media (hover: hover) {
+  :is(
+      .opt,
+      .w-chipbtn,
+      .w-worldbtn,
+      .icon-btn,
+      .pg-card,
+      .st-rowbtn,
+      .ch-tab,
+      .w-opt,
+      .w-sw,
+      .dia-key,
+      .rp-cta,
+      .rp-btn2,
+      .rp-icbtn,
+      .rp-legacy,
+      .w-social-item:not(.is-on),
+      .nav-item:not(.is-on),
+      .seg button:not([aria-pressed='true']),
+      .w-motionseg button:not([aria-pressed='true']),
+      .w-soc-seg button:not([aria-pressed='true'])
+    ):hover:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(1.05) saturate(1.05);
+  }
+  :is(.w-social-item:not(.is-on), .nav-item:not(.is-on)):hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+:is(.pg-card, .st-rowbtn, .ch-tab, .rp-legacy, .w-social-item, .w-rank-seg button):active:not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  transform: translateY(2px);
+}
+:is(.pg-card, .st-rowbtn, .ch-tab, .rp-legacy, .w-social-item) {
+  transition:
+    transform 0.12s var(--g-press),
+    filter 0.15s;
+}
+
+/* --- the two bars: a name under every icon (D-074) --------------------------------------------------------------- */
+/* The dock keeps its height (D-066): the icon is smaller and its name stands under it, cream on the teal, brown on
+   the chosen item's honey tile. A name too long for its fifth of the bar ends in an ellipsis. */
+.w-world .a-bottom .nav-item {
+  min-height: 56px;
+  padding: 1px 0 2px;
+  gap: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--g-cream);
+}
+.w-world .a-bottom .nav-item > span:last-child {
+  max-width: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.w-world .a-bottom .nav-item.is-on {
+  color: var(--g-brown);
+  font-weight: 800;
+}
+.w-world .a-bottom .nav-item.is-on > span:last-child {
+  translate: 0 -4px;
+}
+.w-world .a-bottom .nav-item .uic {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+}
+.w-world .a-bottom .nav-face {
+  width: 28px;
+  height: 28px;
+  margin: 3px 0;
+}
+.w-world .a-bottom .nav-face svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: -4px;
+}
+/* Podi's portrait stands on its name, not over it. */
+.w-world .a-bottom .nav-podi {
+  scale: 1.1;
+  transform-origin: 50% 100%;
+  margin: 2px 0 4px;
+}
+.w-world .nav-item.is-on :is(.uic, .nav-face, .nav-podi) {
+  transform: translateY(-4px) scale(1.06);
+}
+.w-world .nav-item.is-arrive :is(.uic, .nav-face) {
+  animation-name: dock-arrive;
+}
+@keyframes dock-arrive {
+  0% {
+    transform: translateY(0) scale(0.84, 0.78);
+  }
+  45% {
+    transform: translateY(-7px) scale(1.14, 1.1);
+  }
+  100% {
+    transform: translateY(-4px) scale(1.06);
+  }
+}
+/* A narrow phone: the longest names (Lehetőségek, Oportunități) still stand whole in their fifth of the bar. */
+@media (max-width: 370px) {
+  .w-world .a-bottom,
+  .w-world:has(.w-mapcard[data-time]) .a-bottom,
+  .w-world:has(.w-mapcard[data-detail='lite']) .a-bottom {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .w-world .a-bottom .nav-slime {
+    left: 4px;
+    width: calc((100% - 8px) / 5);
+  }
+  .w-world .a-bottom .nav-item {
+    font-size: 10.5px;
+  }
+  .w-world .a-bottom .nav-item > span:last-child {
+    padding: 0;
+  }
+  .w-world .a-bottom .nav-item .uic {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-width: 340px) {
+  .w-world .a-bottom .nav-item {
+    font-size: 10px;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The bar of sections: the dock's material, and a short name under every icon. */
+.w-social-bar {
+  gap: 4px;
+  background: var(--g-teal);
+  box-shadow:
+    inset 0 -4px 0 var(--g-teal-sh),
+    inset 0 3px 0 var(--g-teal-li),
+    0 4px 0 var(--g-teal-ed),
+    var(--g-drop);
+}
+.w-social-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 58px;
+  padding: 3px 0 5px;
+  font-family: var(--g-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--g-cream);
+}
+.w-social-item.is-on {
+  color: var(--g-brown);
+  font-weight: 800;
+}
+.w-social-name {
+  max-width: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-social-art,
+.w-social-art svg {
+  width: 32px;
+  height: 32px;
+}
+.w-social-face {
+  width: 28px;
+  height: 28px;
+  margin: 2px 0;
+}
+.w-social-face svg {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 370px) {
+  .w-social-bar {
+    gap: 2px;
+    padding: 5px 4px;
+  }
+  .w-social-item {
+    font-size: 10.5px;
+  }
+}
+
+/* --- the avatar studio, drawn before the game UI ---------------------------------------------------------------- */
+.w-studio-top h2 {
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--g-navy);
+}
+.w-studio-stage {
+  box-shadow:
+    inset 0 -6px 0 rgba(120, 150, 110, 0.18),
+    0 5px 0 var(--g-cream-ed);
+}
+.w-studio-name input {
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  font-family: var(--g-display);
+  box-shadow:
+    inset 0 3px 4px rgba(90, 60, 20, 0.16),
+    0 0 0 3px #eadbbf;
+}
+.w-studio-name input:focus {
+  box-shadow:
+    inset 0 3px 4px rgba(90, 60, 20, 0.16),
+    0 0 0 3px var(--g-teal);
+}
+.w-studio-name .w-chipbtn {
+  background: var(--g-cream);
+}
+/* Its three tabs: a segment like the settings', the chosen one a honey tile. */
+.w-studio .seg {
+  display: flex;
+  width: 100%;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 16px;
+  background: #efe3ca;
+  box-shadow: inset 0 2px 3px rgba(90, 60, 20, 0.2);
+}
+.w-studio .seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 12px;
+  font-family: var(--g-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #6f5230;
+}
+.w-studio .seg button[aria-pressed='true'] {
+  background: var(--g-gold);
+  color: var(--g-brown);
+  box-shadow:
+    inset 0 -3px 0 var(--g-gold-sh),
+    0 2px 0 var(--g-gold-ed);
+}
+.w-studio .w-h3,
+.w-studio-panel h3 {
+  font-family: var(--g-display);
+  font-weight: 800;
+  color: var(--g-soft);
+}
+/* What you picked: mint with a teal ring, on a white tile with its lower edge. */
+.w-opt {
+  border: 0;
+  border-radius: 18px;
+  background: var(--g-tile);
+  font-family: var(--g-display);
+  font-weight: 700;
+  color: var(--g-navy);
+  box-shadow:
+    inset 0 -4px 0 var(--g-tile-sh),
+    0 3px 0 var(--g-tile-ed);
+  transition:
+    transform 0.12s var(--g-press),
+    box-shadow 0.12s,
+    filter 0.15s;
+}
+.w-opt[aria-pressed='true'] {
+  background: #e8f8f3;
+  box-shadow:
+    inset 0 0 0 3px var(--g-teal),
+    inset 0 -4px 0 #c9ebdf,
+    0 3px 0 var(--g-teal-sh);
+}
+.w-opt.is-locked {
+  background: var(--g-stone-li);
+  color: #6e675b;
+  box-shadow:
+    inset 0 -4px 0 var(--g-stone),
+    0 3px 0 var(--g-stone-ed);
+}
+.w-sw {
+  box-shadow:
+    0 0 0 1px var(--g-tile-ed),
+    0 3px 0 var(--g-tile-ed);
+}
+.w-sw[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--g-teal),
+    0 3px 0 3px var(--g-teal-sh);
+}
+
+/* --- the roleplay's menus: the hub, the end card and the question before leaving ------------------------------- */
+.rp-hub,
+.rp-done-card {
+  border-radius: 30px 30px 0 0;
+  background: var(--g-cream);
+  box-shadow:
+    inset 0 3px 0 #fff,
+    0 -14px 30px -14px rgba(30, 42, 59, 0.45);
+}
+.rp-confirm-card {
+  background: var(--g-cream);
+  box-shadow:
+    inset 0 -6px 0 var(--g-cream-sh),
+    inset 0 2px 0 #fff,
+    0 5px 0 var(--g-cream-ed),
+    0 20px 40px -18px rgba(30, 42, 59, 0.6);
+}
+.rp-grip {
+  width: 48px;
+  height: 6px;
+  background: #e3cfa6;
+}
+.rp-hub-head h2,
+.rp-card h3,
+.rp-done-card h2,
+.rp-confirm-q {
+  font-weight: 800;
+  color: var(--g-navy);
+}
+.rp-card,
+.rp-phrases li {
+  background: var(--g-tile);
+  box-shadow:
+    inset 0 -4px 0 var(--g-tile-sh),
+    0 3px 0 var(--g-tile-ed);
+}
+.rp-legacy {
+  background: var(--g-tile) !important;
+  box-shadow:
+    inset 0 -4px 0 var(--g-tile-sh),
+    0 3px 0 var(--g-tile-ed);
+}
+.rp-cta {
+  min-height: 54px;
+  border-radius: 20px;
+  font-size: 18px;
+  text-shadow: 0 2px 0 rgba(10, 70, 64, 0.5);
+  background: var(--g-teal) !important;
+  box-shadow:
+    inset 0 -5px 0 var(--g-teal-sh),
+    inset 0 2px 0 var(--g-teal-li),
+    0 5px 0 var(--g-teal-ed),
+    var(--g-drop);
+  transition:
+    transform 0.14s var(--g-press),
+    box-shadow 0.14s ease-out,
+    filter 0.15s;
+}
+.rp-cta:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 -3px 0 var(--g-teal-sh),
+    inset 0 2px 0 var(--g-teal-li),
+    0 1px 0 var(--g-teal-ed);
+}
+.rp-btn2 {
+  min-height: 54px;
+  border-radius: 20px;
+  font-size: 17px;
+  color: var(--g-navy) !important;
+  background: var(--g-cream) !important;
+  box-shadow:
+    inset 0 -5px 0 var(--g-cream-sh),
+    inset 0 2px 0 var(--g-cream-li),
+    0 5px 0 var(--g-cream-ed),
+    var(--g-drop);
+  transition:
+    transform 0.14s var(--g-press),
+    box-shadow 0.14s ease-out,
+    filter 0.15s;
+}
+.rp-btn2:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 -3px 0 var(--g-cream-sh),
+    inset 0 2px 0 var(--g-cream-li),
+    0 1px 0 var(--g-cream-ed);
+}
+/* A round icon button of the roleplay: the cream material of the header's buttons. */
+.rp-icbtn {
+  color: var(--g-teal-dk);
+  background: var(--g-cream);
+  box-shadow:
+    inset 0 -4px 0 var(--g-cream-sh),
+    inset 0 2px 0 #fff,
+    0 4px 0 var(--g-cream-ed);
+  transition: transform 0.14s var(--g-press);
+}
+.rp-icbtn:active {
+  transform: translateY(2px) scale(0.94);
+}
+.rp-icbtn[aria-pressed='true'] {
+  background: var(--g-gold);
+  color: var(--g-brown);
+  box-shadow:
+    inset 0 -4px 0 var(--g-gold-sh),
+    inset 0 2px 0 var(--g-gold-li),
+    0 4px 0 var(--g-gold-ed);
+}
+
+/* Its close button is the red round one of every other sheet. */
+.rp-icbtn[data-action='close'] {
+  color: #fff;
+  background: var(--g-coral-sh);
+  box-shadow:
+    inset 0 -4px 0 var(--g-coral-ed),
+    inset 0 2px 0 var(--g-coral-li),
+    0 4px 0 #8f3a28;
+}
+
+/* --- calm mode and reduced motion: no movement on a press ------------------------------------------------------- */
+.is-calm
+  :is(
+    .pg-card,
+    .st-rowbtn,
+    .ch-tab,
+    .rp-legacy,
+    .w-social-item,
+    .w-opt,
+    .rp-cta,
+    .rp-btn2,
+    .rp-icbtn
+  ) {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.pod-motion)
+    :is(
+      .pg-card,
+      .st-rowbtn,
+      .ch-tab,
+      .rp-legacy,
+      .w-social-item,
+      .w-opt,
+      .rp-cta,
+      .rp-btn2,
+      .rp-icbtn
+    ) {
+    transition: none !important;
+  }
+}
