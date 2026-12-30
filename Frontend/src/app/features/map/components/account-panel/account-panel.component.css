@@ -6,7 +6,7 @@
 .account-actions,
 .account-buttons {
   display: grid;
-  gap: 18px;
+  gap: 16px;
 }
 /*
  * The buttons are the game UI's .btn (styles/game-ui.css): a base colour with its inner shade, inner light and lower
@@ -20,12 +20,12 @@
 .account-danger {
   color: var(--error);
 }
-/* Log out, confirmed: the brand teal (white text 5.9:1). */
+/* Log out, confirmed: the app's main button, the brand teal (D-074; light text 5.5:1). */
 .account-confirm:not(:disabled) {
-  --b: var(--forest);
-  --sh: var(--forest-deep);
-  --li: var(--g-teal);
-  --ed: var(--g-teal-dk);
+  --b: var(--g-teal);
+  --sh: var(--g-teal-sh);
+  --li: var(--g-teal-li);
+  --ed: var(--g-teal-ed);
   color: var(--on-primary);
 }
 /* Delete account, confirmed: the error colour (white text 5.6:1). */
@@ -51,13 +51,18 @@
   width: min(calc(100vw - 32px), 440px);
   max-height: calc(100dvh - 32px);
   margin: auto;
-  padding: 22px 20px 20px;
+  /* The app's one card (D-074): the cream material with its lower edge, 20 px inside and 24 px below. */
+  padding: 20px 20px 24px;
   overflow: auto;
   border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  border-radius: 26px;
+  background: var(--g-cream);
   color: var(--ink);
-  box-shadow: var(--shadow);
+  box-shadow:
+    inset 0 -6px 0 var(--g-cream-sh),
+    inset 0 2px 0 #fff,
+    0 5px 0 var(--g-cream-ed),
+    0 24px 40px -18px rgb(30 42 59 / 55%);
 }
 .account-dialog::backdrop {
   background: rgb(30 42 59 / 55%);
@@ -68,8 +73,9 @@
 }
 .account-title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--g-display);
   font-size: 22px;
+  font-weight: 800;
   line-height: 1.2;
 }
 .account-text {
@@ -82,9 +88,13 @@
 }
 .account-phrase {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  /* A box inside the card: the white tile with a small edge. */
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--g-tile);
+  box-shadow:
+    inset 0 -3px 0 var(--g-tile-sh),
+    0 2px 0 var(--g-tile-ed);
   font-weight: 700;
   overflow-wrap: anywhere;
   /* The sentence is there to be typed, not pasted. */
@@ -93,22 +103,35 @@
 .account-input {
   width: 100%;
   min-height: 52px;
-  padding: 10px 14px;
-  border: 2px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  /* The app's one text field (as at sign-in): white, with a ring that turns teal with the focus. */
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    inset 0 2px 0 rgb(30 42 59 / 6%),
+    0 0 0 3px #eadbbf;
   color: var(--ink);
   font: inherit;
   /* 16 px keeps iOS from zooming the page when the field takes the focus. */
   font-size: 16px;
 }
 .account-input:focus-visible {
-  border-color: var(--focus);
-  outline: 3px solid var(--leaf);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow:
+    inset 0 2px 0 rgb(30 42 59 / 6%),
+    0 0 0 3px var(--g-teal);
 }
 .account-input[aria-invalid='true'] {
-  border-color: var(--error);
+  box-shadow:
+    inset 0 2px 0 rgb(30 42 59 / 6%),
+    0 0 0 3px var(--error);
+}
+.account-input[aria-invalid='true']:focus-visible {
+  box-shadow:
+    inset 0 2px 0 rgb(30 42 59 / 6%),
+    0 0 0 3px var(--error),
+    0 0 0 6px var(--g-navy);
 }
 .account-error {
   display: flex;

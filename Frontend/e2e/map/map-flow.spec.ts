@@ -915,12 +915,36 @@ test('high contrast leaves no text below the contrast of WCAG AA on the main scr
       JSON.stringify({ largeText: false, highContrast: true, soundFree: false, hand: 'both' }),
     );
   });
+  // The dock's current name (D-074) stands on the sliding gold tile, which a pseudo-element draws: axe cannot see it
+  // and would measure the name against the bar's teal. It is left out of the scan and measured against the tile here.
+  const CURRENT_NAME = '.a-bottom .nav-item.is-on > span:last-child';
   const contrast = async (screen: string) => {
-    const scan = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    const scan = await new AxeBuilder({ page })
+      .withRules(['color-contrast'])
+      .exclude(CURRENT_NAME)
+      .analyze();
     expect(
       scan.violations.flatMap((v) => v.nodes.map((n) => n.html.slice(0, 80))),
       screen,
     ).toEqual([]);
+    const ratio = await page.evaluate((selector) => {
+      const name = document.querySelector(selector),
+        tile = document.querySelector('.a-bottom .nav-slime');
+      if (!name || !tile) return 0;
+      const luminance = (colour: string) => {
+        const [r = 0, g = 0, b = 0] = (colour.match(/[\d.]+/g) ?? []).map((v) => {
+          const c = Number(v) / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [light, dark] = [
+        luminance(getComputedStyle(name).color),
+        luminance(getComputedStyle(tile, '::before').backgroundColor),
+      ].sort((a, b) => b - a);
+      return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+    }, CURRENT_NAME);
+    expect(ratio, `${screen}: the dock's current name on its tile`).toBeGreaterThanOrEqual(4.5);
   };
   await page.goto('/map?world=ro0&done=3&noscroll&path=classic&lang=en');
   await page.locator('.w-world').waitFor();

@@ -137,6 +137,8 @@
   font-weight: 700;
   line-height: 1.1;
   color: var(--g-cream);
+  /* A name changes colour at once, with the tile: brown fading to cream over the teal would be unreadable midway. */
+  transition: background 0.15s;
 }
 .w-world .a-bottom .nav-item > span:last-child {
   max-width: 100%;
@@ -266,9 +268,10 @@
   height: 28px;
   margin: 2px 0;
 }
+/* The face fills its round frame and no more: nothing in the bar is wider than its box. */
 .w-social-face svg {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
 }
 @media (max-width: 370px) {
   .w-social-bar {
@@ -580,11 +583,13 @@
    10, 14, 16 or 20 px apart; the main button was 50, 52, 54 or 60 px high. One measure now:
      the page's margin 16 px, a sheet's 20 px;
      a card: 20 px inside (24 px below, where its lower band is), 16 px to the next card;
-     a box inside a card: 14 px inside, 12 px to the next;
+     a box inside a card or a sheet: 16 px inside, 12 px to the next (rows and notes inside a box keep their own);
      a main button: 54 px high, 18 px text; a button inside a box: 50 px, 16 px text;
      a screen's title 26 px, a card's 22 px, a section's 18 px, all at weight 800. */
+/* The tabs' cards. The Learn tab's small notice above the map keeps its own size: the map's frame, and with it the
+   places of the lesson names, is measured around it. */
 .w-world .panel,
-.w-world .a-card {
+.w-world .a-card:is(.w-profile-char, .w-progress) {
   margin-bottom: 16px;
   padding: 20px 20px 24px;
 }
@@ -592,11 +597,28 @@
 .w-world .w-worldbtn {
   margin-bottom: 16px;
 }
-.w-world .w-soc-preview {
-  padding: 14px;
+.w-world .w-soc-preview,
+.w-world .w-goal {
+  padding: 16px;
+}
+.w-world .w-suggest-item {
+  padding: 16px 16px 20px;
 }
 .w-world .w-soc-card {
-  padding: 12px 14px;
+  padding: 12px 16px;
+}
+.pod-sheet .w-setbox {
+  margin-bottom: 12px;
+  padding: 12px 16px 16px;
+}
+.ch-panel {
+  gap: 12px;
+}
+.ch-card {
+  padding: 16px;
+}
+.ch-card.ch-figure {
+  padding: 12px;
 }
 .w-world .w-soc-card + .w-soc-card {
   margin-top: 12px;
@@ -631,4 +653,19 @@
 .ch-preview small,
 .ch-words small {
   font-family: var(--g-display);
+}
+
+/* --- the button after a right answer ----------------------------------------------------------------------------------
+   Light letters on the leaf green read at 2.2:1 (found by the check of D-073). Dark green ink reads at 5.6:1, as
+   brown does on the gold button: light letters stay on teal only. */
+.g-btn-leaf,
+.pod-lesson:has(.q-feedback.fb-ok) .lesson-foot .btn-primary {
+  color: #143a10;
+  text-shadow: 0 1.5px 0 rgba(225, 255, 205, 0.6);
+}
+/* High contrast (D-073) makes this button dark green: its letters stay light there. */
+pod-map-page[data-contrast='high'] .g-btn-leaf,
+pod-map-page[data-contrast='high'] .pod-lesson:has(.q-feedback.fb-ok) .lesson-foot .btn-primary {
+  color: #fffdf4;
+  text-shadow: none;
 }

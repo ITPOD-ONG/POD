@@ -42,26 +42,36 @@ theme=#0B4F4A
 ### .a-main (1)
 <main class="a-main" id="main" tabindex="-1">
   <nav aria-label="Secțiunile din Social" class="w-social-bar">
-    <button aria-label="Profil" class="w-social-item" data-action="social" data-v="profile" id="social-profile" type="button">
+    <button class="w-social-item" data-action="social" data-v="profile" id="social-profile" type="button">
       <span aria-hidden="true" class="w-social-art w-social-face">
         <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="34" viewBox="8 4 48 48" width="34">
           svg 57712a23 2892
-    <button aria-label="Chat cu Podi" class="w-social-item" data-action="social" data-v="chat" id="social-chat" type="button">
+      <span class="w-social-name">
+        "Profil"
+    <button class="w-social-item" data-action="social" data-v="chat" id="social-chat" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-dialog" focusable="false" viewBox="0 0 32 32">
           svg 07606cde 1205
-    <button aria-current="true" aria-label="Clasament" class="is-on w-social-item" data-action="social" data-v="ranking" id="social-ranking" type="button">
+      <span class="w-social-name">
+        "Chat"
+    <button aria-current="true" class="is-on w-social-item" data-action="social" data-v="ranking" id="social-ranking" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-trophy" focusable="false" viewBox="0 0 32 32">
           svg c9348592 1990
-    <button aria-label="Echipe" class="w-social-item" data-action="social" data-v="teams" id="social-teams" type="button">
+      <span class="w-social-name">
+        "Clasament"
+    <button class="w-social-item" data-action="social" data-v="teams" id="social-teams" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-team" focusable="false" viewBox="0 0 32 32">
           svg 33ba7020 2353
-    <button aria-label="Clasă" class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
+      <span class="w-social-name">
+        "Echipe"
+    <button class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
           svg ce96ae9c 1455
+      <span class="w-social-name">
+        "Clasă"
   <section aria-labelledby="soc-title" class="panel w-soc w-soc-ranking">
     <span aria-hidden="true" class="w-soc-hero">
       <svg aria-hidden="true" class="gi gi-trophy" focusable="false" viewBox="0 0 32 32">
@@ -172,23 +182,33 @@ theme=#0B4F4A
 ### .a-bottom (1)
 <nav aria-label="Navigare principală" class="a-bottom">
   <span aria-hidden="true" class="nav-slime" style="--i:4">
-  <button aria-label="Învățare" class="nav-item" data-action="tab" data-v="learn" type="button">
+  <button class="nav-item" data-action="tab" data-v="learn" type="button">
     <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
       svg 628daf7c 1662
-  <button aria-label="Exersare" class="nav-item" data-action="tab" data-v="practice" type="button">
+    <span>
+      "Învățare"
+  <button class="nav-item" data-action="tab" data-v="practice" type="button">
     <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
       svg c0936d44 2413
-  <button aria-label="Podi" class="nav-item" data-action="tab" data-v="podi" type="button">
+    <span>
+      "Exersare"
+  <button class="nav-item" data-action="tab" data-v="podi" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
         svg 5369f614 5655
-  <button aria-label="Oportunități" class="nav-item" data-action="tab" data-v="opps" type="button">
+    <span>
+      "Podi"
+  <button class="nav-item" data-action="tab" data-v="opps" type="button">
     <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
       svg 9092ea82 3096
-  <button aria-current="page" aria-label="Social" class="is-arrive is-on nav-item" data-action="tab" data-v="social" type="button">
+    <span>
+      "Oportunități"
+  <button aria-current="page" class="is-arrive is-on nav-item" data-action="tab" data-v="social" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
         svg d059bd2d 2892
+    <span>
+      "Social"
 ### #pod-overlay (1)
 <div hidden="" id="pod-overlay">
 ### .pod-toast (1)

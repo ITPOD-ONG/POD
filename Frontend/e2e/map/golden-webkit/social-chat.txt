@@ -42,26 +42,36 @@ theme=#0B4F4A
 ### .a-main (1)
 <main class="a-main" id="main" tabindex="-1">
   <nav aria-label="A Közösség részei" class="w-social-bar">
-    <button aria-label="Profil" class="w-social-item" data-action="social" data-v="profile" id="social-profile" type="button">
+    <button class="w-social-item" data-action="social" data-v="profile" id="social-profile" type="button">
       <span aria-hidden="true" class="w-social-art w-social-face">
         <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="34" viewBox="8 4 48 48" width="34">
           svg 57712a23 2892
-    <button aria-current="true" aria-label="Csevegés Podival" class="is-on w-social-item" data-action="social" data-v="chat" id="social-chat" type="button">
+      <span class="w-social-name">
+        "Profil"
+    <button aria-current="true" class="is-on w-social-item" data-action="social" data-v="chat" id="social-chat" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-dialog" focusable="false" viewBox="0 0 32 32">
           svg 07606cde 1205
-    <button aria-label="Ranglista" class="w-social-item" data-action="social" data-v="ranking" id="social-ranking" type="button">
+      <span class="w-social-name">
+        "Csevegés"
+    <button class="w-social-item" data-action="social" data-v="ranking" id="social-ranking" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-trophy" focusable="false" viewBox="0 0 32 32">
           svg c9348592 1990
-    <button aria-label="Csapatok" class="w-social-item" data-action="social" data-v="teams" id="social-teams" type="button">
+      <span class="w-social-name">
+        "Ranglista"
+    <button class="w-social-item" data-action="social" data-v="teams" id="social-teams" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-team" focusable="false" viewBox="0 0 32 32">
           svg 33ba7020 2353
-    <button aria-label="Osztály" class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
+      <span class="w-social-name">
+        "Csapatok"
+    <button class="w-social-item" data-action="social" data-v="class" id="social-class" type="button">
       <span aria-hidden="true" class="w-social-art">
         <svg aria-hidden="true" class="gi gi-school" focusable="false" viewBox="0 0 32 32">
           svg ce96ae9c 1455
+      <span class="w-social-name">
+        "Osztály"
   <section aria-labelledby="soc-title" class="panel w-soc w-soc-chat">
     <span aria-hidden="true" class="w-soc-hero">
       <svg aria-hidden="true" class="gi gi-dialog" focusable="false" viewBox="0 0 32 32">
@@ -120,23 +130,33 @@ theme=#0B4F4A
 ### .a-bottom (1)
 <nav aria-label="Fő navigáció" class="a-bottom">
   <span aria-hidden="true" class="nav-slime" style="--i:4">
-  <button aria-label="Tanulás" class="nav-item" data-action="tab" data-v="learn" type="button">
+  <button class="nav-item" data-action="tab" data-v="learn" type="button">
     <svg aria-hidden="true" class="gi gi-map uic uic-learn" focusable="false" viewBox="0 0 32 32">
       svg 628daf7c 1662
-  <button aria-label="Gyakorlás" class="nav-item" data-action="tab" data-v="practice" type="button">
+    <span>
+      "Tanulás"
+  <button class="nav-item" data-action="tab" data-v="practice" type="button">
     <svg aria-hidden="true" class="gi gi-book uic uic-practice" focusable="false" viewBox="0 0 32 32">
       svg c0936d44 2413
-  <button aria-label="Podi" class="nav-item" data-action="tab" data-v="podi" type="button">
+    <span>
+      "Gyakorlás"
+  <button class="nav-item" data-action="tab" data-v="podi" type="button">
     <span aria-hidden="true" class="ds-3 nav-podi">
       <svg aria-hidden="true" class="d-anim-still dragon ds-3 podi podi-anim-still" data-stage="3" focusable="false" height="34" viewBox="0 0 120 120" width="34">
         svg 63051394 5669
-  <button aria-label="Lehetőségek" class="nav-item" data-action="tab" data-v="opps" type="button">
+    <span>
+      "Podi"
+  <button class="nav-item" data-action="tab" data-v="opps" type="button">
     <svg aria-hidden="true" class="gi gi-signpost uic uic-opps" focusable="false" viewBox="0 0 32 32">
       svg 9092ea82 3096
-  <button aria-current="page" aria-label="Közösség" class="is-arrive is-on nav-item" data-action="tab" data-v="social" type="button">
+    <span>
+      "Lehetőségek"
+  <button aria-current="page" class="is-arrive is-on nav-item" data-action="tab" data-v="social" type="button">
     <span aria-hidden="true" class="nav-face">
       <svg aria-hidden="true" class="avatar avatar-anim-still avatar-bust" focusable="false" height="30" viewBox="8 4 48 48" width="30">
         svg d059bd2d 2892
+    <span>
+      "Közösség"
 ### #pod-overlay (1)
 <div hidden="" id="pod-overlay">
 ### .pod-toast (1)
