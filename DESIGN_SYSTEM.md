@@ -107,6 +107,21 @@ The selector persists only the reviewer’s display choices, exposes a reset, an
 
 ## Component contracts
 
+### One look (D-074)
+
+Every screen, inside the map and outside it, uses the map's game style (D-033). The rules, in one place:
+
+- **Typeface:** Baloo 2 (OFL, self-hosted), the app's one typeface. Titles: a screen's 26 px, a card's 22 px, a section's 18 px, all at weight 800; body text 16 px.
+- **Colour:** the brand teal `#127370` is the one teal of buttons and bars. Light letters stand on teal only; gold carries brown ink, the green of a right answer dark green ink.
+- **Card:** the cream material with a lower edge; a box inside a card or a sheet is a white tile with a small edge.
+- **Buttons:** one main button (teal, raised on a lower edge), one secondary (cream, the same shape). A main button is 54 px high with 18 px text; a button inside a box 50 px with 16 px text.
+- **States, the same everywhere:** hover brightens slightly, only where a pointer hovers; pressed sinks onto the lower edge; "where you are" is a raised gold tile; "what you chose" is a mint tile with a teal ring; locked is stone with a lock; the focus ring is navy, 3 px (cream on the teal bars).
+- **Space:** the page's margin 16 px, a sheet's 20 px; a card has 20 px inside (24 px below) and stands 16 px from the next; a box has 16 px inside and stands 12 px from the next.
+- **The two bars** (the dock, the Social tab's sections) show a short name under every icon; the name on the screen is the button's accessible name.
+- **Sound:** seven short interface sounds say what a press did (tap, tab, open, close, switch on, switch off, locked). Sound is off until the learner turns it on, and is never the only feedback.
+
+In the map these rules live in `features/map/styles/unify.css`; outside it, in the tokens of `src/styles.css`.
+
 ### Buttons and controls
 
 Every interactive target is at least 44 × 44 CSS px. Primary buttons use clear verbs and full-width placement on narrow screens when they advance a journey. Icon-only controls require accessible names and tooltips that are not the sole label. Disabled states explain how to proceed when the reason is not obvious.
@@ -237,6 +252,8 @@ Every official logo, Podi dinosaur/human-character master, accessory layer, expr
 Owner-supplied or commissioned original character masters are preferred. AI-generated character art is not final shipped identity without explicit owner approval and documented provenance/commercial rights. Placeholders are visibly labelled and cannot be promoted to production by removing the label.
 
 ## Anti-imitation checklist
+
+Two rows below describe the look before the game UI: the owner chose the game style (D-033) and its use on every screen (D-074), so buttons are raised on a lower edge and the typeface is the rounded Baloo 2. The other rows stand.
 
 | Avoid | Use instead |
 | --- | --- |

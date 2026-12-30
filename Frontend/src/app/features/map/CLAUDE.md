@@ -15,6 +15,7 @@ Where things are in the map. Its rules are "The learning map" in `AGENTS.md` at 
 | The Profile tab's character card (D-047, D-068)                   | `components/profile-tab/`; `styles/profile.css`                                                                |
 | The Social tab: its sections, the four previews (D-072)           | `components/social-tab/`, `styles/social.css`; Profile is its first section                                    |
 | The settings sheet: three boxes, one sound switch (D-067)         | `components/audio-overlay/`, `styles/settings.css`                                                             |
+| One look: states, space and size, the bars' names (D-074)         | `styles/unify.css`; the interface sounds: `uiSound()` in `services/map-audio.service.ts`                       |
 | Accessibility: text, contrast, sound, one hand (D-073)            | `styles/access.css`, `access.i18n.ts`; rules in core `accessibility.ts`                                        |
 | Graphics quality, the frame meter, Low's still map (D-070)        | `services/map-frame-rate.service.ts`, `styles/quality.css`; rule in core `frame-rate.ts`                       |
 | Podi's tab, the preview of Podi's story (D-065)                   | `components/podi-tab/`, `styles/story.css`                                                                     |
